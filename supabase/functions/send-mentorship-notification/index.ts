@@ -3,13 +3,14 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
 import { corsHeaders, handleOptionsRequest } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
+import { getAppContext, hasAnyPermission, PERMISSIONS } from '../_shared/canonicalAuth.ts';
 
-function isValidEmail(email) {
+function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 // XSS-safe HTML escaping
-function escapeHtml(str) {
+function escapeHtml(str: string) {
   if (str == null) return '';
   return String(str)
     .replace(/&/g, '&amp;')
@@ -20,12 +21,12 @@ function escapeHtml(str) {
 }
 
 // Strip CRLF and control chars to prevent header injection in subject lines
-function sanitizeSubject(str) {
+function sanitizeSubject(str: string) {
   if (str == null) return '';
   return String(str).replace(/[\r\n\0\x00-\x1F\x7F]/g, '').substring(0, 998);
 }
 
-export default async function handler(req) {
+export default async function handler(req: Request) {
   
 
   if (req.method === 'OPTIONS') return handleOptionsRequest(req);
@@ -64,7 +65,11 @@ export default async function handler(req) {
 
     const supabase = createClient(
       supabaseUrl,
-      Deno.env.get('SUPABASE_ANON_KEY')!
+      Deno.env.get('SUPABASE_ANON_KEY')!,
+      {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: authHeader } }
+      }
     );
 
     // Verify the user's session
@@ -99,30 +104,28 @@ export default async function handler(req) {
     }
 
     // FC-SEC-P1: Verify the caller is authorized to send this notification.
-    // The caller must be the mentor, the mentee, or an admin.
+    // The caller must be the mentor, the mentee, or have canonical tenant.mentorship.manage or tenant.messaging.send permission.
     // This prevents any authenticated user from triggering emails to arbitrary recipients.
-    const { data: callerProfile } = await serviceSupabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
-    const isCallerAdmin = callerProfile?.role === 'admin' || callerProfile?.role === 'super_admin';
+    const ctx = await getAppContext(supabase);
+    const hasMentorshipPermission = hasAnyPermission(ctx, [PERMISSIONS.tenant.mentorship, PERMISSIONS.tenant.messaging]);
     let isCallerMentor = mentorId && mentorId === user.id;
     let isCallerMentee = menteeId && menteeId === user.id;
 
     // Strengthen authorization: when a requestId is available, verify participation
     // against the persisted mentorship_requests record so client-supplied
     // mentorId/menteeId values cannot be spoofed.
+    let requestTenantId = body?.tenant_id || ctx?.active_tenant_id || null;
     if (requestId) {
       const { data: mentorshipRow } = await serviceSupabase
         .from('mentorship_requests')
-        .select('mentor_id, mentee_id')
+        .select('mentor_id, mentee_id, tenant_id')
         .eq('id', requestId)
         .single();
       if (mentorshipRow) {
         isCallerMentor = mentorshipRow.mentor_id === user.id;
         isCallerMentee = mentorshipRow.mentee_id === user.id;
-      } else if (!isCallerAdmin) {
+        requestTenantId = mentorshipRow.tenant_id;
+      } else if (!hasMentorshipPermission) {
         return new Response(
           JSON.stringify({ error: 'Mentorship request not found' }),
           { status: 404, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
@@ -130,7 +133,10 @@ export default async function handler(req) {
       }
     }
 
-    const isAuthorized = isCallerAdmin || isCallerMentor || isCallerMentee;
+    const sameTenant =
+      ctx?.active_tenant_id === requestTenantId ||
+      ctx?.tenant_roles?.some((m) => m.is_active && m.tenant_id === requestTenantId);
+    const isAuthorized = (sameTenant && hasMentorshipPermission) || isCallerMentor || isCallerMentee;
     if (!isAuthorized) {
       return new Response(
         JSON.stringify({ error: 'Forbidden: you are not authorized to send this notification' }),
@@ -148,7 +154,7 @@ export default async function handler(req) {
 
     let templateKey;
     let to;
-    let variables = {};
+    let variables: Record<string, any> = {};
 
     switch (type) {
       case 'request':
@@ -231,15 +237,15 @@ export default async function handler(req) {
   }
 }
 
-function getSubject(templateKey, vars) {
-  const subjects = {
+function getSubject(templateKey: string, vars: Record<string, any>) {
+  const subjects: Record<string, string> = {
     'mentorship_request': `New Mentorship Request from ${vars.mentee_name}`,
     'mentorship_response': `Mentorship Request ${vars.response_status} - ${vars.mentor_name}`
   };
   return subjects[templateKey] || 'Mentorship Notification';
 }
 
-function generateHtml(templateKey, vars) {
+function generateHtml(templateKey: string, vars: Record<string, any>) {
   if (templateKey === 'mentorship_request') {
     return `<!DOCTYPE html>
 <html>

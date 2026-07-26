@@ -67,6 +67,10 @@ export const extractJwtExpiry = (accessToken) => {
  * (is_mentor, is_mentee boolean columns on profiles). This is intentional: a user can
  * be both mentor and mentee simultaneously, and mentorship capabilities are gated by
  * the request:mentorship and manage:mentorship permissions on their base role.
+ *
+ * Canonical role additions: viewer, institute_owner, platform_owner, platform_admin,
+ * implementation_officer. These are offline fallbacks while AuthContext migrates to
+ * get_my_permissions() RPC results.
  */
 export const BASE_PERMISSIONS = {
   // Alumni role permissions
@@ -113,6 +117,13 @@ export const BASE_PERMISSIONS = {
     'view:feedback_reports',
     'manage_settings',
   ],
+  institute_owner: [
+    'access:all',
+    'access:events',
+    'events:create',
+    'view:feedback_reports',
+    'manage_settings',
+  ],
   student: [
     'access:dashboard',
     'view:jobs',
@@ -136,6 +147,29 @@ export const BASE_PERMISSIONS = {
     'access:groups',
     'message:users',
     'access:profile_settings',
+  ],
+  viewer: [
+    'access:dashboard',
+    'view:jobs',
+    'access:events',
+    'view:alumni_directory',
+    'access:news',
+    'access:profile_settings',
+  ],
+  platform_owner: [
+    'access:all',
+    'view:feedback_reports',
+    'manage_settings',
+  ],
+  platform_admin: [
+    'access:all',
+    'view:feedback_reports',
+    'manage_settings',
+  ],
+  implementation_officer: [
+    'access:all',
+    'access:events',
+    'events:create',
   ],
 };
 

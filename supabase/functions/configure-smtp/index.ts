@@ -3,8 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders, handleOptionsRequest } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
 import { validateRequest } from '../_shared/requestValidation.ts';
-
-const ALLOWED_ROLES = ['admin', 'super_admin'];
+import { getAppContext, hasAnyPermission, PERMISSIONS } from '../_shared/canonicalAuth.ts';
 
 serve(async (req: Request) => {
   // Handle CORS preflight
@@ -18,28 +17,29 @@ serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
 
-  if (!supabaseUrl || !serviceRoleKey) {
+  if (!supabaseUrl || !serviceRoleKey || !supabaseAnonKey) {
     return new Response(
       JSON.stringify({ error: 'Server misconfigured' }),
       { status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }
 
-  const supabase = createClient(supabaseUrl, serviceRoleKey);
-
-  // Get user from auth header
-  const authHeader = req.headers.get('Authorization');
-  if (!authHeader) {
+  // Get user from auth header using a JWT-carrying user-scoped client.
+  const authHeader = req.headers.get('Authorization') || req.headers.get('authorization');
+  if (!authHeader || !authHeader.toLowerCase().startsWith('bearer ')) {
     return new Response(
       JSON.stringify({ error: 'Missing authorization header' }),
       { status: 401, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }
 
-  const { data: { user }, error: authError } = await supabase.auth.getUser(
-    authHeader.replace('Bearer ', '')
-  );
+  const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
+    auth: { persistSession: false },
+    global: { headers: { Authorization: authHeader } },
+  });
+  const { data: { user }, error: authError } = await supabaseUser.auth.getUser();
 
   if (authError || !user) {
     return new Response(
@@ -48,23 +48,19 @@ serve(async (req: Request) => {
     );
   }
 
-  // Check user role — only admin/super_admin can configure SMTP settings
-  // P2-SEC: Include tenant_id for tenant-scoped SMTP configuration
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role, is_admin, tenant_id')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile || (!ALLOWED_ROLES.includes(profile.role) && !profile.is_admin)) {
+  // Canonical authorization: tenant-scoped settings management or platform tenant management.
+  const ctx = await getAppContext(supabaseUser);
+  if (!hasAnyPermission(ctx, [PERMISSIONS.tenant.settings, PERMISSIONS.platform.tenants])) {
     return new Response(
       JSON.stringify({ error: 'Only administrators can configure SMTP settings' }),
       { status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }
 
-  // P2-SEC: Resolve tenant_id for the admin — the RPC uses this to scope SMTP settings
-  const tenantId = profile.tenant_id;
+  // P2-SEC: Resolve tenant_id from the canonical context — the RPC uses this to scope SMTP settings
+  const tenantId = ctx?.active_tenant_id ?? null;
+
+  const supabase = createClient(supabaseUrl, serviceRoleKey);
 
   // GET: Fetch current SMTP settings
   if (req.method === 'GET') {

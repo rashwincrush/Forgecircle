@@ -19,6 +19,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../utils/supabase';
 import { useRoleplay, ACTIVITY_TYPES } from '../../contexts/RoleplayContext';
+import { TENANT_ROLE_OPTIONS, ROLE_LABELS } from '../../utils/roles';
 import logger from '../../utils/logger';
 import LanguageAdminPanel from './LanguageAdminPanel';
 
@@ -73,7 +74,7 @@ const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, on
                   <span className="fc-tenant-member-name">{m.profiles?.full_name || m.profiles?.email || m.user_id.slice(0, 8)}</span>
                   <span className="fc-tenant-member-email">{m.profiles?.email}</span>
                   {/* P0-SEC: Use purple accent for admin role — not error red */}
-                  <span className="fc-tenant-member-role" style={{ color: m.role === 'admin' ? '#7c3aed' : 'var(--fc-text-muted)' }}>{m.role}</span>
+                  <span className="fc-tenant-member-role" style={{ color: m.tenant_role === 'admin' || m.tenant_role === 'super_admin' || m.tenant_role === 'institute_owner' ? '#7c3aed' : 'var(--fc-text-muted)' }}>{m.tenant_role ? ROLE_LABELS[m.tenant_role] : m.tenant_role}</span>
                   {onRemoveMember && (
                     <button type="button" onClick={() => onRemoveMember(tenant.id, m.user_id, m.profiles?.full_name || m.profiles?.email || 'member')} className="fc-tenant-btn fc-tenant-btn-sm fc-tenant-btn-danger">Remove</button>
                   )}
@@ -228,7 +229,7 @@ const TenantModal = ({ tenant, onSave, onClose, saving: parentSaving = false }) 
 // ─── Add Member Modal ──────────────────────────────────────────────────
 const AddMemberModal = ({ tenant, onAdd, onClose, saving: parentSaving = false }) => {
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState('member');
+  const [role, setRole] = useState('viewer');
   const [searchedUser, setSearchedUser] = useState(null);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState(null);
@@ -242,7 +243,7 @@ const AddMemberModal = ({ tenant, onAdd, onClose, saving: parentSaving = false }
     try {
       const { data, error: queryError } = await supabase
         .from('profiles')
-        .select('id, email, full_name, role')
+        .select('id, email, full_name')
         .eq('email', email.trim())
         .single();
       if (queryError || !data) {
@@ -299,15 +300,15 @@ const AddMemberModal = ({ tenant, onAdd, onClose, saving: parentSaving = false }
               <div className="fc-user-found-info">
                 <strong>{searchedUser.full_name}</strong>
                 <span>{searchedUser.email}</span>
-                <span className="fc-user-found-role">Role: {searchedUser.role}</span>
               </div>
             </div>
           )}
           <label className="fc-form-label">
             Tenant Role
             <select value={role} onChange={(e) => setRole(e.target.value)} className="fc-form-input">
-              <option value="member">Member</option>
-              <option value="admin">Admin</option>
+              {TENANT_ROLE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
             </select>
           </label>
           {error && <div className="fc-error-note">{error}</div>}
@@ -345,7 +346,7 @@ const TenantManagementPanel = () => {
         // P2-SEC: Select only needed tenant columns
         supabase.from('tenants').select('id, name, slug, status, created_at, updated_at, settings').order('created_at', { ascending: true }),
         supabase.from('tenant_memberships')
-          .select('id, tenant_id, user_id, role, created_at, profiles:profiles!tenant_memberships_user_id_fkey(id, full_name, role)')
+          .select('id, tenant_id, user_id, tenant_role, created_at, profiles:profiles!tenant_memberships_user_id_fkey(id, full_name)')
           .order('created_at', { ascending: true }),
         supabase.from('tenant_entitlements')
           .select('id, tenant_id, status, billing_cycle, packages:packages!tenant_entitlements_package_id_fkey(package_key, display_name)')
@@ -414,7 +415,7 @@ const TenantManagementPanel = () => {
       const { error: addError } = await supabase.rpc('add_tenant_member', {
         p_tenant_id: tenantId,
         p_user_id: userId,
-        p_role: role,
+        p_tenant_role: role,
       });
       if (addError) throw addError;
       logActivity(ACTIVITY_TYPES.ACTION, `Added member to tenant ${tenantId.slice(0, 8)}... as ${role}`);

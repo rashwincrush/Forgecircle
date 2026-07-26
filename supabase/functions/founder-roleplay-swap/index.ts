@@ -4,7 +4,7 @@
  * Secure server-side persona swap for the Founder QA Cockpit.
  *
  * SECURITY:
- * - Verifies the caller's JWT has role = 'super_admin' server-side
+ * - Verifies the caller has the platform.roleplay.swap canonical permission server-side
  * - Uses the service-role key (never shipped to client) to mint a session
  *   for the target test persona via the Auth Admin API
  * - Returns only the resulting access_token + refresh_token to the caller
@@ -27,12 +27,14 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.1";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { getAppContext, hasPermission, PERMISSIONS } from "../_shared/canonicalAuth.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
-if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
-  console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY for founder-roleplay-swap");
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SERVICE_ROLE_KEY) {
+  console.error("Missing SUPABASE_URL, SUPABASE_ANON_KEY or SUPABASE_SERVICE_ROLE_KEY for founder-roleplay-swap");
 }
 
 const supabaseAdmin = createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
@@ -59,7 +61,7 @@ serve(async (req) => {
   }
 
   try {
-    // ── 1. Verify caller is super_admin ──────────────────────────────
+    // ── 1. Verify caller has platform.roleplay.swap permission ─────────
     const authHeader = req.headers.get("authorization") || req.headers.get("Authorization");
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Unauthorized: missing bearer token" }), {
@@ -68,10 +70,12 @@ serve(async (req) => {
       });
     }
 
-    const callerToken = authHeader.replace("Bearer ", "");
+    const userClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: authHeader } },
+    });
 
-    // Verify the JWT and get the user
-    const { data: { user: callerUser }, error: authError } = await supabaseAdmin.auth.getUser(callerToken);
+    const { data: { user: callerUser }, error: authError } = await userClient.auth.getUser();
     if (authError || !callerUser) {
       return new Response(JSON.stringify({ error: "Unauthorized: invalid token" }), {
         status: 401,
@@ -79,15 +83,9 @@ serve(async (req) => {
       });
     }
 
-    // Check role in profiles table (server-side, bypasses any client tampering)
-    const { data: callerProfile, error: profileError } = await supabaseAdmin
-      .from("profiles")
-      .select("role")
-      .eq("id", callerUser.id)
-      .single();
-
-    if (profileError || !callerProfile || callerProfile.role !== "super_admin") {
-      return new Response(JSON.stringify({ error: "Forbidden: super_admin role required" }), {
+    const ctx = await getAppContext(userClient);
+    if (!hasPermission(ctx, PERMISSIONS.platform.roleplaySwap)) {
+      return new Response(JSON.stringify({ error: "Forbidden: platform.roleplay.swap permission required" }), {
         status: 403,
         headers: { "Content-Type": "application/json", ...corsHeaders(req) },
       });
@@ -232,9 +230,14 @@ serve(async (req) => {
         });
       }
 
-      // Verify the original tokens are valid and belong to a super_admin
+      // Verify the original tokens are valid and belong to a user with roleplay swap permission
+      const originalUserClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: `Bearer ${original_access_token}` } },
+      });
+
       const { data: { user: originalUser }, error: restoreVerifyError } =
-        await supabaseAdmin.auth.getUser(original_access_token);
+        await originalUserClient.auth.getUser();
 
       if (restoreVerifyError || !originalUser) {
         return new Response(JSON.stringify({ error: "Invalid original session tokens" }), {
@@ -243,15 +246,9 @@ serve(async (req) => {
         });
       }
 
-      // Verify the original user is still super_admin
-      const { data: origProfile } = await supabaseAdmin
-        .from("profiles")
-        .select("role")
-        .eq("id", originalUser.id)
-        .single();
-
-      if (!origProfile || origProfile.role !== "super_admin") {
-        return new Response(JSON.stringify({ error: "Original session is not super_admin" }), {
+      const originalCtx = await getAppContext(originalUserClient);
+      if (!hasPermission(originalCtx, PERMISSIONS.platform.roleplaySwap)) {
+        return new Response(JSON.stringify({ error: "Original session lacks platform.roleplay.swap permission" }), {
           status: 403,
           headers: { "Content-Type": "application/json", ...corsHeaders(req) },
         });

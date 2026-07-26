@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders, handleOptionsRequest } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
 import { validateRequest } from '../_shared/requestValidation.ts';
+import { getAppContext, hasAnyPermission, PERMISSIONS } from '../_shared/canonicalAuth.ts';
 
 interface EmailPayload {
   template_key: string;
@@ -12,11 +13,11 @@ interface EmailPayload {
 export default async function handler(req: Request) {
   if (req.method === 'OPTIONS') {
     return handleOptionsRequest(req);
-
-    // P1-SEC: Validate Content-Type and body size
-    const validationError = validateRequest(req);
-    if (validationError) return validationError;
   }
+
+  // P1-SEC: Validate Content-Type and body size
+  const validationError = validateRequest(req);
+  if (validationError) return validationError;
 
   if (req.method !== 'POST') {
     return new Response('Method not allowed', { status: 405, headers: corsHeaders(req) });
@@ -46,10 +47,11 @@ export default async function handler(req: Request) {
 
     // 3. Initialize Supabase service client
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
 
-    if (!supabaseUrl || !serviceRoleKey) {
+    if (!supabaseUrl || !supabaseAnonKey || !serviceRoleKey) {
       return new Response(
         JSON.stringify({ error: 'Server configuration error' }),
         { status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
@@ -63,30 +65,30 @@ export default async function handler(req: Request) {
       );
     }
 
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: authHeader } },
+    });
 
     // FC-SEC-P1: Verify the caller is an admin — only admins can send templated emails
     // to arbitrary recipients. Prevents any authenticated user from sending phishing/spam.
-    const { data: { user }, error: authError } = await supabase.auth.getUser(
-      authHeader.replace('Bearer ', '')
-    );
+    const { data: { user }, error: authError } = await userSupabase.auth.getUser();
     if (authError || !user) {
       return new Response(
         JSON.stringify({ error: 'Invalid or expired session' }),
         { status: 401, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
-    const { data: callerProfile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
-    if (!callerProfile || (callerProfile.role !== 'admin' && callerProfile.role !== 'super_admin')) {
+
+    const ctx = await getAppContext(userSupabase);
+    if (!hasAnyPermission(ctx, [PERMISSIONS.platform.emailTemplated, PERMISSIONS.tenant.messaging])) {
       return new Response(
         JSON.stringify({ error: 'Forbidden: only administrators can send templated emails' }),
         { status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
+
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
 
     // Rate limit: 50 emails per admin per minute
     const limit = await checkRateLimit('send-templated-email', user.id, 50);
@@ -101,7 +103,7 @@ export default async function handler(req: Request) {
     // P2-SEC: Select only needed template columns
     const { data: template, error: templateErr } = await supabase
       .from('email_templates')
-      .select('template_key, subject, html_body, text_body, category, locale')
+      .select('template_key, subject, html_body, text_body, category, locale, from_name, from_email')
       .eq('template_key', template_key)
       .eq('is_active', true)
       .single();
@@ -144,9 +146,9 @@ export default async function handler(req: Request) {
 
     // P2-SEC: Daily send limit — 500 emails per admin per day (tracked via DB)
     const today = new Date().toISOString().split('T')[0];
-    const { data: dailyCount } = await supabase
+    const { count: dailyCount } = await supabase
       .from('activity_events')
-      .select('id', { count: 'exact', head: true })
+      .select('*', { count: 'exact', head: true })
       .eq('actor_id', user.id)
       .eq('event_type', 'email_sent')
       .gte('created_at', today + 'T00:00:00Z');

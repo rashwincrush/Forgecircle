@@ -5,23 +5,17 @@
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.1";
-import { corsHeaders, handleOptionsRequest, addCorsHeaders } from "../_shared/cors.ts";
+import { corsHeaders, addCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { validateRequest } from "../_shared/requestValidation.ts";
 import { safeErrorMessage } from "../_shared/responseHelpers.ts";
-
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
 
-if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
-  console.error("set-role: Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY env vars");
+if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !SUPABASE_ANON_KEY) {
+  console.error("set-role: Missing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, or SUPABASE_ANON_KEY env vars");
 }
-
-const supabaseAdmin = createClient(
-  SUPABASE_URL || "",
-  SERVICE_ROLE_KEY || "",
-  { auth: { persistSession: false },
-});
 
 const ALLOWED_ROLES = new Set(["alumni", "student", "employer"]);
 
@@ -37,7 +31,7 @@ serve(async (req) => {
     if (validationError) return validationError;
 
     // Fail fast if env vars are missing
-    if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+    if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !SUPABASE_ANON_KEY) {
       return new Response(JSON.stringify({ error: "Server misconfigured" }), {
         status: 500,
         headers: { ...corsHeaders(req), "Content-Type": "application/json" },
@@ -54,7 +48,7 @@ serve(async (req) => {
     }
 
     // Validate Authorization header (user JWT)
-    const authHeader = req.headers.get("authorization") || req.headers.get("Authorization");
+    const authHeader = req.headers.get("Authorization") || req.headers.get("authorization");
     if (!authHeader || !authHeader.toLowerCase().startsWith("bearer ")) {
       return addCorsHeaders(
         new Response(JSON.stringify({ error: "Missing or invalid Authorization header" }), {
@@ -63,7 +57,22 @@ serve(async (req) => {
         }),
       );
     }
-    const jwt = authHeader.split(" ")[1];
+
+    // Verify the calling user via a JWT-carrying user-scoped client.
+    const supabaseUser = createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY,
+      { auth: { persistSession: false }, global: { headers: { Authorization: authHeader } } }
+    );
+    const { data: userData, error: userErr } = await supabaseUser.auth.getUser();
+    if (userErr || !userData?.user?.id) {
+      return addCorsHeaders(
+        new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
+    }
 
     // Validate body
     let body: any = null;
@@ -88,17 +97,6 @@ serve(async (req) => {
       );
     }
 
-    // Verify user from JWT
-    const { data: userData, error: userErr } = await supabaseAdmin.auth.getUser(jwt);
-    if (userErr || !userData?.user?.id) {
-      return addCorsHeaders(
-        new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
-          headers: { "Content-Type": "application/json" },
-        }),
-      );
-    }
-
     const userId = userData.user.id;
 
     // Rate limit: 5 role changes per user per minute
@@ -112,19 +110,19 @@ serve(async (req) => {
       );
     }
 
-    // Call secure RPC using a client that forwards the user's JWT so that
-    // auth.uid() is populated inside the SECURITY DEFINER function and RLS
-    // policies evaluate correctly. The service-role client bypasses RLS and
-    // causes auth.uid() to return NULL, so we must use the user's JWT here.
-    const supabaseUser = createClient(
+    // Self-service role selection: the allowed role set is restricted above and
+    // the canonical set_own_role RPC in the forge schema enforces tenant_role assignment.
+    // Call secure RPC using a service-role client that forwards the user's JWT so
+    // that auth.uid() is populated inside the SECURITY DEFINER function.
+    const supabaseRpc = createClient(
       SUPABASE_URL!,
       SERVICE_ROLE_KEY!,
       {
         auth: { persistSession: false },
-        global: { headers: { Authorization: `Bearer ${jwt}` } },
+        global: { headers: { Authorization: authHeader } },
       },
     );
-    const { error: rpcErr } = await supabaseUser.rpc("set_own_role", {
+    const { error: rpcErr } = await supabaseRpc.rpc("set_own_role", {
       p_new_role: role,
     });
 

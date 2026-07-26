@@ -2,8 +2,9 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
 import { corsHeaders } from '../_shared/cors.ts';
+import { getAppContext, hasAnyPermission, PERMISSIONS } from '../_shared/canonicalAuth.ts';
 
-export default async function handler(req) {
+export default async function handler(req: Request) {
   const cors = corsHeaders(req);
 
   if (req.method === 'OPTIONS') {
@@ -25,8 +26,13 @@ export default async function handler(req) {
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: authHeader } }
+    });
 
     // Feature flag guard: event broadcasting requires the events module to be enabled
     const eventsEnabled = await isFeatureFlagEnabled(supabase, 'events_enabled');
@@ -39,7 +45,7 @@ export default async function handler(req) {
     }
 
     // Verify the user's session
-    const { data: { user }, error: authError } = await supabase.auth.getUser(
+    const { data: { user }, error: authError } = await supabaseUser.auth.getUser(
       authHeader.replace('Bearer ', '')
     );
 
@@ -59,12 +65,8 @@ export default async function handler(req) {
       );
     }
 
-    // AUTHORIZATION: Must be admin or event organizer
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
+    // AUTHORIZATION: Must have tenant.events.manage or tenant.messaging.send permission, or be event organizer
+    const ctx = await getAppContext(supabaseUser);
 
     const body = await req.json();
     const { event_id, test_mode = false } = body;
@@ -90,11 +92,13 @@ export default async function handler(req) {
       );
     }
 
-    const isAdmin = profile?.role === 'admin' || profile?.role === 'super_admin';
+    const hasEventPermission = hasAnyPermission(ctx, [PERMISSIONS.tenant.eventsCreate, PERMISSIONS.tenant.messaging]);
     const isOrganizer = event.created_by === user.id;
-    const sameTenant = profile?.tenant_id === event.tenant_id;
+    const sameTenant =
+      ctx?.active_tenant_id === event.tenant_id ||
+      ctx?.tenant_roles?.some((m) => m.is_active && m.tenant_id === event.tenant_id);
 
-    if (!isAdmin && (!isOrganizer || !sameTenant)) {
+    if (!hasEventPermission && (!isOrganizer || !sameTenant)) {
       return new Response(
         JSON.stringify({ error: 'Forbidden: only admins or event organizers in the same tenant can broadcast' }),
         { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } }

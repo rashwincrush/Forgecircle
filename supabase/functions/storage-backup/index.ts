@@ -3,6 +3,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
+import { getAppContext, hasPermission, PERMISSIONS } from '../_shared/canonicalAuth.ts';
 
 /**
  * Storage Backup Edge Function
@@ -11,7 +12,7 @@ import { checkRateLimit } from '../_shared/rateLimit.ts';
  * Backs up storage bucket metadata to a backup table for disaster recovery.
  * In production, this should be extended to sync to S3/R2.
  *
- * Security: service_role key required (cron uses service_role).
+ * Security: service_role key (cron) or platform.tenants.manage permission.
  */
 
 Deno.serve(async (req: Request) => {
@@ -26,6 +27,7 @@ Deno.serve(async (req: Request) => {
   const authHeader = req.headers.get('authorization');
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
 
   // P1-SEC: Constant-time comparison to prevent timing attacks on service role key
   const providedKey = authHeader?.replace('Bearer ', '') || '';
@@ -45,15 +47,18 @@ Deno.serve(async (req: Request) => {
         status: 401, headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
-    const userClient = createClient(supabaseUrl, authHeader.replace('Bearer ', ''));
+    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+      auth: { persistSession: false },
+      global: { headers: { Authorization: authHeader } },
+    });
     const { data: { user } } = await userClient.auth.getUser();
     if (!user) {
       return new Response(JSON.stringify({ error: 'Invalid token' }), {
         status: 401, headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
-    const { data: profile } = await userClient.from('profiles').select('role').eq('id', user.id).single();
-    if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
+    const ctx = await getAppContext(userClient);
+    if (!hasPermission(ctx, PERMISSIONS.platform.tenants)) {
       return new Response(JSON.stringify({ error: 'Admin access required' }), {
         status: 403, headers: { ...cors, 'Content-Type': 'application/json' },
       });

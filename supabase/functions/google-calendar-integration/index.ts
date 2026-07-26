@@ -6,6 +6,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.1";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { getAppContext, hasAnyPermission, PERMISSIONS } from "../_shared/canonicalAuth.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || Deno.env.get("SB_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SB_ANON_KEY");
@@ -263,9 +264,14 @@ serve(async (req) => {
       );
     }
 
+    // Create a user-scoped client for auth and canonical permission checks
+    const userClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: authHeader } },
+    });
+
     // Get user ID from JWT
-    const { data: { user }, error: authError } = await supabase.auth.getUser(authHeader.replace("Bearer ", ""));
-    
+    const { data: { user }, error: authError } = await userClient.auth.getUser();
     if (authError || !user) {
       return new Response(
         JSON.stringify({ error: "Invalid authorization token" }),
@@ -286,7 +292,8 @@ serve(async (req) => {
     }
 
     // FC-SEC-P1: Verify the caller is authorized to create a calendar event for
-    // this mentorship session. The caller must be the mentor for the request or an admin.
+    // this mentorship session. The caller must be the mentor for the request or have
+    // tenant mentorship/event management permission.
     // This prevents any authenticated user from creating calendar events for sessions they
     // are not a party to.
     const supabaseAdmin = createClient(
@@ -296,7 +303,7 @@ serve(async (req) => {
 
     const { data: mentorshipRow, error: mentorshipError } = await supabaseAdmin
       .from("mentorship_requests")
-      .select("mentor_id, mentee_id")
+      .select("mentor_id, mentee_id, tenant_id")
       .eq("id", mentorship_request_id)
       .single();
 
@@ -307,12 +314,11 @@ serve(async (req) => {
       );
     }
 
-    const { data: callerProfile } = await supabaseAdmin
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-    const isCallerAdmin = callerProfile?.role === "admin" || callerProfile?.role === "super_admin";
+    const ctx = await getAppContext(userClient);
+    const sameTenant =
+      ctx?.active_tenant_id === mentorshipRow.tenant_id ||
+      ctx?.tenant_roles?.some((m) => m.is_active && m.tenant_id === mentorshipRow.tenant_id);
+    const isCallerAdmin = sameTenant && hasAnyPermission(ctx, [PERMISSIONS.tenant.mentorship, PERMISSIONS.tenant.eventsCreate]);
     const isCallerMentor = mentorshipRow.mentor_id === user.id;
 
     if (!isCallerMentor && !isCallerAdmin) {
@@ -351,7 +357,7 @@ serve(async (req) => {
     }
 
     // Update mentorship request with Google Meet details
-    const { error: updateError } = await supabase
+    const { error: updateError } = await userClient
       .from("mentorship_requests")
       .update({
         google_meet_link: calendarResult.meetLink,

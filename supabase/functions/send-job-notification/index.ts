@@ -3,13 +3,14 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
+import { getAppContext, hasAnyPermission, PERMISSIONS } from '../_shared/canonicalAuth.ts';
 
-function isValidEmail(email) {
+function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 // Escape HTML to prevent XSS in email bodies
-function escapeHtml(str) {
+function escapeHtml(str: string) {
   if (str == null) return '';
   return String(str)
     .replace(/&/g, '&amp;')
@@ -20,12 +21,12 @@ function escapeHtml(str) {
 }
 
 // Strip CRLF and control chars to prevent header injection in subject lines
-function sanitizeSubject(str) {
+function sanitizeSubject(str: string) {
   if (str == null) return '';
   return String(str).replace(/[\r\n\0\x00-\x1F\x7F]/g, '').substring(0, 998);
 }
 
-export default async function handler(req) {
+export default async function handler(req: Request) {
   
 
   if (req.method === 'OPTIONS') {
@@ -66,7 +67,11 @@ export default async function handler(req) {
 
     const supabase = createClient(
       supabaseUrl,
-      Deno.env.get('SUPABASE_ANON_KEY')!
+      Deno.env.get('SUPABASE_ANON_KEY')!,
+      {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: authHeader } }
+      }
     );
 
     // Verify the user's session
@@ -101,20 +106,19 @@ export default async function handler(req) {
     }
 
     // FC-SEC-P1: Verify the caller is authorized to send this notification.
-    // The caller must be the job owner, the applicant, or an admin.
+    // The caller must be the job owner, the applicant, or have canonical tenant.jobs.manage or tenant.messaging.send permission.
     // This prevents any authenticated user from triggering emails to arbitrary recipients.
     const { data: jobRow } = await serviceSupabase
       .from('jobs')
-      .select('created_by, posted_by, user_id')
+      .select('created_by, posted_by, user_id, tenant_id')
       .eq('id', jobId)
       .single();
 
-    const { data: callerProfile } = await serviceSupabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
-    const isCallerAdmin = callerProfile?.role === 'admin' || callerProfile?.role === 'super_admin';
+    const ctx = await getAppContext(supabase);
+    const hasJobPermission = hasAnyPermission(ctx, [PERMISSIONS.tenant.jobsManage, PERMISSIONS.tenant.messaging]);
+    const sameTenant =
+      ctx?.active_tenant_id === jobRow?.tenant_id ||
+      ctx?.tenant_roles?.some((m) => m.is_active && m.tenant_id === jobRow?.tenant_id);
     const isCallerJobOwner = jobRow && (
       jobRow.created_by === user.id ||
       jobRow.posted_by === user.id ||
@@ -125,7 +129,7 @@ export default async function handler(req) {
     // For application_submitted: the applicant sends it (to employer)
     // For application_confirmation: the applicant sends it (to themselves)
     // For status_changed/job_approved/job_rejected: the employer/admin sends it (to applicant)
-    const isAuthorized = isCallerAdmin || isCallerJobOwner || isCallerApplicant;
+    const isAuthorized = sameTenant && (hasJobPermission || isCallerJobOwner) || isCallerApplicant;
     if (!isAuthorized) {
       return new Response(
         JSON.stringify({ error: 'Forbidden: you are not authorized to send this notification' }),
@@ -245,8 +249,8 @@ export default async function handler(req) {
   }
 }
 
-function getSubject(templateKey, vars) {
-  const subjects = {
+function getSubject(templateKey: string, vars: Record<string, any>) {
+  const subjects: Record<string, string> = {
     'jobs_application_submitted': `New Job Application: ${vars.job_title}`,
     'jobs_application_confirmation': `Application Submitted: ${vars.job_title}`,
     'jobs_application_status_changed': `Application Update: ${vars.job_title}`,
@@ -256,7 +260,7 @@ function getSubject(templateKey, vars) {
   return sanitizeSubject(subjects[templateKey] || 'Job Notification');
 }
 
-function generateHtml(templateKey, vars) {
+function generateHtml(templateKey: string, vars: Record<string, any>) {
   return `<!DOCTYPE html>
 <html>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">

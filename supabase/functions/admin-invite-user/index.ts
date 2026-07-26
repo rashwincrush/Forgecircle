@@ -7,17 +7,24 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.1";
 import { corsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { validateRequest } from "../_shared/requestValidation.ts";
+import {
+  getAppContext,
+  hasPermission,
+  canAssignTenantRole,
+  PERMISSIONS,
+} from "../_shared/canonicalAuth.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
 // P1-SEC: Fail fast if PUBLIC_ORIGIN is missing — localhost fallback risks production emails pointing to localhost
 const PUBLIC_ORIGIN = Deno.env.get("PUBLIC_ORIGIN");
 if (!PUBLIC_ORIGIN) {
   console.error("[admin-invite-user] PUBLIC_ORIGIN environment variable is required");
 }
 
-if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
-  console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY env for admin-invite-user function");
+if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !SUPABASE_ANON_KEY) {
+  console.error("Missing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, or SUPABASE_ANON_KEY env for admin-invite-user function");
 }
 
 const supabaseAdmin = createClient(
@@ -36,15 +43,21 @@ const ALLOWED_ROLES = new Set([
   "super_admin",
 ]);
 
-// Roles that a regular admin can assign. super_admin can only be assigned by
-// another super_admin (prevents privilege escalation via compromised admin).
-const ADMIN_ASSIGNABLE_ROLES = new Set([
-  "student",
-  "alumni",
-  "employer",
-  "admin",
-  "placement_officer",
-]);
+// Canonical tenant role target from the sanitized legacy role. The legacy
+// app_role_enum values used here map directly to forge tenant_role_enum values
+// except for 'member', which is the safe fallback for the tenant_memberships row.
+const LEGACY_TO_TENANT_ROLE: Record<string, string> = {
+  "student": "student",
+  "alumni": "alumni",
+  "employer": "employer",
+  "admin": "admin",
+  "placement_officer": "placement_officer",
+  "super_admin": "super_admin",
+};
+
+function toTenantRole(legacyRole: string): string {
+  return LEGACY_TO_TENANT_ROLE[legacyRole] || "member";
+}
 
 /**
  * Sanitize and validate user_metadata before it reaches Supabase Auth.
@@ -86,7 +99,7 @@ serve(async (req) => {
     if (validationError) return validationError;
 
     // Fail fast if env vars are missing (prevent runtime errors with non-null assertions)
-    if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+    if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !SUPABASE_ANON_KEY) {
       return new Response(JSON.stringify({ error: "Server misconfigured" }), {
         status: 500,
         headers: { ...corsHeaders(req), "Content-Type": "application/json" },
@@ -97,46 +110,32 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
 
-    const auth = req.headers.get("authorization") || req.headers.get("Authorization");
-    if (!auth || !auth.startsWith("Bearer ")) {
+    const auth = req.headers.get("Authorization") || req.headers.get("authorization");
+    if (!auth || !auth.toLowerCase().startsWith("bearer ")) {
       return new Response(JSON.stringify({ error: "Unauthorized: missing bearer token" }), { status: 401, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
 
-    const token = auth.replace("Bearer ", "");
-    // Verify the calling user is an admin via Supabase auth
-    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
+    // Verify the calling user via a JWT-carrying user-scoped client.
+    const supabaseUser = createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY,
+      { auth: { persistSession: false }, global: { headers: { Authorization: auth } } }
+    );
+    const { data: { user }, error: authError } = await supabaseUser.auth.getUser();
     if (authError || !user) {
       return new Response(JSON.stringify({ error: "Unauthorized: invalid token" }), { status: 401, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
 
-    // Role check: caller must be admin or super_admin.
-    // Also fetch the caller's tenant_id from their profile (CIRCLE-258).
-    const { data: callerProfile, error: profileError } = await supabaseAdmin
-      .from("profiles")
-      .select("role, tenant_id")
-      .eq("id", user.id)
-      .single();
-    if (profileError || !callerProfile || (callerProfile.role !== "admin" && callerProfile.role !== "super_admin")) {
-      return new Response(JSON.stringify({ error: "Forbidden: admin role required" }), { status: 403, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
+    // Canonical authorization: resolve the user's forge context from the same
+    // JWT-carrying client. Inviting a user requires tenant.members.manage in the
+    // active tenant, and the caller must be allowed to assign the target tenant role.
+    const ctx = await getAppContext(supabaseUser);
+    const adminTenantId = ctx?.active_tenant_id;
+    if (!ctx?.authenticated || !adminTenantId) {
+      return new Response(JSON.stringify({ error: "Forbidden: no active tenant context" }), { status: 403, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
-
-    const adminTenantId = callerProfile.tenant_id;
-    if (!adminTenantId) {
-      return new Response(JSON.stringify({ error: "Admin has no tenant_id on profile" }), { status: 400, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
-    }
-
-    // P0-SEC: Verify admin has permission in the target tenant (prevent cross-tenant invites)
-    const { data: tenantMembership, error: membershipError } = await supabaseAdmin
-      .from("tenant_memberships")
-      .select("role")
-      .eq("tenant_id", adminTenantId)
-      .eq("user_id", user.id)
-      .maybeSingle();
-    if (membershipError || !tenantMembership) {
-      return new Response(JSON.stringify({ error: "Forbidden: no membership in target tenant" }), { status: 403, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
-    }
-    if (tenantMembership.role !== 'tenant_owner' && tenantMembership.role !== 'tenant_admin' && callerProfile.role !== 'super_admin') {
-      return new Response(JSON.stringify({ error: "Forbidden: tenant_owner or tenant_admin role required to invite users" }), { status: 403, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
+    if (!hasPermission(ctx, PERMISSIONS.tenant.members)) {
+      return new Response(JSON.stringify({ error: "Forbidden: tenant members manage permission required" }), { status: 403, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
     }
 
     // Rate limit: 10 invites per admin per minute
@@ -163,11 +162,14 @@ serve(async (req) => {
 
     // Sanitize and validate user_metadata (CIRCLE-284)
     const sanitized = sanitizeUserMetadata(rawMetadata);
+    const targetTenantRole = toTenantRole(sanitized.role);
 
-    // Privilege escalation guard: only super_admin can assign super_admin role
-    if (sanitized.role === "super_admin" && callerProfile.role !== "super_admin") {
+    // Canonical privilege check: the caller must be permitted to assign the
+    // target tenant role in the active tenant.
+    const canAssign = await canAssignTenantRole(supabaseUser, adminTenantId, targetTenantRole);
+    if (!canAssign) {
       return new Response(
-        JSON.stringify({ error: "Forbidden: only super_admin can assign the super_admin role" }),
+        JSON.stringify({ error: "Forbidden: not permitted to assign this role" }),
         { status: 403, headers: { ...corsHeaders(req), "Content-Type": "application/json" } }
       );
     }
@@ -189,12 +191,13 @@ serve(async (req) => {
       const fullName = sanitized.full_name;
       const now = new Date().toISOString();
 
-      // CIRCLE-282: Insert profiles row
+      const tenantRole = toTenantRole(role);
+
+      // CIRCLE-282: Insert profiles row (no profiles.role — tenant_role is the SSOT)
       const { error: profileErr } = await supabaseAdmin.from("profiles").insert({
         id: newUserId,
         email,
         tenant_id: adminTenantId,
-        role,
         full_name: fullName || null,
         approval_status: "approved",
         is_approved: true,
@@ -207,11 +210,11 @@ serve(async (req) => {
         console.error("admin-invite-user profile insert error:", profileErr);
       }
 
-      // CIRCLE-283: Insert tenant_memberships row
+      // CIRCLE-283: Insert tenant_memberships row with canonical tenant_role
       const { error: membershipErr } = await supabaseAdmin.from("tenant_memberships").insert({
         tenant_id: adminTenantId,
         user_id: newUserId,
-        role: "member",
+        tenant_role: tenantRole,
         is_active: true,
         is_default: true,
       });
@@ -224,7 +227,7 @@ serve(async (req) => {
         admin_id: user.id,
         action_type: 'role_assignment',
         target_type: 'user_invitation',
-        target_id: newUserId || data.id,
+        target_id: newUserId,
         description: `Invited ${email} with role ${role}`,
         metadata: { email, role, tenant_id: adminTenantId },
         user_agent: req.headers.get('user-agent') || null,

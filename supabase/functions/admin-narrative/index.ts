@@ -4,21 +4,24 @@ import { isFeatureFlagEnabled } from "../_shared/featureFlags.ts";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 import { callLLM } from "../_shared/llmProxy.ts";
 import { redactObject } from "../_shared/pii.ts";
+import { getAppContext, hasAnyPermission, PERMISSIONS } from "../_shared/canonicalAuth.ts";
 
-// FC-SEC-P0: Verify the caller's JWT and confirm they are the admin they claim to be.
+// FC-SEC-P0: Verify the caller's JWT using the anon-key user-scoped client.
 // Prevents unauthenticated users from passing an arbitrary adminId to access platform stats + PII.
-async function verifyCallerIsAdmin(req: Request, supabaseUrl: string, serviceRoleKey: string) {
-  const authHeader = req.headers.get('authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+async function verifyCaller(req: Request, supabaseUrl: string, anonKey: string) {
+  const authHeader = req.headers.get('Authorization') || req.headers.get('authorization');
+  if (!authHeader || !authHeader.toLowerCase().startsWith('bearer ')) {
     return { authorized: false, status: 401, error: 'Authentication required' };
   }
-  const token = authHeader.replace('Bearer ', '');
-  const supabase = createClient(supabaseUrl, serviceRoleKey);
-  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+  const supabaseUser = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false },
+    global: { headers: { Authorization: authHeader } },
+  });
+  const { data: { user }, error: authError } = await supabaseUser.auth.getUser();
   if (authError || !user) {
     return { authorized: false, status: 401, error: 'Invalid or expired session' };
   }
-  return { authorized: true, user, supabase };
+  return { authorized: true, user, supabaseUser };
 }
 
 const GROQ_MODEL = 'llama-3.1-8b-instant';
@@ -38,9 +41,15 @@ serve(async (req) => {
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    if (!supabaseUrl || !serviceRoleKey || !anonKey) {
+      return new Response(JSON.stringify({ fallback: true, message: 'Server misconfigured' }), {
+        status: 500, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
 
     // FC-SEC-P0: Verify the caller's JWT — prevent unauthenticated access to admin stats + PII
-    const authResult = await verifyCallerIsAdmin(req, supabaseUrl, serviceRoleKey);
+    const authResult = await verifyCaller(req, supabaseUrl, anonKey);
     if (!authResult.authorized) {
       return new Response(JSON.stringify({ fallback: true, message: authResult.error }), {
         status: authResult.status, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
@@ -54,22 +63,27 @@ serve(async (req) => {
       });
     }
 
-    const supabase = authResult.supabase!;
-
-    // Verify admin role
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('role, tenant_id')
-      .eq('id', adminId)
-      .single();
-    if (profileError || !profile || (profile.role !== 'admin' && profile.role !== 'super_admin')) {
-      return new Response(JSON.stringify({ fallback: true, message: 'Forbidden: admin role required' }), {
+    // Canonical authorization: the admin console or platform tenant management.
+    const ctx = await getAppContext(authResult.supabaseUser);
+    if (!hasAnyPermission(ctx, [PERMISSIONS.platform.tenants, PERMISSIONS.tenant.adminConsole])) {
+      return new Response(JSON.stringify({ fallback: true, message: 'Forbidden: admin console or platform tenant access required' }), {
         status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
-    // P2-SEC: Resolve tenant context — subsequent queries are tenant-scoped via RLS
-    const tenantId = profile.tenant_id;
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+    // Fetch admin profile for the personalized greeting (role no longer authoritative).
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('first_name, tenant_id')
+      .eq('id', adminId)
+      .single();
+    if (profileError) {
+      console.error('admin-narrative profile fetch error:', profileError);
+    }
+
+    // P2-SEC: Tenant context is carried by the user's JWT/active tenant membership; subsequent queries are tenant-scoped via RLS.
 
     // Rate limit: max 30 calls/minute per admin (generous for real usage + tests)
     const oneMinuteAgo = new Date(Date.now() - 60000).toISOString();
@@ -83,13 +97,7 @@ serve(async (req) => {
       });
     }
 
-    // Fetch admin name for personalized greeting
-    const { data: adminProfile } = await supabase
-      .from('profiles')
-      .select('first_name')
-      .eq('id', adminId)
-      .single();
-    const adminName = adminProfile?.first_name || 'Admin';
+    const adminName = profile?.first_name || 'Admin';
 
     // Gather admin context — use production schema columns
     const now = new Date().toISOString();
@@ -184,13 +192,13 @@ Rules:
 Platform context: ${JSON.stringify(redactedContext)}`;
 
     // P0-SEC: Use centralized llmProxy with circuit breaker + provider fallback
-    const llmResult = await callLLM({
+    const llmResult = (await callLLM({
       feature: 'admin-narrative',
       userId: adminId,
       messages: [{ role: 'user', content: prompt }],
       jsonMode: true,
       maxTokens: 1200,
-    });
+    })) as any;
 
     let result: any;
     if (llmResult.fallbackUsed || !llmResult.content) {

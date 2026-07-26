@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
+import { getAppContext, hasPermission, PERMISSIONS } from '../_shared/canonicalAuth.ts';
 
 /**
  * Generic External Notification Dispatcher
@@ -41,10 +42,11 @@ Deno.serve(async (req: Request) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
 
-    const supabaseAuth = createClient(supabaseUrl, supabaseAnonKey);
-    const { data: { user }, error: authError } = await supabaseAuth.auth.getUser(
-      authHeader.replace('Bearer ', '')
-    );
+    const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user }, error: authError } = await userSupabase.auth.getUser();
     if (authError || !user) {
       return new Response(JSON.stringify({ error: 'Invalid session' }), {
         status: 401, headers: { ...cors, 'Content-Type': 'application/json' },
@@ -86,28 +88,21 @@ Deno.serve(async (req: Request) => {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Fetch recipient profile (includes tenant context for RLS-safe inserts)
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('email, whatsapp_phone, role, tenant_id')
-      .eq('id', user_id)
-      .maybeSingle();
-
-    // Security: verify caller role from DB (not JWT metadata) before allowing cross-user dispatch
-    const { data: callerProfile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    const callerRole = callerProfile?.role || '';
-    const isAdmin = callerRole === 'admin' || callerRole === 'super_admin';
-
-    if (user.id !== user_id && !isAdmin) {
+    // Canonical authorization: self-dispatch is always allowed; cross-user dispatch
+    // requires the tenant.messaging.send permission.
+    const ctx = await getAppContext(userSupabase);
+    if (user.id !== user_id && !hasPermission(ctx, PERMISSIONS.tenant.messaging)) {
       return new Response(JSON.stringify({ error: 'Forbidden: cannot send notifications to other users' }), {
         status: 403, headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
+
+    // Fetch recipient profile (includes tenant context for RLS-safe inserts)
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('email, whatsapp_phone, tenant_id')
+      .eq('id', user_id)
+      .maybeSingle();
 
     const results: any[] = [];
 

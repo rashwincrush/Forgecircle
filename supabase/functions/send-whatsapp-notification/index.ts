@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
+import { getAppContext, hasPermission, PERMISSIONS } from '../_shared/canonicalAuth.ts';
 
 /**
  * Send WhatsApp Business API Notification (STUB)
@@ -65,13 +66,15 @@ Deno.serve(async (req: Request) => {
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-    // Validate JWT
-    const supabaseAuth = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!);
-    const { data: { user }, error: authError } = await supabaseAuth.auth.getUser(
-      authHeader.replace('Bearer ', '')
-    );
+    // Validate JWT via user-scoped client
+    const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user }, error: authError } = await userSupabase.auth.getUser();
 
     if (authError || !user) {
       return new Response(JSON.stringify({ error: 'Invalid or expired session' }), {
@@ -100,111 +103,17 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // ── CIRCLE-288: Sender/recipient relationship validation ────────────────
-    // Valid relationships:
-    //   1. Self (sender === recipient)
-    //   2. Admin / super_admin messaging any user in their tenant
-    //   3. Placement officer messaging students in their tenant
-    //   4. Mentor messaging their active mentee
-    //   5. Employer messaging accepted applicants (offered/hired) for their jobs
-    //   6. Fallback: accepted connection (existing behavior)
-    const { data: senderProfile } = await supabase
-      .from('profiles')
-      .select('role, tenant_id')
-      .eq('id', user.id)
-      .single();
-
-    const senderRole = senderProfile?.role;
-    const senderTenantId = senderProfile?.tenant_id;
-
-    if (user.id !== recipient_id) {
-      // Fetch recipient profile for role + tenant comparison
-      const { data: recipientProfile } = await supabase
-        .from('profiles')
-        .select('role, tenant_id')
-        .eq('id', recipient_id)
-        .maybeSingle();
-
-      const recipientRole = recipientProfile?.role;
-      const recipientTenantId = recipientProfile?.tenant_id;
-
-      let authorized = false;
-
-      // 1. Admin / super_admin: can message any user in their tenant
-      if (
-        !authorized &&
-        ['admin', 'super_admin'].includes(senderRole) &&
-        senderTenantId === recipientTenantId
-      ) {
-        authorized = true;
-      }
-
-      // 2. Placement officer: can message students in their tenant
-      if (
-        !authorized &&
-        senderRole === 'placement_officer' &&
-        recipientRole === 'student' &&
-        senderTenantId === recipientTenantId
-      ) {
-        authorized = true;
-      }
-
-      // 3. Mentor: can message their active mentee
-      if (!authorized) {
-        const { data: mentorship } = await supabase
-          .from('mentorship_relationships')
-          .select('id')
-          .eq('mentor_id', user.id)
-          .eq('mentee_id', recipient_id)
-          .eq('status', 'active')
-          .maybeSingle();
-        if (mentorship) authorized = true;
-      }
-
-      // 4. Employer: can message accepted applicants (offered/hired) for jobs they posted
-      if (!authorized && senderRole === 'employer') {
-        const { data: acceptedApps } = await supabase
-          .from('job_applications')
-          .select('job_id')
-          .eq('applicant_id', recipient_id)
-          .in('status', ['offered', 'hired']);
-
-        if (acceptedApps && acceptedApps.length > 0) {
-          const jobIds = acceptedApps.map((a: { job_id: string | null }) => a.job_id).filter(Boolean);
-          if (jobIds.length > 0) {
-            const { data: ownedJob } = await supabase
-              .from('jobs')
-              .select('id')
-              .in('id', jobIds)
-              .or(`posted_by.eq.${user.id},user_id.eq.${user.id},created_by.eq.${user.id}`)
-              .maybeSingle();
-            if (ownedJob) authorized = true;
-          }
+    // Canonical authorization: self-send is always allowed; cross-user sends
+    // require the tenant.messaging.send permission.
+    const ctx = await getAppContext(userSupabase);
+    if (user.id !== recipient_id && !hasPermission(ctx, PERMISSIONS.tenant.messaging)) {
+      return new Response(
+        JSON.stringify({ error: 'Forbidden: no valid sender/recipient relationship' }),
+        {
+          status: 403,
+          headers: { ...cors, 'Content-Type': 'application/json' },
         }
-      }
-
-      // 5. Fallback: accepted connection (preserves existing behavior)
-      if (!authorized) {
-        const { data: conn } = await supabase
-          .from('connections')
-          .select('id')
-          .or(
-            `and(requester_id.eq.${user.id},recipient_id.eq.${recipient_id}),and(requester_id.eq.${recipient_id},recipient_id.eq.${user.id})`
-          )
-          .eq('status', 'accepted')
-          .maybeSingle();
-        if (conn) authorized = true;
-      }
-
-      if (!authorized) {
-        return new Response(
-          JSON.stringify({ error: 'Forbidden: no valid sender/recipient relationship' }),
-          {
-            status: 403,
-            headers: { ...cors, 'Content-Type': 'application/json' },
-          }
-        );
-      }
+      );
     }
 
     // 1. Check if user has WhatsApp phone number connected

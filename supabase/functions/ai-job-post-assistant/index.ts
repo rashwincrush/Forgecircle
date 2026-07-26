@@ -9,6 +9,7 @@ import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { validateRequest } from "../_shared/requestValidation.ts";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
 import { redactFreeText } from "../_shared/pii.ts";
+import { getAppContext, hasPermission, PERMISSIONS } from "../_shared/canonicalAuth.ts";
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -37,7 +38,6 @@ serve(async (req) => {
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
     const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -52,17 +52,9 @@ serve(async (req) => {
       });
     }
 
-    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
-
-    // Check role (employer, admin, or super_admin allowed)
-    const { data: profile } = await supabaseAdmin
-      .from('profiles')
-      .select('role, is_admin')
-      .eq('id', user.id)
-      .single();
-
-    const allowedRoles = ['employer', 'admin', 'super_admin'];
-    if (!profile || (!allowedRoles.includes(profile.role) && !profile.is_admin)) {
+    // Check canonical tenant.jobs.manage permission
+    const ctx = await getAppContext(supabaseUser);
+    if (!hasPermission(ctx, PERMISSIONS.tenant.jobsManage)) {
       return new Response(JSON.stringify({ success: false, error: 'Only employers and admins can use this feature' }), {
         status: 403,
         headers: { ...corsHeaders(req), 'Content-Type': 'application/json' }

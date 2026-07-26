@@ -1,14 +1,13 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders, handleOptionsRequest } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
+import { getAppContext, hasAnyPermission, PERMISSIONS } from '../_shared/canonicalAuth.ts';
 
 const ALLOWED_FROM_DOMAINS = [
   'forgecircle.in',
   'circle.forgeash.in',
   'forgecircle.com',
 ];
-
-const ALLOWED_ROLES = ['admin', 'super_admin'];
 
 function validateFromAddress(from: string): boolean {
   const domain = from.split('@')[1]?.toLowerCase();
@@ -51,9 +50,8 @@ export default async function handler(req: Request) {
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-    // Verify the JWT token
+    // Verify the JWT token and canonical permissions
     const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } },
@@ -67,15 +65,8 @@ export default async function handler(req: Request) {
       );
     }
 
-    // Check user role — only admin/super_admin can send arbitrary emails
-    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
-    const { data: profile } = await supabaseAdmin
-      .from('profiles')
-      .select('role, is_admin')
-      .eq('id', user.id)
-      .single();
-
-    if (!profile || (!ALLOWED_ROLES.includes(profile.role) && !profile.is_admin)) {
+    const ctx = await getAppContext(supabaseUser);
+    if (!hasAnyPermission(ctx, [PERMISSIONS.platform.emailSend, PERMISSIONS.tenant.messaging])) {
       return new Response(
         JSON.stringify({ error: 'Only administrators can send emails through this endpoint' }),
         { status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
