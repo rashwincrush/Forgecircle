@@ -15608,3 +15608,53 @@ $function$;
 --   apps/web test => 186/186 PASS
 -- Result: PASS
 -- =============================================================================
+
+-- =============================================================================
+-- Migration: 021z_groups_polls_resources_compat_forge
+-- Date: 2026-07-26
+-- Action: Align forge.group_polls, group_poll_options, group_poll_votes, and
+--   group_resources with public-schema columns used by the UI (created_by,
+--   is_closed, is_multiple_choice, closes_at, position, poll_id, voter_id,
+--   resource_type, url, storage_path, storage_bucket, file_size, mime_type,
+--   is_pinned, pin_order, download_count, uploaded_by). Adds sync triggers,
+--   fixes resource write RLS to authorize the uploader, and creates
+--   forge.increment_resource_download_count.
+-- Applied via: psql to local ForgeCircle DB (127.0.0.1:54322/postgres)
+-- Verified: db_health_check.sql target_schema=forge => 10/10 PASS
+--   apps/web lint (2 pre-existing PWA errors, 48 warnings)
+--   apps/web build => PASS
+--   apps/web test => 186/186 PASS
+-- Result: PASS
+-- =============================================================================
+
+-- =============================================================================
+-- Migration: 022a_groups_campaigns_forge
+-- Date: 2026-07-26
+-- Action: Create forge.group_campaigns and forge.campaign_contributions tables
+--   with tenant_id scoping, RLS policies, and forge RPCs
+--   (review_campaign, submit_campaign_contribution,
+--   verify_campaign_contribution, confirm_campaign_contribution). Updates
+--   apps/web/src/api/campaigns.js and utils/groupPrivacyExport.js to route
+--   campaign queries to forge; requireAdmin now checks
+--   forge.platform_memberships.platform_role.
+-- Applied via: psql to local ForgeCircle DB (127.0.0.1:54322/postgres)
+-- Verified: db_health_check.sql target_schema=forge => 10/10 PASS
+--   apps/web lint (2 pre-existing PWA errors, 48 warnings)
+--   apps/web build => PASS
+--   apps/web test => 186/186 PASS
+-- Result: PASS
+-- =============================================================================
+
+-- =============================================================================
+-- Migration: 022b_groups_admin_review_forge
+-- Date: 2026-07-26
+-- Action: Add approved_by column to forge.groups and create
+--   forge.admin_review_group RPC. Routes Admin/ContentApproval.js group
+--   approve/reject calls to the forge schema.
+-- Applied via: psql to local ForgeCircle DB (127.0.0.1:54322/postgres)
+-- Verified: db_health_check.sql target_schema=forge => 10/10 PASS
+--   apps/web lint (2 pre-existing PWA errors, 48 warnings)
+--   apps/web build => PASS
+--   apps/web test => 186/186 PASS
+-- Result: PASS
+-- =============================================================================

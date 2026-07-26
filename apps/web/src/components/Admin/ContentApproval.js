@@ -191,7 +191,7 @@ const ContentApproval = () => {
         const { error: e } = await supabase.rpc('admin_set_job_approval', { p_job_id: id, p_approved: true, p_rejected: false, p_reason: null });
         if (e) throw e;
       } else if (content_type === 'group') {
-        const { error: e } = await supabase.rpc('admin_review_group', { p_group_id: id, p_action: 'approve' });
+        const { error: e } = await supabase.schema('forge').rpc('admin_review_group', { p_group_id: id, p_action: 'approve' });
         if (e) throw e;
         // P3 fix: Notify group creator of approval (fire-and-forget)
         if (item.created_by) {
@@ -216,7 +216,7 @@ const ContentApproval = () => {
         const { error: e } = await supabase.rpc('admin_set_job_approval', { p_job_id: id, p_approved: false, p_rejected: true, p_reason: reason || null });
         if (e) throw e;
       } else if (content_type === 'group') {
-        const { error: e } = await supabase.rpc('admin_review_group', { p_group_id: id, p_action: 'reject', p_reason: reason || null });
+        const { error: e } = await supabase.schema('forge').rpc('admin_review_group', { p_group_id: id, p_action: 'reject', p_reason: reason || null });
         if (e) throw e;
         // P3 fix: Notify group creator of rejection (fire-and-forget)
         if (item.created_by) {

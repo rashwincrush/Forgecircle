@@ -56,13 +56,14 @@ export async function exportGroupData(userId) {
         .select('id, group_id, question, description, status, created_at')
         .eq('author_id', userId)
         .order('created_at', { ascending: false }),
-      // NOTE: group_resources and group_campaigns are not yet migrated to the forge schema
       supabase
+        .schema('forge')
         .from('group_resources')
         .select('id, group_id, title, description, resource_type, url, created_at')
         .eq('uploaded_by', userId)
         .order('created_at', { ascending: false }),
       supabase
+        .schema('forge')
         .from('group_campaigns')
         .select('id, group_id, title, description, goal_amount, status, created_at')
         .eq('created_by', userId)

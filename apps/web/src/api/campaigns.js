@@ -13,12 +13,14 @@ async function requireAdmin() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
   const { data: prof } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
+    .schema('forge')
+    .from('platform_memberships')
+    .select('platform_role')
+    .eq('user_id', user.id)
+    .in('platform_role', ['platform_owner', 'platform_admin', 'implementation_officer'])
     .maybeSingle();
-  const role = prof?.role;
-  if (role !== 'admin' && role !== 'super_admin') {
+  const role = prof?.platform_role;
+  if (!role) {
     const err = new Error('Admin access required for this operation.');
     err.code = 'ADMIN_REQUIRED';
     throw err;
@@ -36,7 +38,7 @@ async function requireAdmin() {
 
 export async function fetchGroupCampaigns(groupId) {
   const { data, error } = await supabase
-    .from('group_campaigns')
+    .schema('forge').from('group_campaigns')
     .select(`
       *,
       creator:profiles(id, full_name, first_name, last_name, avatar_url)
@@ -50,7 +52,7 @@ export async function fetchGroupCampaigns(groupId) {
 
 export async function fetchCampaignById(campaignId) {
   const { data, error } = await supabase
-    .from('group_campaigns')
+    .schema('forge').from('group_campaigns')
     .select(`
       *,
       creator:profiles(id, full_name, first_name, last_name, avatar_url),
@@ -74,7 +76,7 @@ export async function createCampaign({
   allowAnonymous = false,
 }) {
   const { data, error } = await supabase
-    .from('group_campaigns')
+    .schema('forge').from('group_campaigns')
     .insert({
       group_id: groupId,
       title: title.trim(),
@@ -115,7 +117,7 @@ export async function reviewCampaign({ campaignId, decision, notes }) {
 export async function fetchAllCampaigns({ status } = {}) {
   await requireAdmin();
   let query = supabase
-    .from('group_campaigns')
+    .schema('forge').from('group_campaigns')
     .select(`
       *,
       creator:profiles(id, full_name, first_name, last_name, avatar_url),
@@ -136,7 +138,7 @@ export async function fetchAllCampaigns({ status } = {}) {
 
 export async function fetchCampaignContributions(campaignId) {
   const { data, error } = await supabase
-    .from('campaign_contributions')
+    .schema('forge').from('campaign_contributions')
     .select(`
       *,
       contributor:profiles(id, full_name, first_name, last_name, avatar_url)
@@ -150,7 +152,7 @@ export async function fetchCampaignContributions(campaignId) {
 
 export async function fetchMyCampaignContributions(userId) {
   const { data, error } = await supabase
-    .from('campaign_contributions')
+    .schema('forge').from('campaign_contributions')
     .select(`
       *,
       campaign:group_campaigns(id, title, group_id, status)
@@ -212,7 +214,7 @@ export async function confirmCampaignContribution(contributionId) {
 
 export async function getCampaignStats(campaignId) {
   const { data, error } = await supabase
-    .from('campaign_contributions')
+    .schema('forge').from('campaign_contributions')
     .select('amount')
     .eq('campaign_id', campaignId)
     .in('status', ['admin_verified', 'confirmed']);

@@ -50,7 +50,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
     setLoading(true);
     try {
       const { data, error } = await supabase
-        .from('group_resources')
+        .schema('forge').from('group_resources')
         .select(`
           id, title, description, resource_type, url, storage_path, file_size, mime_type,
           is_pinned, pin_order, download_count, created_at,
@@ -77,7 +77,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
   const handlePinToggle = async (id, currentPinned) => {
     try {
       const { error } = await supabase
-        .from('group_resources')
+        .schema('forge').from('group_resources')
         .update({ is_pinned: !currentPinned, pin_order: !currentPinned ? 0 : null })
         .eq('id', id);
       if (error) throw error;
@@ -98,7 +98,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
     if (!resourceToDelete) return;
     setDeleteLoading(true);
     try {
-      const { error } = await supabase.from('group_resources').delete().eq('id', resourceToDelete);
+      const { error } = await supabase.schema('forge').from('group_resources').delete().eq('id', resourceToDelete);
       if (error) throw error;
       toast.success('Resource deleted');
       fetchResources();
@@ -290,7 +290,7 @@ function CreateResourceForm({ groupId, userId, onSuccess, onCancel }) {
     }
     setSaving(true);
     try {
-      const { error } = await supabase.from('group_resources').insert({
+      const { error } = await supabase.schema('forge').from('group_resources').insert({
         group_id: groupId,
         uploaded_by: userId,
         title: title.trim(),

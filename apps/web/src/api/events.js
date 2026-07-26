@@ -79,7 +79,7 @@ export const getEventGroups = withErrorHandler(async (eventId) => {
     const groupIds = groups.map((g) => g.group_id).filter(Boolean);
     const { data: counts, error: countErr } = await supabase
       .schema('forge')
-      .from('group_memberships')
+      .from('group_members')
       .select('group_id')
       .in('group_id', groupIds)
       .eq('status', 'approved');
@@ -133,7 +133,7 @@ export const getAvailableGroupsForEvent = withErrorHandler(async (eventId) => {
     const groupIds = available.map((g) => g.id);
     const { data: counts, error: countErr } = await supabase
       .schema('forge')
-      .from('group_memberships')
+      .from('group_members')
       .select('group_id')
       .in('group_id', groupIds)
       .eq('status', 'approved');

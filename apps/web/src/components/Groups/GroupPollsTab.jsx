@@ -35,6 +35,7 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin, isModerator 
     setLoading(true);
     try {
       const { data, error } = await supabase
+        .schema('forge')
         .from('group_polls')
         .select(`
           id, question, description, status, is_closed, is_multiple_choice, ends_at, closes_at, created_at, created_by,
@@ -63,7 +64,7 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin, isModerator 
 
     setVotingPollId(pollId);
     try {
-      const { error } = await supabase.from('group_poll_votes').insert({
+      const { error } = await supabase.schema('forge').from('group_poll_votes').insert({
         poll_id: pollId,
         option_id: optionId,
         voter_id: user.id,
@@ -96,7 +97,7 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin, isModerator 
 
   const handleClosePoll = async (pollId) => {
     try {
-      const { error } = await supabase.from('group_polls').update({ status: 'closed' }).eq('id', pollId);
+      const { error } = await supabase.schema('forge').from('group_polls').update({ status: 'closed' }).eq('id', pollId);
       if (error) throw error;
       toast.success('Poll closed');
       fetchPolls();
@@ -115,7 +116,7 @@ export default function GroupPollsTab({ groupId, isMember, isAdmin, isModerator 
     if (!pollToDelete) return;
     setDeleteLoading(true);
     try {
-      const { error } = await supabase.from('group_polls').delete().eq('id', pollToDelete);
+      const { error } = await supabase.schema('forge').from('group_polls').delete().eq('id', pollToDelete);
       if (error) throw error;
       toast.success('Poll deleted');
       fetchPolls();
@@ -307,6 +308,7 @@ function CreatePollForm({ groupId, userId, onSuccess, onCancel }) {
     setSaving(true);
     try {
       const { data: pollData, error: pollError } = await supabase
+        .schema('forge')
         .from('group_polls')
         .insert({
           group_id: groupId,
@@ -324,7 +326,7 @@ function CreatePollForm({ groupId, userId, onSuccess, onCancel }) {
         option_text: text.trim(),
         sort_order: i,
       }));
-      const { error: optError } = await supabase.from('group_poll_options').insert(optionRows);
+      const { error: optError } = await supabase.schema('forge').from('group_poll_options').insert(optionRows);
       if (optError) throw optError;
 
       toast.success('Poll created');
