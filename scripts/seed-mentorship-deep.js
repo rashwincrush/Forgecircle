@@ -46,6 +46,21 @@ async function fetchUserIdByEmail(email) {
   return user?.id || null;
 }
 
+async function fetchProfileIdByEmail(email) {
+  const { data, error } = await adminClient
+    .from('profiles')
+    .select('id')
+    .eq('email', email)
+    .maybeSingle();
+  if (error) {
+    console.error(`Failed to fetch profile for ${email}:`, error.message);
+    return null;
+  }
+  return data?.id || null;
+}
+
+
+
 async function dbInsert(table, rows) {
   const { data, error } = await adminClient.from(table).insert(rows).select();
   if (error) {
@@ -82,29 +97,37 @@ async function seed() {
   console.log('=== Deep Mentorship Child-Workflow Seed ===\n');
 
   const ids = {};
+  const profileIds = {};
   for (const [key, email] of Object.entries(ACCOUNT_EMAILS)) {
     ids[key] = await fetchUserIdByEmail(email);
+    profileIds[key] = await fetchProfileIdByEmail(email);
     if (!ids[key]) console.warn(`  Missing account: ${email}`);
-    else console.log(`  Found ${key}: ${ids[key]}`);
+    else console.log(`  Found ${key}: ${ids[key]} (profile: ${profileIds[key] || 'none'})`);
   }
 
   const mentorIds = [ids.approvedMentor, ids.capacityMentor, ids.unavailableMentor, ids.dual].filter(Boolean);
+  const mentorProfileIds = [profileIds.approvedMentor, profileIds.capacityMentor, profileIds.unavailableMentor, profileIds.dual].filter(Boolean);
   const menteeIds = [ids.student, ids.alumniMentee, ids.dual].filter(Boolean);
   const allIds = [...new Set([...Object.values(ids).filter(Boolean)])];
 
   // ─── Idempotent cleanup ───
   console.log('  Cleaning up existing deep seed data...');
-  await dbDeleteIn('mentorship_appointments', 'mentee_id', menteeIds);
-  await dbDeleteIn('mentor_availability', 'mentor_id', mentorIds);
+  const { data: existingMentees } = await adminClient
+    .from('mentee_profiles')
+    .select('id, user_id')
+    .in('user_id', menteeIds);
+  const menteeProfileIdList = (existingMentees || []).map((m) => m.id);
+  await dbDeleteIn('mentorship_appointments', 'mentee_id', menteeProfileIdList);
+  await dbDeleteIn('mentor_availability', 'mentor_id', mentorProfileIds);
   await dbDeleteIn('mentorship_plans', 'mentor_id', mentorIds);
   await dbDeleteIn('mentorship_plans', 'mentee_id', menteeIds);
   await dbDeleteIn('mentee_profiles', 'user_id', menteeIds);
-  if (ids.admin) {
-    // Remove programs created by this admin that look like our test titles
+  {
+    // Remove existing test programs for this tenant
     const { data: programs } = await adminClient
       .from('mentorship_programs')
       .select('id')
-      .eq('created_by', ids.admin)
+      .eq('tenant_id', TENANT_ID)
       .in('title', ['Leadership Accelerator 2026', 'Student-to-Alumni Bridge']);
     if (programs?.length) {
       await dbDeleteIn('mentorship_programs', 'id', programs.map((p) => p.id));
@@ -112,22 +135,23 @@ async function seed() {
   }
 
   // ─── Mentee Profiles ───
+  const menteeProfileIds = {};
   if (ids.student) {
-    await dbUpsert('mentee_profiles', [{
+    const studentMentee = await dbUpsert('mentee_profiles', [{
       user_id: ids.student,
       career_direction: 'Marine Engineering',
       career_goals: 'Land a design role at a leading maritime firm.',
       areas_seeking_mentorship: ['Naval Architecture', 'CAD Design'],
       specific_skills_to_develop: ['Structural Analysis', 'Project Management'],
       areas_to_excel_in: ['Leadership', 'Communication'],
-      preferred_mentor_characteristics: 'Patient, industry-experienced, hands-on',
-      time_commitment_available: 5,
-      preferred_communication_method: 'Video calls and email',
+      preferred_mentor_characteristics: ['Patient, industry-experienced, hands-on'],
+      time_commitment_available: '5',
+      preferred_communication_method: ['Video calls and email'],
       statement_of_expectations: 'Guidance on portfolio and interview prep.',
       help_needed: 'Career direction and skill roadmap.',
       mentor_visibility_consent: true,
-      tenant_id: TENANT_ID,
     }], 'user_id');
+    menteeProfileIds.student = studentMentee?.[0]?.id || null;
     console.log('  Upserted student mentee profile');
   }
 
@@ -139,13 +163,12 @@ async function seed() {
       areas_seeking_mentorship: ['Leadership', 'Team Building'],
       specific_skills_to_develop: ['Conflict Resolution', 'Hiring'],
       areas_to_excel_in: ['Mentoring Others', 'Strategic Planning'],
-      preferred_mentor_characteristics: 'Experienced engineering leader',
-      time_commitment_available: 3,
-      preferred_communication_method: 'Bi-weekly video calls',
+      preferred_mentor_characteristics: ['Experienced engineering leader'],
+      time_commitment_available: '3',
+      preferred_communication_method: ['Bi-weekly video calls'],
       statement_of_expectations: 'Leadership coaching and growth plan.',
       help_needed: 'Navigating first management role.',
       mentor_visibility_consent: true,
-      tenant_id: TENANT_ID,
     }], 'user_id');
     console.log('  Upserted alumni mentee profile');
   }
@@ -173,8 +196,6 @@ async function seed() {
           ],
         },
         status: 'active',
-        created_by: r.mentor_id,
-        tenant_id: TENANT_ID,
       }));
 
     if (planRows.length) {
@@ -186,16 +207,19 @@ async function seed() {
   // ─── Mentor Availability ───
   const availabilityRows = [];
   const now = new Date();
-  for (const mentorId of mentorIds) {
+  for (const mentorProfileId of mentorProfileIds) {
     for (let i = 1; i <= 3; i++) {
       const start = new Date(now.getTime() + i * 86400000 + 10 * 3600000);
+      const end = new Date(start.getTime() + 60 * 60 * 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      const toTime = (d) => `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:00`;
       availabilityRows.push({
-        mentor_id: mentorId,
-        start_time: start.toISOString(),
-        end_time: new Date(start.getTime() + 60 * 60 * 1000).toISOString(),
+        mentor_id: mentorProfileId,
+        date: start.toISOString().slice(0, 10),
+        start_time: toTime(start),
+        end_time: toTime(end),
         status: 'open',
         notes: `Open slot ${i}`,
-        tenant_id: TENANT_ID,
       });
     }
   }
@@ -205,11 +229,11 @@ async function seed() {
   }
 
   // ─── Book an Appointment ───
-  if (ids.student && ids.approvedMentor) {
+  if (menteeProfileIds.student && profileIds.approvedMentor) {
     const slots = await adminClient
       .from('mentor_availability')
       .select('id')
-      .eq('mentor_id', ids.approvedMentor)
+      .eq('mentor_id', profileIds.approvedMentor)
       .eq('status', 'open')
       .limit(1);
 
@@ -217,12 +241,11 @@ async function seed() {
       const slotId = slots.data[0].id;
       await dbInsert('mentorship_appointments', [{
         availability_id: slotId,
-        mentee_id: ids.student,
+        mentee_id: menteeProfileIds.student,
         topic: 'Portfolio review',
         notes: 'Please review my naval architecture portfolio.',
         status: 'scheduled',
         meeting_url: 'https://meet.google.com/test-appointment',
-        tenant_id: TENANT_ID,
       }]);
       await adminClient.from('mentor_availability').update({ status: 'booked' }).eq('id', slotId);
       console.log('  Booked mentorship appointment');
@@ -234,24 +257,18 @@ async function seed() {
     await dbInsert('mentorship_programs', [
       {
         title: 'Leadership Accelerator 2026',
-        name: 'Leadership Accelerator 2026',
         description: 'A 12-week structured mentorship program for aspiring engineering leaders.',
         start_date: new Date(Date.now() - 7 * 86400000).toISOString(),
         end_date: new Date(Date.now() + 77 * 86400000).toISOString(),
         is_active: true,
-        status: 'active',
-        created_by: ids.admin,
         tenant_id: TENANT_ID,
       },
       {
         title: 'Student-to-Alumni Bridge',
-        name: 'Student-to-Alumni Bridge',
         description: 'Helping final-year students transition into alumni careers.',
         start_date: new Date(Date.now() - 30 * 86400000).toISOString(),
         end_date: new Date(Date.now() + 60 * 86400000).toISOString(),
         is_active: true,
-        status: 'active',
-        created_by: ids.admin,
         tenant_id: TENANT_ID,
       },
     ]);

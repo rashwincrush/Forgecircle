@@ -15658,3 +15658,35 @@ $function$;
 --   apps/web test => 186/186 PASS
 -- Result: PASS
 -- =============================================================================
+
+-- =============================================================================
+-- Migration: forge_lockdown_sd_helpers
+-- Date: 2026-07-27
+-- Action: Revoke EXECUTE on forge.current_tenant_id() and forge.is_tenant_admin()
+--   from PUBLIC and anon; grant to authenticated and service_role.
+-- Applied via: psql to local ForgeCircle DB (127.0.0.1:54322/postgres)
+-- Verified: db_health_check.sql target_schema=forge => 10/10 PASS
+-- Result: PASS
+-- =============================================================================
+
+-- =============================================================================
+-- Migration: fix_mentor_availability_schema
+-- Date: 2026-07-27
+-- Action: Drop contradictory FK from public.mentor_availability(mentor_id)
+--   to mentors(id); add status/notes columns to match UI expectations;
+--   remove unused is_booked column; backfill status defaults; create status index.
+-- Applied via: psql to local ForgeCircle DB (127.0.0.1:54322/postgres)
+-- Verified: db_health_check.sql target_schema=forge => 10/10 PASS
+-- Result: PASS
+-- =============================================================================
+
+-- =============================================================================
+-- Migration: fix_activity_events_set_null
+-- Date: 2026-07-27
+-- Action: Relax public.prevent_audit_modification() to allow FK-driven
+--   nullification of actor_id (and only actor_id) on audit tables, so
+--   ON DELETE SET NULL from profiles and similar parent tables does not fail.
+-- Applied via: psql to local ForgeCircle DB (127.0.0.1:54322/postgres)
+-- Verified: db_health_check.sql target_schema=forge => 10/10 PASS
+-- Result: PASS
+-- =============================================================================

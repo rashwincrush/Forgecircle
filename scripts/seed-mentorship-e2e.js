@@ -62,6 +62,8 @@ async function dbQuery(table, action, options = {}) {
       Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
       apikey: SERVICE_ROLE_KEY,
       'Content-Type': 'application/json',
+      'Accept-Profile': 'public',
+      'Content-Profile': 'public',
       Prefer: action === 'insert' ? 'return=representation' : action === 'update' ? 'return=representation' : '',
     },
     body: action !== 'select' && action !== 'delete' && options.body ? JSON.stringify(options.body) : undefined,
@@ -308,7 +310,11 @@ async function cleanupExistingTestData() {
     const user = allUsers.find(u => u.email === email);
     if (user?.id) {
       await deleteAllMentorshipDataForUser(user.id);
-      await dbQuery('profiles', 'delete', { eq: { col: 'id', val: user.id } });
+    }
+    // Delete any profile row(s) with this email — stale rows from old seeds may have
+    // a different id than the current auth user, causing unique-email violations on recreate.
+    await adminClient.from('profiles').delete().eq('email', email);
+    if (user?.id) {
       await adminApi(`/users/${user.id}`, 'DELETE');
       console.log(`  Cleaned up: ${email}`);
     }
