@@ -63,7 +63,7 @@ const MyJobPostings = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentUser?.id]);
+  }, [currentUser?.id, userRole]);
 
   useEffect(() => {
     fetchMyJobs();
