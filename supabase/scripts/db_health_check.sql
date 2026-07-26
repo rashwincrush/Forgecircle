@@ -22,7 +22,7 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_policies
-  WHERE schemaname = 'public'
+  WHERE schemaname = current_setting('db_health.target_schema', true)
     AND (
       (qual ~ 'auth\.uid\(\)' AND qual !~ '\(\s*SELECT\s+auth\.uid\(\)\s+AS\s+uid\)')
       OR (with_check ~ 'auth\.uid\(\)' AND with_check !~ '\(\s*SELECT\s+auth\.uid\(\)\s+AS\s+uid\)')
@@ -47,7 +47,7 @@ WITH checks AS (
   FROM (
     SELECT tablename, cmd
     FROM pg_policies
-    WHERE schemaname = 'public'
+    WHERE schemaname = current_setting('db_health.target_schema', true)
       AND permissive = 'PERMISSIVE'
       AND cmd IN ('SELECT','INSERT','UPDATE','DELETE')
     GROUP BY tablename, cmd
@@ -62,10 +62,10 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_tables pt
-  WHERE pt.schemaname = 'public'
+  WHERE pt.schemaname = current_setting('db_health.target_schema', true)
     AND NOT EXISTS (
       SELECT 1 FROM pg_indexes pi
-      WHERE pi.schemaname = 'public'
+      WHERE pi.schemaname = current_setting('db_health.target_schema', true)
         AND pi.tablename = pt.tablename
         AND pi.indexdef LIKE '%CREATE UNIQUE INDEX%'
     )
@@ -81,7 +81,7 @@ WITH checks AS (
     COUNT(*)::int AS actual
   FROM pg_constraint c
   WHERE c.contype = 'f'
-    AND c.connamespace = 'public'::regnamespace
+    AND c.connamespace = current_setting('db_health.target_schema', true)::regnamespace
     AND NOT EXISTS (
       SELECT 1 FROM pg_index i
       WHERE i.indrelid = c.conrelid
@@ -102,7 +102,7 @@ WITH checks AS (
     FROM pg_index i
     JOIN pg_class c ON c.oid = i.indexrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public'
+    WHERE n.nspname = current_setting('db_health.target_schema', true)
       AND i.indisvalid
       AND NOT c.relname LIKE '%_pkey'
       AND NOT c.relname LIKE '%_key'
@@ -123,7 +123,7 @@ WITH checks AS (
     COUNT(*)::int AS actual
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname IN ('public', 'graphql_public', 'graphql')
+  WHERE n.nspname IN (current_setting('db_health.target_schema', true), 'graphql_public', 'graphql')
     AND p.prosecdef = true
     AND has_function_privilege('anon', p.oid, 'EXECUTE') = true
     AND p.proowner NOT IN (
@@ -145,7 +145,7 @@ WITH checks AS (
     COUNT(*)::int AS actual
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname = 'public'
+  WHERE n.nspname = current_setting('db_health.target_schema', true)
     AND p.prosecdef = false
     AND p.prokind = 'f'
     AND has_function_privilege('anon', p.oid, 'EXECUTE') = true
@@ -159,11 +159,11 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_tables t
-  WHERE t.schemaname = 'public'
+  WHERE t.schemaname = current_setting('db_health.target_schema', true)
     AND t.rowsecurity = true
     AND NOT EXISTS (
       SELECT 1 FROM pg_policies p
-      WHERE p.schemaname = 'public'
+      WHERE p.schemaname = current_setting('db_health.target_schema', true)
         AND p.tablename = t.tablename
     )
 
@@ -179,7 +179,7 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_policies
-  WHERE schemaname = 'public'
+  WHERE schemaname = current_setting('db_health.target_schema', true)
     AND cmd = 'ALL'
     AND (qual IS NULL OR qual = '')
     AND with_check IS NOT NULL AND with_check != ''
@@ -197,7 +197,7 @@ WITH checks AS (
     'placement_officer_in_is_admin_like' AS check_name,
     1 AS expected,
     CASE
-      WHEN pg_get_functiondef('is_admin_like(uuid)'::regprocedure) ~* 'placement_officer'
+      WHEN pg_get_functiondef((current_setting('db_health.target_schema', true) || '.is_admin_like(uuid)')::regprocedure) ~* 'placement_officer'
       THEN 1 ELSE 0
     END AS actual
 )
