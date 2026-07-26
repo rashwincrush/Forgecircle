@@ -81,3 +81,38 @@ CREATE INDEX IF NOT EXISTS idx_tenant_memberships_user_id ON forge.tenant_member
 -- forge.tenant_module_entitlements
 CREATE INDEX IF NOT EXISTS idx_tenant_module_entitlements_configured_by ON forge.tenant_module_entitlements(configured_by);
 CREATE INDEX IF NOT EXISTS idx_tenant_module_entitlements_module_key ON forge.tenant_module_entitlements(module_key);
+
+-- -----------------------------------------------------------------------------
+-- Phase 1 verification: missing FK-covering indexes
+-- -----------------------------------------------------------------------------
+
+-- forge.content_moderation
+CREATE INDEX IF NOT EXISTS idx_content_moderation_reported_by ON forge.content_moderation(reported_by);
+CREATE INDEX IF NOT EXISTS idx_content_moderation_reviewed_by ON forge.content_moderation(reviewed_by);
+
+-- forge.events
+CREATE INDEX IF NOT EXISTS idx_events_organizer_id ON forge.events(organizer_id);
+CREATE INDEX IF NOT EXISTS idx_events_reviewed_by ON forge.events(reviewed_by);
+CREATE INDEX IF NOT EXISTS idx_events_updated_by ON forge.events(updated_by);
+
+-- forge.feature_permission_requirements
+CREATE INDEX IF NOT EXISTS idx_feature_permission_requirements_permission_id ON forge.feature_permission_requirements(permission_id);
+
+-- forge.invitations
+CREATE INDEX IF NOT EXISTS idx_invitations_accepted_by ON forge.invitations(accepted_by);
+CREATE INDEX IF NOT EXISTS idx_invitations_invited_by ON forge.invitations(invited_by);
+CREATE INDEX IF NOT EXISTS idx_invitations_revoked_by ON forge.invitations(revoked_by);
+
+-- forge.jobs
+CREATE INDEX IF NOT EXISTS idx_jobs_archived_by ON forge.jobs(archived_by);
+CREATE INDEX IF NOT EXISTS idx_jobs_co_owner_id ON forge.jobs(co_owner_id);
+CREATE INDEX IF NOT EXISTS idx_jobs_employer_owner_id ON forge.jobs(employer_owner_id);
+CREATE INDEX IF NOT EXISTS idx_jobs_reviewed_by ON forge.jobs(reviewed_by);
+CREATE INDEX IF NOT EXISTS idx_jobs_updated_by ON forge.jobs(updated_by);
+
+-- forge.role_permissions
+CREATE INDEX IF NOT EXISTS idx_role_permissions_permission_id ON forge.role_permissions(permission_id);
+
+-- forge.tenant_entitlements
+CREATE INDEX IF NOT EXISTS idx_tenant_entitlements_configured_by ON forge.tenant_entitlements(configured_by);
+CREATE INDEX IF NOT EXISTS idx_tenant_entitlements_package_id ON forge.tenant_entitlements(package_id);

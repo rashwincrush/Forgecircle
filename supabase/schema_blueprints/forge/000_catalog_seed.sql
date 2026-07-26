@@ -211,13 +211,14 @@ begin
     (select id from forge.permission_catalog where name = 'placement_drives.manage'),
     (select id from forge.permission_catalog where name = 'placement_reports.view'),
     (select id from forge.permission_catalog where name = 'profile.settings.access'),
-    (select id from forge.permission_catalog where name = 'tenant.content.moderate')
+    (select id from forge.permission_catalog where name = 'tenant.content.moderate'),
+    (select id from forge.permission_catalog where name = 'tenant.placement.manage')
   ] loop
     insert into forge.role_permissions (role_id, permission_id)
     values (v_role_id, v_perm_id) on conflict do nothing;
   end loop;
 
-  -- placement_officer: 8 tenant permissions
+  -- placement_officer: 10 tenant permissions
   select id into v_role_id from forge.role_catalog where name = 'placement_officer';
   foreach v_perm_id in array array[
     (select id from forge.permission_catalog where name = 'company.crm.manage'),
@@ -228,7 +229,8 @@ begin
     (select id from forge.permission_catalog where name = 'news.access'),
     (select id from forge.permission_catalog where name = 'placement_drives.manage'),
     (select id from forge.permission_catalog where name = 'placement_reports.view'),
-    (select id from forge.permission_catalog where name = 'profile.settings.access')
+    (select id from forge.permission_catalog where name = 'profile.settings.access'),
+    (select id from forge.permission_catalog where name = 'tenant.placement.manage')
   ] loop
     insert into forge.role_permissions (role_id, permission_id)
     values (v_role_id, v_perm_id) on conflict do nothing;

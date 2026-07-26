@@ -363,6 +363,11 @@ create policy groups_delete_tenant_admin on forge.groups
 
 
 -- networking_groups
+drop policy if exists networking_groups_select on forge.networking_groups;
+drop policy if exists networking_groups_insert on forge.networking_groups;
+drop policy if exists networking_groups_update on forge.networking_groups;
+drop policy if exists networking_groups_delete on forge.networking_groups;
+
 create policy networking_groups_select on forge.networking_groups
   for select to authenticated
   using (
@@ -1020,6 +1025,9 @@ create policy group_memberships_delete on forge.group_memberships
 
 
 -- networking_group_members
+drop policy if exists networking_group_members_select on forge.networking_group_members;
+drop policy if exists networking_group_members_write on forge.networking_group_members;
+
 create policy networking_group_members_select on forge.networking_group_members
   for select to authenticated
   using (
