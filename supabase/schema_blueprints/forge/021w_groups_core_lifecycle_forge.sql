@@ -172,8 +172,8 @@ BEGIN
     g.tags,
     g.created_at,
     g.updated_at,
-    (gm.user_id IS NOT NULL) AS is_member,
-    (gm.role = 'admin')      AS is_admin
+    (gm.user_id IS NOT NULL)                  AS is_member,
+    forge.is_group_admin(g.id, auth.uid())    AS is_admin
   FROM forge.groups g
   LEFT JOIN forge.group_members gm
     ON gm.group_id = g.id
@@ -230,8 +230,8 @@ AS $$
     g.tags,
     g.created_at,
     g.updated_at,
-    (gm.user_id IS NOT NULL) AS is_member,
-    (gm.role = 'admin')      AS is_admin
+    (gm.user_id IS NOT NULL)                  AS is_member,
+    forge.is_group_admin(g.id, auth.uid())    AS is_admin
   FROM forge.groups g
   LEFT JOIN forge.group_members gm
     ON gm.group_id = g.id
