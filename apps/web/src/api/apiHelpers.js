@@ -12,6 +12,9 @@ const ADMIN_PLATFORM_ROLES = ['platform_owner', 'platform_admin'];
  * Client-side admin guard for api/*.js helpers.
  * Checks canonical tenant/platform memberships in the forge schema.
  */
+const SUPER_ADMIN_TENANT_ROLES = ['super_admin', 'tenant_owner', 'institute_owner'];
+const SUPER_ADMIN_PLATFORM_ROLES = ['platform_owner'];
+
 export async function requireAdmin() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
@@ -44,6 +47,44 @@ export async function requireAdmin() {
 
   const err = new Error('Admin access required for this operation.');
   err.code = 'ADMIN_REQUIRED';
+  throw err;
+}
+
+/**
+ * Client-side super-admin guard for api/*.js helpers.
+ */
+export async function requireSuperAdmin() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    const err = new Error('Not authenticated');
+    err.code = 'UNAUTHORIZED';
+    throw err;
+  }
+
+  const { data: membership } = await supabase
+    .schema('forge')
+    .from('tenant_memberships')
+    .select('tenant_role')
+    .eq('user_id', user.id)
+    .eq('is_active', true)
+    .in('tenant_role', SUPER_ADMIN_TENANT_ROLES)
+    .maybeSingle();
+
+  if (membership) return membership.tenant_role;
+
+  const { data: platform } = await supabase
+    .schema('forge')
+    .from('platform_memberships')
+    .select('platform_role')
+    .eq('user_id', user.id)
+    .eq('is_active', true)
+    .in('platform_role', SUPER_ADMIN_PLATFORM_ROLES)
+    .maybeSingle();
+
+  if (platform) return platform.platform_role;
+
+  const err = new Error('Super admin access required for this operation.');
+  err.code = 'SUPER_ADMIN_REQUIRED';
   throw err;
 }
 

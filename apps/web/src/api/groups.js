@@ -3,42 +3,7 @@ import { sanitizeText } from '../utils/sanitize';
 import { withRetry } from '../utils/withRetry';
 import logger from '../utils/logger';
 import { checkRateLimit, rateLimitKey } from '../utils/clientRateLimiter';
-import { withErrorHandler } from './apiHelpers';
-
-/**
- * Client-side role guard for site-admin-only group operations.
- * RLS remains the source of truth, but this prevents non-admins from
- * accidentally calling admin-only operations and gives a clear error.
- */
-async function requireAdmin() {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('Not authenticated');
-  const { data: prof } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle();
-  const role = prof?.role;
-  if (role !== 'admin' && role !== 'super_admin') {
-    const err = new Error('Admin access required for this operation.');
-    err.code = 'ADMIN_REQUIRED';
-    throw err;
-  }
-  return role;
-}
-
-/**
- * Client-side role guard for super_admin-only group operations.
- * Permanent group deletion is super_admin-only at the RLS level.
- */
-async function requireSuperAdmin() {
-  const role = await requireAdmin();
-  if (role !== 'super_admin') {
-    const err = new Error('Super admin access required for this operation.');
-    err.code = 'SUPER_ADMIN_REQUIRED';
-    throw err;
-  }
-}
+import { withErrorHandler, requireAdmin, requireSuperAdmin } from './apiHelpers';
 
 // Create (pending) via SECURITY DEFINER RPC
 export const createGroup = withErrorHandler(async ({ name, description = '', isPrivate = false, tags = [], category = null }) => {
