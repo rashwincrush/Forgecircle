@@ -909,8 +909,8 @@ grant execute on function forge.fc_is_tenant_member(uuid, uuid) to authenticated
 grant execute on function forge.fc_tenant_visible(uuid) to authenticated, service_role;
 grant execute on function forge.fc_tenant_module_enabled(uuid, text) to authenticated, service_role;
 
--- Grant USAGE on schema to authenticated
-grant usage on schema forge to authenticated;
+-- Grant USAGE on schema to authenticated, service_role, and anon
+grant usage on schema forge to authenticated, service_role, anon;
 
 -- Grant SELECT on reference/catalog tables to authenticated
 grant select on forge.role_catalog, forge.permission_catalog, forge.feature_catalog, forge.packages, forge.module_catalog to authenticated;
