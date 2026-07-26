@@ -38,6 +38,7 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SERVICE_ROLE_KEY) {
 }
 
 const supabaseAdmin = createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
+  db: { schema: 'forge' },
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
@@ -71,6 +72,7 @@ serve(async (req) => {
     }
 
     const userClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+      db: { schema: 'forge' },
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } },
     });
@@ -144,12 +146,21 @@ serve(async (req) => {
         });
       }
 
-      // Get the target user's profile for role info
+      // Get the target user's identity and canonical tenant role.
       const { data: targetProfile } = await supabaseAdmin
         .from("profiles")
-        .select("role, full_name, approval_status")
+        .select("full_name, lifecycle_status")
         .eq("id", targetUser.id)
         .single();
+      const { data: targetMembership } = await supabaseAdmin
+        .from("tenant_memberships")
+        .select("tenant_role")
+        .eq("user_id", targetUser.id)
+        .eq("is_active", true)
+        .order("is_default", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const targetRole = targetMembership?.tenant_role || "unknown";
 
       // Generate a new access token for the target user using Admin API
       // We use generateLink with 'magiclink' type to get a token URL, then extract the token
@@ -200,11 +211,11 @@ serve(async (req) => {
         action_type: "roleplay_start",
         target_type: "persona",
         target_id: targetUser.id,
-        description: `Super admin started roleplay as ${persona_email} (${targetProfile?.role || 'unknown'})`,
+        description: `Super admin started roleplay as ${persona_email} (${targetRole})`,
         metadata: {
           persona_email,
-          persona_role: targetProfile?.role,
-          persona_approval_status: targetProfile?.approval_status,
+          persona_role: targetRole,
+          persona_lifecycle_status: targetProfile?.lifecycle_status,
         },
       });
 
@@ -212,7 +223,7 @@ serve(async (req) => {
         access_token: verifyData.session.access_token,
         refresh_token: verifyData.session.refresh_token,
         user_id: targetUser.id,
-        role: targetProfile?.role || null,
+        role: targetRole || null,
         full_name: targetProfile?.full_name || null,
       }), {
         status: 200,
@@ -232,6 +243,7 @@ serve(async (req) => {
 
       // Verify the original tokens are valid and belong to a user with roleplay swap permission
       const originalUserClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+        db: { schema: 'forge' },
         auth: { persistSession: false, autoRefreshToken: false },
         global: { headers: { Authorization: `Bearer ${original_access_token}` } },
       });

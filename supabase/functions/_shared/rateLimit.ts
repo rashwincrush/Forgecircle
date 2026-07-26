@@ -43,11 +43,11 @@ export async function checkRateLimit(
   userId: string,
   maxRequests: number = 10
 ): Promise<{ allowed: boolean; remaining: number; resetAt: number }> {
-  // Try DB-backed distributed rate limiting first
+  // Try DB-backed distributed rate limiting first (canonical forge schema)
   const client = getServiceClient();
   if (client && userId) {
     try {
-      const { data, error } = await client.rpc('check_rate_limit_db', {
+      const { data, error } = await client.schema('forge').rpc('check_rate_limit_db', {
         p_action: feature,
         p_user_id: userId,
         p_max_tokens: maxRequests,

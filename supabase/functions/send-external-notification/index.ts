@@ -43,6 +43,7 @@ Deno.serve(async (req: Request) => {
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
 
     const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
+      db: { schema: 'forge' },
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } },
     });
@@ -86,7 +87,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, { db: { schema: 'forge' } });
 
     // Canonical authorization: self-dispatch is always allowed; cross-user dispatch
     // requires the tenant.messaging.send permission.

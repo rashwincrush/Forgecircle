@@ -30,7 +30,7 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !SUPABASE_ANON_KEY) {
 const supabaseAdmin = createClient(
   SUPABASE_URL || "",
   SERVICE_ROLE_KEY || "",
-  { auth: { persistSession: false } }
+  { db: { schema: 'forge' }, auth: { persistSession: false } }
 );
 
 // Allowed role values (matches public.app_role_enum minus _deprecated_mentor)
@@ -121,7 +121,7 @@ serve(async (req) => {
     const supabaseUser = createClient(
       SUPABASE_URL,
       SUPABASE_ANON_KEY,
-      { auth: { persistSession: false }, global: { headers: { Authorization: auth } } }
+      { db: { schema: 'forge' }, auth: { persistSession: false }, global: { headers: { Authorization: auth } } }
     );
     const { data: { user }, error: authError } = await supabaseUser.auth.getUser();
     if (authError || !user) {

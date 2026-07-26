@@ -66,6 +66,7 @@ export default async function handler(req: Request) {
     }
 
     const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
+      db: { schema: 'forge' },
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } },
     });
@@ -88,7 +89,7 @@ export default async function handler(req: Request) {
       );
     }
 
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const supabase = createClient(supabaseUrl, serviceRoleKey, { db: { schema: 'forge' } });
 
     // Rate limit: 50 emails per admin per minute
     const limit = await checkRateLimit('send-templated-email', user.id, 50);
@@ -150,7 +151,7 @@ export default async function handler(req: Request) {
       .from('activity_events')
       .select('*', { count: 'exact', head: true })
       .eq('actor_id', user.id)
-      .eq('event_type', 'email_sent')
+      .eq('action_code', 'email_sent')
       .gte('created_at', today + 'T00:00:00Z');
     if (dailyCount && dailyCount >= 500) {
       return new Response(
