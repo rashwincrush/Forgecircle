@@ -77,7 +77,7 @@ export const ROLE_OPTIONS = [
 ];
 
 /** Tenant roles that count as admin-like for legacy UI gating. */
-export const ADMIN_LIKE_ROLES = ['admin', 'super_admin', 'institute_owner'];
+export const ADMIN_LIKE_ROLES = ['admin', 'super_admin', 'institute_owner', 'placement_officer'];
 
 /** Tenant roles with placement staff powers. */
 export const PLACEMENT_STAFF_ROLES = ['admin', 'super_admin', 'institute_owner', 'placement_officer'];

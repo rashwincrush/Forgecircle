@@ -4,7 +4,7 @@ import { checkRateLimit, rateLimitKey } from '../utils/clientRateLimiter';
 import { withErrorHandler } from './apiHelpers';
 
 export const fetchJobsFeed = withErrorHandler(async ({ limit = 50, offset = 0, sortBy = 'created_at', sortOrder = 'desc' } = {}) => {
-  const { data, error } = await supabase.rpc('get_jobs_public_v5', {
+  const { data, error } = await supabase.schema('forge').rpc('get_jobs_public_v5', {
     p_search_query: null,
     p_sort_by: sortBy,
     p_sort_order: sortOrder,
@@ -25,7 +25,7 @@ export const fetchJobsFeed = withErrorHandler(async ({ limit = 50, offset = 0, s
 
 export const fetchJobById = withErrorHandler(async (jobId) => {
   // Prefer canonical details RPC for single job
-  const { data, error } = await supabase.rpc('get_job_details', { p_id: jobId });
+  const { data, error } = await supabase.schema('forge').rpc('get_job_details', { p_id: jobId });
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
   return row ? normalizeJob(row) : null;
@@ -33,7 +33,7 @@ export const fetchJobById = withErrorHandler(async (jobId) => {
 
 // Expired jobs feeds (admin/employer)
 export const fetchExpiredJobsAdmin = withErrorHandler(async ({ limit = 50, offset = 0, search = null }) => {
-  const { data, error } = await supabase.rpc('get_expired_jobs_admin', {
+  const { data, error } = await supabase.schema('forge').rpc('get_expired_jobs_admin', {
     p_limit: limit,
     p_offset: offset,
     p_search: search,
@@ -43,7 +43,7 @@ export const fetchExpiredJobsAdmin = withErrorHandler(async ({ limit = 50, offse
 });
 
 export const fetchMyExpiredJobs = withErrorHandler(async ({ limit = 50, offset = 0, search = null }) => {
-  const { data, error } = await supabase.rpc('get_my_expired_jobs', {
+  const { data, error } = await supabase.schema('forge').rpc('get_my_expired_jobs', {
     p_limit: limit,
     p_offset: offset,
     p_search: search,
@@ -69,7 +69,7 @@ export const submitJobApplication = withErrorHandler(async (jobId, { resumePath 
     throw new Error(`Rate limit exceeded. Try again in ${Math.ceil(rl.retryAfterMs / 1000)} seconds.`);
   }
 
-  const { error } = await supabase.rpc('job_apply', {
+  const { error } = await supabase.schema('forge').rpc('job_apply', {
     p_job_id: jobId,
     p_resume_path: resumePath,
     p_cover_letter: coverLetter || null,
@@ -112,7 +112,7 @@ export const createAlumniReferral = withErrorHandler(async (jobId, studentEmails
   // Skip students who have already been referred to this job by this alumni
   const profileIds = profiles.map((p) => p.id);
   const { data: existingReferrals, error: existingErr } = await supabase
-    .from('alumni_referrals')
+    .schema('forge').from('alumni_referrals')
     .select('applicant_id')
     .eq('job_id', jobId)
     .eq('shared_by_profile_id', alumniProfileId)
@@ -126,10 +126,10 @@ export const createAlumniReferral = withErrorHandler(async (jobId, studentEmails
     return { referredCount: 0, skippedCount, message: 'All students have already been referred to this job.' };
   }
 
-  // Fetch the job for notification context
+  // Fetch the job for notification context (company_name is now in forge.companies)
   const { data: jobRow } = await supabase
-    .from('jobs')
-    .select('id, title, company_name')
+    .schema('forge').from('jobs')
+    .select('id, title, company:company_id ( name )')
     .eq('id', jobId)
     .single();
 
@@ -140,7 +140,7 @@ export const createAlumniReferral = withErrorHandler(async (jobId, studentEmails
     applicant_id: p.id,
     outcome_status: 'pending',
   }));
-  const { error: referralErr } = await supabase.from('alumni_referrals').insert(referralInserts);
+  const { error: referralErr } = await supabase.schema('forge').from('alumni_referrals').insert(referralInserts);
   if (referralErr) throw referralErr;
 
   // Send notifications to each NEW student via notify_user RPC (SECURITY DEFINER,
@@ -148,7 +148,8 @@ export const createAlumniReferral = withErrorHandler(async (jobId, studentEmails
   // policy when recipient_id ≠ auth.uid()). Fire-and-forget per student.
   const jobLink = `/jobs/${jobId}`;
   const jobTitle = jobRow?.title || 'a job';
-  const company = jobRow?.company_name ? ` at ${jobRow.company_name}` : '';
+  const companyName = jobRow?.company?.name || '';
+  const company = companyName ? ` at ${companyName}` : '';
   const noteText = note ? ` Note: ${note}` : '';
   const notifMessage = `An alumni has referred you to "${jobTitle}"${company}.${noteText}`;
   const notifMetadata = { entity_type: 'alumni_referral', job_id: jobId, shared_by: alumniProfileId };
@@ -182,11 +183,11 @@ export const getMyAlumniReferrals = withErrorHandler(async () => {
   if (!profileId) throw new Error('You must be logged in');
 
   const { data, error } = await supabase
-    .from('alumni_referrals')
+    .schema('forge').from('alumni_referrals')
     .select(`
       id, job_id, applicant_id, outcome_status, created_at,
       converted_to_application_at, converted_to_offer_at,
-      jobs:job_id ( id, title, company_name ),
+      jobs:job_id ( id, title, company:company_id ( name ) ),
       applicant:applicant_id ( id, full_name, email )
     `)
     .eq('shared_by_profile_id', profileId)
@@ -204,15 +205,7 @@ export const getReferralsForJob = withErrorHandler(async (jobId) => {
   if (!jobId) throw new Error('jobId required');
 
   const { data, error } = await supabase
-    .from('alumni_referrals')
-    .select(`
-      id, job_id, applicant_id, shared_by_profile_id, outcome_status, created_at,
-      converted_to_application_at, converted_to_offer_at,
-      applicant:applicant_id ( id, full_name, email ),
-      sharer:shared_by_profile_id ( id, full_name, email )
-    `)
-    .eq('job_id', jobId)
-    .order('created_at', { ascending: false });
+    .schema('forge').rpc('get_referrals_for_job', { p_job_id: jobId });
   if (error) throw error;
   return data || [];
 });
