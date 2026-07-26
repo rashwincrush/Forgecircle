@@ -102,7 +102,7 @@ export const createAlumniReferral = withErrorHandler(async (jobId, studentEmails
 
   // P0 CLS fix: email is sensitive under CLS — use SECURITY DEFINER RPC
   const { data: profiles, error: profileErr } = await supabase
-    .rpc('lookup_profiles_by_email', { p_emails: emails });
+    .schema('forge').rpc('lookup_profiles_by_email', { p_emails: emails });
   if (profileErr) throw profileErr;
   if (!profiles || profiles.length === 0) {
     throw new Error('No matching student profiles found for those emails');
