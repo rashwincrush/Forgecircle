@@ -3,27 +3,7 @@ import DOMPurify from 'dompurify';
 import { withRetry } from '../utils/withRetry';
 import { buildNewsImagePath } from '../utils/storagePath';
 import { validateImageFile } from '../utils/fileValidation';
-
-/**
- * Client-side guard for admin-only news management functions.
- * RLS remains the source of truth, but this prevents non-admins from
- * accidentally calling admin-only operations and gives a clear error.
- */
-async function requireAdmin() {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('Not authenticated');
-  const { data: prof } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle();
-  const role = prof?.role;
-  if (role !== 'admin' && role !== 'super_admin') {
-    const err = new Error('Admin access required for this operation.');
-    err.code = 'ADMIN_REQUIRED';
-    throw err;
-  }
-}
+import { requireAdmin } from './apiHelpers';
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 const MAX_COMMENT_LENGTH = 2000;
@@ -327,9 +307,10 @@ export async function notifyNewsPublished(articleId) {
 
     // Fetch all eligible users (approved and not deleted)
     const { data: users, error: usersErr } = await supabase
+      .schema('forge')
       .from('profiles')
       .select('id')
-      .eq('is_approved', true)
+      .eq('lifecycle_status', 'active')
       .eq('is_deleted', false);
     if (usersErr || !users || users.length === 0) {
       return { error: usersErr || null, notified: 0 };

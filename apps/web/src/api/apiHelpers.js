@@ -1,8 +1,51 @@
 // src/api/apiHelpers.js
-// Shared API error handler and response standardizer.
-// Pure utility module — no Supabase import, safe to adopt incrementally.
+// Shared API error handler, response standardizer, and auth guards.
+
+import { supabase } from '../utils/supabase';
 
 export const DEFAULT_PAGE_SIZE = 20;
+
+const ADMIN_TENANT_ROLES = ['tenant_owner', 'tenant_admin', 'super_admin', 'institute_owner'];
+const ADMIN_PLATFORM_ROLES = ['platform_owner', 'platform_admin'];
+
+/**
+ * Client-side admin guard for api/*.js helpers.
+ * Checks canonical tenant/platform memberships in the forge schema.
+ */
+export async function requireAdmin() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    const err = new Error('Not authenticated');
+    err.code = 'UNAUTHORIZED';
+    throw err;
+  }
+
+  const { data: membership } = await supabase
+    .schema('forge')
+    .from('tenant_memberships')
+    .select('tenant_role')
+    .eq('user_id', user.id)
+    .eq('is_active', true)
+    .in('tenant_role', ADMIN_TENANT_ROLES)
+    .maybeSingle();
+
+  if (membership) return membership.tenant_role;
+
+  const { data: platform } = await supabase
+    .schema('forge')
+    .from('platform_memberships')
+    .select('platform_role')
+    .eq('user_id', user.id)
+    .eq('is_active', true)
+    .in('platform_role', ADMIN_PLATFORM_ROLES)
+    .maybeSingle();
+
+  if (platform) return platform.platform_role;
+
+  const err = new Error('Admin access required for this operation.');
+  err.code = 'ADMIN_REQUIRED';
+  throw err;
+}
 
 /**
  * Wrap an async API function so it always returns a standard envelope.
