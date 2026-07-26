@@ -867,10 +867,14 @@ export const AuthProvider = ({ children }) => {
         const sessionHash = fingerprintToken(newSession.access_token);
         if (sessionHash) {
           const deviceInfo = navigator.userAgent || 'Unknown';
-          supabase.rpc('register_user_session', {
-            p_session_token_hash: sessionHash,
-            p_device_info: deviceInfo,
-          }).catch((err) => logger.warn('register_user_session failed:', err));
+          try {
+            await supabase.rpc('register_user_session', {
+              p_session_token_hash: sessionHash,
+              p_device_info: deviceInfo,
+            });
+          } catch (err) {
+            logger.warn('register_user_session failed:', err);
+          }
         }
 
         // Store current session for tracking
@@ -933,6 +937,20 @@ export const AuthProvider = ({ children }) => {
       navigate('/rejection', { replace: true });
     }
   }, [rejectionStatus.isRejected, approvalFlags?.approvalStatus, navigate]);
+
+  // Normalize role handling from the canonical forge app context only.
+  // profile.role and user_metadata.role are identity/legacy fields and must
+  // not be used for authorization or routing decisions.
+  const getUserRole = useCallback(() => {
+    if (appContext) {
+      const role = getEffectiveRole(appContext, appContext.active_tenant_id);
+      if (role) return role;
+    }
+
+    // No canonical context yet — return a safe, least-privilege default.
+    return 'alumni';
+  }, [appContext]);
+  const userRole = getUserRole();
 
   // Monitor profile updates
   useEffect(() => {
@@ -1012,20 +1030,6 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     logger.log(`Loading state changed to: ${loading}`);
   }, [loading]);
-
-  // Normalize role handling from the canonical forge app context only.
-  // profile.role and user_metadata.role are identity/legacy fields and must
-  // not be used for authorization or routing decisions.
-  const getUserRole = useCallback(() => {
-    if (appContext) {
-      const role = getEffectiveRole(appContext, appContext.active_tenant_id);
-      if (role) return role;
-    }
-
-    // No canonical context yet — return a safe, least-privilege default.
-    return 'alumni';
-  }, [appContext]);
-  const userRole = getUserRole();
 
   // Tenant / platform role convenience flags for canonical context
   const tenantRole = getEffectiveTenantRole(appContext, appContext?.active_tenant_id);

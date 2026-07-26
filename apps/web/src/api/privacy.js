@@ -175,7 +175,9 @@ export async function getMyDeletionRequests() {
 export async function getPrivacyIncidents() {
   await requireSuperAdmin();
   // P2-SEC: Log breach data access for audit trail
-  await supabase.rpc('log_breach_access', { p_action: 'view_incidents' }).catch(() => {});
+  try {
+    await supabase.rpc('log_breach_access', { p_action: 'view_incidents' });
+  } catch (_) { /* ignore audit logging errors */ }
   const { data, error } = await supabase
     .from('privacy_incidents')
     .select('*')

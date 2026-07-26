@@ -10,7 +10,7 @@
  * - Install button calls prompt() and hides on acceptance
  */
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import PWAInstallPrompt from '../PWAInstallPrompt';
@@ -116,11 +116,10 @@ describe('PWAInstallPrompt', () => {
     act(() => pwa.__setInstallable(true));
 
     const installBtn = screen.getByText('Install');
-    await act(async () => {
-      fireEvent.click(installBtn);
+    fireEvent.click(installBtn);
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   test('install button does not hide if prompt is dismissed by user', async () => {
@@ -130,12 +129,10 @@ describe('PWAInstallPrompt', () => {
     act(() => pwa.__setInstallable(true));
 
     const installBtn = screen.getByText('Install');
-    await act(async () => {
-      fireEvent.click(installBtn);
+    fireEvent.click(installBtn);
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
     });
-
-    // Banner should still be visible because install was not accepted
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   test('handles localStorage unavailability gracefully', () => {
