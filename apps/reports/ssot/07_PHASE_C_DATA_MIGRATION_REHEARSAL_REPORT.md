@@ -122,3 +122,39 @@ All data migrations were performed as rehearsals inside `forgecircle_ssot`. `pub
 3. **Run two-tenant isolation tests** from the data reconciliation spec in `forgecircle_ssot`.
 4. **Application smoke test:** login as all 5 role types and verify no cross-tenant leaks.
 5. **Update migration files / archive:** capture the data-migration SQL in versioned migration files and commit to `supabase/migrations/` per repo workflow.
+
+## 10. Two-Tenant Isolation Tests
+
+**Date:** 2026-07-27  
+**Schema:** `forgecircle_ssot`  
+**Test harness:** `SET LOCAL row_security = on`, `SET LOCAL role = authenticated`, `request.jwt.claims` and `app.current_tenant_id` set to the test user's values.
+
+| Test | Result | Expected | Status |
+|---|---|---|---|
+| profiles cross-tenant SELECT (A user → B tenant) | 0 rows | 0 | PASS |
+| jobs cross-tenant SELECT (A user → B tenant) | 0 rows | 0 | PASS |
+| profiles same-tenant SELECT (A user → A tenant) | 82 rows | >0 | PASS |
+| jobs same-tenant SELECT (A user → A tenant) | 298 rows | >0 | PASS |
+| jobs cross-tenant INSERT (A user → B tenant) | DENIED | DENIED | PASS |
+| jobs same-tenant INSERT (A user → A tenant) | SUCCEEDED then rolled back | SUCCEEDED | PASS |
+| profiles cross-tenant SELECT (B user → A tenant) | 0 rows | 0 | PASS |
+| jobs cross-tenant INSERT (B user → A tenant) | DENIED | DENIED | PASS |
+| profiles same-tenant SELECT (B user → B tenant) | 5 rows | >0 | PASS |
+
+No cross-tenant reads or writes were possible in `profiles` or `jobs` for a normal `authenticated` tenant user. Same-tenant reads and writes behaved correctly.
+
+## 11. Orphaned Data Investigation
+
+`public` schema contains records with broken foreign-key references that could not be migrated:
+
+| Table | Orphaned rows | Issue | Sample |
+|---|---|---|---|
+| `messages` | 17 | `conversation_id` not in `public.conversations`; column `NOT NULL`. | All 17 rows |
+| `dm_threads` | 6 of 13 | `user_a` or `user_b` not in `public.profiles`; several use placeholder IDs (`00000001-0000-0000-0000-000000000001`, etc.). | 6 rows with one or both users missing |
+| `activity_events` | 8 | `actor_id` not in `public.profiles`. | — |
+| `notifications` | 5 | `recipient_id` not in `public.profiles`. | — |
+| `user_activity_logs` | 3 | `user_id` not in `public.profiles`. | — |
+| `job_applications` | 1 | `applicant_id` not in `public.profiles`. | — |
+| `user_resumes` | 1 | `user_id` not in `public.profiles`. | — |
+
+**Recommendation:** Do not delete from `public` until after cutover sign-off. The `forgecircle_ssot` target already contains only FK-consistent data; the orphan data can be cleaned from `public` (and ultimately `public_legacy`) as a post-cutover data-quality task.
