@@ -67,15 +67,25 @@ export default function MentorshipAppointmentsPanel() {
       const mentorIds = (rels || []).map((r) => r.mentor_id);
       if (mentorIds.length === 0) return [];
 
+      const now = new Date();
+      const today = now.toISOString().slice(0, 10);
+      const currentTime = now.toISOString().slice(11, 19);
+
       const { data, error } = await supabase
         .from('mentor_availability')
-        .select('id, mentor_id, start_time, end_time, status, notes')
+        .select('id, mentor_id, date, start_time, end_time, status, notes')
         .in('mentor_id', mentorIds)
         .eq('status', 'open')
-        .gt('start_time', new Date().toISOString())
+        .gte('date', today)
+        .order('date', { ascending: true })
         .order('start_time', { ascending: true });
       if (error) throw error;
-      return data || [];
+
+      return (data || []).filter((slot) => {
+        if (slot.date > today) return true;
+        if (slot.date === today && slot.start_time > currentTime) return true;
+        return false;
+      });
     },
     enabled: !!user?.id && showBooking,
     staleTime: 30 * 1000,
@@ -194,21 +204,25 @@ export default function MentorshipAppointmentsPanel() {
           ) : (
             <div className="space-y-3">
               <div className="grid gap-2 sm:grid-cols-2">
-                {availableSlots.map((slot) => (
-                  <button
-                    key={slot.id}
-                    onClick={() => setSelectedSlot(slot)}
-                    className={`rounded-md border p-3 text-left text-sm ${selectedSlot?.id === slot.id ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}
-                  >
-                    <div className="font-medium">{new Date(slot.start_time).toLocaleDateString()}</div>
-                    <div className="text-gray-600">
-                      {new Date(slot.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      {' – '}
-                      {new Date(slot.end_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </div>
-                    {slot.notes && <div className="mt-1 text-xs text-gray-500">{slot.notes}</div>}
-                  </button>
-                ))}
+                {availableSlots.map((slot) => {
+                  const slotDateTime = new Date(`${slot.date}T${slot.start_time}`);
+                  const slotEndTime = new Date(`${slot.date}T${slot.end_time}`);
+                  return (
+                    <button
+                      key={slot.id}
+                      onClick={() => setSelectedSlot(slot)}
+                      className={`rounded-md border p-3 text-left text-sm ${selectedSlot?.id === slot.id ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}
+                    >
+                      <div className="font-medium">{slotDateTime.toLocaleDateString()}</div>
+                      <div className="text-gray-600">
+                        {slotDateTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {' – '}
+                        {slotEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </div>
+                      {slot.notes && <div className="mt-1 text-xs text-gray-500">{slot.notes}</div>}
+                    </button>
+                  );
+                })}
               </div>
 
               {selectedSlot && (

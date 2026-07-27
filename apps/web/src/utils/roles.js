@@ -77,10 +77,10 @@ export const ROLE_OPTIONS = [
 ];
 
 /** Tenant roles that count as admin-like for legacy UI gating. */
-export const ADMIN_LIKE_ROLES = ['admin', 'super_admin', 'institute_owner', 'placement_officer'];
+export const ADMIN_LIKE_ROLES = ['admin', 'super_admin', 'institute_owner', 'placement_officer', 'tenant_admin'];
 
 /** Tenant roles with placement staff powers. */
-export const PLACEMENT_STAFF_ROLES = ['admin', 'super_admin', 'institute_owner', 'placement_officer'];
+export const PLACEMENT_STAFF_ROLES = ['admin', 'super_admin', 'institute_owner', 'placement_officer', 'tenant_admin'];
 
 /**
  * Accept either a role string or an appContext object and return the role string.
@@ -123,17 +123,36 @@ export const getEffectivePlatformRole = (appContext) => {
 };
 
 /**
+ * Maps canonical backend roles to legacy UI role labels used by routes and components.
+ * This is the short-lived view-routing adapter; it does not authorize server actions.
+ * @param {string} role
+ * @returns {string}
+ */
+const mapCanonicalToUiRole = (role) => {
+  if (!role) return null;
+  if (role === 'platform_owner' || role === 'platform_admin' || role === 'institute_owner') return 'super_admin';
+  if (role === 'implementation_officer' || role === 'tenant_admin') return 'admin';
+  return role;
+};
+
+/**
  * Returns the single effective role for routing and legacy UI checks.
  * Platform roles take precedence over tenant roles.
- * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} appContextOrRole
+ * @param {string | { tenant_role?: string, platform_role?: string, active_tenant_id?: string, platform_roles?: Array<{role?: string, is_active?: boolean}>, tenant_roles?: Array<{tenant_id?: string, role?: string, is_default?: boolean, is_active?: boolean}> } | null | undefined} appContextOrRole
  * @returns {string|null}
  */
 export const getEffectiveRole = (appContextOrRole, activeTenantId = null) => {
-  const role = toRole(appContextOrRole);
-  if (role) return role;
-  const platformRole = getEffectivePlatformRole(appContextOrRole);
-  if (platformRole) return platformRole;
-  return getEffectiveTenantRole(appContextOrRole, activeTenantId);
+  let role = null;
+  if (typeof appContextOrRole === 'string') {
+    role = appContextOrRole;
+  } else if (appContextOrRole && typeof appContextOrRole === 'object' && !Array.isArray(appContextOrRole)) {
+    role = getEffectivePlatformRole(appContextOrRole) || getEffectiveTenantRole(appContextOrRole, activeTenantId || appContextOrRole?.active_tenant_id);
+    // Fallback for legacy effective-role objects
+    if (!role) {
+      role = appContextOrRole.platform_role || appContextOrRole.tenant_role || null;
+    }
+  }
+  return mapCanonicalToUiRole(role);
 };
 
 /**
@@ -172,7 +191,7 @@ export const isAdminLike = (roleOrContext) => {
  */
 export const isAdmin = (roleOrContext) => {
   const role = toRole(roleOrContext);
-  return role ? ['admin', 'super_admin', 'institute_owner'].includes(role) || PLATFORM_ROLES.includes(role) : false;
+  return role ? ['admin', 'super_admin', 'institute_owner', 'tenant_admin'].includes(role) || PLATFORM_ROLES.includes(role) : false;
 };
 
 export const isSuperAdmin = (roleOrContext) => {
@@ -206,14 +225,7 @@ export const isPlacementStaff = (roleOrContext) => {
 export const getRoleHomePath = (role) => {
   // Handle object form (effective role or app context)
   if (role && typeof role === 'object' && !Array.isArray(role)) {
-    const platformRole = role.platform_role;
-    if (platformRole === 'platform_owner' || platformRole === 'platform_admin') {
-      return '/super-admin-dashboard';
-    }
-    if (platformRole === 'implementation_officer') {
-      return '/admin-dashboard';
-    }
-    const effective = role.tenant_role || role.persona || role.role;
+    const effective = getEffectiveRole(role) || role.tenant_role || role.persona || role.role;
     return getRoleHomePath(effective);
   }
 
@@ -241,6 +253,34 @@ export const getRoleHomePath = (role) => {
 };
 
 /**
+ * Legacy frontend capability strings -> canonical permission catalog mapping.
+ * This adapter keeps route-level `requiredPermission` props working while the
+ * backend authorization contract migrates to the canonical catalog.
+ */
+const LEGACY_PERMISSION_MAP = {
+  'access:dashboard': (perms) => perms.length > 0,
+  'access:profile_settings': ['profile.settings.access'],
+  'access:all': ['admin.console.access', 'admin.console.manage_settings', 'platform.tenants.manage', 'tenant.settings.manage', 'tenant.members.manage', 'tenant.placement.manage'],
+  'manage_settings': ['admin.console.manage_settings', 'tenant.settings.manage', 'platform.tenants.manage'],
+  'view:feedback_reports': ['tenant.content.moderate', 'platform.tenants.manage'],
+  'request:mentorship': ['mentorship.request'],
+  'view:alumni_directory': ['directory.alumni.view'],
+  'access:events': ['events.access'],
+  'events:create': ['events.create'],
+  'access:groups': ['groups.access'],
+  'apply:jobs': ['jobs.apply'],
+  'post:jobs': ['jobs.post'],
+  'view:job_applications': ['job_applications.view'],
+  'view:jobs': ['jobs.view'],
+  'message:users': ['messaging.send'],
+  'manage:company_crm': ['company.crm.manage'],
+  'manage:placement_drives': ['placement_drives.manage'],
+  'view:placement_reports': ['placement_reports.view'],
+  'manage:company_profile': ['company.profile.manage'],
+  'access:news': ['news.access'],
+};
+
+/**
  * Check whether the current user's canonical permission list includes a permission.
  * Accepts either a canonical permission name (e.g. 'mentorship.manage') or a
  * legacy frontend capability string (e.g. 'view:feedback_reports').
@@ -253,17 +293,10 @@ export const hasPermission = (appContext, permission) => {
   if (!permission) return true;
   const perms = appContext?.permissions || [];
 
-  // Legacy frontend capability strings that do not exist in the canonical catalog
-  if (permission === 'access:all') {
-    return isAdminLike(appContext);
-  }
-
-  if (permission === 'view:feedback_reports') {
-    return perms.includes('tenant.content.moderate') || perms.includes('platform.tenants.manage');
-  }
-
-  if (permission === 'manage_settings') {
-    return perms.includes('tenant.settings.manage') || perms.includes('platform.tenants.manage');
+  const mapping = LEGACY_PERMISSION_MAP[permission];
+  if (mapping) {
+    if (typeof mapping === 'function') return mapping(perms);
+    return mapping.some((p) => perms.includes(p));
   }
 
   // Direct canonical permission check

@@ -246,6 +246,31 @@ export const AuthProvider = ({ children }) => {
           setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
         }
       }
+
+      // Fetch canonical authorization context from the forge target schema.
+      // This is the only authorization source; there is no profile.role fallback.
+      if (userId) {
+        try {
+          const { data: ctxData, error: ctxErr } = await supabase.schema('forge').rpc('get_app_context');
+          if (!ctxErr && ctxData) {
+            setAppContext(ctxData);
+          } else if (ctxErr) {
+            logger.warn('get_app_context error:', ctxErr.message);
+          }
+        } catch (ctxErr) {
+          logger.warn('get_app_context not available:', ctxErr);
+        }
+        try {
+          const { data: permsData, error: permsErr } = await supabase.schema('forge').rpc('get_my_permissions');
+          if (!permsErr && Array.isArray(permsData)) {
+            setCanonicalPermissions(permsData.map((r) => r.permission_name).filter(Boolean));
+          } else if (permsErr) {
+            logger.warn('get_my_permissions error:', permsErr.message);
+          }
+        } catch (permsErr) {
+          logger.warn('get_my_permissions not available:', permsErr);
+        }
+      }
     } catch (error) {
       // Aborted fetch promises (page unload/navigation) surface as TypeError / "Failed to fetch".
       // Treat them as transient warnings rather than critical errors, and skip the seed fallback.
@@ -308,31 +333,6 @@ export const AuthProvider = ({ children }) => {
           logger.warn('Profile seed after error failed:', seedErr);
           setProfile(null);
           setApprovalFlags({ approvalStatus: null, isFullyApproved: false });
-        }
-      }
-
-      // Fetch canonical authorization context from the forge target schema.
-      // This is the only authorization source; there is no profile.role fallback.
-      if (user?.id) {
-        try {
-          const { data: ctxData, error: ctxErr } = await supabase.schema('forge').rpc('get_app_context');
-          if (!ctxErr && ctxData) {
-            setAppContext(ctxData);
-          } else if (ctxErr) {
-            logger.warn('get_app_context error:', ctxErr.message);
-          }
-        } catch (ctxErr) {
-          logger.warn('get_app_context not available:', ctxErr);
-        }
-        try {
-          const { data: permsData, error: permsErr } = await supabase.schema('forge').rpc('get_my_permissions');
-          if (!permsErr && Array.isArray(permsData)) {
-            setCanonicalPermissions(permsData.map((r) => r.permission_name).filter(Boolean));
-          } else if (permsErr) {
-            logger.warn('get_my_permissions error:', permsErr.message);
-          }
-        } catch (permsErr) {
-          logger.warn('get_my_permissions not available:', permsErr);
         }
       }
     } finally {

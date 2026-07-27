@@ -451,24 +451,42 @@ function buildLegacyProfileFields(account) {
   };
 }
 
+async function getDefaultDegreeId() {
+  const { data, error } = await adminClient
+    .schema('forge')
+    .from('degrees')
+    .select('id')
+    .eq('code', 'legacy-default')
+    .maybeSingle();
+  if (error || !data) {
+    console.warn('[seed-local-canonical-accounts] Default degree not found; degree program seed skipped:', error?.message);
+    return null;
+  }
+  return data.id;
+}
+
 async function ensureDegreePrograms() {
+  const degreeId = await getDefaultDegreeId();
+  if (!degreeId) return false;
+
   const defaultPrograms = [
-    { code: 'BE', label: 'B.E' },
-    { code: 'BTECH', label: 'B.Tech' },
-    { code: 'BSC_NS', label: 'B.Sc. Nautical Science' },
-    { code: 'BE_ME', label: 'B.E. Marine Engineering' },
-    { code: 'ME', label: 'M.E' },
-    { code: 'MBA', label: 'MBA' },
-    { code: 'HND', label: 'HND' },
-    { code: 'GME', label: 'Graduate Marine Engineering (GME)' },
-    { code: 'ETO', label: 'Electro Technical Officers (ETO)' },
-  ];
-  const { ok, data } = await dbQuery('degree_programs', 'insert', {
-    body: defaultPrograms,
-    prefer: 'resolution=merge-duplicates',
-  });
-  if (!ok) {
-    console.error('[seed-local-canonical-accounts] Failed to ensure degree programs:', JSON.stringify(data));
+    { code: 'BE', name: 'B.E' },
+    { code: 'BTECH', name: 'B.Tech' },
+    { code: 'BSC_NS', name: 'B.Sc. Nautical Science' },
+    { code: 'BE_ME', name: 'B.E. Marine Engineering' },
+    { code: 'ME', name: 'M.E' },
+    { code: 'MBA', name: 'MBA' },
+    { code: 'HND', name: 'HND' },
+    { code: 'GME', name: 'Graduate Marine Engineering (GME)' },
+    { code: 'ETO', name: 'Electro Technical Officers (ETO)' },
+  ].map((p) => ({ ...p, degree_id: degreeId }));
+
+  const { error } = await adminClient
+    .schema('forge')
+    .from('degree_programs')
+    .upsert(defaultPrograms, { onConflict: 'degree_id,code' });
+  if (error) {
+    console.error('[seed-local-canonical-accounts] Failed to ensure degree programs:', error.message);
     return false;
   }
   console.log('[seed-local-canonical-accounts] Ensured degree programs.');
@@ -500,6 +518,58 @@ async function ensureFeatureFlags() {
   return true;
 }
 
+function mapAccountToTenantRole(account) {
+  const role = account.role;
+  if (role === 'super_admin') return 'tenant_admin';
+  if (role === 'admin') return 'admin';
+  if (role === 'placement_officer') return 'placement_officer';
+  if (role === 'alumni') return 'alumni';
+  if (role === 'student') return 'student';
+  if (role === 'employer') return 'employer';
+  return 'alumni';
+}
+
+function mapAccountToPlatformRole(account) {
+  if (account.email === 'platform.owner@forgecircle.test') return 'platform_owner';
+  if (account.email === 'platform.admin@forgecircle.test') return 'platform_admin';
+  if (account.role === 'super_admin') return 'platform_owner';
+  return null;
+}
+
+async function ensureMemberships(userId, account) {
+  const tenantId = account.tenant_id || TENANT_A;
+  const tenantRole = mapAccountToTenantRole(account);
+  const platformRole = mapAccountToPlatformRole(account);
+
+  const { error: tmErr } = await adminClient
+    .schema('forge')
+    .from('tenant_memberships')
+    .upsert(
+      { tenant_id: tenantId, user_id: userId, tenant_role: tenantRole, is_active: true, is_default: true },
+      { onConflict: 'tenant_id,user_id,tenant_role' }
+    );
+  if (tmErr) {
+    console.error(`[seed-local-canonical-accounts] Failed to ensure tenant_membership for ${account.email}:`, tmErr.message);
+  } else {
+    console.log(`[seed-local-canonical-accounts] Ensured tenant membership for ${account.email} (${tenantRole}).`);
+  }
+
+  if (platformRole) {
+    const { error: pmErr } = await adminClient
+      .schema('forge')
+      .from('platform_memberships')
+      .upsert(
+        { user_id: userId, platform_role: platformRole, is_active: true },
+        { onConflict: 'user_id,platform_role' }
+      );
+    if (pmErr) {
+      console.error(`[seed-local-canonical-accounts] Failed to ensure platform_membership for ${account.email}:`, pmErr.message);
+    } else {
+      console.log(`[seed-local-canonical-accounts] Ensured platform membership for ${account.email} (${platformRole}).`);
+    }
+  }
+}
+
 async function main() {
   console.log(`[seed-local-canonical-accounts] RUN_ID=${result.runId}. Creating ${ACCOUNTS.length} accounts...`);
   await ensureFeatureFlags();
@@ -513,9 +583,10 @@ async function main() {
   for (const account of ACCOUNTS) {
     const userId = await createAuthUser(account);
     if (!userId) {
-      console.error(`[seed-local-canonical-accounts] Skipping profile for ${account.email} due to auth user creation failure.`);
+      console.error(`[seed-local-canonical-accounts] Skipping profile/membership for ${account.email} due to auth user creation failure.`);
       continue;
     }
+    await ensureMemberships(userId, account);
     if (isV2Schema) {
       console.log(`[seed-local-canonical-accounts] Auth user ready (no profile created): ${account.email}`);
       continue;

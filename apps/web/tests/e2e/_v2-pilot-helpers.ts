@@ -18,6 +18,7 @@ export const adminClient: SupabaseClient | null =
   SUPABASE_URL && SERVICE_ROLE_KEY
     ? createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
         auth: { autoRefreshToken: false, persistSession: false },
+        db: { schema: 'forge' },
       })
     : null;
 
@@ -73,15 +74,59 @@ export type ActorMap = Record<string, { id: string; tenant_id: string; role: str
 
 export async function resolveActors(): Promise<ActorMap> {
   if (!adminClient) throw new Error('adminClient not available');
-  const { data, error } = await adminClient
+  const { data: profiles, error: pErr } = await adminClient
     .from('profiles')
-    .select('id,tenant_id,role,email')
+    .select('id,email')
     .in('email', Object.values(ACCOUNTS));
-  if (error) throw error;
+  if (pErr) throw pErr;
+
+  const userIds = (profiles || []).map((p) => p.id);
+  const [{ data: tenantMemberships }, { data: platformMemberships }] = await Promise.all([
+    adminClient.from('tenant_memberships').select('user_id,tenant_id,tenant_role,is_default,is_active').in('user_id', userIds),
+    adminClient.from('platform_memberships').select('user_id,platform_role,is_active').in('user_id', userIds),
+  ]);
+
+  const tenantMap = new Map<string, any[]>();
+  for (const tm of tenantMemberships || []) {
+    const list = tenantMap.get(tm.user_id) || [];
+    list.push(tm);
+    tenantMap.set(tm.user_id, list);
+  }
+
+  const platformMap = new Map<string, any[]>();
+  for (const pm of platformMemberships || []) {
+    const list = platformMap.get(pm.user_id) || [];
+    list.push(pm);
+    platformMap.set(pm.user_id, list);
+  }
+
   const map: ActorMap = {};
-  for (const row of data || []) {
-    const key = Object.entries(ACCOUNTS).find(([_, email]) => email === row.email)?.[0];
-    if (key) map[key] = row;
+  for (const profile of profiles || []) {
+    const key = Object.entries(ACCOUNTS).find(([_, email]) => email === profile.email)?.[0];
+    if (!key) continue;
+
+    const tms = tenantMap.get(profile.id) || [];
+    const activeTenant =
+      tms.find((tm) => tm.is_active && tm.is_default) ||
+      tms.find((tm) => tm.is_active) ||
+      tms[0];
+
+    const pms = platformMap.get(profile.id) || [];
+    const activePlatform = pms.find((pm) => pm.is_active) || pms[0];
+
+    let role = activePlatform?.platform_role || activeTenant?.tenant_role || 'alumni';
+    if (role === 'platform_owner' || role === 'platform_admin' || role === 'institute_owner') {
+      role = 'super_admin';
+    } else if (role === 'implementation_officer' || role === 'tenant_admin') {
+      role = 'admin';
+    }
+
+    map[key] = {
+      id: profile.id,
+      tenant_id: activeTenant?.tenant_id || '',
+      role,
+      email: profile.email,
+    };
   }
   return map;
 }

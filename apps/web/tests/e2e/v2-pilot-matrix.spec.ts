@@ -175,8 +175,8 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
         tenant_id: SEED_IDS.tenantA,
         title: 'Acme Only Event',
         description: 'tenant a only',
-        starts_at: new Date(Date.now() + 86400000).toISOString(),
-        ends_at: new Date(Date.now() + 90000000).toISOString(),
+        start_at: new Date(Date.now() + 86400000).toISOString(),
+        end_at: new Date(Date.now() + 90000000).toISOString(),
         created_by: actors.acmeOwner.id,
         visibility: 'public',
       });
@@ -227,7 +227,7 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
       await page.locator('button:has-text("Publish Job")').first().click();
       await page.waitForLoadState('networkidle');
       await expect.poll(async () => {
-        const { data, error } = await adminClient.from('jobs').select('id').eq('tenant_id', SEED_IDS.tenantA).eq('company_id', company.id);
+        const { data, error } = await adminClient!.from('jobs').select('id').eq('tenant_id', SEED_IDS.tenantA).eq('company_id', company.id);
         if (error) throw error;
         return (data || []).length;
       }, { timeout: 10000 }).toBeGreaterThan(0);
@@ -258,7 +258,7 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
       await page.locator('button:has-text("Submit application")').first().click();
       await page.waitForLoadState('networkidle');
       await expect.poll(async () => {
-        const { data, error } = await adminClient.from('job_applications').select('id').eq('job_id', job.id).eq('user_id', actors.acmeStudent.id);
+        const { data, error } = await adminClient!.from('job_applications').select('id').eq('job_id', job.id).eq('user_id', actors.acmeStudent.id);
         if (error) throw error;
         return (data || []).length;
       }, { timeout: 10000 }).toBe(1);

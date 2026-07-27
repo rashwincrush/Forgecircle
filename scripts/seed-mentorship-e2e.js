@@ -35,6 +35,22 @@ const adminClient = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
+const FORGE_DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
+
+const ROLE_TO_FORGE_TENANT_ROLE = {
+  super_admin: 'tenant_admin',
+  admin: 'admin',
+  placement_officer: 'placement_officer',
+  employer: 'employer',
+  alumni: 'alumni',
+  student: 'student',
+  mentor: 'mentor',
+};
+
+function mapRoleToForgeTenantRole(role) {
+  return ROLE_TO_FORGE_TENANT_ROLE[role] || 'alumni';
+}
+
 async function adminApi(path, method, body) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin${path}`, {
     method,
@@ -157,21 +173,81 @@ function withDegreeDefaults(fields) {
   return { ...defaults, ...fields };
 }
 
+async function ensureForgeProfileAndMembership(userId, email, tenantRole, profileFields) {
+  const forgeProfile = {
+    id: userId,
+    tenant_id: FORGE_DEFAULT_TENANT,
+    email,
+    full_name: profileFields.full_name || null,
+    first_name: profileFields.first_name || null,
+    last_name: profileFields.last_name || null,
+    company_name: profileFields.company_name || null,
+    current_job_title: profileFields.current_job_title || null,
+    degree_program: profileFields.degree_program || null,
+    degree_code: profileFields.degree_code || null,
+    graduation_year: profileFields.graduation_year || null,
+    expected_graduation_year: profileFields.expected_graduation_year || null,
+    is_available_for_mentorship: !!(
+      profileFields.is_available_for_mentorship ||
+      profileFields.is_mentor
+    ),
+    default_tenant_id: FORGE_DEFAULT_TENANT,
+    lifecycle_status: 'active',
+  };
+
+  const { error: profileErr } = await adminClient
+    .schema('forge')
+    .from('profiles')
+    .upsert(forgeProfile, { onConflict: 'id' });
+  if (profileErr) {
+    console.error(`[seed-mentorship-e2e] Failed to upsert forge profile for ${email}:`, profileErr.message);
+  }
+
+  const { error: tmErr } = await adminClient
+    .schema('forge')
+    .from('tenant_memberships')
+    .upsert(
+      {
+        tenant_id: FORGE_DEFAULT_TENANT,
+        user_id: userId,
+        tenant_role: tenantRole,
+        is_active: true,
+        is_default: true,
+      },
+      { onConflict: 'tenant_id,user_id,tenant_role' }
+    );
+  if (tmErr) {
+    console.error(`[seed-mentorship-e2e] Failed to upsert forge tenant_membership for ${email}:`, tmErr.message);
+  } else {
+    console.log(`[seed-mentorship-e2e] Ensured forge tenant membership for ${email} (${tenantRole}).`);
+  }
+}
+
 async function ensureProfile(userId, fields) {
   const body = withDegreeDefaults(fields);
+  const tenantRole = mapRoleToForgeTenantRole(fields.role || 'alumni');
   const existing = await dbQuery('profiles', 'select', { eq: { col: 'id', val: userId }, limit: 1 });
+  let ok;
   if (existing.data?.length) {
-    const { ok, data } = await dbQuery('profiles', 'update', {
+    const { ok: updateOk, data } = await dbQuery('profiles', 'update', {
       eq: { col: 'id', val: userId },
       body,
     });
-    if (!ok) console.error(`Failed to update profile ${userId}:`, JSON.stringify(data));
-    return ok;
+    if (!updateOk) console.error(`Failed to update profile ${userId}:`, JSON.stringify(data));
+    ok = updateOk;
+  } else {
+    const { ok: insertOk, data } = await dbQuery('profiles', 'insert', {
+      body: { id: userId, ...body },
+    });
+    if (!insertOk) console.error(`Failed to insert profile ${userId}:`, JSON.stringify(data));
+    ok = insertOk;
   }
-  const { ok, data } = await dbQuery('profiles', 'insert', {
-    body: { id: userId, ...body },
-  });
-  if (!ok) console.error(`Failed to insert profile ${userId}:`, JSON.stringify(data));
+
+  // Mirror profile into forge.canonical auth tables so get_app_context() and
+  // hasPermission('access:dashboard') work for every seeded test actor.
+  if (ok) {
+    await ensureForgeProfileAndMembership(userId, body.email || fields.email, tenantRole, body);
+  }
   return ok;
 }
 
