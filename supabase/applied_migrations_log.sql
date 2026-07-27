@@ -15883,3 +15883,28 @@ NOTIFY pgrst, 'reload schema';
 -- Result: PASS
 
 -- =============================================================================
+-- Function rewrite follow-up fixes — applied via MCP
+-- Date: 2026-07-27
+-- Schema: forgecircle_ssot
+-- =============================================================================
+
+-- Migration: function_rewrite_follow_up
+-- Date: 2026-07-27
+-- Action:
+--   1. Unqualify helper calls in 8 rewritten functions (is_admin_like,
+--      is_platform_admin, is_service_role, has_tenant_permission_for_user,
+--      current_tenant_id) so search_path resolves them correctly before and
+--      after cutover.
+--   2. Fix get_active_smtp_settings column ambiguity by aliasing smtp_settings as s.
+--   3. Fix stale column references:
+--      - get_event_analytics: start_time -> start_at, attended -> attendance_status
+--      - get_group_analytics: is_public = TRUE -> visibility = 'public'
+-- Verification:
+--   - get_active_smtp_settings, get_job_analytics, get_mentorship_analytics,
+--     get_group_analytics, get_event_analytics all callable as authenticated
+--     tenant/platform admins.
+--   - db_health_check.sql against forgecircle_ssot: 10/10 PASS
+-- Stored in: supabase/migrations_legacy_archived/20260727_150000_function_rewrite_follow_up.sql
+-- Result: PASS
+
+-- =============================================================================
