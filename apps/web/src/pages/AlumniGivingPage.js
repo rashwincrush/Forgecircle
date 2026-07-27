@@ -31,14 +31,12 @@ function CountdownBadge({ endsAt }) {
 
 export default function AlumniGivingPage() {
   const { user, profile } = useAuth();
-  const { role, isApproved, isRejected, isPending } = useApproval();
+  const { role, isAdminLike, isApproved, isRejected, isPending } = useApproval();
   const hubEnabled = useFeatureFlag('alumni_giving_enabled');
   const { data: items, isLoading } = useActiveAlumniGivingItems();
 
   const isEligibleContributor =
     isApproved && role === 'alumni' && user && profile?.is_active !== false;
-
-  const isAdminLike = role === 'admin' || role === 'super_admin';
 
   if (!hubEnabled) {
     return (

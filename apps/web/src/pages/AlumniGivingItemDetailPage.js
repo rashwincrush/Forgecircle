@@ -33,7 +33,7 @@ export default function AlumniGivingItemDetailPage() {
   const { itemId } = useParams();
   const navigate = useNavigate();
   const { user, profile } = useAuth();
-  const { role, isApproved, isRejected, isPending, isBlocked } = useApproval();
+  const { role, isAdminLike, isApproved, isRejected, isPending, isBlocked } = useApproval();
   const hubEnabled = useFeatureFlag('alumni_giving_enabled');
   const recurringEnabled = useFeatureFlag('alumni_giving_recurring_enabled');
 
@@ -60,8 +60,6 @@ export default function AlumniGivingItemDetailPage() {
 
   const isEligibleContributor =
     isApproved && role === 'alumni' && user && profile?.is_active !== false && !isBlocked;
-
-  const isAdminLike = role === 'admin' || role === 'super_admin';
 
   const handleSubmit = async (e) => {
     e.preventDefault();

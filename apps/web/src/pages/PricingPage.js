@@ -4,7 +4,6 @@ import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { Check, Star, ArrowRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useAuth } from '../contexts/AuthContext';
-import { isAdminLike } from '../utils/roles';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 
@@ -64,7 +63,7 @@ const FALLBACK_TIERS = [
 ];
 
 export default function PricingPage() {
-  const { getUserRole } = useAuth();
+  const { isAdminLike } = useAuth();
   const [tiers, setTiers] = useState(FALLBACK_TIERS);
   const [loading, setLoading] = useState(true);
 
@@ -124,7 +123,7 @@ export default function PricingPage() {
     };
   }, []);
 
-  if (isAdminLike(getUserRole?.())) {
+  if (isAdminLike) {
     return <Navigate to="/dashboard" replace />;
   }
   return (

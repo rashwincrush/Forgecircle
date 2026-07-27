@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { supabase, mapOAuthToProfileData, onPostgresChangesOnce } from '../utils/supabase';
@@ -1051,6 +1051,20 @@ export const AuthProvider = ({ children }) => {
   const tenantRole = getEffectiveTenantRole(appContext, appContext?.active_tenant_id);
   const platformRole = getEffectivePlatformRole(appContext);
 
+  // Permission helpers (must be declared before derived flags that use them)
+  const hasPermission = useCallback((permission) => {
+    if (!permission) return true;
+    // Canonical permissions only — no role-based or BASE_PERMISSIONS fallback.
+    return canonicalPermissions?.length > 0 &&
+      checkCanonicalPermission({ permissions: canonicalPermissions }, permission);
+  }, [canonicalPermissions]);
+
+  const hasAnyPermission = useCallback((requestedPermissions) => {
+    if (!Array.isArray(requestedPermissions)) return false;
+    if (!canonicalPermissions?.length) return false;
+    return requestedPermissions.some((p) => checkCanonicalPermission({ permissions: canonicalPermissions }, p));
+  }, [canonicalPermissions]);
+
   // Role convenience flags are derived only from the canonical forge context.
   const isAdmin = checkAdmin(userRole);
   const isSuperAdminFn = useCallback(() => checkSuperAdmin(userRole), [userRole]);
@@ -1058,6 +1072,23 @@ export const AuthProvider = ({ children }) => {
   const isPlacementStaffFn = useCallback(() =>
     isPlacementStaff(userRole),
     [userRole]
+  );
+
+  // SSOT: admin-like status is a canonical permission check, not a legacy role label.
+  // Any user with a tenant/platform admin or placement-officer-equivalent permission
+  // bypasses onboarding/approval/feature-tier gates in the UI. Backend RLS remains the
+  // authoritative access control; this is a UX convenience flag only.
+  const ADMIN_LIKE_PERMISSIONS = useMemo(
+    () => [
+      'admin.console.access',
+      'platform.tenants.manage',
+      'tenant.members.assign_admin',
+      'tenant.owner.assign',
+      'tenant.content.moderate',
+      'placement_drives.manage',
+      'placement_reports.view',
+    ],
+    []
   );
 
   // Derived approval convenience flags for current user (canonical lifecycle_status model)
@@ -1071,20 +1102,7 @@ export const AuthProvider = ({ children }) => {
   const isApproved = isFullyApproved;
   const isRejectedFlag = approvalStatus === 'rejected' || !!rejectionStatus.isRejected;
   const isPending = !isRejectedFlag && !isApproved;
-  const isAdminLike = isAdminFn();
-
-  const hasPermission = useCallback((permission) => {
-    if (!permission) return true;
-    // Canonical permissions only — no role-based or BASE_PERMISSIONS fallback.
-    return canonicalPermissions?.length > 0 &&
-      checkCanonicalPermission({ permissions: canonicalPermissions }, permission);
-  }, [canonicalPermissions]);
-
-  const hasAnyPermission = useCallback((requestedPermissions) => {
-    if (!Array.isArray(requestedPermissions)) return false;
-    if (!canonicalPermissions?.length) return false;
-    return requestedPermissions.some((p) => checkCanonicalPermission({ permissions: canonicalPermissions }, p));
-  }, [canonicalPermissions]);
+  const isAdminLike = hasAnyPermission(ADMIN_LIKE_PERMISSIONS);
 
   // Backfill profiles.email from auth if missing (safe, user-editable column)
   useEffect(() => {

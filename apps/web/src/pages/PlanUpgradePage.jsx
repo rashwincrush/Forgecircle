@@ -5,7 +5,6 @@ import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { Check, ArrowRight, Loader2, ShieldCheck, Send, Ticket } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useAuth } from '../contexts/AuthContext';
-import { isAdminLike } from '../utils/roles';
 import { createSupportTicket } from '../api/support';
 
 const PLANS = {
@@ -73,14 +72,14 @@ export default function PlanUpgradePage() {
   const [searchParams] = useSearchParams();
   const planKey = searchParams.get('plan') || 'plus';
   const plan = PLANS[planKey] || PLANS.plus;
-  const { user, profile, getUserRole } = useAuth();
+  const { user, profile, isAdminLike } = useAuth();
 
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [ticketRef, setTicketRef] = useState(null);
   const [reason, setReason] = useState('');
 
-  if (isAdminLike(getUserRole?.())) {
+  if (isAdminLike) {
     return <Navigate to="/dashboard" replace />;
   }
 

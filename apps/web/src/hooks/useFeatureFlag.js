@@ -5,7 +5,6 @@ import { useCanAccessFeature } from './useFeatureAccess';
 import { useFeatureDependencies } from './useFeatureDependencies';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
-import { isAdminLike as isAdminLikeHelper } from '../utils/roles';
 
 /**
  * Tier gates for plan-aware feature flags.
@@ -27,7 +26,6 @@ export const TIER_GATES = {};
 export function useFeatureFlag(flagName) {
   const { data: featureFlags, isLoading: flagsLoading, error: flagsError } = useFeatureFlags();
   const { data: entitledFeatures, isLoading: entLoading, error: entError } = useEntitledFeatures();
-  const { profile, role } = useAuth();
   const { isEnabled: accessEnabled, isLoading: accessLoading } = useCanAccessFeature(flagName);
   const { missingRequires, isLoading: depsLoading } = useFeatureDependencies(flagName);
   const [hydrated, setHydrated] = useState(false);
@@ -36,11 +34,6 @@ export function useFeatureFlag(flagName) {
     setHydrated(true);
   }, []);
 
-  const plan = profile?.plan || 'starter';
-  const effectiveRole = role || '';
-  const isAdminLike = isAdminLikeHelper(effectiveRole);
-
-  const requiredTiers = TIER_GATES[flagName];
   const isLoading = flagsLoading || entLoading || accessLoading || depsLoading;
   const error = flagsError || entError;
 
@@ -50,8 +43,6 @@ export function useFeatureFlag(flagName) {
 
     // Phase 6: Unified feature access enforcement.
     // can_access_feature() checks global flag + entitlement + role permission.
-    // We use its result when available, but still respect legacy tier gates for
-    // backward compat until tier gates are fully migrated to role permissions.
     if (!accessLoading && accessEnabled === false) {
       return false;
     }
@@ -68,32 +59,11 @@ export function useFeatureFlag(flagName) {
 
     // Phase 3: Entitlement resolution (entitlements win over global flags)
     if (entitledFeatures && flagName in entitledFeatures) {
-      if (entitledFeatures[flagName] !== true) return false;
-      if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
-        logger.metric('feature_flag_tier_denied', 1, {
-          flag: flagName,
-          user_plan: plan,
-          required_tiers: requiredTiers.join(','),
-        });
-        return false;
-      }
-      return true;
+      return entitledFeatures[flagName] === true;
     }
 
     // Fall back to global feature flags
-    if (featureFlags?.[flagName] !== true) return false;
-
-    // Tier enforcement (admins bypass)
-    if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
-      logger.metric('feature_flag_tier_denied', 1, {
-        flag: flagName,
-        user_plan: plan,
-        required_tiers: requiredTiers.join(','),
-      });
-      return false;
-    }
-
-    return true;
+    return featureFlags?.[flagName] === true;
   }, [
     hydrated,
     isLoading,
@@ -101,9 +71,6 @@ export function useFeatureFlag(flagName) {
     flagName,
     featureFlags,
     entitledFeatures,
-    requiredTiers,
-    isAdminLike,
-    plan,
     accessLoading,
     accessEnabled,
     missingRequires,
@@ -124,7 +91,7 @@ export function useFeatureFlag(flagName) {
 export function useFeatureFlagChecker() {
   const { data: featureFlags, isLoading: flagsLoading, error: flagsError } = useFeatureFlags();
   const { data: entitledFeatures, isLoading: entLoading, error: entError } = useEntitledFeatures();
-  const { profile, user, role } = useAuth();
+  const { user } = useAuth();
   const [hydrated, setHydrated] = useState(false);
   const [accessCache, setAccessCache] = useState({});
   const [requestQueue, setRequestQueue] = useState([]);
@@ -140,9 +107,6 @@ export function useFeatureFlagChecker() {
     };
   }, []);
 
-  const plan = profile?.plan || 'starter';
-  const effectiveRole = role || '';
-  const isAdminLike = isAdminLikeHelper(effectiveRole);
   const isLoading = flagsLoading || entLoading;
   const error = flagsError || entError;
 
@@ -150,22 +114,11 @@ export function useFeatureFlagChecker() {
     (flag) => {
       if (!flag) return false;
       if (entitledFeatures && flag in entitledFeatures) {
-        if (entitledFeatures[flag] !== true) return false;
-        const requiredTiers = TIER_GATES[flag];
-        if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
-          return false;
-        }
-        return true;
+        return entitledFeatures[flag] === true;
       }
-      if (featureFlags === undefined || featureFlags === null) return false;
-      if (featureFlags[flag] !== true) return false;
-      const requiredTiers = TIER_GATES[flag];
-      if (requiredTiers && !isAdminLike && !requiredTiers.includes(plan)) {
-        return false;
-      }
-      return true;
+      return featureFlags?.[flag] === true;
     },
-    [featureFlags, entitledFeatures, plan, isAdminLike]
+    [featureFlags, entitledFeatures]
   );
 
   useEffect(() => {

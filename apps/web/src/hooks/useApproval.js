@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { isAdminLike as isAdminLikeHelper } from '../utils/roles';
 
 // Unified frontend approval engine
 // Derives approval + profile completeness state from the current user's profile
@@ -20,7 +19,7 @@ export function useApproval() {
     const baseProfile = profile || null;
     const role = (ctxRole || (getUserRole ? getUserRole() : baseProfile?.role || '')).toLowerCase();
 
-    const isAdminLike = isAdminLikeFlag || isAdminLikeHelper(role);
+    const isAdminLike = isAdminLikeFlag;
 
     // Prefer canonical RPC-derived flags when available
     const flagsApprovalStatus = approvalFlags?.approvalStatus ?? null;

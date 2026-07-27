@@ -14,8 +14,7 @@ import { downloadContributionReceipt } from '../utils/generateContributionReceip
 
 export default function MyContributionsPage() {
   const { user } = useAuth();
-  const { isApproved, role } = useApproval();
-  const isAdminLike = role === 'admin' || role === 'super_admin';
+  const { isApproved, isAdminLike } = useApproval();
   const hubEnabled = useFeatureFlag('alumni_giving_enabled');
   const { data: contributions, isLoading } = useMyAlumniGivingContributions();
 

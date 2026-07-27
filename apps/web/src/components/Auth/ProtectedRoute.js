@@ -3,7 +3,6 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { useViewAsRole } from '../../contexts/ViewAsRoleContext';
-import { isAdminLike } from '../../utils/roles';
 import { DEV_MOCK_PERMISSIONS } from '../../utils/authUtils';
 
 // SSOT: route access is controlled by canonical permissions from get_app_context().
@@ -77,24 +76,26 @@ const ProtectedRoute = ({
   }
 
   // SSOT: admin-like status is derived from canonical permissions in production.
-  // In preview mode it is role-based by design (dev-only UI preview, backend RLS
-  // still enforces the admin's real permissions).
+  // In preview mode it is derived from DEV_MOCK_PERMISSIONS (dev-only UI preview;
+  // backend RLS still enforces the admin's real permissions).
   const adminLikePermissions = [
     'admin.console.access',
     'platform.tenants.manage',
     'tenant.members.assign_admin',
     'tenant.owner.assign',
   ];
+  const previewPerms = isPreviewMode ? (DEV_MOCK_PERMISSIONS[previewRole] || []) : [];
   const isAdminLikeUser = isPreviewMode
-    ? isAdminLike(effectiveRole)
+    ? adminLikePermissions.some((p) => previewPerms.includes(p) || previewPerms.includes('access:all'))
     : adminLikePermissions.some((p) => hasAnyPermission([p]));
 
   // SSOT: super-admin-only routes require a platform-level management permission.
-  // In preview mode, role-based check is used for the UI preview only.
+  // In preview mode, check DEV_MOCK_PERMISSIONS for the same platform permissions.
   if (isSuperAdminOnly) {
+    const superAdminPermissions = ['platform.tenants.manage', 'platform.users.invite'];
     const isSuperAdminUser = isPreviewMode
-      ? effectiveRole === 'super_admin'
-      : hasAnyPermission(['platform.tenants.manage', 'platform.users.invite']);
+      ? superAdminPermissions.some((p) => previewPerms.includes(p)) || previewPerms.includes('access:all')
+      : hasAnyPermission(superAdminPermissions);
     if (!isSuperAdminUser) {
       queueMicrotask(() => permissionMismatchToast('super-admin'));
       return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;

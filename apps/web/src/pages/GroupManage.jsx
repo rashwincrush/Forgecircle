@@ -800,7 +800,7 @@ export default function GroupManage() {
     handlePromoteToModerator, handleDemoteModerator,
     handleApprovePending, handleRejectPending,
     handleInvite,
-  } = useGroupManage(id, user, userRole);
+  } = useGroupManage(id, user);
 
   const memberUserIds = members.map((m) => m.user?.id).filter(Boolean);
   const { avatarUrls } = useAvatars(memberUserIds, { useSignedUrls: true, autoFetch: memberUserIds.length > 0 });

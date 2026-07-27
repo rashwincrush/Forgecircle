@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { isAdminLike } from '../../utils/roles';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import { toFriendlyToast } from '../../utils/errors';
@@ -11,7 +10,7 @@ import JobCard from './JobCard';
 import { EmptyState } from '../shared/ListStates';
 
 const MyJobPostings = () => {
-  const { user, profile, userRole } = useAuth();
+  const { user, profile, isAdminLike, userRole } = useAuth();
   const currentUser = profile || user;
   const navigate = useNavigate();
   const location = useLocation();
@@ -26,7 +25,7 @@ const MyJobPostings = () => {
   }, [location.pathname]);
 
   // Page title and description based on filter
-  const adminView = isAdminLike(userRole);
+  const adminView = isAdminLike;
   const pageTitle = statusFilter === 'offer' ? 'Offers' : statusFilter === 'draft' ? 'Saved Drafts' : adminView ? 'All Job Postings' : 'My Job Postings';
   const pageDescription = statusFilter === 'offer'
     ? 'Jobs with active offers extended to candidates.'
@@ -40,7 +39,7 @@ const MyJobPostings = () => {
     if (!currentUser?.id) return;
     try {
       setLoading(true);
-      const adminView = isAdminLike(userRole);
+      const adminView = isAdminLike;
       let query = supabase
         .from('jobs')
         .select('*, company:companies(name)')
@@ -63,7 +62,7 @@ const MyJobPostings = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentUser?.id, userRole]);
+  }, [currentUser?.id, isAdminLike]);
 
   useEffect(() => {
     fetchMyJobs();

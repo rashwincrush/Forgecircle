@@ -18,8 +18,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useFeatureFlags, useEntitledFeatures } from './usePayments';
 import { TIER_GATES } from './useFeatureFlag';
 import { NAV_GROUPS, SIDEBAR_COLLAPSE_KEY } from '../navigation/sidebarNav';
-import { isAdminLike as isAdminLikeHelper, isPlacementStaff as isPlacementStaffHelper } from '../utils/roles';
-import { getRoleHomePath } from '../utils/roles';
+import { isPlacementStaff as isPlacementStaffHelper, getRoleHomePath } from '../utils/roles';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 
@@ -175,12 +174,11 @@ export function findActiveGroupId(visibleGroups, pathname, search) {
  */
 export function useSidebarNavigation() {
   const location = useLocation();
-  const { getUserRole, hasPermission, isAdmin, profile } = useAuth();
+  const { getUserRole, hasPermission, isAdmin, isAdminLike, profile } = useAuth();
   const { data: featureFlags } = useFeatureFlags();
   const { data: entitledFeatures } = useEntitledFeatures();
 
   const role = getUserRole();
-  const isAdminLike = isAdminLikeHelper(role);
   const isPlacementStaff = isPlacementStaffHelper(role);
   const plan = profile?.plan || 'starter';
 

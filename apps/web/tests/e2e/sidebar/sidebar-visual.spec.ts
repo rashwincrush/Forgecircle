@@ -16,7 +16,7 @@ import { test, expect } from '@playwright/test';
 import { loginAs, logout } from '../_lifecycle-helpers';
 import { CANONICAL_ACCOUNTS, CANONICAL_PASSWORD } from '../_canonical-accounts';
 
-const ROLES = ['alumni', 'student', 'employer', 'admin', 'superAdmin', 'placementOfficer'] as const;
+const ROLES = ['alumni', 'student', 'employer', 'alumniAdmin', 'superAdmin', 'placementOfficer'] as const;
 
 test.describe('Sidebar visual — all roles', () => {
   test.skip(!CANONICAL_PASSWORD, 'Missing CANONICAL_TEST_PASSWORD');

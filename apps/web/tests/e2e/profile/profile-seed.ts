@@ -9,7 +9,6 @@ import { adminClient, ACCOUNTS } from '../_v2-pilot-helpers';
 export type Actor = {
   id: string;
   email: string;
-  role: string;
   tenant_id: string;
   full_name: string;
 };
@@ -22,7 +21,6 @@ const CANONICAL_PROFILES: Record<string, Record<string, any>> = {
     first_name: 'Meera',
     last_name: 'Acme Alumni',
     full_name: 'Meera Acme Alumni',
-    role: 'alumni',
     approval_status: 'approved',
     is_approved: true,
     is_active: true,
@@ -40,7 +38,6 @@ const CANONICAL_PROFILES: Record<string, Record<string, any>> = {
     headline: 'Marine Engineer at Acme Shipping',
     about: 'Passionate Acme College alumna working in maritime engineering.',
     bio: 'Passionate Acme College alumna working in maritime engineering.',
-    achievements: [],
     phone: null,
     phone_number: null,
     industry: 'Maritime',
@@ -50,7 +47,6 @@ const CANONICAL_PROFILES: Record<string, Record<string, any>> = {
     first_name: 'Kiran',
     last_name: 'Acme Student',
     full_name: 'Kiran Acme Student',
-    role: 'student',
     approval_status: 'approved',
     is_approved: true,
     is_active: true,
@@ -69,7 +65,6 @@ const CANONICAL_PROFILES: Record<string, Record<string, any>> = {
     headline: 'Final year marine engineering student',
     about: 'Student at Acme College seeking marine engineering opportunities.',
     bio: 'Student at Acme College seeking marine engineering opportunities.',
-    achievements: [],
     phone: null,
     phone_number: null,
     industry: 'Maritime',
@@ -78,7 +73,6 @@ const CANONICAL_PROFILES: Record<string, Record<string, any>> = {
     first_name: 'Divya',
     last_name: 'Beta Alumni',
     full_name: 'Divya Beta Alumni',
-    role: 'alumni',
     approval_status: 'approved',
     is_approved: true,
     is_active: true,
@@ -96,7 +90,6 @@ const CANONICAL_PROFILES: Record<string, Record<string, any>> = {
     headline: 'Second Officer at Beta Marine',
     about: 'Beta Institute alumna navigating global shipping lanes.',
     bio: 'Beta Institute alumna navigating global shipping lanes.',
-    achievements: [],
     phone: null,
     phone_number: null,
     industry: 'Maritime',
@@ -116,7 +109,7 @@ export async function resolveActors(): Promise<ActorMap> {
   const emails = Object.values(ACCOUNTS);
   const { data, error } = await client
     .from('profiles')
-    .select('id,email,role,tenant_id,full_name')
+    .select('id,email,tenant_id,full_name')
     .in('email', emails);
   if (error) throw error;
 
@@ -127,7 +120,6 @@ export async function resolveActors(): Promise<ActorMap> {
       map[key] = {
         id: row.id,
         email: row.email,
-        role: row.role,
         tenant_id: row.tenant_id,
         full_name: row.full_name || '',
       };

@@ -134,10 +134,20 @@ test.describe('CIRCLE-27 Profile cross-module integration smoke', () => {
   test('employer /company profile loads without fatal errors', async ({ page }) => {
     test.skip(!adminClient, 'adminClient not available');
 
+    const { data: membership } = await adminClient!
+      .from('tenant_memberships')
+      .select('user_id')
+      .eq('tenant_role', 'employer')
+      .eq('is_active', true)
+      .limit(1)
+      .single();
+
+    test.skip(!membership, 'No active employer membership found');
+
     const { data: employer, error } = await adminClient!
       .from('profiles')
       .select('id,email,full_name')
-      .eq('role', 'employer')
+      .eq('id', membership.user_id)
       .eq('is_active', true)
       .limit(1)
       .single();

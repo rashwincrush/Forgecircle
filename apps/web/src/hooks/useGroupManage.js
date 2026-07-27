@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import logger from '../utils/logger';
-import { isAdminLike } from '../utils/roles';
+import { useAuth } from '../contexts/AuthContext';
 import { showSuccess, showError } from '../components/shared';
 import {
   fetchGroupDetails,
@@ -26,7 +26,7 @@ import { getFriendlyErrorMessage } from '../utils/errors';
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-export function useGroupManage(groupId, user, userRole) {
+export function useGroupManage(groupId, user) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [group, setGroup] = useState(null);
@@ -75,10 +75,12 @@ export function useGroupManage(groupId, user, userRole) {
   const moderatorCount = useMemo(() => computeModeratorCount(members), [members, computeModeratorCount]);
   const memberCount = useMemo(() => computeMemberCount(members), [members, computeMemberCount]);
 
+  const { isAdminLike } = useAuth();
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const siteAdminFlag = isAdminLike(userRole);
+      const siteAdminFlag = isAdminLike;
 
       const [{ data: groupData, error: groupError }, { data: memberData }] = await Promise.all([
         fetchGroupDetails(groupId),
@@ -150,7 +152,7 @@ export function useGroupManage(groupId, user, userRole) {
     } finally {
       setLoading(false);
     }
-  }, [groupId, user, userRole]);
+  }, [groupId, user, isAdminLike]);
 
   useEffect(() => {
     if (groupId) load();

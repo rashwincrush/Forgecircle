@@ -24,7 +24,6 @@ import { supabase } from '../../utils/supabase';
 import toast from 'react-hot-toast';
 import { loadProfileSocialLinks, saveProfileSocialLinks } from '../../services/socialLinks';
 import { filterUserEditableProfileFields } from '../../lib/profileFields.js';
-import { isAdminLike } from '../../utils/roles';
 import { validateImageFile } from '../../utils/fileValidation';
 import { sanitizeUrl } from '../../utils/sanitize';
 import { stripExifAndResize } from '../../utils/imageProcessing';
@@ -100,7 +99,7 @@ const normalizeUrl = (value) => {
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { user, profile, loading, updateProfile, getUserRole, fetchUserProfile } = useAuth();
+  const { user, profile, loading, updateProfile, getUserRole, fetchUserProfile, isAdminLike } = useAuth();
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
 
@@ -210,7 +209,7 @@ const Profile = () => {
   // Define isEmployer constant
   const isEmployer = getUserRole() === 'employer';
   const isStudent = getUserRole() === 'student';
-  const isAdminLikeRole = isAdminLike(getUserRole());
+  const isAdminLikeRole = isAdminLike;
   const [phoneCountryCode, setPhoneCountryCode] = useState('+91');
   const [phoneLocal, setPhoneLocal] = useState('');
   const currentYear = new Date().getFullYear();

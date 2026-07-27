@@ -8,7 +8,6 @@ import {
 } from '@heroicons/react/24/outline';
 // REMOVED: JobApplicationForm - legacy direct-insert component, use ApplyDialog via JobDetailsInApp instead
 import { useAuth } from '../../contexts/AuthContext';
-import { isPlacementStaff } from '../../utils/roles';
 import { isQuickLink, getJobLogoUrl, getJobCompanyName } from '../../utils/jobs';
 import { toggleBookmarkRPC } from '../../utils/bookmarks';
 import JobDetailsQuickLink from './JobDetailsQuickLink';
@@ -43,7 +42,7 @@ const JobDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [, setIsBookmarked] = useState(false);
-  const { user, getUserRole, isBlocked } = useAuth();
+  const { user, getUserRole, isBlocked, isAdminLike } = useAuth();
   const [, setBookmarking] = useState(false); // For loading state of bookmark action
   const [, setSharing] = useState(false); // For loading state of share action
   const isMountedRef = useRef(true);
@@ -78,7 +77,6 @@ const JobDetails = () => {
           const isOwner = !!(user?.id && row && (
             [row?.created_by, row?.employer_owner_id].some(v => v === user.id)
           ));
-          const isAdminLike = isPlacementStaff(getUserRole?.() || userRole);
           const canSeeAdminMeta = isOwner || isAdminLike;
 
           const safeFields = 'contact_name, contact_email, contact_phone, logo_url, job_origin, external_apply_url, application_instructions';
