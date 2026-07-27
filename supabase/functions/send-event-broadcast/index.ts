@@ -28,9 +28,9 @@ export default async function handler(req: Request) {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey, { db: { schema: 'forge' } });
+    const supabase = createClient(supabaseUrl, supabaseKey, { db: { schema: 'public' } });
     const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
-      db: { schema: 'forge' },
+      db: { schema: 'public' },
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } }
     });

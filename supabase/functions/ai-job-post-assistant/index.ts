@@ -40,7 +40,7 @@ serve(async (req) => {
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
 
     const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
-      db: { schema: 'forge' },
+      db: { schema: 'public' },
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } }
     });

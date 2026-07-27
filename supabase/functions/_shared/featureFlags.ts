@@ -12,7 +12,7 @@ export async function isFeatureFlagEnabled(
   try {
     // P1-SSOT: feature flags live in the forge schema.
     const { data, error } = await supabase
-      .schema('forge')
+      .schema('public')
       .from('feature_flags')
       .select('enabled')
       .eq('key', flagKey)

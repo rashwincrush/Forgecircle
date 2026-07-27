@@ -196,7 +196,7 @@ async function ensureForgeProfileAndMembership(userId, email, tenantRole, profil
   };
 
   const { error: profileErr } = await adminClient
-    .schema('forge')
+    .schema('public')
     .from('profiles')
     .upsert(forgeProfile, { onConflict: 'id' });
   if (profileErr) {
@@ -204,7 +204,7 @@ async function ensureForgeProfileAndMembership(userId, email, tenantRole, profil
   }
 
   const { error: tmErr } = await adminClient
-    .schema('forge')
+    .schema('public')
     .from('tenant_memberships')
     .upsert(
       {

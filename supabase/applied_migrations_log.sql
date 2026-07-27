@@ -16292,3 +16292,19 @@ NOTIFY pgrst, 'reload schema';
 --   references back to the legacy public schema.
 
 -- =============================================================================
+
+-- ============================================================================
+-- Migration: unschedule_dead_and_redundant_cron_jobs
+-- Date: 2026-07-27
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: After the SSOT cutover, cron jobs that referenced dead functions
+--   or were redundant legacy wrappers would fail. Remove them.
+-- Removed jobs:
+--   - auto-create-incidents-from-anomalies (public.auto_create_incidents_from_anomalies dead)
+--   - enforce-data-retention-daily (public.enforce_data_retention dead)
+--   - process-notification-digests-legacy (duplicate of process-notification-digests)
+-- Verification:
+--   - Remaining 22 cron jobs all reference functions that exist in new public.
+-- Stored in: supabase/migrations_legacy_archived/20260727_153900_unschedule_dead_and_redundant_cron_jobs.sql
+-- Result: PASS
+-- ============================================================================

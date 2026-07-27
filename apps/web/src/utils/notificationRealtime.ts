@@ -29,7 +29,7 @@ function ensureChannel(userId: string) {
       'postgres_changes',
       {
         event: '*',
-        schema: 'forge',
+        schema: 'public',
         table: 'notifications',
         filter: `user_id=eq.${userId}`,
       },

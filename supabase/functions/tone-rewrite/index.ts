@@ -45,10 +45,10 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 
     // Anon client for JWT verification
-    const supabaseAnon = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, { db: { schema: 'forge' } });
+    const supabaseAnon = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, { db: { schema: 'public' } });
 
     // Service-role client for server-side operations (rate limiting, LLM proxy)
-    const supabase = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { db: { schema: 'forge' } });
+    const supabase = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { db: { schema: 'public' } });
 
     // Verify the user's session from the JWT instead of trusting a userId from the body
     const { data: { user }, error: authError } = await supabaseAnon.auth.getUser(

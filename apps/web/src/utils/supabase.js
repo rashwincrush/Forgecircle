@@ -1084,7 +1084,7 @@ export const fetchGroups = async (options = {}) => {
   // Admin path: fetch all groups
   if (isAdmin) {
     let adminQ = supabase
-      .schema('forge').from('groups')
+      .schema('public').from('groups')
       .select(baseSelect)
       .eq('is_archived', false)
       .order(sortBy, { ascending: sortOrder === 'asc' })
@@ -1099,14 +1099,14 @@ export const fetchGroups = async (options = {}) => {
   if (userRole === 'employer') {
     if (!currentUserId) return { data: [], error: null };
     const { data: memRows, error: memErr } = await supabase
-      .schema('forge').from('group_members')
+      .schema('public').from('group_members')
       .select('group_id')
       .eq('user_id', currentUserId);
     if (memErr) return { data: null, error: memErr };
     const groupIds = (memRows || []).map(r => r.group_id);
     if (groupIds.length === 0) return { data: [], error: null };
     let q = supabase
-      .schema('forge').from('groups')
+      .schema('public').from('groups')
       .select(`*`)
       .in('id', groupIds)
       .order(sortBy, { ascending: sortOrder === 'asc' })
@@ -1121,7 +1121,7 @@ export const fetchGroups = async (options = {}) => {
 
   // Non-admin path: public groups + private groups where user is a member
   let publicQ = supabase
-    .schema('forge').from('groups')
+    .schema('public').from('groups')
     .select(baseSelect)
     .eq('is_private', false)
     .order(sortBy, { ascending: sortOrder === 'asc' })
@@ -1135,7 +1135,7 @@ export const fetchGroups = async (options = {}) => {
       if (!currentUserId) return { data: [], error: null };
       // Step 1: fetch membership group ids only (avoid nested embeds that can trip RLS recursion)
       const { data: memRows, error: memErr } = await supabase
-        .schema('forge').from('group_members')
+        .schema('public').from('group_members')
         .select('group_id')
         .eq('user_id', currentUserId);
       if (memErr) return { data: null, error: memErr };
@@ -1143,7 +1143,7 @@ export const fetchGroups = async (options = {}) => {
       if (groupIds.length === 0) return { data: [], error: null };
       // Step 2: fetch those groups separately with the same base select
       const { data: groups, error: gErr } = await supabase
-        .schema('forge').from('groups')
+        .schema('public').from('groups')
         .select(baseSelect)
         .in('id', groupIds);
       if (gErr) return { data: null, error: gErr };
@@ -1200,7 +1200,7 @@ export const fetchGroupDetails = async (groupId, options = {}) => {
   const { includeMembers = false, memberLimit = 50 } = options;
 
   const { data: base, error: groupErr } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('groups')
     .select('*')
     .eq('id', groupId)
@@ -1213,7 +1213,7 @@ export const fetchGroupDetails = async (groupId, options = {}) => {
 
   const creatorPromise = base?.created_by
     ? supabase
-        .schema('forge')
+        .schema('public')
         .from('profiles')
         .select('id, full_name, avatar_url')
         .eq('id', base.created_by)
@@ -1242,14 +1242,14 @@ export const fetchGroupDetails = async (groupId, options = {}) => {
 
 export const acceptGroupInvitation = async (groupId) => {
   const { data, error } = await supabase
-    .schema('forge')
+    .schema('public')
     .rpc('accept_group_invite', { p_group_id: groupId });
   return { data, error };
 };
 
 export const rejectGroupInvitation = async (groupId) => {
   const { data, error } = await supabase
-    .schema('forge')
+    .schema('public')
     .rpc('reject_group_invite', { p_group_id: groupId });
   return { data, error };
 };
@@ -1260,7 +1260,7 @@ export const getMyGroupMembership = async (groupId) => {
   if (authErr || !authData?.user) return { data: null, error: authErr || new Error('Not authenticated') };
   const userId = authData.user.id;
   const { data, error } = await supabase
-    .schema('forge').from('group_members')
+    .schema('public').from('group_members')
     .select('role')
     .eq('group_id', groupId)
     .eq('user_id', userId)
@@ -1271,7 +1271,7 @@ export const getMyGroupMembership = async (groupId) => {
 // Fetch members for a group (role + profile), load on-demand for Members tab
 export const fetchGroupMembers = async (groupId, limit = 50, offset = 0) => {
   const { data, error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_members')
     .select(`
       role,
@@ -1302,7 +1302,7 @@ export const fetchGroupMembers = async (groupId, limit = 50, offset = 0) => {
 // Total member count for hasMore pagination in UI
 export const fetchGroupMemberCount = async (groupId) => {
   const { count, error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_members')
     .select('*', { count: 'exact', head: true })
     .eq('group_id', groupId)
@@ -1316,7 +1316,7 @@ export const createGroup = async (groupData) => {
   await ensureValidSession();
   // Use the secure RPC function to create group and add admin in one step
   const { data, error } = await supabase
-    .schema('forge')
+    .schema('public')
     .rpc('create_group_and_add_admin', {
       group_name: groupData.name,
       group_description: groupData.description || '',
@@ -1338,7 +1338,7 @@ export const createGroup = async (groupData) => {
 export const addGroupMember = async (groupId, userId, role = 'member') => {
   await guardEmployers();
   const { data, error } = await supabase
-    .schema('forge').from('group_members')
+    .schema('public').from('group_members')
     .insert([{ group_id: groupId, user_id: userId, role }])
     .select()
     .single();
@@ -1349,7 +1349,7 @@ export const addGroupMember = async (groupId, userId, role = 'member') => {
 export const fetchGroupPosts = async (groupId, options = {}) => {
   const { cursor = null, limit = 10 } = options;
   let q = supabase
-    .schema('forge').from('group_posts')
+    .schema('public').from('group_posts')
     .select(`
       *,
       user_id:author_id,
@@ -1369,7 +1369,7 @@ export const fetchGroupPosts = async (groupId, options = {}) => {
 // Fetch comments (replies) for a post (legacy helper; CommentsThread uses api/comments.js)
 export const fetchPostComments = async (postId) => {
   const { data, error } = await supabase
-    .schema('forge').from('group_comments')
+    .schema('public').from('group_comments')
     .select(`
       *,
       author:profiles!group_comments_author_id_fkey(id, full_name, avatar_url, headline)
@@ -1383,7 +1383,7 @@ export const fetchPostComments = async (postId) => {
 export const createGroupPost = async (postData) => {
   await guardEmployers();
   const { data, error } = await supabase
-    .schema('forge').from('group_posts')
+    .schema('public').from('group_posts')
     .insert([postData])
     .select('*, user_id:author_id, author:profiles!group_posts_author_id_fkey(id, full_name, avatar_url, headline)')
     .single();
@@ -1394,7 +1394,7 @@ export const createGroupPost = async (postData) => {
 export const deleteGroupPost = async (postId) => {
   await guardEmployers();
   const { data, error } = await supabase
-    .schema('forge').from('group_posts')
+    .schema('public').from('group_posts')
     .delete()
     .eq('id', postId);
   return { data, error };
@@ -1404,7 +1404,7 @@ export const deleteGroupPost = async (postId) => {
 export const updateGroupPost = async (postId, updates) => {
   await guardEmployers();
   const { data, error } = await supabase
-    .schema('forge').from('group_posts')
+    .schema('public').from('group_posts')
     .update(updates)
     .eq('id', postId)
     .select('*, user_id:author_id, author:profiles!group_posts_author_id_fkey(id, full_name, avatar_url, headline)')
@@ -1419,7 +1419,7 @@ export const updateGroupPost = async (postId, updates) => {
 export const removeGroupMember = async (groupId, userId) => {
   await guardEmployers();
   const { data, error } = await supabase
-    .schema('forge')
+    .schema('public')
     .rpc('remove_member', { p_group_id: groupId, p_user_id: userId });
   return { data, error };
 };
@@ -1428,7 +1428,7 @@ export const removeGroupMember = async (groupId, userId) => {
 export const updateGroupDetails = async (groupId, updates) => {
   await guardEmployers();
   const { data, error } = await supabase
-    .schema('forge').from('groups')
+    .schema('public').from('groups')
     .update(updates)
     .eq('id', groupId)
     .select()
@@ -1469,7 +1469,7 @@ export async function guardEmployers() {
  */
 export const setMemberRole = async (groupId, userId, role) => {
   const { data, error } = await supabase
-    .schema('forge')
+    .schema('public')
     .rpc('set_member_role', { p_group_id: groupId, p_user_id: userId, p_role: role });
   return { data, error };
 };
@@ -1480,7 +1480,7 @@ export const setMemberRole = async (groupId, userId, role) => {
  */
 export const deleteGroup = async (groupId) => {
   const { data, error } = await supabase
-    .schema('forge').from('groups')
+    .schema('public').from('groups')
     .delete()
     .eq('id', groupId)
     .select()
@@ -1501,14 +1501,14 @@ export async function fetchMyGroupsSummary(limit = 3, userId) {
   // Fetch active memberships and pending requests in parallel from canonical table
   const [activeRes, pendingRes] = await Promise.all([
     supabase
-      .schema('forge').from('group_members')
+      .schema('public').from('group_members')
       .select('group_id, joined_at, created_at')
       .eq('user_id', userId)
       .eq('status', 'active')
       .order('joined_at', { ascending: false })
       .limit(max * 2),
     supabase
-      .schema('forge').from('group_members')
+      .schema('public').from('group_members')
       .select('group_id, status, created_at')
       .eq('user_id', userId)
       .eq('status', 'pending')
@@ -1557,7 +1557,7 @@ export async function fetchMyGroupsSummary(limit = 3, userId) {
 
   // Hydrate group metadata
   const { data: groups, error: gErr } = await supabase
-    .schema('forge').from('groups')
+    .schema('public').from('groups')
     .select('id, name, group_avatar_url, is_private, is_archived, is_admin_only_posts, is_approved, approval_status, tags, created_at')
     .in('id', ids);
   if (gErr) return { data: [], error: gErr };

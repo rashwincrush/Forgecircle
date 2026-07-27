@@ -62,7 +62,7 @@ serve(async (req) => {
     const supabaseUser = createClient(
       SUPABASE_URL,
       SUPABASE_ANON_KEY,
-      { db: { schema: 'forge' }, auth: { persistSession: false }, global: { headers: { Authorization: authHeader } } }
+      { db: { schema: 'public' }, auth: { persistSession: false }, global: { headers: { Authorization: authHeader } } }
     );
     const { data: userData, error: userErr } = await supabaseUser.auth.getUser();
     if (userErr || !userData?.user?.id) {
@@ -118,7 +118,7 @@ serve(async (req) => {
       SUPABASE_URL!,
       SERVICE_ROLE_KEY!,
       {
-        db: { schema: 'forge' },
+        db: { schema: 'public' },
         auth: { persistSession: false },
         global: { headers: { Authorization: authHeader } },
       },

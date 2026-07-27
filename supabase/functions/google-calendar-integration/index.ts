@@ -33,7 +33,7 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_S
   console.error("Missing required environment variables for google-calendar-integration function");
 }
 
-const supabase = createClient(SUPABASE_URL || "", SUPABASE_ANON_KEY || "", { db: { schema: 'forge' } });
+const supabase = createClient(SUPABASE_URL || "", SUPABASE_ANON_KEY || "", { db: { schema: 'public' } });
 
 // Helper function to get fresh Google access token
 async function getGoogleAccessToken(userId: string): Promise<string | null> {
@@ -60,7 +60,7 @@ async function getGoogleAccessToken(userId: string): Promise<string | null> {
     const supabaseAdmin = createClient(
       SUPABASE_URL!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-      { db: { schema: 'forge' } }
+      { db: { schema: 'public' } }
     );
     const { data: storedToken } = await supabaseAdmin
       .from("oauth_tokens")
@@ -118,7 +118,7 @@ async function getGoogleAccessToken(userId: string): Promise<string | null> {
         const supabaseAdmin = createClient(
           SUPABASE_URL!,
           Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-          { db: { schema: 'forge' } }
+          { db: { schema: 'public' } }
         );
         await supabaseAdmin
           .from("oauth_tokens")
@@ -268,7 +268,7 @@ serve(async (req) => {
 
     // Create a user-scoped client for auth and canonical permission checks
     const userClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
-      db: { schema: 'forge' },
+      db: { schema: 'public' },
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } },
     });
@@ -302,7 +302,7 @@ serve(async (req) => {
     const supabaseAdmin = createClient(
       SUPABASE_URL!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-      { db: { schema: 'forge' } }
+      { db: { schema: 'public' } }
     );
 
     const { data: mentorshipRow, error: mentorshipError } = await supabaseAdmin

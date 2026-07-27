@@ -14,7 +14,7 @@ async function verifyCaller(req: Request, supabaseUrl: string, anonKey: string) 
     return { authorized: false, status: 401, error: 'Authentication required' };
   }
   const supabaseUser = createClient(supabaseUrl, anonKey, {
-    db: { schema: 'forge' },
+    db: { schema: 'public' },
     auth: { persistSession: false },
     global: { headers: { Authorization: authHeader } },
   });
@@ -73,7 +73,7 @@ serve(async (req) => {
     }
 
     // P1-SSOT: target the forge schema for all data operations.
-    const supabase = createClient(supabaseUrl, serviceRoleKey, { db: { schema: 'forge' } });
+    const supabase = createClient(supabaseUrl, serviceRoleKey, { db: { schema: 'public' } });
 
     // Fetch admin profile for the personalized greeting (role no longer authoritative).
     const { data: profile, error: profileError } = await supabase

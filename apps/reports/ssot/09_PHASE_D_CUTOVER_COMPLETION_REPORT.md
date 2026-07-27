@@ -43,6 +43,25 @@ The Single Source of Truth (SSOT) authorization-model migration has reached the 
      - `apps/landing/src/app/login/page.tsx`: escaped apostrophe (`Don&apos;t`)
      - `apps/landing/src/components/sections/Footer.tsx`: replaced `any` props with `SVGProps<SVGSVGElement>` for social icon components
 
+9. **Edge Function schema reconciliation**
+   - The Edge Functions and shared helpers were hardcoded to `db: { schema: 'forge' }` and `.schema('forge')`.
+   - `forge` schema does not exist in the live project; all runtime schema references would have failed against the new public surface.
+   - Replaced `schema: 'forge'` with `schema: 'public'` across all `supabase/functions/**/*.ts` files.
+   - Replaced `.schema('forge')` with `.schema('public')` across all `supabase/functions/**/*.ts` files.
+   - Updated `supabase/config.toml` to remove the non-existent `forge` schema from `api.schemas` and `api.extra_search_path`.
+
+10. **Web client schema reconciliation**
+    - Replaced all `.schema('forge')` calls with `.schema('public')` in `apps/web/src/**/*.js`, `.jsx`, `.ts`, `.tsx`.
+    - Replaced realtime `schema: 'forge'` with `schema: 'public'` in `apps/web/src/contexts/AuthContext.js`, `apps/web/src/api/news.js`, and `apps/web/src/utils/notificationRealtime.ts`.
+    - Updated `apps/web/tests/e2e/_v2-pilot-helpers.ts` admin client to use `public`.
+
+11. **Cron job cleanup**
+    - Unscheduled 3 cron jobs that referenced dead functions or were redundant:
+      - `auto-create-incidents-from-anomalies` → `public.auto_create_incidents_from_anomalies()` (dead)
+      - `enforce-data-retention-daily` → `public.enforce_data_retention()` (dead)
+      - `process-notification-digests-legacy` (duplicate of `process-notification-digests`)
+    - Verified all remaining 22 cron jobs reference functions that exist in the new `public` schema.
+
 ## Verification Results
 
 ### Database
@@ -86,6 +105,13 @@ The Single Source of Truth (SSOT) authorization-model migration has reached the 
 |---|---|
 | `1ae47027` | SSOT Phase D final cutover: rename schemas, update search paths, recreate storage policies, re-point realtime, relock grants |
 | `04d30438` | fix(landing): resolve ESLint errors in login and footer |
+| `592ac38c` | docs(ssot): add Phase D cutover completion report |
+| `HEAD` | fix(ssot): reconcile Edge Functions and web clients from `forge` schema to `public`, unschedule dead/redundant cron jobs |
+
+## Code-Level Findings
+
+- **Stale `forge` schema references:** 285+ occurrences of `schema: 'forge'` / `.schema('forge')` across `supabase/functions` and `apps/web` would have directed traffic to a non-existent schema after the SSOT cutover.
+- **Dead cron jobs:** Two cron jobs (`auto-create-incidents-from-anomalies`, `enforce-data-retention-daily`) called functions dropped in the migration; one (`process-notification-digests-legacy`) was a redundant wrapper.
 
 ## Rollback
 

@@ -28,12 +28,12 @@ const defaultTenant = {
 
 async function fetchCurrentTenant() {
   try {
-    const { data: tenantId, error: idError } = await supabase.schema('forge').rpc('current_tenant_id');
+    const { data: tenantId, error: idError } = await supabase.schema('public').rpc('current_tenant_id');
     if (idError) throw idError;
     const resolvedId = tenantId || DEFAULT_TENANT_ID;
 
     const { data: tenant, error: tenantError } = await supabase
-      .schema('forge')
+      .schema('public')
       .from('tenants')
       .select('*')
       .eq('id', resolvedId)
@@ -60,7 +60,7 @@ async function fetchCurrentTenant() {
 
 async function fetchIsTenantAdmin() {
   try {
-    const { data, error } = await supabase.schema('forge').rpc('is_tenant_admin');
+    const { data, error } = await supabase.schema('public').rpc('is_tenant_admin');
     if (error) throw error;
     return data === true;
   } catch (err) {

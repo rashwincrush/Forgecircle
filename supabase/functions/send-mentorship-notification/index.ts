@@ -51,7 +51,7 @@ export default async function handler(req: Request) {
     const serviceSupabase = createClient(
       supabaseUrl,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-      { db: { schema: 'forge' } }
+      { db: { schema: 'public' } }
     );
 
     // Feature flag guard: mentorship notifications require the mentorship module to be enabled
@@ -68,7 +68,7 @@ export default async function handler(req: Request) {
       supabaseUrl,
       Deno.env.get('SUPABASE_ANON_KEY')!,
       {
-        db: { schema: 'forge' },
+        db: { schema: 'public' },
         auth: { persistSession: false, autoRefreshToken: false },
         global: { headers: { Authorization: authHeader } }
       }

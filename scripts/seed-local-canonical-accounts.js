@@ -453,7 +453,7 @@ function buildLegacyProfileFields(account) {
 
 async function getDefaultDegreeId() {
   const { data, error } = await adminClient
-    .schema('forge')
+    .schema('public')
     .from('degrees')
     .select('id')
     .eq('code', 'legacy-default')
@@ -482,7 +482,7 @@ async function ensureDegreePrograms() {
   ].map((p) => ({ ...p, degree_id: degreeId }));
 
   const { error } = await adminClient
-    .schema('forge')
+    .schema('public')
     .from('degree_programs')
     .upsert(defaultPrograms, { onConflict: 'degree_id,code' });
   if (error) {
@@ -542,7 +542,7 @@ async function ensureMemberships(userId, account) {
   const platformRole = mapAccountToPlatformRole(account);
 
   const { error: tmErr } = await adminClient
-    .schema('forge')
+    .schema('public')
     .from('tenant_memberships')
     .upsert(
       { tenant_id: tenantId, user_id: userId, tenant_role: tenantRole, is_active: true, is_default: true },
@@ -556,7 +556,7 @@ async function ensureMemberships(userId, account) {
 
   if (platformRole) {
     const { error: pmErr } = await adminClient
-      .schema('forge')
+      .schema('public')
       .from('platform_memberships')
       .upsert(
         { user_id: userId, platform_role: platformRole, is_active: true },

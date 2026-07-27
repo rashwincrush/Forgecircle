@@ -18,7 +18,7 @@ export const createGroup = withErrorHandler(async ({ name, description = '', isP
   }
 
   const { data, error } = await withRetry(
-    () => supabase.schema('forge').rpc('create_group_and_add_admin', {
+    () => supabase.schema('public').rpc('create_group_and_add_admin', {
       group_name: name.trim(),
       group_description: (description || '').trim(),
       group_is_private: !!isPrivate,
@@ -31,7 +31,7 @@ export const createGroup = withErrorHandler(async ({ name, description = '', isP
 
   // Update category if provided (RPC doesn't accept it yet)
   if (category && data) {
-    await supabase.schema('forge').from('groups').update({ category }).eq('id', data);
+    await supabase.schema('public').from('groups').update({ category }).eq('id', data);
   }
 
   return data; // group_id
@@ -40,7 +40,7 @@ export const createGroup = withErrorHandler(async ({ name, description = '', isP
 // Load groups visible to the current user (RLS will filter)
 export const fetchGroups = withErrorHandler(async () => {
   const { data, error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('groups')
     .select('id,name,description,is_private,is_admin_only_posts,is_archived,is_approved,approval_status,created_by,group_avatar_url,tags,created_at')
     .order('created_at', { ascending: false });
@@ -51,7 +51,7 @@ export const fetchGroups = withErrorHandler(async () => {
 // Role-aware listing via secure RPC (preferred for new code)
 export async function fetchGroupsRpc() {
   const { data, error } = await withRetry(
-    () => supabase.schema('forge').rpc('list_groups_for_current_user'),
+    () => supabase.schema('public').rpc('list_groups_for_current_user'),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[fetchGroupsRpc] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -63,7 +63,7 @@ export async function fetchGroupsRpc() {
 // callers can implement server-side pagination.
 export async function fetchGroupsPagedRpc({ limit = 20, offset = 0 } = {}) {
   const { data, error } = await withRetry(
-    () => supabase.schema('forge').rpc('list_groups_for_current_user_paged', {
+    () => supabase.schema('public').rpc('list_groups_for_current_user_paged', {
       p_limit: limit,
       p_offset: offset,
     }),
@@ -76,9 +76,9 @@ export async function fetchGroupsPagedRpc({ limit = 20, offset = 0 } = {}) {
 // One group + my membership (if any)
 export async function fetchGroup(groupId, userId) {
   const [g, m] = await Promise.all([
-    supabase.schema('forge').from('groups').select('*').eq('id', groupId).single(),
+    supabase.schema('public').from('groups').select('*').eq('id', groupId).single(),
     userId
-      ? supabase.schema('forge').from('group_members').select('role,status', { head: false }).eq('group_id', groupId).eq('user_id', userId).maybeSingle()
+      ? supabase.schema('public').from('group_members').select('role,status', { head: false }).eq('group_id', groupId).eq('user_id', userId).maybeSingle()
       : Promise.resolve({ data: null, error: null })
   ]);
   if (g.error) throw g.error;
@@ -122,7 +122,7 @@ export async function setMemberRole(groupId, userId, role) {
 // Toggle admin-only posts (creator/group-admin/site-admin) via RPC
 export async function setAdminOnlyPosts(groupId, on) {
 	await guardEmployers();
-	const { error } = await supabase.schema('forge').rpc('set_group_admin_only_posts', {
+	const { error } = await supabase.schema('public').rpc('set_group_admin_only_posts', {
 		p_group_id: groupId,
 		p_on: !!on,
 	});
@@ -132,7 +132,7 @@ export async function setAdminOnlyPosts(groupId, on) {
 // Archive/unarchive (site admin OR group admin)
 export async function setArchived(groupId, on) {
   await guardEmployers();
-  const { error } = await supabase.schema('forge').rpc('archive_group', { p_group_id: groupId });
+  const { error } = await supabase.schema('public').rpc('archive_group', { p_group_id: groupId });
   if (error) throw error;
 }
 
@@ -147,7 +147,7 @@ export async function createPost(groupId, content, userId) {
   }
 
   const { error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_posts')
     .insert({ group_id: groupId, user_id: userId, content: sanitizeText(content), status: 'approved' });
   if (error) throw error;
@@ -160,7 +160,7 @@ export async function createPost(groupId, content, userId) {
 export async function updatePost(postId, content) {
   await guardEmployers();
   const { error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_posts')
     .update({ content: sanitizeText(content) })
     .eq('id', postId);
@@ -169,7 +169,7 @@ export async function updatePost(postId, content) {
 export async function deletePost(postId) {
   await guardEmployers();
   const { error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_posts')
     .delete()
     .eq('id', postId);
@@ -180,7 +180,7 @@ export async function deletePost(postId) {
 export async function createComment(postId, _groupId, content, userId) {
   await guardEmployers();
   const { error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_comments')
     .insert({ post_id: postId, author_id: userId, content: sanitizeText(content) });
   if (error) throw error;
@@ -188,7 +188,7 @@ export async function createComment(postId, _groupId, content, userId) {
 export async function updateComment(id, content) {
   await guardEmployers();
   const { error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_comments')
     .update({ content: sanitizeText(content) })
     .eq('id', id);
@@ -203,7 +203,7 @@ export { deleteComment } from './comments';
 export const joinGroup = withErrorHandler(async (groupId) => {
   await guardEmployers();
   const { data, error } = await withRetry(
-    () => supabase.schema('forge').rpc('join_group', { p_group_id: groupId }),
+    () => supabase.schema('public').rpc('join_group', { p_group_id: groupId }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[joinGroup] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -226,7 +226,7 @@ export async function joinGroupRpc(groupId) {
 export async function inviteMemberByEmail(groupId, email) {
   await guardEmployers();
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('invite_member_by_email', { p_group_id: groupId, p_email: String(email || '').toLowerCase() }),
+    () => supabase.schema('public').rpc('invite_member_by_email', { p_group_id: groupId, p_email: String(email || '').toLowerCase() }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[inviteMemberByEmail] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -234,7 +234,7 @@ export async function inviteMemberByEmail(groupId, email) {
 
 export async function listPendingMembers(groupId) {
   const { data, error } = await withRetry(
-    () => supabase.schema('forge').rpc('list_pending_members', { p_group_id: groupId }),
+    () => supabase.schema('public').rpc('list_pending_members', { p_group_id: groupId }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[listPendingMembers] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -244,7 +244,7 @@ export async function listPendingMembers(groupId) {
 export async function approveGroupMember(groupId, userId) {
   await guardEmployers();
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('approve_group_member', { p_group_id: groupId, p_user_id: userId }),
+    () => supabase.schema('public').rpc('approve_group_member', { p_group_id: groupId, p_user_id: userId }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[approveGroupMember] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -258,7 +258,7 @@ export async function approveGroupMember(groupId, userId) {
 export async function rejectGroupMember(groupId, userId) {
   await guardEmployers();
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('reject_group_member', { p_group_id: groupId, p_user_id: userId }),
+    () => supabase.schema('public').rpc('reject_group_member', { p_group_id: groupId, p_user_id: userId }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[rejectGroupMember] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -272,7 +272,7 @@ export async function rejectGroupMember(groupId, userId) {
 export async function setMemberRoleRpc(groupId, userId, role) {
   await guardEmployers();
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('set_member_role', { p_group_id: groupId, p_user_id: userId, p_role: role }),
+    () => supabase.schema('public').rpc('set_member_role', { p_group_id: groupId, p_user_id: userId, p_role: role }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[setMemberRoleRpc] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -281,7 +281,7 @@ export async function setMemberRoleRpc(groupId, userId, role) {
 export async function removeMemberRpc(groupId, userId) {
   await guardEmployers();
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('remove_member', { p_group_id: groupId, p_user_id: userId }),
+    () => supabase.schema('public').rpc('remove_member', { p_group_id: groupId, p_user_id: userId }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[removeMemberRpc] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -290,7 +290,7 @@ export async function removeMemberRpc(groupId, userId) {
 export async function leaveGroupRpc(groupId) {
   await guardEmployers();
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('leave_group', { p_group_id: groupId }),
+    () => supabase.schema('public').rpc('leave_group', { p_group_id: groupId }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[leaveGroupRpc] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -301,7 +301,7 @@ export async function approveGroupRpc(groupId) {
   await requireAdmin();
   await guardEmployers();
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('approve_group', { p_group_id: groupId }),
+    () => supabase.schema('public').rpc('approve_group', { p_group_id: groupId }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[approveGroupRpc] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -311,7 +311,7 @@ export async function rejectGroupRpc(groupId, reason) {
   await requireAdmin();
   await guardEmployers();
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('reject_group', {
+    () => supabase.schema('public').rpc('reject_group', {
       p_group_id: groupId,
       p_reason: reason || null,
     }),
@@ -324,7 +324,7 @@ export async function archiveGroupRpc(groupId) {
   await requireAdmin();
   await guardEmployers();
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('archive_group', { p_group_id: groupId, p_archived: true }),
+    () => supabase.schema('public').rpc('archive_group', { p_group_id: groupId, p_archived: true }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[archiveGroupRpc] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -334,7 +334,7 @@ export async function unarchiveGroupRpc(groupId) {
   await requireAdmin();
   await guardEmployers();
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('archive_group', { p_group_id: groupId, p_archived: false }),
+    () => supabase.schema('public').rpc('archive_group', { p_group_id: groupId, p_archived: false }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[unarchiveGroupRpc] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -345,7 +345,7 @@ export async function unarchiveGroupRpc(groupId) {
 export async function saveReaction(postId, reaction) {
   await guardEmployers();
   const { error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_post_reactions')
     .insert({ post_id: postId, reaction });
   if (error) throw error;
@@ -354,7 +354,7 @@ export async function saveReaction(postId, reaction) {
 export async function deleteReaction(postId, reaction) {
   await guardEmployers();
   const { error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_post_reactions')
     .delete()
     .eq('post_id', postId)
@@ -365,7 +365,7 @@ export async function deleteReaction(postId, reaction) {
 export async function fetchReactions(postIds) {
   if (!postIds?.length) return [];
   const { data, error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_post_reactions')
     .select('post_id, reaction, user_id')
     .in('post_id', postIds);
@@ -376,7 +376,7 @@ export async function fetchReactions(postIds) {
 export async function setAlumniOnly(groupId, alumniOnly) {
 	await guardEmployers();
 	const { error } = await withRetry(
-		() => supabase.schema('forge').rpc('set_group_alumni_only', {
+		() => supabase.schema('public').rpc('set_group_alumni_only', {
 			p_group_id: groupId,
 			p_on: !!alumniOnly,
 		}),
@@ -389,7 +389,7 @@ export async function setAlumniOnly(groupId, alumniOnly) {
 export async function updateGroupAvatarRpc(groupId, url) {
 	await guardEmployers();
 	const { error } = await withRetry(
-		() => supabase.schema('forge').rpc('update_group_avatar', {
+		() => supabase.schema('public').rpc('update_group_avatar', {
 			p_group_id: groupId,
 			p_url: url || null,
 		}),
@@ -402,7 +402,7 @@ export async function updateGroupAvatarRpc(groupId, url) {
 export async function withdrawJoinRequest(groupId) {
 	await guardEmployers();
 	const { error } = await withRetry(
-		() => supabase.schema('forge').rpc('cancel_group_join_request', { p_group_id: groupId }),
+		() => supabase.schema('public').rpc('cancel_group_join_request', { p_group_id: groupId }),
 		{ maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[withdrawJoinRequest] retrying...', err?.message) }
 	);
 	if (error) throw error;
@@ -412,7 +412,7 @@ export async function withdrawJoinRequest(groupId) {
 export async function acceptGroupInvite(groupId) {
   await guardEmployers();
   const { data, error } = await withRetry(
-    () => supabase.schema('forge').rpc('accept_group_invite', { p_group_id: groupId }),
+    () => supabase.schema('public').rpc('accept_group_invite', { p_group_id: groupId }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[acceptGroupInvite] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -423,7 +423,7 @@ export async function acceptGroupInvite(groupId) {
 export async function rejectGroupInvite(groupId) {
   await guardEmployers();
   const { data, error } = await withRetry(
-    () => supabase.schema('forge').rpc('reject_group_invite', { p_group_id: groupId }),
+    () => supabase.schema('public').rpc('reject_group_invite', { p_group_id: groupId }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[rejectGroupInvite] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -434,7 +434,7 @@ export async function rejectGroupInvite(groupId) {
 export async function cancelGroupInvite(inviteId) {
   await guardEmployers();
   const { data, error } = await withRetry(
-    () => supabase.schema('forge').rpc('cancel_group_invite', { p_invite_id: inviteId }),
+    () => supabase.schema('public').rpc('cancel_group_invite', { p_invite_id: inviteId }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[cancelGroupInvite] retrying...', err?.message) }
   );
   if (error) throw error;
@@ -445,7 +445,7 @@ export async function cancelGroupInvite(inviteId) {
 export async function deleteGroupRpc(groupId) {
   await requireSuperAdmin();
   await guardEmployers();
-  const { error } = await supabase.schema('forge').rpc('delete_group_secure', { p_group_id: groupId });
+  const { error } = await supabase.schema('public').rpc('delete_group_secure', { p_group_id: groupId });
   if (error) throw error;
 }
 
@@ -461,7 +461,7 @@ export async function deleteGroupRpc(groupId) {
  */
 export async function getGroupReports(groupId, status) {
   let query = supabase
-    .schema('forge')
+    .schema('public')
     .from('group_post_reports')
     .select(`
       id,
@@ -510,7 +510,7 @@ export async function resolveGroupReport(reportId, action, notes) {
 
   // 1. Update the report status
   const { data: report, error: updateErr } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_post_reports')
     .update({ status: newStatus })
     .eq('id', reportId)
@@ -521,7 +521,7 @@ export async function resolveGroupReport(reportId, action, notes) {
   // 2. If removing, soft-delete the post (set status to 'removed')
   if (action === 'remove' && report?.post_id) {
     const { error: postErr } = await supabase
-      .schema('forge')
+      .schema('public')
       .from('group_posts')
       .update({ status: 'removed' })
       .eq('id', report.post_id);
@@ -538,13 +538,13 @@ export async function resolveGroupReport(reportId, action, notes) {
     if (actorId && report?.post_id) {
       // Fetch group_id for the post
       const { data: postData } = await supabase
-        .schema('forge')
+        .schema('public')
         .from('group_posts')
         .select('group_id')
         .eq('id', report.post_id)
         .single();
       if (postData?.group_id) {
-        await supabase.schema('forge').rpc('log_group_audit_event', {
+        await supabase.schema('public').rpc('log_group_audit_event', {
           p_group_id: postData.group_id,
           p_actor_id: actorId,
           p_action: `report_${action}`,
@@ -568,7 +568,7 @@ export async function resolveGroupReport(reportId, action, notes) {
  */
 export async function getGroupModerationLog(groupId) {
   const { data, error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_audit_log')
     .select(`
       id,
@@ -598,7 +598,7 @@ export async function getGroupModerationLog(groupId) {
 export async function getGroupRateLimits(groupId) {
   // Get member user IDs for this group
   const { data: members, error: memberErr } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_members')
     .select('user_id, profiles ( id, first_name, last_name, full_name )')
     .eq('group_id', groupId)
@@ -610,7 +610,7 @@ export async function getGroupRateLimits(groupId) {
 
   // Fetch rate limit counters for these users
   const { data: limits, error: limitsErr } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_rate_limits')
     .select('id, user_id, action_type, window_start, count')
     .in('user_id', userIds)
@@ -643,7 +643,7 @@ export async function getGroupRateLimits(groupId) {
 export async function updateGroupRateLimits(groupId, settings) {
   await guardEmployers();
   const { error } = await supabase
-    .schema('forge')
+    .schema('public')
     .rpc('update_group_rate_limit_settings', {
       p_group_id: groupId,
       p_settings: {
@@ -667,7 +667,7 @@ export async function updateGroupRateLimits(groupId, settings) {
  */
 export async function notifyGroupCreatorDecision({ creatorId, groupName, approved, reason }) {
   try {
-    const { error } = await supabase.schema('forge').rpc('notify_user', {
+    const { error } = await supabase.schema('public').rpc('notify_user', {
       p_recipient_id: creatorId,
       p_type: approved ? 'group_approved' : 'group_rejected',
       p_title: approved ? 'Group Approved' : 'Group Rejected',
@@ -698,7 +698,7 @@ export async function notifyGroupCreatorDecision({ creatorId, groupName, approve
 async function fetchGroupName(groupId) {
   try {
     const { data, error } = await supabase
-      .schema('forge')
+      .schema('public')
       .from('groups')
       .select('name')
       .eq('id', groupId)
@@ -718,7 +718,7 @@ async function fetchGroupName(groupId) {
 async function fetchGroupAdminIds(groupId) {
   try {
     const { data, error } = await supabase
-      .schema('forge')
+      .schema('public')
       .from('group_members')
       .select('user_id')
       .eq('group_id', groupId)
@@ -743,7 +743,7 @@ async function fetchGroupAdminIds(groupId) {
 async function fetchGroupMemberIds(groupId, excludeUserId, cap = 50) {
   try {
     const { data, error } = await supabase
-      .schema('forge')
+      .schema('public')
       .from('group_members')
       .select('user_id')
       .eq('group_id', groupId)
@@ -775,7 +775,7 @@ async function notifyGroupAdminsJoinRequest(groupId) {
 
     await Promise.all(
       adminIds.map((adminId) =>
-        supabase.schema('forge').rpc('notify_user', {
+        supabase.schema('public').rpc('notify_user', {
           p_recipient_id: adminId,
           p_type: 'group_join_request',
           p_title: 'New Join Request',
@@ -801,7 +801,7 @@ async function notifyUserJoinApproved(userId, groupId) {
     const groupName = await fetchGroupName(groupId);
     if (!groupName) return;
 
-    await supabase.schema('forge').rpc('notify_user', {
+    await supabase.schema('public').rpc('notify_user', {
       p_recipient_id: userId,
       p_type: 'group_join_approved',
       p_title: 'Join Request Approved',
@@ -825,7 +825,7 @@ async function notifyUserJoinRejected(userId, groupId) {
     const groupName = await fetchGroupName(groupId);
     if (!groupName) return;
 
-    await supabase.schema('forge').rpc('notify_user', {
+    await supabase.schema('public').rpc('notify_user', {
       p_recipient_id: userId,
       p_type: 'group_join_rejected',
       p_title: 'Join Request Not Approved',
@@ -856,7 +856,7 @@ async function notifyGroupMembersNewPost(groupId, posterId) {
 
     await Promise.all(
       memberIds.map((memberId) =>
-        supabase.schema('forge').rpc('notify_user', {
+        supabase.schema('public').rpc('notify_user', {
           p_recipient_id: memberId,
           p_type: 'group',
           p_title: 'New Group Post',
@@ -888,7 +888,7 @@ export async function notifyGroupMembersAnnouncement(groupId) {
 
     await Promise.all(
       memberIds.map((memberId) =>
-        supabase.schema('forge').rpc('notify_user', {
+        supabase.schema('public').rpc('notify_user', {
           p_recipient_id: memberId,
           p_type: 'group',
           p_title: 'New Group Announcement',

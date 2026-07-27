@@ -143,7 +143,7 @@ export default function AdminWorklistPage() {
           .order('created_at', { ascending: false })
           .limit(50),
         supabase
-          .schema('forge')
+          .schema('public')
           .from('groups')
           .select('id, name, approval_status, is_approved, is_archived, is_rejected, created_at, created_by')
           .order('created_at', { ascending: false })
@@ -324,7 +324,7 @@ export default function AdminWorklistPage() {
       if (byCategory.group_approval?.length) {
         promises.push(
           supabase
-            .schema('forge')
+            .schema('public')
             .from('groups')
             .update({ is_approved: true, approval_status: 'approved', updated_at: new Date().toISOString() })
             .in('id', byCategory.group_approval)

@@ -282,7 +282,7 @@ export async function fetchNotifications(options: FetchNotificationsOptions = {}
 
   // Call RPC with limit capped at 12 per spec and optional is_read filter
   const { data, error } = await withRetry(
-    () => supabase.schema('forge').rpc('get_notifications_paginated', {
+    () => supabase.schema('public').rpc('get_notifications_paginated', {
       p_limit: Math.min(limit, 12),
       p_offset: offset,
       p_is_read
@@ -301,7 +301,7 @@ export async function fetchNotifications(options: FetchNotificationsOptions = {}
  */
 export async function markOneRead(id: string) {
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('mark_notification_read', { p_notification_id: id }),
+    () => supabase.schema('public').rpc('mark_notification_read', { p_notification_id: id }),
     { maxRetries: 2, delayMs: 300 }
   );
   if (error) throw error;
@@ -313,7 +313,7 @@ export async function markOneRead(id: string) {
  */
 export async function markOneUnread(id: string) {
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('mark_notification_unread', { p_notification_id: id }),
+    () => supabase.schema('public').rpc('mark_notification_unread', { p_notification_id: id }),
     { maxRetries: 2, delayMs: 300 }
   );
   if (error) throw error;
@@ -325,7 +325,7 @@ export async function markOneUnread(id: string) {
  */
 export async function markAllRead() {
   const { error } = await withRetry(
-    () => supabase.schema('forge').rpc('mark_all_notifications_read'),
+    () => supabase.schema('public').rpc('mark_all_notifications_read'),
     { maxRetries: 2, delayMs: 300 }
   );
   if (error) throw error;
@@ -337,7 +337,7 @@ export async function markAllRead() {
  */
 export async function getBellUnreadCount(): Promise<number> {
   const { data, error } = await withRetry(
-    () => supabase.schema('forge').rpc('get_unread_notification_count'),
+    () => supabase.schema('public').rpc('get_unread_notification_count'),
     { maxRetries: 2, delayMs: 300 }
   );
   if (error) {
@@ -426,7 +426,7 @@ export async function fetchAdminNotifications(options: FetchAdminNotificationsOp
  */
 export async function getAdminUnreadCount(): Promise<number> {
   const { data, error } = await withRetry(
-    () => supabase.schema('forge').rpc('get_admin_unread_count'),
+    () => supabase.schema('public').rpc('get_admin_unread_count'),
     { maxRetries: 2, delayMs: 300 }
   );
   if (error) {

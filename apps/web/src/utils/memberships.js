@@ -8,7 +8,7 @@ export async function fetchMembershipMap(supabase, groupIds) {
 
   // Active memberships from group_members
   const { data: activeRows, error: activeErr } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_members')
     .select('group_id, role')
     .in('group_id', groupIds)
@@ -28,7 +28,7 @@ export async function fetchMembershipMap(supabase, groupIds) {
 
   // Pending join requests from canonical group_members table
   const { data: pendingRows, error: pendingErr } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_members')
     .select('group_id, status')
     .in('group_id', groupIds)

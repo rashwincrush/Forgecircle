@@ -53,7 +53,7 @@ export default async function handler(req: Request) {
 
     // Verify the JWT token and canonical permissions
     const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
-      db: { schema: 'forge' },
+      db: { schema: 'public' },
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } },
     });

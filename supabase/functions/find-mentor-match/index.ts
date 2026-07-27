@@ -19,7 +19,7 @@ async function verifyCaller(req: Request, supabaseUrl: string, anonKey: string) 
     return { authorized: false, status: 401, error: 'Authentication required' };
   }
   const token = authHeader.replace('Bearer ', '');
-  const supabase = createClient(supabaseUrl, anonKey, { db: { schema: 'forge' } });
+  const supabase = createClient(supabaseUrl, anonKey, { db: { schema: 'public' } });
   const { data: { user }, error: authError } = await supabase.auth.getUser(token);
   if (authError || !user) {
     return { authorized: false, status: 401, error: 'Invalid or expired session' };
@@ -63,7 +63,7 @@ serve(async (req) => {
       });
     }
 
-    const supabase = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { db: { schema: 'forge' } });
+    const supabase = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { db: { schema: 'public' } });
 
     // Rate limit: max 5 calls/minute per user
     const limit = await checkRateLimit('find-mentor-match', userId, 5);
@@ -205,7 +205,7 @@ Top 3 Pre-Ranked Mentors: ${JSON.stringify(redactedMentors)}`,
     try {
       const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
       const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-      const sb = createClient(supabaseUrl, serviceKey, { db: { schema: 'forge' } });
+      const sb = createClient(supabaseUrl, serviceKey, { db: { schema: 'public' } });
       // FIX: Use saved requestUserId instead of re-reading consumed request body
       const { data: retryRpcData } = await sb.rpc('recommend_mentors_for_user', {
         p_user_id: requestUserId,

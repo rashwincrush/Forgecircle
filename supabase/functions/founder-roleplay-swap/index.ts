@@ -38,7 +38,7 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SERVICE_ROLE_KEY) {
 }
 
 const supabaseAdmin = createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
-  db: { schema: 'forge' },
+  db: { schema: 'public' },
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
@@ -72,7 +72,7 @@ serve(async (req) => {
     }
 
     const userClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
-      db: { schema: 'forge' },
+      db: { schema: 'public' },
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } },
     });
@@ -243,7 +243,7 @@ serve(async (req) => {
 
       // Verify the original tokens are valid and belong to a user with roleplay swap permission
       const originalUserClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
-        db: { schema: 'forge' },
+        db: { schema: 'public' },
         auth: { persistSession: false, autoRefreshToken: false },
         global: { headers: { Authorization: `Bearer ${original_access_token}` } },
       });

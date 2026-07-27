@@ -33,37 +33,37 @@ export async function exportGroupData(userId) {
   try {
     const [memberships, posts, comments, polls, resources, campaigns] = await Promise.all([
       supabase
-        .schema('forge')
+        .schema('public')
         .from('group_members')
         .select('group_id, role, status, joined_at, created_at')
         .eq('user_id', userId)
         .order('joined_at', { ascending: false }),
       supabase
-        .schema('forge')
+        .schema('public')
         .from('group_posts')
         .select('id, group_id, content, status, created_at, updated_at')
         .eq('user_id', userId)
         .order('created_at', { ascending: false }),
       supabase
-        .schema('forge')
+        .schema('public')
         .from('group_comments')
         .select('id, post_id, content, created_at, edited_at, is_edited')
         .eq('author_id', userId)
         .order('created_at', { ascending: false }),
       supabase
-        .schema('forge')
+        .schema('public')
         .from('group_polls')
         .select('id, group_id, question, description, status, created_at')
         .eq('author_id', userId)
         .order('created_at', { ascending: false }),
       supabase
-        .schema('forge')
+        .schema('public')
         .from('group_resources')
         .select('id, group_id, title, description, resource_type, url, created_at')
         .eq('uploaded_by', userId)
         .order('created_at', { ascending: false }),
       supabase
-        .schema('forge')
+        .schema('public')
         .from('group_campaigns')
         .select('id, group_id, title, description, goal_amount, status, created_at')
         .eq('created_by', userId)

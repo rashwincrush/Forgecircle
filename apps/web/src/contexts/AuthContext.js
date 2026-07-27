@@ -135,7 +135,7 @@ export const AuthProvider = ({ children }) => {
       // P0 CLS fix: use SECURITY DEFINER RPC for self-profile fetch.
       // select('*') on profiles fails because CLS revoked SELECT on sensitive columns.
       const { data: rpcData, error } = await supabase
-        .schema('forge').rpc('get_my_profile_full');
+        .schema('public').rpc('get_my_profile_full');
       const profileData = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
       if (error) throw error;
@@ -186,12 +186,12 @@ export const AuthProvider = ({ children }) => {
             const safePayload = filterUserEditableProfileFields(sanitized);
             // P0 CLS fix: upsert without .select() (RETURNING fails on sensitive columns)
             let { error: createErr } = await supabase
-              .schema('forge').from('profiles')
+              .schema('public').from('profiles')
               .upsert(safePayload);
             let created = null;
             if (!createErr) {
               // Re-fetch via RPC to get full row including sensitive columns
-              const { data: refetched } = await supabase.schema('forge').rpc('get_my_profile_full');
+              const { data: refetched } = await supabase.schema('public').rpc('get_my_profile_full');
               created = Array.isArray(refetched) ? refetched[0] : refetched;
             }
             if (createErr) {
@@ -204,11 +204,11 @@ export const AuthProvider = ({ children }) => {
                 delete minimal.department_id;
                 const minimalSafe = filterUserEditableProfileFields(minimal);
                 const { error: retryErr } = await supabase
-                  .schema('forge').from('profiles')
+                  .schema('public').from('profiles')
                   .upsert(minimalSafe);
                 if (!retryErr) {
                   // Re-fetch via RPC to get full row
-                  const { data: refetched } = await supabase.schema('forge').rpc('get_my_profile_full');
+                  const { data: refetched } = await supabase.schema('public').rpc('get_my_profile_full');
                   created = Array.isArray(refetched) ? refetched[0] : refetched;
                 }
                 if (created) {
@@ -251,7 +251,7 @@ export const AuthProvider = ({ children }) => {
       // This is the only authorization source; there is no profile.role fallback.
       if (userId) {
         try {
-          const { data: ctxData, error: ctxErr } = await supabase.schema('forge').rpc('get_app_context');
+          const { data: ctxData, error: ctxErr } = await supabase.schema('public').rpc('get_app_context');
           if (!ctxErr && ctxData) {
             setAppContext(ctxData);
           } else if (ctxErr) {
@@ -261,7 +261,7 @@ export const AuthProvider = ({ children }) => {
           logger.warn('get_app_context not available:', ctxErr);
         }
         try {
-          const { data: permsData, error: permsErr } = await supabase.schema('forge').rpc('get_my_permissions');
+          const { data: permsData, error: permsErr } = await supabase.schema('public').rpc('get_my_permissions');
           if (!permsErr && Array.isArray(permsData)) {
             setCanonicalPermissions(permsData.map((r) => r.permission_name).filter(Boolean));
           } else if (permsErr) {
@@ -306,11 +306,11 @@ export const AuthProvider = ({ children }) => {
             const safePayload = filterUserEditableProfileFields(sanitized);
             // P0 CLS fix: upsert without .select(), then re-fetch via RPC
             const { error: upsertErr } = await supabase
-              .schema('forge').from('profiles')
+              .schema('public').from('profiles')
               .upsert(safePayload);
             let created = null;
             if (!upsertErr) {
-              const { data: refetched } = await supabase.schema('forge').rpc('get_my_profile_full');
+              const { data: refetched } = await supabase.schema('public').rpc('get_my_profile_full');
               created = Array.isArray(refetched) ? refetched[0] : refetched;
             }
             if (created) {
@@ -376,7 +376,7 @@ export const AuthProvider = ({ children }) => {
       }
       approvalRpcInFlightRef.current = true;
       try {
-        const { data, error } = await supabase.schema('forge').rpc('get_current_user_flags');
+        const { data, error } = await supabase.schema('public').rpc('get_current_user_flags');
         if (error) {
           logger.warn('get_current_user_flags failed, falling back to profile fields:', error);
           setApprovalFlags(computeApprovalFlagsFromProfile(profile));
@@ -501,7 +501,7 @@ export const AuthProvider = ({ children }) => {
 
     // P0 CLS fix: update without .select() (RETURNING fails on sensitive columns)
     const { error } = await supabase
-      .schema('forge').from('profiles')
+      .schema('public').from('profiles')
       .update(updatesToApply)
       .eq('id', user.id);
 
@@ -509,7 +509,7 @@ export const AuthProvider = ({ children }) => {
 
     // Re-fetch via RPC to get full updated row including sensitive columns
     const { data: rpcData, error: refetchErr } = await supabase
-      .schema('forge').rpc('get_my_profile_full');
+      .schema('public').rpc('get_my_profile_full');
     const data = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
     if (refetchErr) {
@@ -552,7 +552,7 @@ export const AuthProvider = ({ children }) => {
       if (Object.keys(mappedData).length > 0) {
         // P0 CLS fix: fetch self-profile via SECURITY DEFINER RPC
         const { data: rpcData } = await supabase
-          .schema('forge').rpc('get_my_profile_full');
+          .schema('public').rpc('get_my_profile_full');
         const existingProfile = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
         if (existingProfile) {
@@ -1000,7 +1000,7 @@ export const AuthProvider = ({ children }) => {
     onPostgresChangesOnce(
       `profile-changes-${user.id}`,
       `profile-changes-handler-${user.id}`,
-      { event: '*', schema: 'forge', table: 'profiles', filter: `id=eq.${user.id}` },
+      { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` },
       async (payload) => {
         logger.log('Realtime profile update received:', payload.eventType);
         // Clear any pending debounced refresh and schedule a new one.
@@ -1079,7 +1079,7 @@ export const AuthProvider = ({ children }) => {
         if (profile.email) return;
         if (!user.email) return;
         if (window.ALUMNI_AUTH.devBypass) return; // Dev bypass: skip Supabase writes
-        await supabase.schema('forge').from('profiles').update({ email: user.email.toLowerCase() }).eq('id', user.id);
+        await supabase.schema('public').from('profiles').update({ email: user.email.toLowerCase() }).eq('id', user.id);
         // refresh local profile cache silently
         await fetchUserProfile(user.id).catch(() => undefined);
       } catch (_) {

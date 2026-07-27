@@ -27,7 +27,7 @@ Deno.serve(async (req: Request) => {
     // Initialize Supabase client with service role key
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey, { db: { schema: 'forge' } });
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, { db: { schema: 'public' } });
 
     // Feature flag guard: reminders require events and notifications to be enabled
     const eventsEnabled = await isFeatureFlagEnabled(supabase, 'events_enabled');

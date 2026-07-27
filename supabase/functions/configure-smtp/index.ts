@@ -36,7 +36,7 @@ serve(async (req: Request) => {
   }
 
   const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
-    db: { schema: 'forge' },
+    db: { schema: 'public' },
     auth: { persistSession: false },
     global: { headers: { Authorization: authHeader } },
   });
@@ -61,7 +61,7 @@ serve(async (req: Request) => {
   // P2-SEC: Resolve tenant_id from the canonical context — the RPC uses this to scope SMTP settings
   const tenantId = ctx?.active_tenant_id ?? null;
 
-  const supabase = createClient(supabaseUrl, serviceRoleKey, { db: { schema: 'forge' } });
+  const supabase = createClient(supabaseUrl, serviceRoleKey, { db: { schema: 'public' } });
 
   // GET: Fetch current SMTP settings
   if (req.method === 'GET') {

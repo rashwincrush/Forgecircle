@@ -93,7 +93,7 @@ export default function AdminGroupsPage() {
       // Route guard (AdminGate + ProtectedRoute) ensures only admin/super_admin reach this page.
       // RLS policy groups_select_non_employer still enforces the final access boundary.
       let query = supabase
-        .schema('forge')
+        .schema('public')
         .from('groups')
         .select(`
           id, name, description, is_private, is_approved, approval_status,

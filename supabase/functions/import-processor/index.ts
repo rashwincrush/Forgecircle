@@ -20,7 +20,7 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
 const supabaseAdmin = createClient(
   SUPABASE_URL || '',
   SERVICE_ROLE_KEY || "",
-  { db: { schema: 'forge' }, auth: { persistSession: false },
+  { db: { schema: 'public' }, auth: { persistSession: false },
 });
 
 const DEFAULT_TENANT_ID = '00000000-0000-0000-0000-000000000001';

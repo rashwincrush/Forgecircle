@@ -48,7 +48,7 @@ Deno.serve(async (req: Request) => {
       });
     }
     const userClient = createClient(supabaseUrl, supabaseAnonKey, {
-      db: { schema: 'forge' },
+      db: { schema: 'public' },
       auth: { persistSession: false },
       global: { headers: { Authorization: authHeader } },
     });
@@ -73,7 +73,7 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  const serviceClient = createClient(supabaseUrl, serviceKey!, { db: { schema: 'forge' } });
+  const serviceClient = createClient(supabaseUrl, serviceKey!, { db: { schema: 'public' } });
 
   try {
     // 1. List all storage buckets

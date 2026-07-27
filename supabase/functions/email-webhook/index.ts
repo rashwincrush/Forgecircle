@@ -5,7 +5,7 @@ import { corsHeaders } from '../_shared/cors.ts';
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-  { db: { schema: 'forge' } }
+  { db: { schema: 'public' } }
 );
 
 const WEBHOOK_SECRET = Deno.env.get('RESEND_WEBHOOK_SECRET')!;

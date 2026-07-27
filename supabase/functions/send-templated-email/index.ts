@@ -66,7 +66,7 @@ export default async function handler(req: Request) {
     }
 
     const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
-      db: { schema: 'forge' },
+      db: { schema: 'public' },
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } },
     });
@@ -89,7 +89,7 @@ export default async function handler(req: Request) {
       );
     }
 
-    const supabase = createClient(supabaseUrl, serviceRoleKey, { db: { schema: 'forge' } });
+    const supabase = createClient(supabaseUrl, serviceRoleKey, { db: { schema: 'public' } });
 
     // Rate limit: 50 emails per admin per minute
     const limit = await checkRateLimit('send-templated-email', user.id, 50);

@@ -18,7 +18,7 @@ export const adminClient: SupabaseClient | null =
   SUPABASE_URL && SERVICE_ROLE_KEY
     ? createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
         auth: { autoRefreshToken: false, persistSession: false },
-        db: { schema: 'forge' },
+        db: { schema: 'public' },
       })
     : null;
 

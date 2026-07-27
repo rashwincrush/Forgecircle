@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
       });
     }
     const userClient = createClient(supabaseUrl, supabaseAnonKey, {
-      db: { schema: 'forge' },
+      db: { schema: 'public' },
       auth: { persistSession: false },
       global: { headers: { Authorization: authHeader } },
     });
@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  const serviceClient = createClient(supabaseUrl, serviceKey!, { db: { schema: 'forge' } });
+  const serviceClient = createClient(supabaseUrl, serviceKey!, { db: { schema: 'public' } });
 
   try {
     // 1. Run anomaly detection
@@ -109,7 +109,7 @@ Deno.serve(async (req: Request) => {
     // 3. Notify users with platform.security.alert permission via in-app notifications
     let recipients: any[] = [];
     try {
-      const forgeClient = createClient(supabaseUrl, serviceKey!, { db: { schema: 'forge' } });
+      const forgeClient = createClient(supabaseUrl, serviceKey!, { db: { schema: 'public' } });
 
       const { data: permissionRow } = await forgeClient
         .from('permission_catalog')

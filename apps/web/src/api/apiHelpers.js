@@ -24,7 +24,7 @@ export async function requireAdmin() {
   }
 
   const { data: membership } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('tenant_memberships')
     .select('tenant_role')
     .eq('user_id', user.id)
@@ -35,7 +35,7 @@ export async function requireAdmin() {
   if (membership) return membership.tenant_role;
 
   const { data: platform } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('platform_memberships')
     .select('platform_role')
     .eq('user_id', user.id)
@@ -62,7 +62,7 @@ export async function requireSuperAdmin() {
   }
 
   const { data: membership } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('tenant_memberships')
     .select('tenant_role')
     .eq('user_id', user.id)
@@ -73,7 +73,7 @@ export async function requireSuperAdmin() {
   if (membership) return membership.tenant_role;
 
   const { data: platform } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('platform_memberships')
     .select('platform_role')
     .eq('user_id', user.id)

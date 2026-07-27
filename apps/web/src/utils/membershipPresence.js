@@ -3,7 +3,7 @@ import logger from './logger';
 // Usage: const member = await isMember(supabase, groupId, user.id);
 export async function isMember(supabase, groupId, userId) {
   const { count, error } = await supabase
-    .schema('forge')
+    .schema('public')
     .from('group_members')
     .select('*', { head: true, count: 'exact' })
     .eq('group_id', groupId)

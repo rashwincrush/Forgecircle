@@ -74,7 +74,7 @@ async function getMyMembership(supabaseClient, groupId) {
   if (authErr || !authData?.user) return null;
   const userId = authData.user.id;
   const { data, error } = await supabaseClient
-    .schema('forge')
+    .schema('public')
     .from('group_members')
     .select('role')
     .eq('group_id', groupId)
@@ -216,7 +216,7 @@ const GroupDetail = () => {
       const parallelPromises = [
         // 1. Member count (lightweight head-only query)
         supabase
-          .schema('forge')
+          .schema('public')
           .from('group_members')
           .select('user_id', { count: 'exact', head: true })
           .eq('group_id', id),
@@ -230,7 +230,7 @@ const GroupDetail = () => {
         // 4. Check pending join request via canonical group_members table
         parallelPromises.push(
           supabase
-            .schema('forge')
+            .schema('public')
             .from('group_members')
             .select('status')
             .eq('group_id', id)
@@ -474,7 +474,7 @@ const GroupDetail = () => {
       // Last-admin guard: if current user is an admin trying to leave, ensure another admin exists
       if (isMember && isAdmin) {
         const { count, error } = await supabase
-          .schema('forge')
+          .schema('public')
           .from('group_members')
           .select('role', { count: 'exact', head: true })
           .eq('group_id', id)

@@ -71,7 +71,7 @@ Deno.serve(async (req: Request) => {
 
     // Validate JWT via user-scoped client
     const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
-      db: { schema: 'forge' },
+      db: { schema: 'public' },
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authHeader } },
     });
@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey, { db: { schema: 'forge' } });
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, { db: { schema: 'public' } });
 
     const body = await req.json();
     const {
