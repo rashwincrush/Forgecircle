@@ -15834,3 +15834,29 @@ NOTIFY pgrst, 'reload schema';
 --     now delegates to canonical permission helpers; formal check passes)
 -- Result: PASS
 -- =============================================================================
+
+-- =============================================================================
+-- Phase D Cutover Manifest Generation — applied via MCP
+-- Date: 2026-07-27
+-- Schema: forgecircle_ssot
+-- =============================================================================
+
+-- Migration: phase_d_cutover_manifest_table
+-- Date: 2026-07-27
+-- Action: Create helper table forgecircle_ssot._phase_d_cutover_manifest and
+--   populate it with exact cutover statements:
+--   - 898 ALTER FUNCTION ... SET search_path = public, pg_temp; statements
+--     for SECURITY DEFINER functions whose search_path references forgecircle_ssot.
+--   - 1 target realtime ALTER PUBLICATION ... SET TABLE statement for the
+--     promoted schema (14 tables: connections, dm_messages, dm_participants,
+--     dm_threads, event_attendees, event_rsvps, events, group_comments,
+--     group_members, job_bookmarks, jobs, mentorship_messages, notifications,
+--     profiles).
+--   - 1 source (rollback) realtime ALTER PUBLICATION ... SET TABLE statement
+--     for the pre-cutover public schema.
+--   - 1 auth trigger DROP/CREATE statement to rebind on_auth_user_created to
+--     public.ensure_profile_for_new_user() after schema rename.
+-- Stored in: apps/reports/ssot/08_PHASE_D_CUTOVER_MANIFEST.md
+-- Result: PASS
+
+-- =============================================================================
