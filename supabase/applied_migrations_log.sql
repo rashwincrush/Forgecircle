@@ -16204,13 +16204,91 @@ NOTIFY pgrst, 'reload schema';
 -- Stored in: supabase/migrations_legacy_archived/20260727_153200_drop_dead_functions_with_missing_public_refs.sql
 -- Result: PASS
 
--- Final Phase D verification
---   - forgecircle_ssot functions with any public.<name> reference: 0
---   - forgecircle_ssot table columns using public enum types: 0
---   - db_health_check.sql against forgecircle_ssot: 10/10 PASS
---   - Core auth flow: get_app_context()->>'platform_role', authorize('job_posting'),
---     get_my_profile_full() id, admin_list_profiles_for_approval() all return
---     expected values.
---   - Directory flow: get_directory_cards('', 10, 0) returns 10 rows.
+-- Migration: copy_public_views_to_ssot
+-- Date: 2026-07-27
+-- Action: Copied the 52 public views that did not yet exist in
+--   forgecircle_ssot into forgecircle_ssot. Definitions were rewritten so
+--   unqualified references resolve to the target schema under the target
+--   search_path, preparing the view surface for the public schema cutover.
+-- Verification:
+--   - All public views now exist in forgecircle_ssot.
+-- Stored in: supabase/migrations_legacy_archived/20260727_153300_copy_public_views_to_ssot.sql
+-- Result: PASS
+
+-- Migration: rename_schemas
+-- Date: 2026-07-27
+-- Action: Renamed public -> public_legacy and forgecircle_ssot -> public.
+--   This completed the Phase D cutover, making the migrated SSOT objects the
+--   live app surface.
+-- Verification:
+--   - SELECT current_schema() / pg_namespace confirms public = former forgecircle_ssot
+--     and public_legacy = former public.
+--   - App roles granted USAGE on new public schema.
+-- Stored in: supabase/migrations_legacy_archived/20260727_153400_rename_schemas.sql
+-- Result: PASS
+
+-- Migration: update_function_search_paths
+-- Date: 2026-07-27
+-- Action: Reset the search_path of all 1042 functions in the new public schema
+--   that still referenced forgecircle_ssot to 'public, auth, extensions, pg_temp'.
+-- Verification:
+--   - No function proconfig contains 'forgecircle_ssot'.
+-- Stored in: supabase/migrations_legacy_archived/20260727_153500_update_function_search_paths.sql
+-- Result: PASS
+
+-- Migration: recreate_storage_policies_after_cutover
+-- Date: 2026-07-27
+-- Action: Dropped and recreated all storage RLS policies so their expressions
+--   lock onto the new public schema objects (public.profiles, public.app_role_enum,
+--   public.is_admin, public.app_is_admin, public.can_read_resume, etc.) instead of
+--   public_legacy.*.
+-- Verification:
+--   - pg_policies for storage.objects/buckets no longer reference public_legacy.
+-- Stored in: supabase/migrations_legacy_archived/20260727_153600_recreate_storage_policies_after_cutover.sql
+-- Result: PASS
+
+-- Migration: update_realtime_publication_after_cutover
+-- Date: 2026-07-27
+-- Action: Re-pointed the supabase_realtime publication from public_legacy.*
+--   tables to the new public.* tables.
+-- Verification:
+--   - pg_publication_tables for supabase_realtime now lists public.* tables.
+-- Stored in: supabase/migrations_legacy_archived/20260727_153700_update_realtime_publication_after_cutover.sql
+-- Result: PASS
+
+-- Migration: relock_grants_after_cutover
+-- Date: 2026-07-27
+-- Action: Granted USAGE on public schema to app roles, ALL on all public
+--   tables/sequences to authenticated/service_role, set default privileges, and
+--   re-ran function EXECUTE revocation from anon/PUBLIC and grant to
+--   authenticated/service_role.
+-- Verification:
+--   - has_table_privilege('authenticated', 'public.profiles', 'SELECT') = true
+--   - has_function_privilege('anon', 'public.get_app_context', 'EXECUTE') = false
+-- Stored in: supabase/migrations_legacy_archived/20260727_153800_relock_grants_after_cutover.sql
+-- Result: PASS
+
+-- Final Phase D cutover verification
+--   - public schema is the former forgecircle_ssot (live app surface)
+--   - public_legacy schema contains the old public objects (retained for rollback)
+--   - public functions with any public_legacy.<name> reference: 0
+--   - public functions with any forgecircle_ssot.<name> reference: 0
+--   - public table columns using public_legacy enum types: 0
+--   - db_health_check.sql against public: 10/10 PASS
+--   - Core auth flow verified in new public:
+--       get_app_context()->>'platform_role' = 'platform_owner'
+--       authorize('job_posting') = true
+--       get_my_profile_full() id = '6bc13e35-c00b-4985-9e38-8cc6b183ba32'
+--       admin_list_profiles_for_approval() returns 50 rows
+--   - Directory flow verified in new public:
+--       get_directory_cards('', 10, 0) returns 10 rows
+--   - PostgREST and Realtime notified to reload schema cache.
+
+-- Rollback note
+--   If the cutover needs to be reverted, run:
+--     ALTER SCHEMA public RENAME TO forgecircle_ssot;
+--     ALTER SCHEMA public_legacy RENAME TO public;
+--   Then restore function search_path values and re-point storage/realtime
+--   references back to the legacy public schema.
 
 -- =============================================================================
