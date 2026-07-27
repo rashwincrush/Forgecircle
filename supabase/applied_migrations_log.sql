@@ -16033,4 +16033,63 @@ NOTIFY pgrst, 'reload schema';
 --     object-level migration gaps; create or migrate the missing public-only
 --     tables, views, types and sequences into forgecircle_ssot before cutover.
 
+-- Migration: create_missing_public_enums_in_target
+-- Date: 2026-07-27
+-- Action: Copy all public enums still referenced by forgecircle_ssot functions
+--   (activity_category, activity_entity_type, notification_module,
+--   notification_type_enum, alumni_giving_* enums, campaign_status,
+--   contribution_status, event_payment_status, mentorship_*_status, etc.)
+--   into forgecircle_ssot with the same labels/order so function bodies can be
+--   unqualified to the target schema.
+-- Verification:
+--   - 76 functions with public.<name> refs dropped to 47 after enum creation
+--     and the follow-up unqualify/drop-recreate pass.
+-- Stored in: supabase/migrations_legacy_archived/20260727_152300_create_missing_public_enums_in_target.sql
+-- Result: PASS
+
+-- Migration: create_missing_public_views_and_sequence_in_target
+-- Date: 2026-07-27
+-- Action: Create target views that wrap public.admin_bell_notifications,
+--   public.alumni_directory_public, public.bell_notifications,
+--   public.directory_profiles_base, public.directory_profiles_public,
+--   public.mentors_directory, public.placement_funnel_mv,
+--   public.public_profiles_view_v2, public.v_directory_connection_states,
+--   public.v_mentors_public, public.v_profiles_directory_card, and a target
+--   support_ticket_number_seq so those references can be unqualified.
+-- Verification:
+--   - After this + the follow-up sweep, functions with public.<name> refs
+--     dropped from 47 to 31.
+-- Stored in: supabase/migrations_legacy_archived/20260727_152400_create_missing_public_views_and_sequence_in_target.sql
+-- Result: PASS
+
+-- Migration: sweep_remaining_public_refs_after_enum_view_creation
+-- Date: 2026-07-27
+-- Action: Re-run the unqualify/drop-recreate passes and reset EXECUTE grants:
+--   - Replace remaining public.<name> with unqualified references wherever the
+--     object now exists in forgecircle_ssot.
+--   - Drop/recreate functions whose return/variable types are pinned to legacy
+--     public OIDs but whose references are now resolvable to target objects.
+--   - Revoke anon/PUBLIC EXECUTE and grant authenticated/service_role EXECUTE
+--     on every forgecircle_ssot function (drop/recreate reinstates defaults).
+-- Verification:
+--   - db_health_check anon_executable_sd / anon_executable_non_sd both 0
+--   - get_directory_profiles_search() returns target directory rows
+-- Stored in: supabase/migrations_legacy_archived/20260727_152500_sweep_remaining_public_refs_after_enum_view_creation.sql
+-- Result: PASS (with 31 functions still blocked by missing or public-type-only
+--   objects that need manual cast/object migration; catalogued separately)
+
+-- Remaining Phase D work identified (updated):
+--   - 31 functions still contain public.<name> references. A subset (e.g.
+--     get_directory_cards) cannot be created with target return types because
+--     wrapped public views still expose legacy public enums (public.app_role_enum
+--     vs forgecircle_ssot.app_role_enum). The remaining references fall into:
+--     1. Truly missing public objects (reported_messages, audit_logs,
+--        bookmarked_jobs, etc.) that do not exist anywhere and are likely dead
+--        code.
+--     2. Wrapped public views that expose legacy enum types; these need target
+--        views re-created with explicit target-enum casts or the calling
+--        functions need per-column casts.
+--   Next wave: manually fix the 31 functions and/or re-create wrapped views with
+--   target-native types.
+
 -- =============================================================================
