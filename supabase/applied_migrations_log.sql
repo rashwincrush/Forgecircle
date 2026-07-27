@@ -16092,4 +16092,61 @@ NOTIFY pgrst, 'reload schema';
 --   Next wave: manually fix the 31 functions and/or re-create wrapped views with
 --   target-native types.
 
+-- Migration: create_missing_public_enums_for_table_columns
+-- Date: 2026-07-27
+-- Action: Copy public enum types still used as column types in forgecircle_ssot
+--   tables into the target schema. This is a prerequisite for converting those
+--   columns from public.<enum> to forgecircle_ssot.<enum>.
+-- Verification:
+--   - Created missing target enums (e.g. approval_status, group_visibility_enum,
+--     notification_* enums, payment_mode, etc.) matching public labels/order.
+-- Stored in: supabase/migrations_legacy_archived/20260727_152600_create_missing_public_enums_for_table_columns.sql
+-- Result: PASS
+
+-- Migration: drop_defaults_and_alter_target_enum_columns
+-- Date: 2026-07-27
+-- Action: Convert forgecircle_ssot table columns from public.<enum> to
+--   forgecircle_ssot.<enum> where the target enum exists. Drops default
+--   expressions before altering (defaults on public enum columns cannot be cast
+--   automatically), then restores them with the target enum.
+-- Verification:
+--   - Many columns converted successfully (e.g. group_memberships.role,
+--     notification_preferences.frequency, jobs.approval_status, etc.).
+--   - 8 columns remain public due to blocking dependencies:
+--       profiles.role               - used by generated column is_profile_complete
+--       profiles.approval_status    - blocked by dependent objects/defaults
+--       events.approval_status      - check constraint ck_events_is_approved_consistent uses public enum literal
+--       groups.visibility           - blocked by dependent constraints/indexes
+--       mentorship_requests.status  - blocked by dependent constraints/indexes
+--       alumni_giving_contributions.status  - partial index with public enum literals
+--       alumni_giving_recurring_schedules.status - blocked by dependent objects
+--       event_payment_records.status - blocked by dependent objects
+-- Stored in: supabase/migrations_legacy_archived/20260727_152700_drop_defaults_and_alter_target_enum_columns.sql
+-- Result: PARTIAL (dependencies need to be dropped/recreated with target enum casts)
+
+-- Migration: attempt_recast_target_views_with_enum_casts
+-- Date: 2026-07-27
+-- Action: Attempt to re-create target wrapper views so enum columns expose
+--   forgecircle_ssot enum types instead of the underlying public enum types.
+-- Verification:
+--   - CREATE OR REPLACE VIEW cannot change column types when functions already
+--     depend on the view's composite rowtype. Dependent functions must be
+--     dropped/recreated first, or the views must be dropped and re-created.
+-- Stored in: supabase/migrations_legacy_archived/20260727_152800_attempt_recast_target_views_with_enum_casts.sql
+-- Result: PARTIAL / BLOCKED
+
+-- Remaining Phase D work identified (updated 2):
+--   The remaining 31 functions with public.<name> references are now a symptom of
+--   a deeper issue: forgecircle_ssot table columns still reference public enum
+--   types, and target functions/return types need those columns to use
+--   forgecircle_ssot enum types. The next wave must:
+--     1. Drop and recreate constraints, partial indexes, and generated columns that
+--        reference public enum literals with forgecircle_ssot enum casts.
+--     2. Re-run the column type conversion for the 8 blocked columns.
+--     3. Re-create dependent views with target enum casts.
+--     4. Re-run the function unqualify/drop-recreate passes.
+--     5. Re-lock EXECUTE grants.
+--   Dead-code functions referencing truly missing public objects should be
+--   removed or stubbed out separately.
+
 -- =============================================================================
