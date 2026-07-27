@@ -3,13 +3,24 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { useViewAsRole } from '../../contexts/ViewAsRoleContext';
-import { isAdminLike, getRoleHomePath } from '../../utils/roles';
+import { isAdminLike } from '../../utils/roles';
 import { DEV_MOCK_PERMISSIONS } from '../../utils/authUtils';
 
-// Backward compatible props: supports requiredPermission, isSuperAdminOnly
-// New props: requireAdmin (boolean), allowRoles (array of role strings)
-const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requireAdmin = false, allowRoles, requireVerifiedEmail = true, skipApprovalCheck = false, skipOnboardingCheck = false }) => {
-  const { isAuthenticated, hasPermission, loading, userRole, session, profile, isApproved, isRejected } = useAuth();
+// SSOT: route access is controlled by canonical permissions from get_app_context().
+// Legacy role-based props (allowRoles, requireAdmin, isSuperAdminOnly) are no longer used.
+// Only requiredPermission (a canonical permission key or legacy capability string mapped by
+// roles.js hasPermission) is a production access gate. Backend RLS + protected RPCs remain
+// the sole security authority.
+const ProtectedRoute = ({
+  children,
+  requiredPermission,
+  isSuperAdminOnly,
+  requireAdmin = false,
+  requireVerifiedEmail = true,
+  skipApprovalCheck = false,
+  skipOnboardingCheck = false,
+}) => {
+  const { isAuthenticated, hasPermission, hasAnyPermission, loading, userRole, session, profile, isApproved, isRejected } = useAuth();
   const { isPreviewMode, effectiveRole: previewRole } = useViewAsRole();
   const location = useLocation();
 
@@ -32,11 +43,11 @@ const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requir
   useEffect(() => {
     toastShownRef.current = false;
   }, [location.pathname]);
-  const roleMismatchToast = (allowedLabel, roleLabel) => {
+  const permissionMismatchToast = (requiredPerm) => {
     if (toastShownRef.current) return;
     toastShownRef.current = true;
     toast.error(
-      `This page requires role: ${allowedLabel}. Your role (${roleLabel}) does not have access.`,
+      `This page requires permission: ${requiredPerm}.`,
       { duration: 5000, position: 'top-center' }
     );
   };
@@ -65,37 +76,45 @@ const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requir
     }
   }
 
-  // New gating: enum-based role checks
-  if (requireAdmin && !isAdminLike(effectiveRole)) {
-    return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;
-  }
+  // SSOT: admin-like status is derived from canonical permissions in production.
+  // In preview mode it is role-based by design (dev-only UI preview, backend RLS
+  // still enforces the admin's real permissions).
+  const adminLikePermissions = [
+    'admin.console.access',
+    'platform.tenants.manage',
+    'tenant.members.assign_admin',
+    'tenant.owner.assign',
+  ];
+  const isAdminLikeUser = isPreviewMode
+    ? isAdminLike(effectiveRole)
+    : adminLikePermissions.some((p) => hasAnyPermission([p]));
 
-  if (allowRoles && Array.isArray(allowRoles) && allowRoles.length > 0) {
-    const normalizedRole = effectiveRole?.toLowerCase() || '';
-    const allowed = allowRoles.some(r => r.toLowerCase() === normalizedRole);
-    if (!allowed) {
-      // P13: Show toast explaining why the user was redirected (deferred to useEffect)
-      const roleLabel = normalizedRole || 'unknown';
-      const allowedLabel = allowRoles.join(', ');
-      // Schedule toast after render to avoid setState-during-render warning
-      queueMicrotask(() => roleMismatchToast(allowedLabel, roleLabel));
-      // Redirect to role-specific home instead of access-denied for better UX
-      return <Navigate to={getRoleHomePath(effectiveRole)} state={{ from: location.pathname }} replace />;
+  // SSOT: super-admin-only routes require a platform-level management permission.
+  // In preview mode, role-based check is used for the UI preview only.
+  if (isSuperAdminOnly) {
+    const isSuperAdminUser = isPreviewMode
+      ? effectiveRole === 'super_admin'
+      : hasAnyPermission(['platform.tenants.manage', 'platform.users.invite']);
+    if (!isSuperAdminUser) {
+      queueMicrotask(() => permissionMismatchToast('super-admin'));
+      return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;
     }
   }
 
-  // Backward compatibility: permission and super admin flags
-  // In preview mode, super_admin-only routes are blocked (can't preview as super_admin accessing super_admin tools)
-  if ((requiredPermission && !effectiveHasPermission(requiredPermission)) ||
-      (isSuperAdminOnly && effectiveRole !== 'super_admin')) {
-    // Redirect to the dedicated 'access-denied' page
+  // Backward compatibility: requireAdmin is translated to a canonical admin-console permission.
+  if (requireAdmin && !isAdminLikeUser) {
     return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;
   }
 
-  // Approval check: redirect to approval-pending if not approved
-  // Admin, super_admin, and placement_officer bypass approval checks
-  // In preview mode, skip approval/onboarding checks (admin is previewing, not actually unapproved)
-  const isAdminLikeUser = isAdminLike(effectiveRole);
+  // Canonical permission gate.
+  if (requiredPermission && !effectiveHasPermission(requiredPermission)) {
+    queueMicrotask(() => permissionMismatchToast(requiredPermission));
+    return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;
+  }
+
+  // Approval check: redirect to approval-pending if not approved.
+  // Admin-like users (by canonical permission) bypass approval checks.
+  // In preview mode, skip approval/onboarding checks (admin is previewing, not actually unapproved).
   if (!isPreviewMode && !skipApprovalCheck && !isAdminLikeUser) {
     if (isRejected) {
       return <Navigate to="/rejection" state={{ from: location.pathname }} replace />;
@@ -105,16 +124,9 @@ const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requir
     }
   }
 
-  // Onboarding check: redirect to onboarding if profile not complete
-  // Admin, super_admin, and placement_officer bypass onboarding checks
-  // In preview mode, skip onboarding checks
-  //
-  // NOTE: is_profile_complete is a GENERATED DB column with a role-aware formula:
-  //   alumni: email + first_name + last_name + graduation_year + degree_program
-  //   student: email + first_name + last_name + expected_graduation_year + degree_program
-  //   employer: email + first_name + last_name + company_name
-  //   admin/super_admin/placement_officer: email + first_name + last_name
-  // The client-side role-aware check below is a secondary safety net.
+  // Onboarding check: redirect to onboarding if profile not complete.
+  // Admin-like users bypass onboarding checks.
+  // In preview mode, skip onboarding checks.
   if (!isPreviewMode && !skipOnboardingCheck && !isAdminLikeUser) {
     const dbFlag = profile?.is_profile_complete;
     const skipped = profile?.onboarding_skipped;

@@ -30,13 +30,13 @@ export default function DashboardRoutes() {
         <ProtectedRoute requiredPermission="access:dashboard"><DashboardRedirect /></ProtectedRoute>
       } />
       {/* V3 role-specific dashboard routes — each renders its own floating sidebar. */}
-      <Route path="/alumni-dashboard" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
-      <Route path="/student-dashboard" element={<ProtectedRoute allowRoles={['student', 'admin', 'super_admin']} requiredPermission="access:dashboard"><StudentDashboardV3 /></ProtectedRoute>} />
-      <Route path="/employer-dashboard" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="access:dashboard"><EmployerDashboardV3 /></ProtectedRoute>} />
-      <Route path="/admin-dashboard" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:dashboard"><AdminDashboardV3 /></ProtectedRoute>} />
-      <Route path="/super-admin-dashboard" element={<ProtectedRoute allowRoles={['super_admin']} requiredPermission="access:dashboard"><SuperAdminDashboardV3 /></ProtectedRoute>} />
-      <Route path="/placement-dashboard" element={<ProtectedRoute allowRoles={['placement_officer', 'admin', 'super_admin']} requiredPermission="access:dashboard"><PlacementDashboardV3 /></ProtectedRoute>} />
-      <Route path="/alumni-dashboard-v3" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
+      <Route path="/alumni-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
+      <Route path="/student-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><StudentDashboardV3 /></ProtectedRoute>} />
+      <Route path="/employer-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><EmployerDashboardV3 /></ProtectedRoute>} />
+      <Route path="/admin-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><AdminDashboardV3 /></ProtectedRoute>} />
+      <Route path="/super-admin-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><SuperAdminDashboardV3 /></ProtectedRoute>} />
+      <Route path="/placement-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><PlacementDashboardV3 /></ProtectedRoute>} />
+      <Route path="/alumni-dashboard-v3" element={<ProtectedRoute requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
     </>
   );
 }

@@ -16,7 +16,7 @@ export default function MessagingRoutes() {
   return (
     <>
       {isEnabled('messaging_enabled') && (
-        <Route path="/messages" element={<ProtectedRoute allowRoles={['student', 'alumni', 'employer', 'admin', 'super_admin', 'placement_officer']} requiredPermission="message:users"><Messages /></ProtectedRoute>} />
+        <Route path="/messages" element={<ProtectedRoute requiredPermission="message:users"><Messages /></ProtectedRoute>} />
       )}
       {!isEnabled('messaging_enabled') && (
         <Route path="/messages" element={<FeatureUnavailable />} />

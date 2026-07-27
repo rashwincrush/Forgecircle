@@ -48,10 +48,10 @@ export default function PlacementRoutes() {
       {isEnabled('placements_enabled') && (
         <>
           <Route path="/placement" element={<Navigate to="/placement/drives" replace />} />
-          <Route path="/placement/drives" element={<ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementDrivesSection /></ErrorBoundary></ProtectedRoute>} />
-          <Route path="/placement/drives/:id" element={<ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementDriveDetail /></ErrorBoundary></ProtectedRoute>} />
-          <Route path="/placement/profile" element={<ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementProfileSection /></ErrorBoundary></ProtectedRoute>} />
-          <Route path="/placement/status" element={<ProtectedRoute allowRoles={['student', 'alumni']} requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementStatusSection /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/placement/drives" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementDrivesSection /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/placement/drives/:id" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementDriveDetail /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/placement/profile" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementProfileSection /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/placement/status" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><StudentPlacementStatusSection /></ErrorBoundary></ProtectedRoute>} />
         </>
       )}
       {!isEnabled('placements_enabled') && (
@@ -59,18 +59,18 @@ export default function PlacementRoutes() {
       )}
 
       {/* Phase 1-3: Placement Lite admin routes — gated by placements_enabled, not by admin_console tier */}
-      <Route path="/admin/companies" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:company_crm"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminCompaniesPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-      <Route path="/admin/companies/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:company_crm"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminCompanyCreatePage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-      <Route path="/admin/companies/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:company_crm"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminCompanyDetailPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-      <Route path="/admin/companies/:id/edit" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:company_crm"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminCompanyEditPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-      <Route path="/admin/placement-drives" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDrivesPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-      <Route path="/admin/placement-drives/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveCreatePage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-      <Route path="/admin/placement-drives/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveDetailPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-      <Route path="/admin/placement-drives/:id/edit" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveEditPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-      <Route path="/admin/placement-drives/:id/jobs/new" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveCreateJobPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-      <Route path="/admin/placement-drives/:id/link-jobs" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveLinkJobsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-      <Route path="/admin/jobs/applications/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminJobApplicationEditPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-      <Route path="/admin/placement-reports/:id" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="view:placement_reports"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementReportsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/companies" element={<ProtectedRoute requiredPermission="manage:company_crm"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminCompaniesPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/companies/new" element={<ProtectedRoute requiredPermission="manage:company_crm"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminCompanyCreatePage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/companies/:id" element={<ProtectedRoute requiredPermission="manage:company_crm"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminCompanyDetailPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/companies/:id/edit" element={<ProtectedRoute requiredPermission="manage:company_crm"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminCompanyEditPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/placement-drives" element={<ProtectedRoute requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDrivesPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/placement-drives/new" element={<ProtectedRoute requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveCreatePage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/placement-drives/:id" element={<ProtectedRoute requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveDetailPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/placement-drives/:id/edit" element={<ProtectedRoute requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveEditPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/placement-drives/:id/jobs/new" element={<ProtectedRoute requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveCreateJobPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/placement-drives/:id/link-jobs" element={<ProtectedRoute requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementDriveLinkJobsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/jobs/applications/:id" element={<ProtectedRoute requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminJobApplicationEditPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/placement-reports/:id" element={<ProtectedRoute requiredPermission="view:placement_reports"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementReportsPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
       {/* FC-UI-05: Scattered drive sub-routes now redirect to the tabbed workspace */}
       <Route path="/admin/placement-drives/:id/eligibility" element={<DriveTabRedirect tab="eligibility" />} />
@@ -80,11 +80,11 @@ export default function PlacementRoutes() {
       {/* Phase 3B: Offers + Reports + Referrals */}
       <Route path="/admin/placement-drives/:id/offers" element={<DriveTabRedirect tab="offers" />} />
       <Route path="/admin/placement-drives/:id/reports" element={<DriveTabRedirect tab="reports" />} />
-      <Route path="/admin/placement-referrals" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminReferralImpactPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
-      <Route path="/admin/placement-audit-trail" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="view:placement_reports"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementAuditTrailPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/placement-referrals" element={<ProtectedRoute requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminReferralImpactPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/placement-audit-trail" element={<ProtectedRoute requiredPermission="view:placement_reports"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementAuditTrailPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
       {/* FC-OUTCOME-3B: Outcome Evidence Center is not gated by admin_console tier; placement officers need direct access */}
-      <Route path="/admin/outcomes" element={<ProtectedRoute allowRoles={['admin', 'super_admin', 'placement_officer']} requiredPermission="view:placement_reports"><FeatureGate flag="outcome_evidence_center_enabled" tierBypassRoles={['admin', 'super_admin', 'placement_officer']}><ErrorBoundary><OutcomeEvidenceCenterPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/outcomes" element={<ProtectedRoute requiredPermission="view:placement_reports"><FeatureGate flag="outcome_evidence_center_enabled" tierBypassRoles={['admin', 'super_admin', 'placement_officer']}><ErrorBoundary><OutcomeEvidenceCenterPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
     </>
   );
 }

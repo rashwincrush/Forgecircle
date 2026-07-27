@@ -35,7 +35,7 @@ export default function AlumniRoutes() {
           <Route
             path="/directory"
             element={
-              <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="view:alumni_directory">
+              <ProtectedRoute requiredPermission="view:alumni_directory">
                 <DirectoryPage />
               </ProtectedRoute>
             }
@@ -63,7 +63,7 @@ export default function AlumniRoutes() {
             path="/mentorship"
             element={
               <EmployerRestrictedRoute feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal">
-                <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="request:mentorship">
+                <ProtectedRoute requiredPermission="request:mentorship">
                   <MentorshipLayout />
                 </ProtectedRoute>
               </EmployerRestrictedRoute>
@@ -73,7 +73,7 @@ export default function AlumniRoutes() {
             path="/mentorship/info"
             element={
               <EmployerRestrictedRoute feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal">
-                <ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="request:mentorship">
+                <ProtectedRoute requiredPermission="request:mentorship">
                   <MentorshipInfo />
                 </ProtectedRoute>
               </EmployerRestrictedRoute>
@@ -89,7 +89,7 @@ export default function AlumniRoutes() {
           {/* Standalone mentor profile routes (outside hub) */}
           <Route path="/mentorship/become-mentor" element={<EmployerRestrictedRoute feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal"><Navigate to="/mentorship?tab=profile&mode=mentor" replace /></EmployerRestrictedRoute>} />
           <Route path="/mentorship/become-mentee" element={<EmployerRestrictedRoute feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal"><Navigate to="/mentorship?tab=profile&mode=mentee" replace /></EmployerRestrictedRoute>} />
-          <Route path="/mentorship/mentor/:id" element={<EmployerRestrictedRoute feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal"><ProtectedRoute allowRoles={['student', 'alumni', 'admin', 'super_admin']} requiredPermission="view:alumni_directory"><MentorProfile /></ProtectedRoute></EmployerRestrictedRoute>} />
+          <Route path="/mentorship/mentor/:id" element={<EmployerRestrictedRoute feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal"><ProtectedRoute requiredPermission="view:alumni_directory"><MentorProfile /></ProtectedRoute></EmployerRestrictedRoute>} />
           <Route path="/mentorship/mentor-settings" element={<EmployerRestrictedRoute feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal"><Navigate to="/mentorship?tab=profile&mode=mentor" replace /></EmployerRestrictedRoute>} />
         </>
       )}
@@ -101,11 +101,11 @@ export default function AlumniRoutes() {
       {isEnabled('alumni_giving_enabled') && (
         <>
           {/* P0D: Mentor removed from Alumni Giving routes (browse-only for admin/super_admin, contributor-only for alumni) */}
-          <Route path="/alumni-giving" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingPage /></ErrorBoundary></ProtectedRoute>} />
-          <Route path="/alumni-giving/:itemId" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingItemDetailPage /></ErrorBoundary></ProtectedRoute>} />
-          <Route path="/alumni-giving/my-contributions" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><MyContributionsPage /></ErrorBoundary></ProtectedRoute>} />
-          <Route path="/alumni-giving/recurring" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><RecurringSchedulesPage /></ErrorBoundary></ProtectedRoute>} />
-          <Route path="/alumni-giving/leaderboard" element={<ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:profile_settings"><ErrorBoundary><GivingLeaderboardPage /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/alumni-giving" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingPage /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/alumni-giving/:itemId" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingItemDetailPage /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/alumni-giving/my-contributions" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><MyContributionsPage /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/alumni-giving/recurring" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><RecurringSchedulesPage /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/alumni-giving/leaderboard" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><GivingLeaderboardPage /></ErrorBoundary></ProtectedRoute>} />
         </>
       )}
       {!isEnabled('alumni_giving_enabled') && (

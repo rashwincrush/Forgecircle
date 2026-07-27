@@ -24,7 +24,7 @@ export default function GroupsRoutes() {
           <Route
             path="/groups/*"
             element={
-              <ProtectedRoute allowRoles={['student', 'alumni', 'employer', 'admin', 'super_admin', 'placement_officer']} requiredPermission="access:groups">
+              <ProtectedRoute requiredPermission="access:groups">
                 <GroupsPage />
               </ProtectedRoute>
             }
@@ -33,7 +33,7 @@ export default function GroupsRoutes() {
             path="/groups/:id/manage"
             element={
               <EmployerRestrictedRoute feature="Groups" redirectTo="/events" redirectLabel="Go to Events">
-                <ProtectedRoute allowRoles={['alumni', 'admin', 'super_admin']} requiredPermission="access:groups">
+                <ProtectedRoute requiredPermission="access:groups">
                   <RequireGroupAdmin>
                     <GroupManage />
                   </RequireGroupAdmin>

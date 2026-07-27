@@ -16379,3 +16379,20 @@ NOTIFY pgrst, 'reload schema';
 -- Stored in: (inline, no separate file — covered by the lockdown migration above)
 -- Result: PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Migration: 20260728_150000_drop_legacy_role_functions
+-- Date: 2026-07-28
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Drop public.derive_legacy_role and public.admin_set_user_role_legacy.
+--   derive_legacy_role referenced the already-dropped profiles.role column and
+--   is a direct SSOT violation. admin_set_user_role_legacy was an empty stub
+--   but exposed the legacy role-change API surface.
+-- Verification:
+--   - SELECT proname FROM pg_proc WHERE proname IN ('derive_legacy_role','admin_set_user_role_legacy')
+--     and nspname='public' => 0 rows PASS
+-- Stored in: supabase/migrations_legacy_archived/20260728_150000_drop_legacy_role_functions.sql
+-- Result: PASS
+-- ============================================================================
+DROP FUNCTION IF EXISTS public.derive_legacy_role(uuid);
+DROP FUNCTION IF EXISTS public.admin_set_user_role_legacy(uuid, text, boolean);

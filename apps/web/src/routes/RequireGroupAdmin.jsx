@@ -23,7 +23,7 @@ async function getMyMembership(supabase, groupId) {
 
 export default function RequireGroupAdmin({ children }) {
   const { id } = useParams();
-  const { isAdminLike } = useAuth();
+  const { hasAnyPermission } = useAuth();
   const { data: membership, isLoading } = useQuery({
     queryKey: ['gm', id],
     queryFn: () => getMyMembership(supabase, id),
@@ -31,7 +31,9 @@ export default function RequireGroupAdmin({ children }) {
 
   if (isLoading) return null;
 
-  const isSiteAdmin = isAdminLike;
+  // SSOT: site admin is a canonical permission, not a legacy role label.
+  const siteAdminPermissions = ['admin.console.access', 'tenant.content.moderate', 'platform.tenants.manage'];
+  const isSiteAdmin = hasAnyPermission(siteAdminPermissions);
   const isGroupAdmin = !!membership && (membership.role === 'admin' || membership.role === 'owner');
   const isGroupModerator = !!membership && membership.role === 'moderator';
 

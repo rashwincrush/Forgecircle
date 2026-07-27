@@ -52,16 +52,16 @@ export default function JobsRoutes() {
           <Route path="/jobs" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobListingsPage /></JobPortalErrorBoundary></ProtectedRoute>} />
           <Route path="/jobs/alerts" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobAlerts /></JobPortalErrorBoundary></ProtectedRoute>} />
           <Route path="/jobs/saved" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><SavedJobsPage /></JobPortalErrorBoundary></ProtectedRoute>} />
-          <Route path="/jobs/post" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJob /></JobPortalErrorBoundary></ProtectedRoute>} />
-          <Route path="/jobs/post/select" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobSelection /></JobPortalErrorBoundary></ProtectedRoute>} />
-          <Route path="/jobs/post/link" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobWithLink /></JobPortalErrorBoundary></ProtectedRoute>} />
+          <Route path="/jobs/post" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJob /></JobPortalErrorBoundary></ProtectedRoute>} />
+          <Route path="/jobs/post/select" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobSelection /></JobPortalErrorBoundary></ProtectedRoute>} />
+          <Route path="/jobs/post/link" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobWithLink /></JobPortalErrorBoundary></ProtectedRoute>} />
           {/* Legacy create routes now redirect to canonical PostJob form mode */}
           <Route path="/jobs/create" element={<Navigate to="/jobs/post?mode=form" replace />} />
           <Route path="/jobs/new" element={<Navigate to="/jobs/post?mode=form" replace />} />
           {/* Canonical manage route for alumni and employers */}
-          <Route path="/jobs/manage" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
+          <Route path="/jobs/manage" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
           {/* Employer: Kanban candidate pipeline across all jobs */}
-          <Route path="/jobs/applicants" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><CandidatePipeline /></JobPortalErrorBoundary></ProtectedRoute>} />
+          <Route path="/jobs/applicants" element={<ProtectedRoute requiredPermission="view:job_applications"><JobPortalErrorBoundary><CandidatePipeline /></JobPortalErrorBoundary></ProtectedRoute>} />
           {/* Employer: Offers and drafts redirect to manage with tab param */}
           <Route path="/jobs/offers" element={<Navigate to="/jobs/manage?tab=offers" replace />} />
           <Route path="/jobs/drafts" element={<Navigate to="/jobs/manage?tab=drafts" replace />} />
@@ -72,17 +72,17 @@ export default function JobsRoutes() {
           <Route path="/jobs/:jobId/application-success" element={<Navigate to="/my-applications" />} />
           <Route path="/jobs/:id" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobDetails /></JobPortalErrorBoundary></ProtectedRoute>} />
           {/* Support canonical edit route used by details components */}
-          <Route path="/jobs/:id/edit" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="post:jobs"><JobPortalErrorBoundary><EditJob /></JobPortalErrorBoundary></ProtectedRoute>} />
+          <Route path="/jobs/:id/edit" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><EditJob /></JobPortalErrorBoundary></ProtectedRoute>} />
           {/* FC-UI-09: Consolidate edit path — /jobs/edit/:id → /jobs/:id/edit */}
           <Route path="/jobs/edit/:id" element={<JobEditRedirect />} />
-          <Route path="/jobs/:jobId/manage" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="view:job_applications"><JobPortalErrorBoundary><ManageJobApplications /></JobPortalErrorBoundary></ProtectedRoute>} />
+          <Route path="/jobs/:jobId/manage" element={<ProtectedRoute requiredPermission="view:job_applications"><JobPortalErrorBoundary><ManageJobApplications /></JobPortalErrorBoundary></ProtectedRoute>} />
           {/* FC-UI-09: Consolidate manage routes — /jobs/:id/applications → /jobs/:jobId/manage */}
           <Route path="/jobs/:id/applications" element={<JobApplicationsRedirect />} />
           <Route path="/my-applications" element={<ProtectedRoute requiredPermission="apply:jobs"><JobPortalErrorBoundary><JobApplicationStatus /></JobPortalErrorBoundary></ProtectedRoute>} />
           <Route
             path="/jobs/:jobId/applicants/:id"
             element={
-              <ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="view:job_applications">
+              <ProtectedRoute requiredPermission="view:job_applications">
                 <JobPortalErrorBoundary><AlumniProfile /></JobPortalErrorBoundary>
               </ProtectedRoute>
             }

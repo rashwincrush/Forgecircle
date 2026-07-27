@@ -1264,31 +1264,24 @@ const PostJob = () => {
       const deadlineDate = new Date(deadline + 'T00:00:00');
       today.setHours(0, 0, 0, 0);
       tomorrow.setHours(0, 0, 0, 0);
-      console.log('[DBG] deadline:', deadline, 'today:', today.toISOString(), 'tomorrow:', tomorrow.toISOString(), 'ddl:', deadlineDate.toISOString());
       if (deadlineDate < today) {
-        console.log('[DBG] deadline in past');
         toast.error(t('postJob.errors.deadlinePast'));
         setErrors(prev => ({ ...prev, deadline: 'Date cannot be in the past' }));
         return;
       }
       // P2-63: Minimum posting period — deadline must be at least 1 day in the future
       if (deadlineDate < tomorrow) {
-        console.log('[DBG] deadline < tomorrow');
         toast.error('Application deadline must be at least 1 day from today.');
         setErrors(prev => ({ ...prev, deadline: 'Must be at least 1 day from today' }));
         return;
       }
-      console.log('[DBG] deadline OK');
     }
 
-    console.log('[DBG] getting session...');
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user?.id) {
-      console.log('[DBG] no session');
       toast.error(t('postJob.errors.loginRequired'));
       return;
     }
-    console.log('[DBG] session ok, checking dup...');
 
     // Finding 35: Check for duplicate job posts (same title + company + deadline)
     try {

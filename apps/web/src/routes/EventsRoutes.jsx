@@ -37,14 +37,14 @@ export default function EventsRoutes() {
         <>
           <Route path="/events/my-registrations" element={<ProtectedRoute requiredPermission="access:events"><MyRegistrationsList /></ProtectedRoute>} />
           {/* Employer: hosted events management */}
-          <Route path="/events/hosted" element={<ProtectedRoute allowRoles={['employer']} requiredPermission="access:events"><ErrorBoundary><EmployerHostedEvents /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/events/hosted" element={<ProtectedRoute requiredPermission="access:events"><ErrorBoundary><EmployerHostedEvents /></ErrorBoundary></ProtectedRoute>} />
           {/* FC-UI-08: Consolidate edit path — /events/edit/:id → /events/:id/edit (handled by EventsPage) */}
           <Route path="/events/edit/:id" element={<EventEditRedirect />} />
-          <Route path="/events/create" element={<ProtectedRoute allowRoles={['employer', 'admin', 'super_admin']} requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
+          <Route path="/events/create" element={<ProtectedRoute requiredPermission="events:create"><CreateEvent /></ProtectedRoute>} />
           <Route path="/events/new" element={<Navigate to="/events/create" replace />} />
           {/* FC-UI-08: Legacy feedback routes redirect to event workspace ?tab=feedback */}
           <Route path="/events/:id/feedback" element={<EventTabRedirect tab="feedback" />} />
-          <Route path="/admin/events/moderation" element={<ProtectedRoute allowRoles={['admin', 'super_admin']} requiredPermission="access:all"><EventModerationPanel /></ProtectedRoute>} />
+          <Route path="/admin/events/moderation" element={<ProtectedRoute requiredPermission="access:all"><EventModerationPanel /></ProtectedRoute>} />
           {/* Catch-all: must come after specific /events sub-routes */}
           <Route path="/events/*" element={<ProtectedRoute requiredPermission="access:events"><EventsPage /></ProtectedRoute>} />
         </>
