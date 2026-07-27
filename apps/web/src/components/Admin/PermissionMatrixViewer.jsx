@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Check, Minus, Search, Shield, Lock } from 'lucide-react';
-import { BASE_PERMISSIONS } from '../../utils/authUtils';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 
@@ -10,7 +9,7 @@ import logger from '../../utils/logger';
 /*  No editing, no toggles, no save buttons.                           */
 /*  Restricted to platform_owner (gated by parent + RPC check).        */
 /*  Data source: permission_catalog + role_catalog (canonical).        */
-/*  Falls back to BASE_PERMISSIONS if RPC unavailable.                 */
+/*  No static fallback — matrix is empty if canonical catalogs fail.   */
 /* ------------------------------------------------------------------ */
 
 const FALLBACK_ROLES = [
@@ -63,8 +62,7 @@ export default function PermissionMatrixViewer() {
         const permList = (perms || []).map((p) => p.name);
         setCatalogPermissions(permList);
 
-        // Fetch role-permission mapping from role_permissions table if it exists
-        // Falls back to BASE_PERMISSIONS for the matrix cells
+        // Fetch canonical role-permission mapping from role_permissions table
         const { data: rolePerms } = await supabase
           .schema('public')
           .from('role_permissions')
@@ -79,21 +77,13 @@ export default function PermissionMatrixViewer() {
           });
           setRolePermMap(map);
         } else {
-          // Fallback to BASE_PERMISSIONS
-          const map = {};
-          Object.keys(BASE_PERMISSIONS).forEach((role) => {
-            map[role] = new Set(BASE_PERMISSIONS[role] || []);
-          });
-          setRolePermMap(map);
+          // Canonical data unavailable — render empty matrix rather than static fallback
+          setRolePermMap({});
         }
       } catch (err) {
         logger.error('PermissionMatrixViewer load error:', err);
         setCatalogRoles(FALLBACK_ROLES);
-        const map = {};
-        Object.keys(BASE_PERMISSIONS).forEach((role) => {
-          map[role] = new Set(BASE_PERMISSIONS[role] || []);
-        });
-        setRolePermMap(map);
+        setRolePermMap({});
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -118,12 +108,7 @@ export default function PermissionMatrixViewer() {
 
   // ─── Build the full list of unique permissions ────────────────────────
   const allPermissions = useMemo(() => {
-    if (catalogPermissions.length > 0) return catalogPermissions;
-    const permSet = new Set();
-    Object.values(BASE_PERMISSIONS).forEach((perms) => {
-      perms.forEach((p) => permSet.add(p));
-    });
-    return Array.from(permSet).sort();
+    return catalogPermissions.length > 0 ? catalogPermissions : [];
   }, [catalogPermissions]);
 
   // ─── Build a lookup: permission → { role: boolean } ───────────────────

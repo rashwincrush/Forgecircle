@@ -24,7 +24,7 @@ export default function TenantSwitcher({ onTenantChange }) {
     async function loadTenants() {
       setLoading(true);
       try {
-        // Platform admins can see all tenants
+        // SSOT: authority comes from get_app_context (platform/tenant memberships), not profiles.role
         const { data: ctx } = await supabase.rpc('get_app_context');
         if (cancelled) return;
         const isPlatformAdmin = ctx?.is_platform_admin === true;
@@ -40,7 +40,7 @@ export default function TenantSwitcher({ onTenantChange }) {
             tenantList = data;
           }
         } else {
-          // Fetch tenants the user has memberships in
+          // Fetch tenants the user has active memberships in (canonical tenant_role)
           const { data, error } = await supabase
             .from('tenant_memberships')
             .select(

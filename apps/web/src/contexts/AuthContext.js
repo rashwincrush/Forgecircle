@@ -20,7 +20,7 @@ import {
   fingerprintToken,
   extractSessionId,
   extractJwtExpiry,
-  BASE_PERMISSIONS,
+  DEV_MOCK_PERMISSIONS,
 } from '../utils/authUtils';
 
 const isDevRuntime = process.env.NODE_ENV === 'development';
@@ -681,7 +681,7 @@ export const AuthProvider = ({ children }) => {
     const mockUser = getDevMockUser();
     const mockProfile = getDevMockProfile();
     const devTenantId = 'dev-tenant-0000-0000-0000-000000000000';
-    const devPermissions = BASE_PERMISSIONS[nextRole] || [];
+    const devPermissions = DEV_MOCK_PERMISSIONS[nextRole] || [];
     const mockAppContext = {
       authenticated: true,
       user_id: mockUser.id,
@@ -723,7 +723,7 @@ export const AuthProvider = ({ children }) => {
       initializedRef.current = true;
       profileFetchedRef.current = mockUser.id;
       const devTenantId = 'dev-tenant-0000-0000-0000-000000000000';
-      const devPermissions = BASE_PERMISSIONS[devRole] || [];
+      const devPermissions = DEV_MOCK_PERMISSIONS[devRole] || [];
       const mockAppContext = {
         authenticated: true,
         user_id: mockUser.id,

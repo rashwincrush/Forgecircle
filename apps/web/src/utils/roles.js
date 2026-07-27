@@ -1,7 +1,13 @@
-// Single source of truth for canonical roles and permissions (JS runtime version)
-// This file is the adapter between the backend permission model (role_catalog +
-// permission_catalog exposed via get_app_context / get_my_permissions) and the
-// frontend's legacy role-based helpers.
+// VIEW-ROUTING ADAPTER — NOT A SECURITY CONTRACT
+// This file is a short-lived adapter between the canonical backend permission model
+// (role_catalog + permission_catalog exposed via get_app_context / get_my_permissions)
+// and legacy frontend role-based rendering.
+//
+// IMPORTANT: Functions here (isAdminLike, isAdmin, isSuperAdmin, isPlacementStaff)
+// are for UI routing and presentation only. They MUST NOT be used to authorize
+// server actions, bypass RLS, or make access-control decisions. The backend (RLS +
+// protected RPCs) is the sole authority. See AuthContext.hasPermission() and the
+// canonical permission helpers for the production security boundary.
 
 /**
  * @typedef {'viewer'|'student'|'alumni'|'employer'|'recruiter'|'mentor'|'faculty'|'staff'|'moderator'|'placement_officer'|'admin'|'super_admin'|'institute_owner'} TenantRole
@@ -76,10 +82,10 @@ export const ROLE_OPTIONS = [
   { label: 'Placement Officer', value: 'placement_officer' },
 ];
 
-/** Tenant roles that count as admin-like for legacy UI gating. */
+/** Legacy UI classification — NOT for access control. Maps to permissions in backend. */
 export const ADMIN_LIKE_ROLES = ['admin', 'super_admin', 'institute_owner', 'placement_officer', 'tenant_admin'];
 
-/** Tenant roles with placement staff powers. */
+/** Legacy UI classification — NOT for access control. Maps to permissions in backend. */
 export const PLACEMENT_STAFF_ROLES = ['admin', 'super_admin', 'institute_owner', 'placement_officer', 'tenant_admin'];
 
 /**
@@ -177,7 +183,7 @@ export const isTenantRole = (v) => typeof v === 'string' && TENANT_ROLES.include
 export const isPlatformRole = (v) => typeof v === 'string' && PLATFORM_ROLES.includes(v);
 
 /**
- * Admin-like for legacy UI gating: admin, super_admin, institute_owner, and platform admins.
+ * UI routing helper only — backend enforces permissions.
  * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
  */
 export const isAdminLike = (roleOrContext) => {
@@ -186,7 +192,7 @@ export const isAdminLike = (roleOrContext) => {
 };
 
 /**
- * Explicit helpers to match consumer code expectations.
+ * UI routing helper only — backend enforces permissions.
  * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
  */
 export const isAdmin = (roleOrContext) => {
@@ -194,6 +200,10 @@ export const isAdmin = (roleOrContext) => {
   return role ? ['admin', 'super_admin', 'institute_owner', 'tenant_admin'].includes(role) || PLATFORM_ROLES.includes(role) : false;
 };
 
+/**
+ * UI routing helper only — backend enforces permissions.
+ * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
+ */
 export const isSuperAdmin = (roleOrContext) => {
   const role = toRole(roleOrContext);
   return role ? ['super_admin', 'institute_owner', 'platform_owner', 'platform_admin'].includes(role) : false;
@@ -205,7 +215,7 @@ export const isEmployer = (roleOrContext) => {
 };
 
 /**
- * Check if a role is a placement staff role.
+ * UI routing helper only — backend enforces placement permissions.
  * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
  */
 export const isPlacementStaff = (roleOrContext) => {

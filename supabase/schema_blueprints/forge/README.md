@@ -1,92 +1,50 @@
-# ForgeCircle forge Schema — Target Blueprint
+# Forge Schema Target Blueprint
 
-**Date:** 2026-07-26
-**Project:** PROJ-FORGECIRCLE
-**Mode:** Target schema contract (DDL program). Apply only in isolated env.
+**Status:** Executable target schema contract for ForgeCircle SSOT  
+**Build schema:** `forge`  
+**Final active schema:** `public` (after atomic promotion)  
+**Excluded schemas:** `auth`, `storage`, `realtime`, `cron`, `vault`, `extensions`, `net`, `graphql`, `graphql_public`, `supabase_functions`, `supabase_migrations`
+
+---
 
 ## Purpose
 
-This directory defines the executable `forge` schema contract — the target application schema that will be promoted to `public` via atomic schema rename after staged data migration and full proof in an isolated environment.
+This directory contains the complete, canonical ForgeCircle application schema in the `forge.` namespace. It is the source of truth for the target state before the atomic `ALTER SCHEMA forge RENAME TO public` promotion.
 
-This is **not** a design-only blueprint. It is a complete, schema-qualified, production-migration-ready DDL program forked from the V2 blueprint with the following corrections:
+---
 
-1. **Schema qualified as `forge.`** (not `public.`)
-2. **`profiles.role`, `profiles.is_admin`, `profiles.persona` REMOVED** — identity is distinct from authorization
-3. **`platform_memberships.role` → `platform_memberships.platform_role`** — explicit column names
-4. **`tenant_memberships.role` → `tenant_memberships.tenant_role`** — explicit column names
-5. **`derive_legacy_role()`, `sync_profile_role()`, sync triggers REMOVED** — no role shadow
-6. **Hardcoded role checks replaced with permission catalog lookups** — `has_platform_permission()`, `has_tenant_permission()`
-7. **`role_catalog`, `permission_catalog`, `role_permissions` tables ADDED** — canonical permission model
-8. **Canonical permission helpers ADDED** — `has_platform_permission`, `has_tenant_permission`, `can_access_feature`, `get_app_context`, `can_assign_tenant_role`, `can_manage_platform_role`
-9. **`search_path = forge, pg_temp`** — hardened on all SECURITY DEFINER functions
+## Build Instructions
 
-## SSOT invariants enforced
+Run the files in the order defined in `BUILD_ORDER.md` against a clean isolated environment:
 
-1. **Identity is distinct from authorization** — no `profiles.role`, no `profiles.is_admin`
-2. **Platform and tenant authority are separate** — `platform_memberships.platform_role` ≠ `tenant_memberships.tenant_role`
-3. **One canonical permission model** — `role_catalog` → `role_permissions` → `permission_catalog`
-4. **Every tenant-owned root has `tenant_id NOT NULL`** — with FK and index
-5. **Only canonical authorization helpers decide access** — no direct role literal checks
-6. **Every authorization-relevant action is auditable** — `audit_events` table
-7. **Legacy access is technically impossible** — no `profiles.role` column to read
+```bash
+# Example: apply to a fresh staging Supabase branch
+for f in $(cat BUILD_ORDER.md | grep '^\d' | awk '{print $1}'); do
+  psql "$STAGING_URL" -f "$f"
+done
+```
 
-## Files (apply in order)
+After build, validate with `supabase/scripts/db_health_check.sql` (target schema = `forge`) and the Phase 3 test matrix.
 
-| File | Purpose |
-|---|---|
-| `000_bootstrap_core.sql` | Core schema: types, tenants, profiles, memberships, permission catalog, entitlements, audit, support, canonical helpers |
-| `000_rls_baseline.sql` | RLS policies for all core tables (every FOR ALL has USING + WITH CHECK) |
-| `000_catalog_seed.sql` | Seed data for role_catalog, permission_catalog, role_permissions |
-| `001_module_identity_admin.sql` | Identity/admin domain (TODO: fork from V2) |
-| `002_module_alumni_directory.sql` | Alumni directory domain (TODO: fork from V2) |
-| `003_module_groups_community.sql` | Groups/community domain (TODO: fork from V2) |
-| `004_module_events.sql` | Events domain (TODO: fork from V2) |
-| `005_module_jobs_placements.sql` | Jobs/placements domain (TODO: fork from V2) |
-| `006_module_mentorship.sql` | Mentorship domain — forked from V2 with `forge.` qualification and canonical permission checks |
-| `007_module_messaging.sql` | Messaging domain — forked from V2 with `forge.` qualification and `tenant.content.moderate` admin checks |
-| `008_module_notifications.sql` | Notifications domain — forked from V2 with `forge.` qualification and `tenant.content.moderate` admin checks |
-| `009_module_imports.sql` | Imports domain — forked from V2 with `forge.` qualification and `tenant.content.moderate` admin checks |
-| `010_module_global_catalogs.sql` | Global catalogs — forked from V2, deduplicated core tables (`feature_catalog`, `packages`, `package_features`, `feature_role_permissions` removed), `platform.tenants.manage` write gating |
-| `011_module_audit_support.sql` | Audit/support domain — forked from V2 with `forge.` qualification, `tenant.members.manage` tenant checks, `platform.tenants.manage` platform checks |
-| `012_forge_indexes.sql` | Non-partial B-tree FK indexes — forked from V2 and re-qualified to `forge.` |
+---
 
-## Apply order for isolated forge environment
+## SSOT Invariants Enforced
 
-1. Create isolated Supabase branch/project.
-2. Apply `000_bootstrap_core.sql`.
-3. Apply `000_rls_baseline.sql`.
-4. Apply `000_catalog_seed.sql`.
-5. Apply module files `001` through `011` in order (once forked).
-6. Apply `012_forge_indexes.sql` (once forked).
-7. Apply `seed_data.sql` (deterministic two-tenant fixture — TODO).
-8. Run `two_tenant_tests.sql` (TODO).
-9. Run `supabase/scripts/db_health_check.sql` (adapted for forge schema).
-10. Verify no cross-tenant reads/writes under authenticated context.
+1. **Identity is distinct from authorization** — `forge.profiles` has no `role`, `is_admin`, or `persona` authorization columns.
+2. **Platform and tenant authority are separate** — `forge.platform_memberships.platform_role` and `forge.tenant_memberships.tenant_role` are distinct typed columns.
+3. **One canonical permission model** — `role_catalog` → `permission_catalog` → `role_permissions` → `feature_catalog` → `feature_permission_requirements` → `tenant_entitlements` → `package_features`.
+4. **Every tenant root has `tenant_id` NOT NULL** — enforced at table creation with FK + index.
+5. **Only canonical authorization helpers decide access** — `get_app_context()`, `has_platform_permission()`, `has_tenant_permission()`, `can_access_feature()`, `can_assign_tenant_role()`, `can_manage_platform_role()`.
+6. **Every authorization action is auditable** — `forge.audit_events` immutable audit trail.
+7. **SECURITY DEFINER functions use hardened search path** — `SET search_path = forge, pg_temp` (or `forge, auth, extensions, pg_temp` where needed).
 
-## Non-negotiable gates before applying anywhere
+---
 
-1. Create isolated Supabase branch/project.
-2. Apply blueprint only to isolated environment.
-3. Load seed data for two tenants.
-4. Run two-tenant positive and negative RLS tests.
-5. Run `supabase/scripts/db_health_check.sql` (adapted for forge).
-6. Verify no cross-tenant reads/writes under authenticated context.
-7. Review rollback/cutover plan.
-8. Ashwin approval before any production migration/cutover.
+## Key Corrections from V2 Blueprint
 
-## Differences from forgecircle_ssot (the failed parallel schema)
-
-| Aspect | forgecircle_ssot (failed) | forge (this blueprint) |
-|---|---|---|
-| Schema name | `forgecircle_ssot` | `forge` |
-| Source | `LIKE INCLUDING ALL` copy of public | Forked from V2 blueprint |
-| `profiles.role` | Still exists | Removed |
-| `platform_memberships.role` | Generic `role` column | `platform_role` column |
-| `tenant_memberships.role` | Generic `role` column | `tenant_role` column |
-| Permission model | Wrappers delegating to catalog | Direct catalog lookups |
-| `derive_legacy_role()` | Not present (but wrappers do similar) | Removed entirely |
-| `sync_profile_role()` | Not present | Removed entirely |
-| Sync triggers | Not present | Removed entirely |
-| RLS policies | 1022 fail-closed defaults | Nuanced per-table policies |
-| Function bodies | Copied as-is with search_path change | Will be rewritten per module |
-| Apply location | Built directly in production | Isolated env only |
+- All `public.` schema qualifications replaced with `forge.`.
+- `profiles.role`, `profiles.is_admin`, `profiles.persona` REMOVED.
+- `platform_memberships.role` → `platform_memberships.platform_role`.
+- `tenant_memberships.role` → `tenant_memberships.tenant_role`.
+- Legacy `feature_role_permissions` transformed into canonical `feature_permission_requirements`.
+- `get_app_context()` entitlements now derived from `tenant_entitlements` → `package_features` → `feature_catalog`.

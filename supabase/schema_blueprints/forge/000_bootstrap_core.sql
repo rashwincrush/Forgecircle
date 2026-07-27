@@ -744,15 +744,19 @@ begin
       ) pc
     ),
     'entitlements', (
-      select jsonb_agg(jsonb_build_object(
-        'package_key', p.package_key,
-        'tenant_id', te.tenant_id,
-        'expires_at', te.expires_at
+      select jsonb_agg(distinct jsonb_build_object(
+        'feature_key', pf.feature_key,
+        'is_enabled', pf.is_included,
+        'is_addon', pf.is_addon,
+        'module', fc.module,
+        'display_name', fc.display_name
       ))
       from forge.tenant_entitlements te
-      join forge.packages p on p.id = te.package_id
+      join forge.package_features pf on pf.package_id = te.package_id
+      left join forge.feature_catalog fc on fc.feature_key = pf.feature_key
       where te.is_active = true
         and (te.expires_at is null or te.expires_at > now())
+        and pf.is_included = true
     )
   ) into v_result;
 

@@ -345,6 +345,8 @@ const TenantManagementPanel = () => {
       const [tenantsRes, membershipsRes, entitlementsRes] = await Promise.all([
         // P2-SEC: Select only needed tenant columns
         supabase.from('tenants').select('id, name, slug, status, created_at, updated_at, settings').order('created_at', { ascending: true }),
+        // SSOT: tenant_role is the canonical membership authority.
+        // profiles join is display-only (full_name); role decisions use tenant_role.
         supabase.from('tenant_memberships')
           .select('id, tenant_id, user_id, tenant_role, created_at, profiles:profiles!tenant_memberships_user_id_fkey(id, full_name)')
           .order('created_at', { ascending: true }),

@@ -4,7 +4,7 @@ import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { useViewAsRole } from '../../contexts/ViewAsRoleContext';
 import { isAdminLike, getRoleHomePath } from '../../utils/roles';
-import { BASE_PERMISSIONS } from '../../utils/authUtils';
+import { DEV_MOCK_PERMISSIONS } from '../../utils/authUtils';
 
 // Backward compatible props: supports requiredPermission, isSuperAdminOnly
 // New props: requireAdmin (boolean), allowRoles (array of role strings)
@@ -13,14 +13,16 @@ const ProtectedRoute = ({ children, requiredPermission, isSuperAdminOnly, requir
   const { isPreviewMode, effectiveRole: previewRole } = useViewAsRole();
   const location = useLocation();
 
-  // In preview mode, override role and permissions for rendering decisions
-  // Backend RLS still enforces the admin's real permissions — this is UI-only
+  // In preview mode, override role and permissions for UI rendering decisions only.
+  // Backend RLS still enforces the admin's real permissions.
+  // DEV_MOCK_PERMISSIONS is used here only for the UI preview; it is never a
+  // production access-control authority.
   const effectiveRole = isPreviewMode ? previewRole : userRole;
   const effectiveHasPermission = isPreviewMode
     ? (perm) => {
         if (!perm) return true;
-        const basePerms = BASE_PERMISSIONS[previewRole] || [];
-        return basePerms.includes('access:all') || basePerms.includes(perm);
+        const previewPerms = DEV_MOCK_PERMISSIONS[previewRole] || [];
+        return previewPerms.includes('access:all') || previewPerms.includes(perm);
       }
     : hasPermission;
 
