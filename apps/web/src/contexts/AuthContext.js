@@ -955,22 +955,22 @@ export const AuthProvider = ({ children }) => {
     }
   }, [rejectionStatus.isRejected, approvalFlags?.approvalStatus, navigate]);
 
-  // Normalize role handling from canonical forge app context first.
-  // While app context is still loading, fall back to the canonicalized
-  // profile.role (injected from get_app_context after it loads) or the
-  // auth user_metadata.role so route gating does not flicker to 'alumni'.
+  // Canonical V2 role resolution: the sole authorization source is the
+  // app context returned by get_app_context() (platform/tenant memberships).
+  // Legacy profile.role / user_metadata.role fallbacks were removed so that
+  // auth fails closed to the least-privilege 'alumni' default while the
+  // context is loading or if the RPC is unavailable. There is no profile.role
+  // fallback.
   const getUserRole = useCallback(() => {
     if (appContext) {
       const role = getEffectiveRole(appContext, appContext.active_tenant_id);
       if (role) return role;
     }
 
-    if (profile?.role) return profile.role;
-    if (user?.user_metadata?.role) return user.user_metadata.role;
-
-    // No role source available yet — return a safe, least-privilege default.
+    // No canonical role source available yet — return a safe,
+    // least-privilege default (fail closed).
     return 'alumni';
-  }, [appContext, profile, user]);
+  }, [appContext]);
   const userRole = getUserRole();
 
   // Monitor profile updates

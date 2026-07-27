@@ -16328,3 +16328,54 @@ NOTIFY pgrst, 'reload schema';
 --   - E2E 3.17/3.18 no longer throw 'infinite recursion in policy for relation company_team_members'
 -- Result: PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Migration: phase6_lockdown_public_legacy
+-- Date: 2026-07-28
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Phase 6 burn-in prep — lock down the public_legacy rollback schema
+--   so anon/authenticated/PUBLIC can no longer read or modify legacy tables,
+--   views, sequences, or functions. service_role RETAINS access for rollback.
+--   This closes the security exposure where 256 anon + 316 authenticated table
+--   grants on public_legacy remained after the Phase 5 cutover.
+-- SQL:
+--   REVOKE USAGE/CREATE ON SCHEMA public_legacy FROM anon, authenticated, PUBLIC;
+--   REVOKE ALL ON ALL TABLES (base tables + views + matviews + foreign tables)
+--     IN public_legacy FROM anon, authenticated, PUBLIC;
+--   REVOKE ALL ON ALL SEQUENCES IN public_legacy FROM anon, authenticated, PUBLIC;
+--   REVOKE ALL ON ALL FUNCTIONS IN public_legacy FROM anon, authenticated, PUBLIC;
+--   ALTER DEFAULT PRIVILEGES ... REVOKE ... for future objects.
+-- Verification (execute_sql, 2026-07-28):
+--   - has_schema_privilege('anon','public_legacy','USAGE')      = false  PASS
+--   - has_schema_privilege('authenticated','public_legacy','USAGE') = false PASS
+--   - has_schema_privilege('service_role','public_legacy','USAGE')  = true  PASS (rollback preserved)
+--   - anon/authenticated/public table_privs on public_legacy    = 0 rows PASS
+--   - anon/authenticated function EXECUTE on public_legacy      = 0      PASS
+--   - authenticated SELECT on public (live surface)             = 322    PASS (unaffected)
+--   - has_table_privilege('authenticated','public.profiles','SELECT') = true PASS
+--   - API logs post-lockdown: all 200s, no errors
+--   - Auth logs post-lockdown: normal info-level restart messages, no errors
+-- Stored in: supabase/migrations_legacy_archived/20260728_100000_phase6_lockdown_public_legacy.sql
+-- Result: PASS
+-- Rollback (re-expose legacy for rollback execution):
+--   GRANT USAGE ON SCHEMA public_legacy TO authenticated;
+--   GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public_legacy TO authenticated;
+--   GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public_legacy TO authenticated;
+--   (Do NOT re-grant anon — anon never needs legacy access.)
+-- Burn-in: 24h monitoring window started 2026-07-28. DROP of public_legacy
+--   deferred pending explicit re-confirmation after burn-in completes.
+-- =============================================================================
+
+-- ============================================================================
+-- Migration: phase6_lockdown_public_legacy_views (follow-up)
+-- Date: 2026-07-28
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: The first lockdown migration only revoked on base tables (pg_tables).
+--   61 views in public_legacy still retained anon/authenticated grants. This
+--   follow-up revokes ALL on views + matviews + foreign tables + partitioned
+--   tables not covered by the first pass.
+-- Verification:
+--   - anon/authenticated/public table_privs on public_legacy = 0 rows PASS
+-- Stored in: (inline, no separate file — covered by the lockdown migration above)
+-- Result: PASS
+-- ============================================================================

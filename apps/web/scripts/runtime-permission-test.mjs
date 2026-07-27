@@ -312,7 +312,7 @@ async function testAuthLogin() {
     if (profileError) {
       log(`Profile fetch: ${testUser.label}`, 'FAIL', `Error: ${profileError.message}`);
     } else {
-      log(`Profile fetch: ${testUser.label}`, 'PASS', `Role: ${profile.role}, Approved: ${profile.is_approved}, Status: ${profile.approval_status}`);
+      log(`Profile fetch: ${testUser.label}`, 'PASS', `Compat role: ${profile.role ?? 'n/a'}, Approved: ${profile.is_approved}, Status: ${profile.approval_status}`);
     }
 
     // Test jobs access as this user
