@@ -219,6 +219,31 @@ forgecircle/
 - **Git Origin:** `https://github.com/forgeashtechnologies-wq/Forgecircle.git`
 - **Manifest:** `.forge/project.yaml`
 
+---
+
+## Local Supabase Phase D Cutover Notes (2026-07-27)
+
+The local Supabase stack was manually cut over to the V2 auth/membership surface
+so that `get_app_context()` and `current_tenant_id()` resolve correctly for E2E:
+
+1. `ALTER SCHEMA public RENAME TO public_legacy;`
+2. `ALTER SCHEMA forge RENAME TO public;`
+3. Replaced hardcoded `forge.` schema references in `public.*` function bodies
+   with `public.` and updated `SET search_path` from `'forge'` to `'public'`.
+4. Restarted the `supabase_rest_forgecircle` container and re-ran
+   `supabase stop` / `supabase start` to pick up the current `config.toml`.
+
+**Verification (local):**
+- `current_tenant_id()` falls back to the default active tenant.
+- `get_app_context()` returns correct `tenant_roles` and `permissions`.
+- E2E passing: `check-login` (5/5), `messaging/07-moderation-lifecycle` (4/4),
+  `module-smoke-circle-20-deep` (5/5).
+
+**Caveat:** This is a local dev DB fix. A fresh `supabase db reset` will not
+reproduce it automatically because the migration chain that promoted
+`forgecircle_ssot` to `public` has not been replayed locally. Use the above
+steps (or a dedicated local cutover migration) after any reset.
+
 ## Tasks
 
 For any work on this project:
