@@ -19,7 +19,7 @@ import { ConfirmationDialog } from '../shared/ConfirmationDialog';
 const ContentApproval = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { profile } = useAuth();
+  const { user, userRole } = useAuth();
   const [searchParams] = useSearchParams();
 
   const [pendingJobs, setPendingJobs] = useState([]);
@@ -55,7 +55,7 @@ const ContentApproval = () => {
   const [confirmReason, setConfirmReason] = useState('');
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
-  const isSuperAdmin = profile?.role === 'super_admin';
+  const isSuperAdmin = userRole === 'super_admin';
 
   const fetchPendingContent = useCallback(async () => {
     setLoading(true); setError(null);
@@ -201,7 +201,7 @@ const ContentApproval = () => {
         const { error: e } = await supabase.rpc('admin_approve_event', { p_event_id: id });
         if (e) throw e;
       } else {
-        await supabase.from('content_approvals').update({ status: 'approved', reviewer_id: profile?.id, reviewed_at: new Date().toISOString() }).eq('id', id);
+        await supabase.from('content_approvals').update({ status: 'approved', reviewer_id: user?.id, reviewed_at: new Date().toISOString() }).eq('id', id);
       }
       toast.success(`${item.type} approved`);
       removeFromState(id, content_type);
@@ -226,7 +226,7 @@ const ContentApproval = () => {
         const { error: e } = await supabase.rpc('admin_reject_event', { p_event_id: id, p_reason: reason || null });
         if (e) throw e;
       } else {
-        const { error: e } = await supabase.from('content_approvals').update({ status: 'rejected', reviewer_id: profile?.id, reviewed_at: new Date().toISOString(), rejection_reason: reason || null }).eq('id', id);
+        const { error: e } = await supabase.from('content_approvals').update({ status: 'rejected', reviewer_id: user?.id, reviewed_at: new Date().toISOString(), rejection_reason: reason || null }).eq('id', id);
         if (e) throw e;
       }
       toast.success(`${item.type} rejected`);

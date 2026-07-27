@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import logger from '../utils/logger';
+import { isAdminLike } from '../utils/roles';
 import { showSuccess, showError } from '../components/shared';
 import {
   fetchGroupDetails,
@@ -25,7 +26,7 @@ import { getFriendlyErrorMessage } from '../utils/errors';
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-export function useGroupManage(groupId, profile, user, userRole) {
+export function useGroupManage(groupId, user, userRole) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [group, setGroup] = useState(null);
@@ -77,8 +78,7 @@ export function useGroupManage(groupId, profile, user, userRole) {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const isSiteAdminFromRole = userRole === 'admin' || userRole === 'super_admin';
-      const siteAdminFlag = isSiteAdminFromRole || profile?.is_admin || false;
+      const siteAdminFlag = isAdminLike(userRole);
 
       const [{ data: groupData, error: groupError }, { data: memberData }] = await Promise.all([
         fetchGroupDetails(groupId),
@@ -150,7 +150,7 @@ export function useGroupManage(groupId, profile, user, userRole) {
     } finally {
       setLoading(false);
     }
-  }, [groupId, profile, user, userRole]);
+  }, [groupId, user, userRole]);
 
   useEffect(() => {
     if (groupId) load();

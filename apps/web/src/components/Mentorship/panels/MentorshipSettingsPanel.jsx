@@ -17,9 +17,9 @@ import { useNavigate } from 'react-router-dom';
 export default function MentorshipSettingsPanel({ mode }) {
   const isMenteeMode = mode === 'mentee';
   const isMentorMode = mode === 'mentor';
-  const { user, profile, fetchUserProfile } = useAuth();
+  const { user, profile, userRole, fetchUserProfile } = useAuth();
   const mentorshipEnabled = useFeatureFlag('mentorship_enabled');
-  const isStudent = (profile?.role || '').toLowerCase() === 'student';
+  const isStudent = userRole === 'student';
   const [isAvailable, setIsAvailable] = useState(false);
   const [loadingAvailability, setLoadingAvailability] = useState(true);
   const [isSaving, setIsSaving] = useState(false);

@@ -283,13 +283,13 @@ export interface UseAdminNotificationsOptions {
 }
 
 export function useAdminNotifications(options: UseAdminNotificationsOptions = {}) {
-  const { user, profile } = useAuth() as any;
+  const { user, isAdminLike } = useAuth() as any;
   const qc = useQueryClient();
   const [filterTab, setFilterTab] = useState<NotificationFilterTab>('all');
   const [offset, setOffset] = useState<number>(0);
 
   // Only enable for admin/super_admin roles
-  const isAdmin = profile?.role === 'admin' || profile?.role === 'super_admin';
+  const isAdmin = isAdminLike;
 
   const key = useMemo(
     () => ['admin-notifications', user?.id, { offset, ...options }],
@@ -408,10 +408,10 @@ export function useAdminNotifications(options: UseAdminNotificationsOptions = {}
  * Only works for admin/super_admin roles
  */
 export function useAdminUnreadCount() {
-  const { user, profile } = useAuth() as any;
+  const { user, isAdminLike } = useAuth() as any;
   const qc = useQueryClient();
 
-  const isAdmin = profile?.role === 'admin' || profile?.role === 'super_admin';
+  const isAdmin = isAdminLike;
 
   const query = useQuery({
     queryKey: ['admin-unread-count', user?.id],

@@ -32,7 +32,7 @@ import {
 export default function CampaignDetail() {
   const { groupId, campaignId } = useParams();
   const navigate = useNavigate();
-  const { user, profile } = useAuth();
+  const { user, isAdminLike } = useAuth();
   const campaignsEnabled = useFeatureFlag('group_campaigns_enabled');
 
   const { data: campaign, isLoading: campaignLoading } = useCampaign(campaignId);
@@ -54,7 +54,7 @@ export default function CampaignDetail() {
   const [adminNotes, setAdminNotes] = useState('');
   const [actionContribId, setActionContribId] = useState(null);
 
-  const isSiteAdmin = profile?.is_admin === true;
+  const isSiteAdmin = isAdminLike;
   const canAdmin = isSiteAdmin || campaign?.creator?.id === user?.id;
 
   const pct =

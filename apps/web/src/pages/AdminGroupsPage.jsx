@@ -65,9 +65,9 @@ function StatusBadge({ group }) {
 }
 
 export default function AdminGroupsPage() {
-  const { userRole, profile } = useAuth();
+  const { userRole, isAdminLike } = useAuth();
   const isSuperAdmin = userRole === 'super_admin';
-  const isAdmin = profile?.is_admin === true || isSuperAdmin;
+  const isAdmin = isAdminLike;
 
   const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);

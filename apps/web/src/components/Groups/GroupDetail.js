@@ -96,7 +96,7 @@ const GroupDetail = () => {
   if (!isValidUUID(id)) {
     logger.warn('GroupDetail: invalid or missing group id param', { id });
   }
-  const { user, profile, userRole } = useAuth();
+  const { user, userRole, isAdminLike } = useAuth();
   const { isApproved: isUserApproved } = useApproval();
   const contentReportsEnabled = useFeatureFlag('content_reports_enabled');
   const [group, setGroup] = useState(null);
@@ -209,7 +209,7 @@ const GroupDetail = () => {
       // The source of truth for admin access is RLS policies on the backend.
       // Do not rely on this check for security — it can be bypassed by modifying
       // client-side state. All admin operations must be protected by RLS.
-      const isSiteAdmin = profile?.is_admin === true;
+      const isSiteAdmin = isAdminLike;
       const userId = user?.id;
 
       // Build parallel promises array
@@ -260,7 +260,7 @@ const GroupDetail = () => {
         if (groupData?.id) {
           fetchMembers(id);
           // Fetch pending members for admin
-          if (isSiteAdmin || profile?.is_admin) {
+          if (isSiteAdmin || isAdminLike) {
             fetchPendingMembers(id);
           }
         }
@@ -343,7 +343,7 @@ const GroupDetail = () => {
         setLoading(false);
       }
     }
-  }, [id, user?.id, profile?.is_admin]);
+  }, [id, user?.id, isAdminLike]);
 
   // Fetch members list (used after approvals and on initial load)
   const fetchMembers = useCallback(async (groupId) => {
@@ -464,7 +464,7 @@ const GroupDetail = () => {
       // Enforce showJoin/showLeave rules
       // UX-ONLY: client-side admin check for UI visibility; RLS is the source of truth.
       // eslint-disable-next-line no-unused-vars
-      const isSiteAdmin = profile?.is_admin === true;
+      const isSiteAdmin = isAdminLike;
       const isApproved = group.is_approved === true;
       const isPrivate = group.is_private === true;
       // eslint-disable-next-line no-unused-vars
@@ -930,7 +930,7 @@ const GroupDetail = () => {
     if (!newPostContent.trim() && !postImage) return;
     // Respect posting policy: archived or admin-only
     // UX-ONLY: client-side admin check; RLS enforces admin access server-side.
-    const isSiteAdmin = profile?.is_admin === true;
+    const isSiteAdmin = isAdminLike;
     const me = isAdmin ? { role: 'admin', status: 'active' } : (isMember ? { role: 'member', status: 'active' } : null);
     if (!canPostToGroup(group || {}, !!isSiteAdmin, me || undefined)) {
       setError('You don’t have permission for that.');
@@ -1071,7 +1071,7 @@ const GroupDetail = () => {
 
   // Private route guard: invited users get an accept/reject CTA; others see generic private message.
   // UX-ONLY: client-side admin check for UI visibility; RLS is the source of truth.
-  const isSiteAdmin = profile?.is_admin === true;
+  const isSiteAdmin = isAdminLike;
   if (group.is_private && !isMember && !isSiteAdmin) {
     if (group._invitePending) {
       const invitedAt = group._invitationMeta?.created_at
@@ -1553,7 +1553,7 @@ const GroupDetail = () => {
             </div>
           </div>
           {/* Pending approval banner for creator/admins */}
-          {((user?.id === group.created_by) || (profile?.is_admin === true)) && !group.is_approved && (
+          {((user?.id === group.created_by) || (isAdminLike)) && !group.is_approved && (
             <div className="rounded-lg border-2 border-amber-300 bg-amber-50 text-amber-800 p-4 mt-6 flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
               <div>

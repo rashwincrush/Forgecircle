@@ -782,7 +782,7 @@ function AdvancedTab({ group, saving, leaving, handleArchive, handleUnarchive, h
 
 export default function GroupManage() {
   const { id } = useParams();
-  const { profile, user, userRole } = useAuth();
+  const { user, userRole } = useAuth();
 
   const {
     loading, saving, group, members, pending,
@@ -800,7 +800,7 @@ export default function GroupManage() {
     handlePromoteToModerator, handleDemoteModerator,
     handleApprovePending, handleRejectPending,
     handleInvite,
-  } = useGroupManage(id, profile, user, userRole);
+  } = useGroupManage(id, user, userRole);
 
   const memberUserIds = members.map((m) => m.user?.id).filter(Boolean);
   const { avatarUrls } = useAvatars(memberUserIds, { useSignedUrls: true, autoFetch: memberUserIds.length > 0 });

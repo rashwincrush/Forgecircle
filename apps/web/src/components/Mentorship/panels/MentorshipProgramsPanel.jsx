@@ -12,7 +12,7 @@ import { EmptyState } from '../../shared/ListStates';
  * Admins and mentors can create; everyone can browse active programs.
  */
 export default function MentorshipProgramsPanel() {
-  const { user, profile } = useAuth();
+  const { user, profile, isAdminLike } = useAuth();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
@@ -23,7 +23,7 @@ export default function MentorshipProgramsPanel() {
     is_active: true,
   });
 
-  const canCreate = profile?.role === 'admin' || profile?.role === 'super_admin' || profile?.is_mentor;
+  const canCreate = isAdminLike || profile?.is_mentor;
 
   // Fetch all programs
   const { data: programs, isLoading, error } = useQuery({

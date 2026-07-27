@@ -110,7 +110,7 @@ const FREQUENCY_LABEL_KEYS = {
 
 export default function NotificationSettings() {
   const { t } = useTranslation();
-  const { user, profile } = useAuth();
+  const { user, isAdminLike } = useAuth();
   const [prefs, setPrefs] = useState({});
   const [quietHours, setQuietHours] = useState({ enabled: false, start: '22:00', end: '08:00', timezone: 'Asia/Kolkata' });
   const [whatsapp, setWhatsapp] = useState({ connected: false, phone: '' });
@@ -320,7 +320,7 @@ export default function NotificationSettings() {
     );
   }
 
-  const isAdmin = profile?.role === 'admin' || profile?.role === 'super_admin';
+  const isAdmin = isAdminLike;
   const visibleCategories = isAdmin ? CATEGORIES : CATEGORIES.filter((c) => c.id !== 'admin_system');
 
   return (

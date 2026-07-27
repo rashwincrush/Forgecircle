@@ -1,0 +1,467 @@
+table_schema,table_name,table_type
+forge,account_deletion_requests,BASE TABLE
+forge,achievements,BASE TABLE
+forge,admin_actions,BASE TABLE
+forge,admin_analytics_audit_log,BASE TABLE
+forge,ai_usage_logs,BASE TABLE
+forge,alert_transition_suggestions,BASE TABLE
+forge,alumni_profiles,BASE TABLE
+forge,alumni_referrals,BASE TABLE
+forge,api_versions,BASE TABLE
+forge,audit_events,BASE TABLE
+forge,auth_config,BASE TABLE
+forge,campaign_contributions,BASE TABLE
+forge,companies,BASE TABLE
+forge,company_team_members,BASE TABLE
+forge,connections,BASE TABLE
+forge,consent_versions,BASE TABLE
+forge,contact_submissions,BASE TABLE
+forge,content_approvals,BASE TABLE
+forge,content_moderation,BASE TABLE
+forge,conversation_members,BASE TABLE
+forge,conversation_participants,BASE TABLE
+forge,conversations,BASE TABLE
+forge,csv_import_history,BASE TABLE
+forge,dashboard_preferences,BASE TABLE
+forge,data_subject_requests,BASE TABLE
+forge,data_validation_runs,BASE TABLE
+forge,degree_programs,BASE TABLE
+forge,degrees,BASE TABLE
+forge,departments,BASE TABLE
+forge,dm_messages,BASE TABLE
+forge,dm_participants,BASE TABLE
+forge,dm_threads,BASE TABLE
+forge,education_history,BASE TABLE
+forge,email_action_tokens,BASE TABLE
+forge,email_consent_audit,BASE TABLE
+forge,email_logs,BASE TABLE
+forge,email_preferences,BASE TABLE
+forge,email_queue,BASE TABLE
+forge,email_rate_limits,BASE TABLE
+forge,email_suppression,BASE TABLE
+forge,email_template_versions,BASE TABLE
+forge,email_templates,BASE TABLE
+forge,email_webhook_events,BASE TABLE
+forge,employer_pipeline_stages,BASE TABLE
+forge,environment_marker,BASE TABLE
+forge,event_attendees,BASE TABLE
+forge,event_feedback,BASE TABLE
+forge,event_groups,BASE TABLE
+forge,event_payment_records,BASE TABLE
+forge,event_payment_settings,BASE TABLE
+forge,event_rsvps,BASE TABLE
+forge,events,BASE TABLE
+forge,export_requests,BASE TABLE
+forge,feature_catalog,BASE TABLE
+forge,feature_dependencies,BASE TABLE
+forge,feature_flags,BASE TABLE
+forge,feature_permission_requirements,BASE TABLE
+forge,group_audit_log,BASE TABLE
+forge,group_campaigns,BASE TABLE
+forge,group_comments,BASE TABLE
+forge,group_document_pins,BASE TABLE
+forge,group_documents,BASE TABLE
+forge,group_invitations,BASE TABLE
+forge,group_members,BASE TABLE
+forge,group_memberships,BASE TABLE
+forge,group_poll_options,BASE TABLE
+forge,group_poll_votes,BASE TABLE
+forge,group_polls,BASE TABLE
+forge,group_post_reactions,BASE TABLE
+forge,group_post_reports,BASE TABLE
+forge,group_posts,BASE TABLE
+forge,group_rate_limits,BASE TABLE
+forge,group_resources,BASE TABLE
+forge,groups,BASE TABLE
+forge,import_batch_rows,BASE TABLE
+forge,import_batches,BASE TABLE
+forge,invitations,BASE TABLE
+forge,job_alert_matches,BASE TABLE
+forge,job_alerts,BASE TABLE
+forge,job_applications,BASE TABLE
+forge,job_bookmarks,BASE TABLE
+forge,job_offer_responses,BASE TABLE
+forge,job_portal_config,BASE TABLE
+forge,jobs,BASE TABLE
+forge,mentee_profiles,BASE TABLE
+forge,mentees,BASE TABLE
+forge,mentor_availability,BASE TABLE
+forge,mentor_calendar_auth,BASE TABLE
+forge,mentor_profiles,BASE TABLE
+forge,mentors,BASE TABLE
+forge,mentorship_appointments,BASE TABLE
+forge,mentorship_feedback,BASE TABLE
+forge,mentorship_goals,BASE TABLE
+forge,mentorship_messages,BASE TABLE
+forge,mentorship_plans,BASE TABLE
+forge,mentorship_programs,BASE TABLE
+forge,mentorship_progress,BASE TABLE
+forge,mentorship_relationships,BASE TABLE
+forge,mentorship_requests,BASE TABLE
+forge,mentorship_session_feedback,BASE TABLE
+forge,mentorship_sessions,BASE TABLE
+forge,mentorships,BASE TABLE
+forge,messages,BASE TABLE
+forge,module_catalog,BASE TABLE
+forge,module_templates,BASE TABLE
+forge,networking_group_members,BASE TABLE
+forge,networking_groups,BASE TABLE
+forge,news,BASE TABLE
+forge,news_categories,BASE TABLE
+forge,news_comments,BASE TABLE
+forge,news_views,BASE TABLE
+forge,notification_delivery_log,BASE TABLE
+forge,notification_digest_queue,BASE TABLE
+forge,notification_digests,BASE TABLE
+forge,notification_events,BASE TABLE
+forge,notification_preferences,BASE TABLE
+forge,notification_provider_configs,BASE TABLE
+forge,notifications,BASE TABLE
+forge,oauth_tokens,BASE TABLE
+forge,offer_letters,BASE TABLE
+forge,package_features,BASE TABLE
+forge,packages,BASE TABLE
+forge,password_reset_tokens,BASE TABLE
+forge,payment_settings,BASE TABLE
+forge,permission_catalog,BASE TABLE
+forge,placement_drives,BASE TABLE
+forge,placement_eligibility_overrides,BASE TABLE
+forge,placement_eligibility_rules,BASE TABLE
+forge,platform_memberships,BASE TABLE
+forge,privacy_consents,BASE TABLE
+forge,privacy_incidents,BASE TABLE
+forge,profile_achievements,BASE TABLE
+forge,profile_approval_workflow,BASE TABLE
+forge,profile_bookmarks,BASE TABLE
+forge,profile_degrees,BASE TABLE
+forge,profile_field_templates,BASE TABLE
+forge,profile_views,BASE TABLE
+forge,profiles,BASE TABLE
+forge,programs,BASE TABLE
+forge,push_mock_outbox,BASE TABLE
+forge,push_tokens,BASE TABLE
+forge,rate_limit_buckets,BASE TABLE
+forge,rate_limits,BASE TABLE
+forge,resume_profiles,BASE TABLE
+forge,retention_policies,BASE TABLE
+forge,revoked_sessions,BASE TABLE
+forge,role_catalog,BASE TABLE
+forge,role_permissions,BASE TABLE
+forge,security_events,BASE TABLE
+forge,security_question_attempts,BASE TABLE
+forge,security_questions,BASE TABLE
+forge,smtp_settings,BASE TABLE
+forge,social_links,BASE TABLE
+forge,sso_provider_configs,BASE TABLE
+forge,storage_backup_log,BASE TABLE
+forge,storage_backup_summaries,BASE TABLE
+forge,student_placement_profiles,BASE TABLE
+forge,sub_processors,BASE TABLE
+forge,support_access_sessions,BASE TABLE
+forge,support_article_feedback,BASE TABLE
+forge,support_articles,BASE TABLE
+forge,support_ticket_messages,BASE TABLE
+forge,support_ticket_status_history,BASE TABLE
+forge,support_tickets,BASE TABLE
+forge,telegram_verification_tokens,BASE TABLE
+forge,template_approvals,BASE TABLE
+forge,template_pack_items,BASE TABLE
+forge,template_packs,BASE TABLE
+forge,tenant_customizations,BASE TABLE
+forge,tenant_entitlements,BASE TABLE
+forge,tenant_feature_flags,BASE TABLE
+forge,tenant_invitations,BASE TABLE
+forge,tenant_memberships,BASE TABLE
+forge,tenant_module_entitlements,BASE TABLE
+forge,tenants,BASE TABLE
+forge,user_2fa_settings,BASE TABLE
+forge,user_consents,BASE TABLE
+forge,user_data_exports,BASE TABLE
+forge,user_resumes,BASE TABLE
+forge,user_warnings,BASE TABLE
+forge,whatsapp_mock_outbox,BASE TABLE
+forge,whatsapp_webhook_log,BASE TABLE
+forge,activity_events,VIEW
+forge,bell_notifications,VIEW
+forge,legacy_support_ticket_status_history,VIEW
+public,_migration_staging,BASE TABLE
+public,account_deletion_requests,BASE TABLE
+public,achievements,BASE TABLE
+public,activity_events,BASE TABLE
+public,activity_log,BASE TABLE
+public,activity_logs,BASE TABLE
+public,admin_actions,BASE TABLE
+public,admin_analytics_audit_log,BASE TABLE
+public,admin_deletion_audit_log,BASE TABLE
+public,admin_impersonation_sessions,BASE TABLE
+public,admin_invalid_degree_programs_audit,BASE TABLE
+public,admin_narratives,BASE TABLE
+public,admin_notifications,BASE TABLE
+public,ai_rate_limit_windows,BASE TABLE
+public,ai_usage_logs,BASE TABLE
+public,alert_transition_suggestions,BASE TABLE
+public,alumni_giving_audit_events,BASE TABLE
+public,alumni_giving_contributions,BASE TABLE
+public,alumni_giving_item_links,BASE TABLE
+public,alumni_giving_items,BASE TABLE
+public,alumni_referrals,BASE TABLE
+public,api_versions,BASE TABLE
+public,application_insights,BASE TABLE
+public,auth_config,BASE TABLE
+public,auth_deletion_queue,BASE TABLE
+public,avatar_oauth_backup,BASE TABLE
+public,avatar_upload_log,BASE TABLE
+public,blocked_user_actions_log,BASE TABLE
+public,calendar_consent_audit,BASE TABLE
+public,campaign_contributions,BASE TABLE
+public,clarification_requests,BASE TABLE
+public,companies,BASE TABLE
+public,company_team_members,BASE TABLE
+public,connections,BASE TABLE
+public,consent_versions,BASE TABLE
+public,contact_submissions,BASE TABLE
+public,content_approvals,BASE TABLE
+public,conversation_members,BASE TABLE
+public,conversation_participants,BASE TABLE
+public,conversations,BASE TABLE
+public,cookie_consent_logs,BASE TABLE
+public,cron_execution_log,BASE TABLE
+public,csv_import_history,BASE TABLE
+public,dashboard_preferences,BASE TABLE
+public,dashboard_rate_limits,BASE TABLE
+public,data_subject_requests,BASE TABLE
+public,data_validation_runs,BASE TABLE
+public,degree_programs,BASE TABLE
+public,degrees,BASE TABLE
+public,deletion_queue,BASE TABLE
+public,departments,BASE TABLE
+public,directory_audit_logs,BASE TABLE
+public,dm_messages,BASE TABLE
+public,dm_participants,BASE TABLE
+public,dm_threads,BASE TABLE
+public,education_history,BASE TABLE
+public,email_action_tokens,BASE TABLE
+public,email_consent_audit,BASE TABLE
+public,email_logs,BASE TABLE
+public,email_preferences,BASE TABLE
+public,email_queue,BASE TABLE
+public,email_rate_limits,BASE TABLE
+public,email_suppression,BASE TABLE
+public,email_template_versions,BASE TABLE
+public,email_templates,BASE TABLE
+public,email_webhook_events,BASE TABLE
+public,employer_pipeline_stages,BASE TABLE
+public,environment_marker,BASE TABLE
+public,event_attendees,BASE TABLE
+public,event_feedback,BASE TABLE
+public,event_groups,BASE TABLE
+public,event_payment_records,BASE TABLE
+public,event_payment_settings,BASE TABLE
+public,event_rsvps,BASE TABLE
+public,events,BASE TABLE
+public,export_audit_logs,BASE TABLE
+public,export_requests,BASE TABLE
+public,feature_access_audit,BASE TABLE
+public,feature_catalog,BASE TABLE
+public,feature_dependencies,BASE TABLE
+public,feature_flags,BASE TABLE
+public,group_audit_log,BASE TABLE
+public,group_campaigns,BASE TABLE
+public,group_comments,BASE TABLE
+public,group_document_pins,BASE TABLE
+public,group_documents,BASE TABLE
+public,group_invitations,BASE TABLE
+public,group_members,BASE TABLE
+public,group_membership_audit,BASE TABLE
+public,group_memberships,BASE TABLE
+public,group_poll_options,BASE TABLE
+public,group_poll_votes,BASE TABLE
+public,group_polls,BASE TABLE
+public,group_post_reactions,BASE TABLE
+public,group_post_reports_archived,BASE TABLE
+public,group_posts,BASE TABLE
+public,group_rate_limits,BASE TABLE
+public,group_resources,BASE TABLE
+public,groups,BASE TABLE
+public,import_batch_rows,BASE TABLE
+public,import_batches,BASE TABLE
+public,ip_rate_limits,BASE TABLE
+public,job_alert_matches,BASE TABLE
+public,job_alerts,BASE TABLE
+public,job_application_audit,BASE TABLE
+public,job_applications,BASE TABLE
+public,job_bookmarks,BASE TABLE
+public,job_offer_responses,BASE TABLE
+public,job_portal_audit_log,BASE TABLE
+public,job_portal_config,BASE TABLE
+public,jobs,BASE TABLE
+public,mentee_profiles,BASE TABLE
+public,mentees,BASE TABLE
+public,mentor_availability,BASE TABLE
+public,mentor_calendar_auth,BASE TABLE
+public,mentor_profiles,BASE TABLE
+public,mentors,BASE TABLE
+public,mentorship_appointments,BASE TABLE
+public,mentorship_audit_log,BASE TABLE
+public,mentorship_feedback,BASE TABLE
+public,mentorship_goals,BASE TABLE
+public,mentorship_messages,BASE TABLE
+public,mentorship_plans,BASE TABLE
+public,mentorship_programs,BASE TABLE
+public,mentorship_progress,BASE TABLE
+public,mentorship_rate_limits,BASE TABLE
+public,mentorship_relationships,BASE TABLE
+public,mentorship_requests,BASE TABLE
+public,mentorship_schedule_audit,BASE TABLE
+public,mentorship_session_feedback,BASE TABLE
+public,mentorship_sessions,BASE TABLE
+public,mentorships,BASE TABLE
+public,messages,BASE TABLE
+public,module_templates,BASE TABLE
+public,networking_group_members,BASE TABLE
+public,networking_groups,BASE TABLE
+public,news,BASE TABLE
+public,news_audit_log,BASE TABLE
+public,news_categories,BASE TABLE
+public,news_comment_audit_log,BASE TABLE
+public,news_comments,BASE TABLE
+public,news_views,BASE TABLE
+public,notification_audit,BASE TABLE
+public,notification_audit_log,BASE TABLE
+public,notification_delivery_log,BASE TABLE
+public,notification_digest_queue,BASE TABLE
+public,notification_digests,BASE TABLE
+public,notification_events,BASE TABLE
+public,notification_preferences,BASE TABLE
+public,notification_provider_configs,BASE TABLE
+public,notifications,BASE TABLE
+public,offer_letters,BASE TABLE
+public,package_features,BASE TABLE
+public,packages,BASE TABLE
+public,password_reset_tokens,BASE TABLE
+public,payment_rate_limits,BASE TABLE
+public,payment_settings,BASE TABLE
+public,permissions,BASE TABLE
+public,placement_drives,BASE TABLE
+public,placement_eligibility_overrides,BASE TABLE
+public,placement_eligibility_rules,BASE TABLE
+public,privacy_consents,BASE TABLE
+public,privacy_incidents,BASE TABLE
+public,profile_achievements,BASE TABLE
+public,profile_approval_audit,BASE TABLE
+public,profile_approval_log,BASE TABLE
+public,profile_bookmarks,BASE TABLE
+public,profile_degrees,BASE TABLE
+public,profile_field_templates,BASE TABLE
+public,profile_views,BASE TABLE
+public,profiles,BASE TABLE
+public,programs,BASE TABLE
+public,push_mock_outbox,BASE TABLE
+public,push_tokens,BASE TABLE
+public,rate_limit_buckets,BASE TABLE
+public,registration_rate_limits,BASE TABLE
+public,reported_messages_archived,BASE TABLE
+public,reports,BASE TABLE
+public,resources,BASE TABLE
+public,resume_profiles,BASE TABLE
+public,retention_policies,BASE TABLE
+public,revoked_sessions,BASE TABLE
+public,role_permissions,BASE TABLE
+public,roles,BASE TABLE
+public,security_question_attempts,BASE TABLE
+public,security_questions,BASE TABLE
+public,sessions_history,BASE TABLE
+public,smtp_settings,BASE TABLE
+public,social_links,BASE TABLE
+public,sso_provider_configs,BASE TABLE
+public,student_placement_profiles,BASE TABLE
+public,sub_processors,BASE TABLE
+public,support_article_feedback,BASE TABLE
+public,support_articles,BASE TABLE
+public,support_search_logs,BASE TABLE
+public,support_ticket_messages,BASE TABLE
+public,support_ticket_status_history,BASE TABLE
+public,support_tickets,BASE TABLE
+public,system_alerts,BASE TABLE
+public,system_analytics,BASE TABLE
+public,telegram_verification_tokens,BASE TABLE
+public,template_approvals,BASE TABLE
+public,template_pack_items,BASE TABLE
+public,template_packs,BASE TABLE
+public,tenant_customizations,BASE TABLE
+public,tenant_entitlements,BASE TABLE
+public,tenant_feature_flags,BASE TABLE
+public,tenant_invitations,BASE TABLE
+public,tenant_memberships,BASE TABLE
+public,tenants,BASE TABLE
+public,user_2fa_settings,BASE TABLE
+public,user_activity_logs,BASE TABLE
+public,user_data_deletion_requests,BASE TABLE
+public,user_data_exports,BASE TABLE
+public,user_feedback_archived,BASE TABLE
+public,user_invitations,BASE TABLE
+public,user_rate_limits,BASE TABLE
+public,user_resumes,BASE TABLE
+public,user_roles,BASE TABLE
+public,user_warnings,BASE TABLE
+public,whatsapp_mock_outbox,BASE TABLE
+public,admin_bell_notifications,VIEW
+public,admin_profiles_view,VIEW
+public,admin_user_logins,VIEW
+public,alumni_directory_public,VIEW
+public,basic_event_metrics,VIEW
+public,bell_notifications,VIEW
+public,detailed_event_feedback,VIEW
+public,directory_profiles_base,VIEW
+public,directory_profiles_public,VIEW
+public,event_attendance_counts,VIEW
+public,event_attendees_with_profiles,VIEW
+public,event_stats,VIEW
+public,events_count_by_status,VIEW
+public,events_moderation_queue,VIEW
+public,group_moderation_state,VIEW
+public,job_postings,VIEW
+public,mentors_directory,VIEW
+public,mentorship_stats,VIEW
+public,notification_stats,VIEW
+public,profile_about_view,VIEW
+public,profile_achievements_view,VIEW
+public,profile_education_view,VIEW
+public,profile_experience_view,VIEW
+public,profile_social_links,VIEW
+public,public_profiles_view,VIEW
+public,public_profiles_view_old,VIEW
+public,public_profiles_view_v2,VIEW
+public,user_jobs_with_bookmark,VIEW
+public,v_activity_log_admin,VIEW
+public,v_audit_export,VIEW
+public,v_degree_department_groups,VIEW
+public,v_degrees,VIEW
+public,v_departments,VIEW
+public,v_directory_connection_states,VIEW
+public,v_event_feedback_detailed,VIEW
+public,v_event_organizer,VIEW
+public,v_events_with_end_at,VIEW
+public,v_groups_for_list,VIEW
+public,v_job_error_codes,VIEW
+public,v_jobs_feed,VIEW
+public,v_jobs_feed_all,VIEW
+public,v_jobs_feed_inr,VIEW
+public,v_jobs_public,VIEW
+public,v_jobs_public_left,VIEW
+public,v_jobs_public_with_qualification,VIEW
+public,v_mentors_public,VIEW
+public,v_my_applications,VIEW
+public,v_my_dm_threads,VIEW
+public,v_my_event_rsvp,VIEW
+public,v_my_groups,VIEW
+public,v_my_mentorship_dashboard,VIEW
+public,v_my_mentorship_relationships,VIEW
+public,v_my_mentorship_requests,VIEW
+public,v_notification_prefs,VIEW
+public,v_profile_degrees_education,VIEW
+public,v_profile_degrees_summary,VIEW
+public,v_profiles_directory_card,VIEW
+public,v_programs,VIEW
+public,v_recent_activities,VIEW
+public,vw_job_alerts,VIEW

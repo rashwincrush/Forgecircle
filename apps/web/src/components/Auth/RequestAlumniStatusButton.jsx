@@ -20,7 +20,7 @@ export default function RequestAlumniStatusButton() {
 
   if (!profile) return null;
 
-  const role = (getUserRole?.() || profile?.role || '').toLowerCase();
+  const role = (getUserRole?.() || '').toLowerCase();
   if (role !== 'student') return null;
 
   const expectedGradYear = profile?.expected_graduation_year;

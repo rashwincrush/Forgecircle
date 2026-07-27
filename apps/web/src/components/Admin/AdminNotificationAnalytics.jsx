@@ -17,7 +17,7 @@ const TIME_RANGES = [
 ];
 
 export default function AdminNotificationAnalytics() {
-  const { profile } = useAuth();
+  const { isAdminLike } = useAuth();
   const [range, setRange] = useState('30d');
   const [loading, setLoading] = useState(false);
   const [stats, setStats] = useState(null);
@@ -60,7 +60,7 @@ export default function AdminNotificationAnalytics() {
     URL.revokeObjectURL(url);
   }, [stats, range]);
 
-  if (!profile || (profile.role !== 'admin' && profile.role !== 'super_admin')) {
+  if (!isAdminLike) {
     return (
       <div className="p-6">
         <p className="text-red-600">Access denied. Admin only.</p>

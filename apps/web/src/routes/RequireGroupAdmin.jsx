@@ -23,7 +23,7 @@ async function getMyMembership(supabase, groupId) {
 
 export default function RequireGroupAdmin({ children }) {
   const { id } = useParams();
-  const { profile } = useAuth();
+  const { isAdminLike } = useAuth();
   const { data: membership, isLoading } = useQuery({
     queryKey: ['gm', id],
     queryFn: () => getMyMembership(supabase, id),
@@ -31,7 +31,7 @@ export default function RequireGroupAdmin({ children }) {
 
   if (isLoading) return null;
 
-  const isSiteAdmin = profile?.is_admin === true;
+  const isSiteAdmin = isAdminLike;
   const isGroupAdmin = !!membership && (membership.role === 'admin' || membership.role === 'owner');
   const isGroupModerator = !!membership && membership.role === 'moderator';
 
