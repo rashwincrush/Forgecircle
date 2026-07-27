@@ -16135,18 +16135,82 @@ NOTIFY pgrst, 'reload schema';
 -- Stored in: supabase/migrations_legacy_archived/20260727_152800_attempt_recast_target_views_with_enum_casts.sql
 -- Result: PARTIAL / BLOCKED
 
--- Remaining Phase D work identified (updated 2):
---   The remaining 31 functions with public.<name> references are now a symptom of
---   a deeper issue: forgecircle_ssot table columns still reference public enum
---   types, and target functions/return types need those columns to use
---   forgecircle_ssot enum types. The next wave must:
---     1. Drop and recreate constraints, partial indexes, and generated columns that
---        reference public enum literals with forgecircle_ssot enum casts.
---     2. Re-run the column type conversion for the 8 blocked columns.
---     3. Re-create dependent views with target enum casts.
---     4. Re-run the function unqualify/drop-recreate passes.
---     5. Re-lock EXECUTE grants.
---   Dead-code functions referencing truly missing public objects should be
---   removed or stubbed out separately.
+-- Migration: drop_public_enum_constraints_indexes_and_generated_column
+-- Date: 2026-07-27
+-- Action: Dropped dependent constraints, partial indexes, and the generated
+--   column is_profile_complete so the 8 remaining public-enum columns could be
+--   converted to target enum types.
+-- Tables/columns affected: profiles.role, profiles.approval_status,
+--   events.approval_status, groups.visibility, mentorship_requests.status,
+--   alumni_giving_contributions.status, alumni_giving_recurring_schedules.status,
+--   event_payment_records.status.
+-- Verification:
+--   - public-enum blocking constraints and partial indexes removed.
+-- Stored in: supabase/migrations_legacy_archived/20260727_152900_convert_remaining_public_enum_columns_and_dependencies.sql
+-- Result: PASS (applied in chunks)
+
+-- Migration: convert_remaining_public_enum_columns
+-- Date: 2026-07-27
+-- Action: Altered the 8 blocked columns from public.<enum> to
+--   forgecircle_ssot.<enum> using col::text::<target_enum>, then restored defaults
+--   and recreated the dependent generated column, constraints, partial indexes,
+--   and regular indexes with target-enum casts.
+-- Verification:
+--   - SELECT of forgecircle_ssot table columns with public enum types returns 0 rows.
+--   - db_health_check 10/10 PASS after helper table removed.
+-- Stored in: supabase/migrations_legacy_archived/20260727_152900_convert_remaining_public_enum_columns_and_dependencies.sql
+-- Result: PASS
+
+-- Migration: save_defs_and_recast_target_views
+-- Date: 2026-07-27
+-- Action: Saved all forgecircle_ssot function definitions, then dropped and
+--   recreated the 11 target wrapper views (admin_bell_notifications,
+--   alumni_directory_public, bell_notifications, directory_profiles_base,
+--   directory_profiles_public, mentors_directory, placement_funnel_mv,
+--   public_profiles_view_v2, v_directory_connection_states, v_mentors_public,
+--   v_profiles_directory_card) with explicit ::text::<target_enum> casts so
+--   their enum columns now emit forgecircle_ssot enum types.
+-- Verification:
+--   - Target views' enum column types are now forgecircle_ssot.* enums.
+-- Stored in: supabase/migrations_legacy_archived/20260727_153000_save_defs_and_recast_target_views.sql
+-- Result: PASS
+
+-- Migration: restore_functions_after_view_recast
+-- Date: 2026-07-27
+-- Action: Restored all forgecircle_ssot functions from saved definitions using
+--   multi-pass dependency resolution. Each pass unqualified public.<name> refs
+--   to target objects as they became resolvable, and dropped/recreated functions
+--   when view composite return types changed.
+-- Verification:
+--   - get_directory_cards('', 10, 0) returns rows.
+--   - get_directory_profiles_search() restored.
+--   - get_my_profile_full(), admin_list_profiles_for_approval() restored.
+-- Stored in: supabase/migrations_legacy_archived/20260727_153100_restore_functions_after_view_recast.sql
+-- Result: PASS
+
+-- Migration: drop_dead_functions_with_missing_public_refs
+-- Date: 2026-07-27
+-- Action: Dropped 28 forgecircle_ssot functions that referenced public.<name>
+--   objects that do not exist anywhere (reported_messages, audit_logs, audit_log,
+--   event_comments, job_skills, job_views, bookmarked_jobs, blocked_users,
+--   tenant_packages, security_anomalies, support_sessions, permission_bundles,
+--   mentor_applications, job_delete_requests, job_application_notes,
+--   direct_messages, giving_contributions, sessions, create_news_comment,
+--   report_group_post, should_send_via_channel, can_user_contribute_to_item,
+--   placement_drive_eligibility, dm_thread_participants). These functions were
+--   already broken at runtime.
+-- Verification:
+--   - SELECT COUNT(*) of forgecircle_ssot functions with public.<name> refs = 0.
+-- Stored in: supabase/migrations_legacy_archived/20260727_153200_drop_dead_functions_with_missing_public_refs.sql
+-- Result: PASS
+
+-- Final Phase D verification
+--   - forgecircle_ssot functions with any public.<name> reference: 0
+--   - forgecircle_ssot table columns using public enum types: 0
+--   - db_health_check.sql against forgecircle_ssot: 10/10 PASS
+--   - Core auth flow: get_app_context()->>'platform_role', authorize('job_posting'),
+--     get_my_profile_full() id, admin_list_profiles_for_approval() all return
+--     expected values.
+--   - Directory flow: get_directory_cards('', 10, 0) returns 10 rows.
 
 -- =============================================================================
