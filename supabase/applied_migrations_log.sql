@@ -15962,3 +15962,75 @@ NOTIFY pgrst, 'reload schema';
 -- Result: PASS
 
 -- =============================================================================
+-- ForgeCircle SSOT Phase D function target-native pass -- public qualifier sweep
+-- Date: 2026-07-27
+-- Schema: forgecircle_ssot
+-- =============================================================================
+
+-- Migration: drop_recreate_profiles_returning_functions
+-- Date: 2026-07-27
+-- Action: Drop and recreate 7 forgecircle_ssot functions that return the
+--   profiles rowtype (admin_restore_user, admin_update_profile_approval,
+--   admin_update_profile_approval_temp, get_my_profile_full,
+--   get_profile_by_id_admin, list_admin_and_po_profiles,
+--   mentorship_toggle_availability). All now return forgecircle_ssot.profiles
+--   and reference target tables/functions unqualified.
+-- Verification:
+--   - get_my_profile_full() returns target profile row for authenticated user
+--   - admin_list_profiles_for_approval() returns target profile rows
+--   - No function in forgecircle_ssot contains `public.profiles`
+-- Stored in: supabase/migrations_legacy_archived/20260727_151800_drop_recreate_profiles_returning_functions.sql
+-- Result: PASS
+
+-- Migration: unqualify_target_existing_public_refs
+-- Date: 2026-07-27
+-- Action: For all forgecircle_ssot functions containing `public.<name>`,
+--   replace the `public.` qualifier with an unqualified reference whenever
+--   the named object (table, type, function) exists in the target schema.
+--   Functions whose return/variable types are pinned to legacy public OIDs are
+--   skipped by `CREATE OR REPLACE` and handled in the next migration.
+-- Verification:
+--   - Count of functions with `public.<name>` references dropped from 233 to 101
+-- Stored in: supabase/migrations_legacy_archived/20260727_151900_unqualify_target_existing_public_refs.sql
+-- Result: PASS
+
+-- Migration: drop_recreate_public_ref_functions_target_exists
+-- Date: 2026-07-27
+-- Action: For the subset of functions where all `public.<name>` references
+--   point to target-existing objects but CREATE OR REPLACE failed due to
+--   return/variable type OIDs, drop and recreate them (28 functions including
+--   add_support_ticket_message, create_support_ticket, send_dm_message,
+--   submit_event_payment, job_apply, search_events, get_my_posted_jobs, etc.).
+-- Verification:
+--   - Count of functions with `public.<name>` references dropped from 101 to 76
+--   - get_my_profile_full(), admin_list_profiles_for_approval(),
+--     add_support_ticket_message() callable as authenticated
+-- Stored in: supabase/migrations_legacy_archived/20260727_152000_drop_recreate_public_ref_functions_target_exists.sql
+-- Result: PASS
+
+-- Migration: revoke_anon_public_all_forgecircle_ssot_functions
+-- Date: 2026-07-27
+-- Action: Revoke anon and PUBLIC EXECUTE on every function in forgecircle_ssot
+--   because drop/recreate reinstated default PUBLIC grants.
+-- Verification:
+--   - db_health_check.sql anon_executable_sd and anon_executable_non_sd both 0
+-- Stored in: supabase/migrations_legacy_archived/20260727_152100_revoke_anon_public_all_forgecircle_ssot_functions.sql
+-- Result: PASS
+
+-- Migration: grant_auth_service_role_all_forgecircle_ssot_functions
+-- Date: 2026-07-27
+-- Action: Grant authenticated and service_role EXECUTE on every function in
+--   forgecircle_ssot so app users can still call them after anon/PUBLIC revoke.
+-- Verification:
+--   - has_function_privilege('authenticated', 'forgecircle_ssot.add_support_ticket_message(...)') = true
+-- Stored in: supabase/migrations_legacy_archived/20260727_152200_grant_auth_service_role_all_forgecircle_ssot_functions.sql
+-- Result: PASS
+
+-- Remaining Phase D work identified:
+--   - 76 functions still reference public.<name> objects that do NOT exist in
+--     the target schema (e.g., activity_category, notification_module,
+--     alumni_giving_* enums, reported_messages, audit_logs, etc.). These are
+--     object-level migration gaps; create or migrate the missing public-only
+--     tables, views, types and sequences into forgecircle_ssot before cutover.
+
+-- =============================================================================
