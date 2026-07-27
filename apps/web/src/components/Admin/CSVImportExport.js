@@ -95,6 +95,7 @@ const CSVImportExport = () => {
   const [filePath, setFilePath] = useState('');
   const [dryRunResult, setDryRunResult] = useState(null);
   const [currentBatchId, setCurrentBatchId] = useState(null);
+  const [currentHistoryId, setCurrentHistoryId] = useState(null);
   const [recordCount, setRecordCount] = useState(0);
   const [piiRevealed, setPiiRevealed] = useState(false);
   const [executed, setExecuted] = useState(false);
@@ -152,6 +153,7 @@ const CSVImportExport = () => {
     setDryRunResult(null);
     setFilePath('');
     setCurrentBatchId(null);
+    setCurrentHistoryId(null);
     setExecuted(false);
   }, []);
 
@@ -365,6 +367,7 @@ const CSVImportExport = () => {
 
       setDryRunResult(data);
       setCurrentBatchId(data.batchId || null);
+      setCurrentHistoryId(data.historyId || null);
       setActiveStep(2);
     } catch (err) {
       logger.error('Error running dry run:', err);
@@ -397,7 +400,8 @@ const CSVImportExport = () => {
           targetTable: selectedTable,
           columnMapping: buildColumnMappingPayload(),
           validationMode,
-          duplicateStrategy
+          duplicateStrategy,
+          csvImportHistoryId: currentHistoryId || undefined
         }
       });
 

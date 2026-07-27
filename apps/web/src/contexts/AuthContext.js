@@ -132,13 +132,13 @@ export const AuthProvider = ({ children }) => {
     window.ALUMNI_AUTH.currentUserId = userId;
 
     try {
-      // Fetch canonical authorization context first so we can override stale profiles.role.
-      let canonicalRole = null;
+      // Fetch canonical authorization context (SSOT: platform/tenant memberships).
+      // The profiles.role column was dropped as part of SSOT migration.
+      // get_app_context() is the sole source of truth for roles and permissions.
       try {
         const { data: ctxData } = await supabase.schema('public').rpc('get_app_context');
         if (ctxData) {
           setAppContext(ctxData);
-          canonicalRole = getEffectiveRole(ctxData, ctxData.active_tenant_id);
         }
       } catch (ctxErr) {
         logger.warn('get_app_context not available during profile fetch:', ctxErr);
@@ -151,11 +151,6 @@ export const AuthProvider = ({ children }) => {
       let profileData = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
       if (error) throw error;
-
-      // Replace legacy profiles.role with the canonical role from get_app_context().
-      if (profileData && canonicalRole) {
-        profileData = { ...profileData, role: canonicalRole };
-      }
 
       // Debug what we actually got
       logger.log('Profile fetch result:', { profileData, hasData: !!profileData, dataKeys: profileData ? Object.keys(profileData) : 'null' });

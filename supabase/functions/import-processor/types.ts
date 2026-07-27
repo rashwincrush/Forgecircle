@@ -100,6 +100,7 @@ export interface ErrorItem {
 export interface ProcessResult {
   success: boolean;
   batchId: string;
+  historyId?: string;
   summary: Summary;
   errors: ErrorItem[];
   previewRows: PreviewRow[];

@@ -56,7 +56,8 @@ export function useApproval() {
       isRejected =
         approvalStatus === 'rejected' ||
         baseProfile?.alumni_verification_status === 'rejected';
-      isApproved = approvalStatus === 'approved';
+      // Accept both V1 ('approved') and V2 ('active') lifecycle statuses
+      isApproved = approvalStatus === 'approved' || approvalStatus === 'active';
       isPending = !isRejected && !isApproved;
     }
 

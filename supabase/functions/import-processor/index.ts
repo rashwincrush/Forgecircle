@@ -1,3 +1,4 @@
+// @ts-nocheck — Deno Edge Function. IDE TS server cannot resolve Deno/jsr imports.
 // Deno Edge Function: import-processor
 // Processes CSV uploads for the ForgeCircle admin importer.
 // Supports actions: dry-run, execute, rollback.
@@ -63,7 +64,7 @@ async function isTenantAdmin(userId: string, tenantId: string): Promise<boolean>
     .eq('user_id', userId)
     .eq('tenant_id', tenantId)
     .eq('is_active', true)
-    .in('tenant_role', ['tenant_owner', 'tenant_admin', 'placement_admin'])
+    .in('tenant_role', ['admin', 'tenant_admin', 'placement_officer', 'institute_owner', 'staff'])
     .maybeSingle();
 
   if (membership) return true;
@@ -166,7 +167,7 @@ function buildBatchMetadata(
   };
 }
 
-serve(async (req) => {
+serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return handleOptionsRequest(req);
   }
@@ -297,21 +298,24 @@ serve(async (req) => {
       }
       batch = updatedBatch as ImportBatch;
 
-      if (!body.filePath) {
-        // Prefer the canonical path stored on the batch; fall back to a search.
-        const batchFileUrl = batch.file_url || undefined;
-        const metadataFilePath = batch.metadata?.filePath as string | undefined;
-        if (batchFileUrl && isPathForTenant(batchFileUrl, tenantId)) {
-          filePath = batchFileUrl;
-        } else if (metadataFilePath && isPathForTenant(metadataFilePath, tenantId)) {
-          filePath = metadataFilePath;
-        } else {
-          const resolved = await findCsvPath(supabaseAdmin, history.file_name || '', tenantId, batch.id);
-          if (!resolved) {
-            return errorResponse('CSV file not found in storage', 404, req);
-          }
-          filePath = resolved;
+      // When resuming via csvImportHistoryId, prefer the canonical path stored on
+      // the batch (the dry-run may have moved the file from staging/ to
+      // imports/{batch_id}/). Fall back to body.filePath only if the batch has
+      // no file_url, then to a storage search.
+      const batchFileUrl = batch.file_url || undefined;
+      const metadataFilePath = batch.metadata?.filePath as string | undefined;
+      if (batchFileUrl && isPathForTenant(batchFileUrl, tenantId)) {
+        filePath = batchFileUrl;
+      } else if (metadataFilePath && isPathForTenant(metadataFilePath, tenantId)) {
+        filePath = metadataFilePath;
+      } else if (body.filePath && isPathForTenant(body.filePath, tenantId)) {
+        filePath = body.filePath;
+      } else {
+        const resolved = await findCsvPath(supabaseAdmin, history.file_name || '', tenantId, batch.id);
+        if (!resolved) {
+          return errorResponse('CSV file not found in storage', 404, req);
         }
+        filePath = resolved;
       }
     } else {
       const fileName = fileNameFromPath(filePath);
@@ -405,10 +409,11 @@ serve(async (req) => {
       body.action as 'dry-run' | 'execute',
       filePath
     );
+    console.error('[import-processor] result success:', result.success, 'errors:', JSON.stringify(result.errors), 'summary:', JSON.stringify(result.summary));
 
     return jsonResponse(result, result.success ? 200 : 422, req);
   } catch (err) {
-    console.error('import-processor error:', err);
+    console.error('[import-processor] ERROR:', err?.message || err, err?.stack || '');
     return errorResponse('Internal error', 500, req);
   }
 });

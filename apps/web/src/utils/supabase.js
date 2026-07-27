@@ -1450,13 +1450,12 @@ export async function guardEmployers() {
     err.code = 'AUTH_REQUIRED';
     throw err;
   }
-  const { data: prof, error: profError } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', uid)
-    .maybeSingle();
-  if (profError) throw profError;
-  if (prof?.role === 'employer') {
+  // Resolve role via the canonical app_role_of() RPC (profiles has no `role` column in V2 schema).
+  const { data: role, error: roleError } = await supabase
+    .schema('public')
+    .rpc('app_role_of', { p_user_id: uid });
+  if (roleError) throw roleError;
+  if (role === 'employer') {
     const err = new Error('Employers cannot perform this action.');
     err.code = 'EMPLOYER_POLICY';
     throw err;

@@ -222,7 +222,8 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
       await page.waitForLoadState('networkidle');
       // Step 2: Details & Contact
       await page.locator('input[name="contact_email"]').first().fill('hiring@example.com');
-      const deadline = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      // Use 3 days from now to avoid timezone edge cases (UTC date vs local date validation)
+      const deadline = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
       await page.locator('input[name="deadline"]').first().fill(deadline);
       await page.locator('button:has-text("Publish Job")').first().click();
       await page.waitForLoadState('networkidle');
@@ -249,6 +250,8 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
         title: makeUnique('Student Apply Job'),
         description: 'apply here',
         status: 'published',
+        is_approved: true,
+        approval_status: 'approved',
         created_by: actors.acmeOwner.id,
       });
 

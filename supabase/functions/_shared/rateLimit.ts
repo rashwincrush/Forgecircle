@@ -24,9 +24,17 @@ function getServiceClient() {
   if (serviceClient) return serviceClient;
   const url = Deno.env.get('SUPABASE_URL');
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!url || !key) return null;
-  serviceClient = createClient(url, key);
-  return serviceClient;
+  if (!url || !key) {
+    console.error('[rateLimit] Missing env vars:', { url: !!url, key: !!key });
+    return null;
+  }
+  try {
+    serviceClient = createClient(url, key);
+    return serviceClient;
+  } catch (e) {
+    console.error('[rateLimit] Failed to create client:', (e as Error)?.message);
+    return null;
+  }
 }
 
 /**
@@ -45,6 +53,7 @@ export async function checkRateLimit(
 ): Promise<{ allowed: boolean; remaining: number; resetAt: number }> {
   // Try DB-backed distributed rate limiting first (canonical forge schema)
   const client = getServiceClient();
+  console.error('[rateLimit] client:', !!client, 'userId:', userId, 'feature:', feature);
   if (client && userId) {
     try {
       const { data, error } = await client.schema('public').rpc('check_rate_limit_db', {
@@ -53,11 +62,15 @@ export async function checkRateLimit(
         p_max_tokens: maxRequests,
         p_refill_seconds: 60,
       });
-      if (!error && data) {
+      if (error) {
+        console.error('[rateLimit] RPC error:', error.message);
+      }
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!error && row) {
         return {
-          allowed: data.allowed,
-          remaining: data.remaining,
-          resetAt: data.reset_at ? new Date(data.reset_at).getTime() : Date.now() + WINDOW_MS,
+          allowed: row.allowed,
+          remaining: row.remaining,
+          resetAt: row.reset_at ? new Date(row.reset_at).getTime() : Date.now() + WINDOW_MS,
         };
       }
     } catch (e) {

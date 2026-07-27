@@ -62,7 +62,7 @@ test.describe('Admin CSV Import Flow', () => {
     await expect(page.getByText(/Selected file:/)).toBeVisible({ timeout: 10000 });
 
     // 4. Select target table profiles
-    await page.locator('[aria-labelledby="target-table-label"]').first().click();
+    await page.getByRole('combobox', { name: 'Target Table' }).first().click();
     await page.getByRole('option', { name: 'User Profiles' }).click();
 
     // 5. Proceed to mapping

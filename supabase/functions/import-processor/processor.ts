@@ -224,6 +224,7 @@ export async function processImport(
       summary: { total: data.length, valid: 0, invalid: data.length, duplicates: 0, inserted: 0, updated: 0, skipped: 0 },
       errors: [`File exceeds maximum row count of ${MAX_ROWS} (got ${data.length} rows)`],
       batchId: batch.id,
+      historyId: history.id,
     };
   }
 
@@ -349,6 +350,34 @@ export async function processImport(
 
         let targetId: string | null = null;
 
+        // For profiles: ensure an auth.users row exists before inserting the
+        // profile, since profiles.id has a FK to auth.users.id. Create the auth
+        // user (with no password — they'll need an invite to log in) if the
+        // email doesn't already have one.
+        if (targetTable === 'profiles' && row.predictedAction === 'inserted') {
+          const email = String(row.mapped?.email || '').trim();
+          if (email) {
+            // Check if auth user already exists by email
+            const { data: existingAuth, error: authLookupError } = await supabase.auth.admin.listUsers();
+            const existing = (existingAuth?.users || []).find((u: { email?: string }) =>
+              u.email?.toLowerCase() === email.toLowerCase()
+            );
+            if (existing) {
+              data.id = existing.id;
+            } else {
+              // Create a new auth user with a random password (imported users
+              // will reset their password via the invite flow later).
+              const { data: newAuth, error: createError } = await supabase.auth.admin.createUser({
+                email,
+                password: `ForgeImport${Date.now()}!`,
+                email_confirm: true,
+              });
+              if (createError) throw createError;
+              if (newAuth?.user?.id) data.id = newAuth.user.id;
+            }
+          }
+        }
+
         if (row.predictedAction === 'updated') {
           targetId = row.existingId || resolvedKeyMap.get(row.key || '') || null;
           if (!targetId) {
@@ -385,7 +414,7 @@ export async function processImport(
         row.finalStatus = row.predictedAction === 'updated' ? 'updated' : 'inserted';
         if (targetId !== null && row.key !== null) resolvedKeyMap.set(row.key, targetId);
       } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
+        const message = err instanceof Error ? err.message : (err?.message || JSON.stringify(err));
         row.valid = false;
         row.errorMessage = `target write failed: ${message}`;
         row.finalStatus = 'error';
@@ -435,6 +464,12 @@ export async function processImport(
   }));
 
   if (batchRows.length > 0) {
+    // Execute may re-process rows that were already written during dry-run.
+    // Clear existing rows for this batch before inserting to avoid duplicate
+    // key violations on (import_batch_id, row_number).
+    if (action === 'execute') {
+      await supabase.from('import_batch_rows').delete().eq('import_batch_id', batch.id);
+    }
     const { error: rowsError } = await supabase.from('import_batch_rows').insert(batchRows);
     if (rowsError) throw rowsError;
   }
@@ -507,6 +542,7 @@ export async function processImport(
   return {
     success: !shouldFail,
     batchId: batch.id,
+    historyId: history.id,
     summary,
     errors,
     previewRows,

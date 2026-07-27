@@ -166,7 +166,8 @@ async function upsertProfile(userId: string, persona: Persona): Promise<void> {
     approval_status: persona.approvalStatus,
     is_approved: persona.approvalStatus === 'approved',
     alumni_verification_status: persona.approvalStatus === 'approved' ? 'approved' : persona.approvalStatus,
-    is_admin: persona.role === 'admin' || persona.role === 'super_admin',
+    // profiles.role and profiles.is_admin columns were dropped in SSOT migration.
+    // Role is now set via tenant_memberships.tenant_role / platform_memberships.platform_role.
     plan: persona.plan,
     verified: persona.approvalStatus === 'approved',
   };

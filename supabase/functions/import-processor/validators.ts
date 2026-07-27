@@ -184,7 +184,7 @@ export const COLUMN_ALIASES: Record<string, Record<string, string>> = {
 };
 
 export const SYSTEM_COLUMNS: Record<string, string[]> = {
-  profiles: ['id', 'created_at', 'updated_at', 'is_profile_complete'],
+  profiles: ['id', 'created_at', 'updated_at', 'is_profile_complete', 'max_mentees'],
   companies: ['id', 'created_at', 'updated_at'],
   events: ['id', 'created_at', 'updated_at'],
   jobs: ['id', 'created_at', 'updated_at', 'source_type']

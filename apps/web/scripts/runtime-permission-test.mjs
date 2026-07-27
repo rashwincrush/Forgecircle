@@ -302,17 +302,17 @@ async function testAuthLogin() {
 
     log(`Login: ${testUser.label}`, 'PASS', `Session created for ${testUser.email}`);
 
-    // Test profile fetch
+    // Test profile fetch (profiles.role column was dropped in SSOT migration)
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('id, email, role, approval_status, is_approved')
+      .select('id, email, approval_status, is_approved')
       .eq('id', data.user.id)
       .single();
 
     if (profileError) {
       log(`Profile fetch: ${testUser.label}`, 'FAIL', `Error: ${profileError.message}`);
     } else {
-      log(`Profile fetch: ${testUser.label}`, 'PASS', `Compat role: ${profile.role ?? 'n/a'}, Approved: ${profile.is_approved}, Status: ${profile.approval_status}`);
+      log(`Profile fetch: ${testUser.label}`, 'PASS', `Approved: ${profile.is_approved}, Status: ${profile.approval_status}`);
     }
 
     // Test jobs access as this user

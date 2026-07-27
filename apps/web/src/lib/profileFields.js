@@ -1,6 +1,8 @@
 // Single source of truth for user-editable profile field filtering.
 // Used by all frontend self-serve profile update paths as defense-in-depth
-// against role / plan / approval_status / is_admin self-escalation.
+// against approval_status / plan / verified self-escalation.
+// Note: profiles.role and profiles.is_admin columns were dropped in SSOT migration,
+// but remain in the blocklist as defense-in-depth against future re-introduction.
 
 // Privileged columns that must never be mutated by a normal user through self-serve
 // profile update paths. Admins change these via dedicated RPCs or admin flows.

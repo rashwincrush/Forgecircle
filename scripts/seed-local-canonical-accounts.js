@@ -455,6 +455,23 @@ function buildLegacyProfileFields(account) {
   };
 }
 
+function buildV2ProfileFields(account) {
+  const lifecycleStatus =
+    account.approval_status === 'approved' ? 'active' :
+    account.approval_status === 'rejected' ? 'rejected' : 'pending';
+  return {
+    email: account.email,
+    lifecycle_status: lifecycleStatus,
+    first_name: account.first_name,
+    last_name: account.last_name,
+    full_name: account.full_name,
+    graduation_year: account.batch ? parseInt(account.batch, 10) : null,
+    degree_program: account.degree_program || 'BTECH',
+    tenant_id: account.tenant_id || TENANT_A,
+    onboarding_completed_at: account.is_approved ? new Date().toISOString() : null,
+  };
+}
+
 async function getDefaultDegreeId() {
   const { data, error } = await adminClient
     .schema('public')
@@ -540,6 +557,24 @@ function mapAccountToPlatformRole(account) {
   return null;
 }
 
+async function ensureTenants() {
+  const tenants = [
+    { id: TENANT_A, slug: 'default', legal_name: 'Acme Institute', display_name: 'Acme Institute', status: 'active' },
+    { id: TENANT_B, slug: 'beta', legal_name: 'Beta Tech', display_name: 'Beta Tech', status: 'active' },
+  ];
+  for (const t of tenants) {
+    const { error } = await adminClient
+      .schema('public')
+      .from('tenants')
+      .upsert(t, { onConflict: 'id' });
+    if (error) {
+      console.error(`[seed-local-canonical-accounts] Failed to ensure tenant ${t.slug}:`, error.message);
+    } else {
+      console.log(`[seed-local-canonical-accounts] Ensured tenant ${t.slug} (${t.id}).`);
+    }
+  }
+}
+
 async function ensureMemberships(userId, account) {
   const tenantId = account.tenant_id || TENANT_A;
   const tenantRole = mapAccountToTenantRole(account);
@@ -578,10 +613,11 @@ async function main() {
   console.log(`[seed-local-canonical-accounts] RUN_ID=${result.runId}. Creating ${ACCOUNTS.length} accounts...`);
   await ensureFeatureFlags();
   await ensureDegreePrograms();
+  await ensureTenants();
 
   const isV2Schema = await isV2ProfilesSchema();
   if (isV2Schema) {
-    console.log('[seed-local-canonical-accounts] V2 profiles schema detected (no `batch` column). Skipping Stage-1 profile inserts; auth passwords will still be updated.');
+    console.log('[seed-local-canonical-accounts] V2 profiles schema detected (no `batch` column). Using V2 profile fields.');
   }
 
   for (const account of ACCOUNTS) {
@@ -590,15 +626,19 @@ async function main() {
       console.error(`[seed-local-canonical-accounts] Skipping profile/membership for ${account.email} due to auth user creation failure.`);
       continue;
     }
-    await ensureMemberships(userId, account);
-    if (isV2Schema) {
-      console.log(`[seed-local-canonical-accounts] Auth user ready (no profile created): ${account.email}`);
-      continue;
+    // Create profile FIRST — tenant_memberships.user_id has a FK to profiles.id.
+    const profileFields = isV2Schema
+      ? buildV2ProfileFields(account)
+      : buildLegacyProfileFields(account);
+    const profileOk = await ensureProfile(userId, profileFields);
+    if (!profileOk) {
+      console.error(`[seed-local-canonical-accounts] Profile creation failed for ${account.email}; attempting memberships anyway.`);
     }
-    const profileFields = buildLegacyProfileFields(account);
-    const ok = await ensureProfile(userId, profileFields);
-    if (ok) {
+    await ensureMemberships(userId, account);
+    if (profileOk) {
       console.log(`[seed-local-canonical-accounts] Ensured ${account.email} (role=${account.role}, approval_status=${account.approval_status}).`);
+    } else {
+      console.log(`[seed-local-canonical-accounts] Auth user ready (profile failed): ${account.email}`);
     }
   }
   console.log('[seed-local-canonical-accounts] Done.');

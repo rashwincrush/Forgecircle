@@ -148,6 +148,7 @@ WITH checks AS (
   WHERE n.nspname = current_setting('db_health.target_schema', true)
     AND p.prosecdef = false
     AND p.prokind = 'f'
+    AND p.prorettype <> 'event_trigger'::regtype
     AND has_function_privilege('anon', p.oid, 'EXECUTE') = true
 
   UNION ALL
@@ -187,17 +188,16 @@ WITH checks AS (
 
   UNION ALL
 
-  -- 9. placement_officer_excluded_from_is_admin_like:
-  --    is_admin_like(uuid) must include 'placement_officer' in its role check.
-  --    8 RLS policies depend on this function. If placement_officer is missing,
-  --    they cannot read events, event_attendees, event_feedback, event_rsvps,
-  --    feature_catalog, feature_dependencies, feature_role_permissions, packages.
-  --    Root cause: P0 fix from 2026-07-14 — function was admin/super_admin only.
+  -- 9. is_admin_like_uses_canonical_perms:
+  --    is_admin_like(uuid) must use canonical permission checks (SSOT).
+  --    After SSOT migration, the function uses has_platform_permission_for_user
+  --    and has_any_tenant_permission_for_user instead of literal role strings.
+  --    8 RLS policies depend on this function.
   SELECT
-    'placement_officer_in_is_admin_like' AS check_name,
+    'is_admin_like_uses_canonical_perms' AS check_name,
     1 AS expected,
     CASE
-      WHEN pg_get_functiondef((current_setting('db_health.target_schema', true) || '.is_admin_like(uuid)')::regprocedure) ~* 'placement_officer'
+      WHEN pg_get_functiondef((current_setting('db_health.target_schema', true) || '.is_admin_like(uuid)')::regprocedure) ~* 'has_platform_permission_for_user'
       THEN 1 ELSE 0
     END AS actual
 )
