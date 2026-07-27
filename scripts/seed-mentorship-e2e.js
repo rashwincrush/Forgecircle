@@ -226,29 +226,11 @@ async function ensureForgeProfileAndMembership(userId, email, tenantRole, profil
 async function ensureProfile(userId, fields) {
   const body = withDegreeDefaults(fields);
   const tenantRole = mapRoleToForgeTenantRole(fields.role || 'alumni');
-  const existing = await dbQuery('profiles', 'select', { eq: { col: 'id', val: userId }, limit: 1 });
-  let ok;
-  if (existing.data?.length) {
-    const { ok: updateOk, data } = await dbQuery('profiles', 'update', {
-      eq: { col: 'id', val: userId },
-      body,
-    });
-    if (!updateOk) console.error(`Failed to update profile ${userId}:`, JSON.stringify(data));
-    ok = updateOk;
-  } else {
-    const { ok: insertOk, data } = await dbQuery('profiles', 'insert', {
-      body: { id: userId, ...body },
-    });
-    if (!insertOk) console.error(`Failed to insert profile ${userId}:`, JSON.stringify(data));
-    ok = insertOk;
-  }
-
-  // Mirror profile into forge.canonical auth tables so get_app_context() and
-  // hasPermission('access:dashboard') work for every seeded test actor.
-  if (ok) {
-    await ensureForgeProfileAndMembership(userId, body.email || fields.email, tenantRole, body);
-  }
-  return ok;
+  // V2 public.profiles no longer stores role/approval_status/is_active; those
+  // live in tenant_memberships / lifecycle_status. Skip the legacy profiles
+  // upsert and write the canonical V2 profile + membership directly.
+  await ensureForgeProfileAndMembership(userId, body.email || fields.email, tenantRole, body);
+  return true;
 }
 
 async function upsertMentorProfile(userId, fields) {
