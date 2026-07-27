@@ -433,10 +433,14 @@ async function isV2ProfilesSchema() {
 }
 
 function buildLegacyProfileFields(account) {
+  const lifecycleStatus =
+    account.approval_status === 'approved' ? 'active' :
+    account.approval_status === 'rejected' ? 'rejected' : 'pending';
   return {
     email: account.email,
     role: account.role,
     approval_status: account.approval_status,
+    lifecycle_status: lifecycleStatus,
     is_active: account.is_active,
     is_approved: account.is_approved,
     first_name: account.first_name,

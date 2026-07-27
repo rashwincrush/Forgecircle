@@ -131,7 +131,7 @@ function AuthenticatedRoutesTree({ roleHomePath }) {
 }
 
 function AppContent() {
-  const { user, profile, loading, getUserRole, rejectionStatus, isReadOnlyAccount, isBlocked } = useAuth();
+  const { user, profile, loading, role, rejectionStatus, isReadOnlyAccount, isBlocked } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -143,16 +143,16 @@ function AppContent() {
   // and the user is still on the login page, we programmatically redirect them to the role-specific home.
   useEffect(() => {
     if (user && location.pathname === '/login') {
-      const homePath = getRoleHomePath(profile?.role || user?.user_metadata?.role);
+      const homePath = getRoleHomePath(role || 'alumni');
       logger.info('User authenticated, redirect to role home', { homePath });
       navigate(homePath, { replace: true });
     }
-  }, [user, profile, location.pathname, navigate]);
+  }, [user, profile, role, location.pathname, navigate]);
 
   // Simple logging of app state
   useEffect(() => {
     logger.info('App state changed');
-  }, [loading, user, profile, getUserRole]);
+  }, [loading, user, profile, role]);
 
   // Onboarding gating is handled by ProtectedRoute (role-aware check)
   // which redirects incomplete profiles to /onboarding wizard
@@ -161,8 +161,8 @@ function AppContent() {
   }, []);
 
 
-  // Resolve effective role from profile or user metadata; default to 'alumni' for safety
-  const effectiveRole = profile?.role || user?.user_metadata?.role || 'alumni';
+  // Resolve effective role from canonical auth context; default to 'alumni' for safety
+  const effectiveRole = role || 'alumni';
   const roleHomePath = getRoleHomePath(effectiveRole);
 
   // Check if user is rejected - if so, we'll only render the RejectionPage

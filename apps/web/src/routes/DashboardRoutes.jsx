@@ -17,8 +17,8 @@ const SuperAdminDashboardV3 = lazy(() => import('../components/Dashboard/SuperAd
  * Includes the /dashboard alias redirect and all V3 role-specific dashboards.
  */
 export default function DashboardRoutes() {
-  const { profile, user } = useAuth();
-  const effectiveRole = profile?.role || user?.user_metadata?.role || 'alumni';
+  const { role } = useAuth();
+  const effectiveRole = role || 'alumni';
   const roleHomePath = getRoleHomePath(effectiveRole);
   const DashboardRedirect = () => <Navigate to={roleHomePath} replace />;
 

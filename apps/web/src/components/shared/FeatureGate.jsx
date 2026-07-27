@@ -59,7 +59,7 @@ export default function FeatureGate({
   } else {
     flagEnabled = featureFlags?.[flag] === true;
   }
-  const role = userRole || profile?.role || '';
+  const role = userRole || '';
   const plan = profile?.plan || 'starter';
   const isTierBypass = tierBypassRoles.map((r) => r.toLowerCase()).includes(role.toLowerCase());
   const requiredTiers = TIER_GATES[flag];

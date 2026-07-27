@@ -21,7 +21,7 @@ export default function InstitutionAdminPage() {
         const [membersResult, invitesResult] = await Promise.all([
           supabase
             .from('tenant_memberships')
-            .select('id, role, is_active, is_default, created_at, profiles:profiles!tenant_memberships_user_id_fkey(id, full_name, email, role)')
+            .select('id, tenant_role, is_active, is_default, created_at, profiles:profiles!tenant_memberships_user_id_fkey(id, full_name, email)')
             .eq('tenant_id', tenant.id)
             .order('created_at', { ascending: false }),
           supabase
@@ -125,7 +125,7 @@ export default function InstitutionAdminPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="fc-pill fc-pill-gray capitalize">{m.role}</span>
+                    <span className="fc-pill fc-pill-gray capitalize">{m.tenant_role}</span>
                     {m.is_default && <span className="fc-pill fc-pill-teal">default</span>}
                   </div>
                 </div>

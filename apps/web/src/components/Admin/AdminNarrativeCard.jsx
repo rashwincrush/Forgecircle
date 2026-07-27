@@ -112,8 +112,8 @@ export default function AdminNarrativeCard() {
         { count: eventsThisMonth },
         { count: newThisWeek },
       ] = await Promise.all([
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'alumni').eq('is_deleted', false),
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'student').eq('is_deleted', false),
+        supabase.from('profiles_with_roles').select('*', { count: 'exact', head: true }).eq('effective_role', 'alumni').eq('is_deleted', false),
+        supabase.from('profiles_with_roles').select('*', { count: 'exact', head: true }).eq('effective_role', 'student').eq('is_deleted', false),
         supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('approval_status', 'pending').is('is_deleted', false),
         supabase.from('jobs').select('*', { count: 'exact', head: true }).eq('approval_status', 'pending'),
         supabase.from('events').select('*', { count: 'exact', head: true }).gte('start_at', now).lt('start_at', monthAhead),

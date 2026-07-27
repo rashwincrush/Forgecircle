@@ -76,7 +76,7 @@ function mapToProfileColumns(formData) {
 
 export default function OnboardingWizard() {
   const navigate = useNavigate();
-  const { profile } = useAuth();
+  const { role } = useAuth();
   const [currentStep, setCurrentStep] = useState(1);
   const [totalSteps, setTotalSteps] = useState(5);
   const [formData, setFormData] = useState({});
@@ -108,7 +108,7 @@ export default function OnboardingWizard() {
     }
   }, [formData, currentStep]);
 
-  // Fetch user role
+  // Canonical role from auth context (no profiles.role query)
   useEffect(() => {
     const fetchRole = async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -118,17 +118,12 @@ export default function OnboardingWizard() {
       }
       setUserId(user.id);
 
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single();
-
-      setUserRole(profile?.role);
-      setTotalSteps(STEPS_BY_ROLE[profile?.role] || 5);
+      const effectiveRole = role || 'alumni';
+      setUserRole(effectiveRole);
+      setTotalSteps(STEPS_BY_ROLE[effectiveRole] || 5);
     };
     fetchRole();
-  }, [navigate]);
+  }, [navigate, role]);
 
   const handleNext = async (data) => {
     setFormData(prev => ({ ...prev, ...data }));
@@ -190,7 +185,7 @@ export default function OnboardingWizard() {
       }
       localStorage.removeItem(STORAGE_KEY);
       toast.success('Onboarding skipped. You can complete it later.');
-      navigate(getRoleHomePath(profile?.role || userRole));
+      navigate(getRoleHomePath(role || userRole));
     } catch (err) {
       toast.error('Failed to skip onboarding');
     }
@@ -248,7 +243,7 @@ export default function OnboardingWizard() {
 
       localStorage.removeItem(STORAGE_KEY);
       toast.success('Onboarding complete!');
-      navigate(getRoleHomePath(profile?.role || userRole));
+      navigate(getRoleHomePath(role || userRole));
     } catch (err) {
       logger.error('Onboarding completion failed:', err);
       toast.error(`Failed to complete onboarding: ${err.message || 'Unknown error'}`);

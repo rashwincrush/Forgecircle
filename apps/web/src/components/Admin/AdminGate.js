@@ -9,10 +9,9 @@ import { useAuth } from '../../contexts/AuthContext';
  * via ProtectedRoute with specific permissions and FeatureGate, not this AdminGate.
  */
 export default function AdminGate({ children }) {
-  const { loading, getUserRole } = useAuth();
+  const { loading, isAdmin } = useAuth();
   if (loading) return <div className="p-6">Loading…</div>;
-  const role = getUserRole?.() || 'alumni';
-  if (role === 'admin' || role === 'super_admin') return children;
+  if (isAdmin) return children;
   return <Navigate to="/" replace />;
 }
 

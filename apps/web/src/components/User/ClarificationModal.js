@@ -32,9 +32,9 @@ const ClarificationModal = ({ isOpen, onClose, rejectionReason }) => {
 
       // 2. Create notifications for all admin users
       const { data: adminUsers, error: adminError } = await supabase
-        .from('profiles')
+        .from('profiles_with_roles')
         .select('id')
-        .or('role.eq.admin,role.eq.super_admin');
+        .or('effective_role.eq.admin,effective_role.eq.super_admin');
 
       if (adminError) throw adminError;
 

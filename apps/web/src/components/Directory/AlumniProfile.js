@@ -101,7 +101,7 @@ const AlumniProfile = () => {
           // P2-SEC: Select only public-safe columns from directory view
           const { data, error: supabaseError } = await supabase
             .from('directory_profiles_public')
-            .select('id, first_name, last_name, primary_role, department, batch, location, bio, avatar_url, linkedin_url, github_url, portfolio_url, current_company, current_designation, is_mentor')
+            .select('id, first_name, last_name, full_name, primary_role, department, batch, location, bio, avatar_url, linkedin_url, github_url, portfolio_url, current_company, current_designation, company_name, current_job_title, is_mentor')
             .eq('id', id)
             .maybeSingle();
 

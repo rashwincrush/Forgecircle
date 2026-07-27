@@ -13,27 +13,7 @@
 // be extended to call the provider's refund API before updating the status.
 
 import { supabase } from '../utils/supabase';
-
-/**
- * Client-side role guard for admin-only payment operations.
- * RLS remains the source of truth, but this prevents non-admins from
- * accidentally calling admin-only operations and gives a clear error.
- */
-async function requireAdmin() {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('Not authenticated');
-  const { data: prof } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle();
-  const role = prof?.role;
-  if (role !== 'admin' && role !== 'super_admin') {
-    const err = new Error('Admin access required for this operation.');
-    err.code = 'ADMIN_REQUIRED';
-    throw err;
-  }
-}
+import { requireAdmin } from './apiHelpers';
 
 /**
  * Get payment settings for an event (eligible users only).

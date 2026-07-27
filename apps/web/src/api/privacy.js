@@ -4,43 +4,10 @@
 
 import { supabase } from '../utils/supabase';
 import { mapFeatureFlagError } from '../utils/featureFlagErrorMap';
+import { requireAdmin, requireSuperAdmin } from './apiHelpers';
 
-/**
- * Client-side role guard for admin-only privacy functions.
- * Throws a clear error if the current user is not admin or super_admin.
- * RLS remains the source of truth, but this prevents silent empty results
- * and gives the user an actionable error message.
- */
-async function requireAdmin() {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('Not authenticated');
-  const { data: prof } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle();
-  const role = prof?.role;
-  if (role !== 'admin' && role !== 'super_admin') {
-    const err = new Error('Admin access required for this operation.');
-    err.code = 'ADMIN_REQUIRED';
-    throw err;
-  }
-  return role;
-}
-
-/**
- * Client-side role guard for super_admin-only privacy functions.
- * Privacy incidents, sub-processor writes, and retention policy writes
- * are super_admin-only at the RLS level.
- */
-async function requireSuperAdmin() {
-  const role = await requireAdmin();
-  if (role !== 'super_admin') {
-    const err = new Error('Super admin access required for this operation.');
-    err.code = 'SUPER_ADMIN_REQUIRED';
-    throw err;
-  }
-}
+// Client-side role guards are imported from apiHelpers and use canonical
+// tenant_memberships / platform_memberships, not the legacy profiles.role.
 
 function checkError(error) {
   if (!error) return null;

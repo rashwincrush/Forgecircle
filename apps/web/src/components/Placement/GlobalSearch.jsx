@@ -40,7 +40,7 @@ export default function GlobalSearch() {
           supabase.from('companies').select('id, name, industry, location').ilike('name', `%${q}%`).limit(5),
           supabase.from('placement_drives').select('id, title, companies(name)').ilike('title', `%${q}%`).eq('is_deleted', false).limit(5),
           // P0 CLS fix: email is sensitive under CLS — search by full_name only
-          supabase.from('profiles').select('id, full_name').ilike('full_name', `%${q}%`).eq('role', 'student').eq('is_deleted', false).limit(5),
+          supabase.from('profiles_with_roles').select('id, full_name').ilike('full_name', `%${q}%`).eq('effective_role', 'student').eq('is_deleted', false).limit(5),
         ]);
         if (companiesRes.error) throw companiesRes.error;
         if (drivesRes.error) throw drivesRes.error;

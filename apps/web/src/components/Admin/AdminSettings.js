@@ -151,9 +151,9 @@ const SystemAdministration = () => {
     setLoading(true);
     try {
       const { data, error } = await supabase
-        .from('profiles')
-        .select('id, first_name, last_name, email, role')
-        .or('role.eq.admin,role.eq.super_admin')
+        .from('profiles_with_roles')
+        .select('id, first_name, last_name, email, effective_role as role')
+        .or('effective_role.eq.admin,effective_role.eq.super_admin')
         .order('updated_at', { ascending: false });
       if (error) throw error;
       setAdminUsers(data || []);
@@ -205,8 +205,8 @@ const SystemAdministration = () => {
     setLoading(true);
     try {
       const { data, error } = await supabase
-        .from('profiles')
-        .select('id, first_name, last_name, email, role')
+        .from('profiles_with_roles')
+        .select('id, first_name, last_name, email, effective_role as role')
         .ilike('email', targetEmail.trim())
         .single();
 

@@ -3,27 +3,7 @@
 
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
-
-/**
- * Client-side role guard for admin-only email template operations.
- * RLS remains the source of truth, but this prevents non-admins from
- * accidentally calling admin-only operations and gives a clear error.
- */
-async function requireAdmin() {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('Not authenticated');
-  const { data: prof } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle();
-  const role = prof?.role;
-  if (role !== 'admin' && role !== 'super_admin') {
-    const err = new Error('Admin access required for this operation.');
-    err.code = 'ADMIN_REQUIRED';
-    throw err;
-  }
-}
+import { requireAdmin } from './apiHelpers';
 
 /**
  * Fetch all email templates with optional category filter.

@@ -44,9 +44,9 @@ export default function PlatformUserManagement() {
       let userList = [];
       try {
         const usersRes = await supabase
-          .from('profiles')
-          .select('id, first_name, last_name, email, role, is_active, approval_status')
-          .or('role.eq.admin,role.eq.super_admin')
+          .from('profiles_with_roles')
+          .select('id, first_name, last_name, email, effective_role as role, is_active, approval_status')
+          .or('effective_role.eq.admin,effective_role.eq.super_admin')
           .order('updated_at', { ascending: false });
         if (usersRes.error) throw usersRes.error;
         userList = usersRes.data || [];
@@ -74,7 +74,7 @@ export default function PlatformUserManagement() {
           const userIds = userList.map((u) => u.id);
           const { data: memData, error: memError } = await supabase
             .from('tenant_memberships')
-            .select('id, user_id, tenant_id, role, tenants(display_name, slug)')
+            .select('id, user_id, tenant_id, tenant_role as role, tenants(display_name, slug)')
             .in('user_id', userIds);
           if (memError) throw memError;
           setMemberships(memData || []);
@@ -106,8 +106,8 @@ export default function PlatformUserManagement() {
     setProcessing(true);
     try {
       const { data, error } = await supabase
-        .from('profiles')
-        .select('id, first_name, last_name, email, role, is_active')
+        .from('profiles_with_roles')
+        .select('id, first_name, last_name, email, effective_role as role, is_active')
         .eq('email', searchEmail.trim().toLowerCase())
         .limit(1);
       if (error) throw error;

@@ -389,8 +389,8 @@ const EventDetail = () => {
         const missing = rows.filter(r => !r.profiles && r.user_id).map(r => r.user_id);
         if (missing.length > 0) {
           const { data: profs, error: pErr } = await supabase
-            .from('profiles')
-            .select('id, full_name, first_name, last_name, avatar_url, role, current_position')
+            .from('profiles_with_roles')
+            .select('id, full_name, first_name, last_name, avatar_url, effective_role as role, current_position')
             .in('id', Array.from(new Set(missing)));
           if (!pErr && Array.isArray(profs)) {
             const pMap = new Map(profs.map(p => [p.id, p]));

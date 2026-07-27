@@ -132,13 +132,30 @@ export const AuthProvider = ({ children }) => {
     window.ALUMNI_AUTH.currentUserId = userId;
 
     try {
+      // Fetch canonical authorization context first so we can override stale profiles.role.
+      let canonicalRole = null;
+      try {
+        const { data: ctxData } = await supabase.schema('public').rpc('get_app_context');
+        if (ctxData) {
+          setAppContext(ctxData);
+          canonicalRole = getEffectiveRole(ctxData, ctxData.active_tenant_id);
+        }
+      } catch (ctxErr) {
+        logger.warn('get_app_context not available during profile fetch:', ctxErr);
+      }
+
       // P0 CLS fix: use SECURITY DEFINER RPC for self-profile fetch.
       // select('*') on profiles fails because CLS revoked SELECT on sensitive columns.
       const { data: rpcData, error } = await supabase
         .schema('public').rpc('get_my_profile_full');
-      const profileData = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+      let profileData = Array.isArray(rpcData) ? rpcData[0] : rpcData;
 
       if (error) throw error;
+
+      // Replace legacy profiles.role with the canonical role from get_app_context().
+      if (profileData && canonicalRole) {
+        profileData = { ...profileData, role: canonicalRole };
+      }
 
       // Debug what we actually got
       logger.log('Profile fetch result:', { profileData, hasData: !!profileData, dataKeys: profileData ? Object.keys(profileData) : 'null' });
@@ -938,18 +955,22 @@ export const AuthProvider = ({ children }) => {
     }
   }, [rejectionStatus.isRejected, approvalFlags?.approvalStatus, navigate]);
 
-  // Normalize role handling from the canonical forge app context only.
-  // profile.role and user_metadata.role are identity/legacy fields and must
-  // not be used for authorization or routing decisions.
+  // Normalize role handling from canonical forge app context first.
+  // While app context is still loading, fall back to the canonicalized
+  // profile.role (injected from get_app_context after it loads) or the
+  // auth user_metadata.role so route gating does not flicker to 'alumni'.
   const getUserRole = useCallback(() => {
     if (appContext) {
       const role = getEffectiveRole(appContext, appContext.active_tenant_id);
       if (role) return role;
     }
 
-    // No canonical context yet — return a safe, least-privilege default.
+    if (profile?.role) return profile.role;
+    if (user?.user_metadata?.role) return user.user_metadata.role;
+
+    // No role source available yet — return a safe, least-privilege default.
     return 'alumni';
-  }, [appContext]);
+  }, [appContext, profile, user]);
   const userRole = getUserRole();
 
   // Monitor profile updates

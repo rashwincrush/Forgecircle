@@ -4,29 +4,9 @@
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 import { withRetry } from '../utils/withRetry';
+import { requireAdmin } from './apiHelpers';
 
 const WARN_RETRY_OPTS = { maxRetries: 2, delayMs: 800, timeoutMs: 15000 };
-
-/**
- * Client-side role guard for admin-only warning/block operations.
- * RLS remains the source of truth, but this prevents non-admins from
- * accidentally calling admin-only operations and gives a clear error.
- */
-async function requireAdmin() {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('Not authenticated');
-  const { data: prof } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle();
-  const role = prof?.role;
-  if (role !== 'admin' && role !== 'super_admin') {
-    const err = new Error('Admin access required for this operation.');
-    err.code = 'ADMIN_REQUIRED';
-    throw err;
-  }
-}
 
 /**
  * Admin/Group Admin: Issue a 7-day warning to a user.

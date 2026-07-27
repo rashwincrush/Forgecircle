@@ -12,7 +12,7 @@ import './authV2.css';
 
 const Login = () => {
   const { t } = useTranslation();
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, role, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: '',
@@ -134,11 +134,10 @@ const Login = () => {
 
         // Use route navigation instead of full page reload.
         // ProtectedRoute will handle approval/onboarding gating.
-        // Prefer profile role (from DB) over user_metadata (stale from signup).
-        // If profile isn't loaded yet, fall back to user_metadata — the
-        // ProtectedRoute will re-redirect once profile loads if needed.
-        const role = profile?.role || data.user?.user_metadata?.role || 'alumni';
-        const homePath = getRoleHomePath(role);
+        // Prefer user_metadata role at sign-in time (auth context role may not have loaded yet).
+        // If user_metadata is empty, fall back to the canonical auth role.
+        const effectiveRole = data.user?.user_metadata?.role || role || 'alumni';
+        const homePath = getRoleHomePath(effectiveRole);
         navigate(homePath, { replace: true });
         return;
       }
@@ -189,7 +188,7 @@ const Login = () => {
   };
 
   if (user && !authLoading && !isTestMode) {
-    const homePath = getRoleHomePath(profile?.role || user?.user_metadata?.role);
+    const homePath = getRoleHomePath(user?.user_metadata?.role || role);
     return <Navigate to={homePath} replace />;
   }
 

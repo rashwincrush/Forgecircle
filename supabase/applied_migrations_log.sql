@@ -16308,3 +16308,23 @@ NOTIFY pgrst, 'reload schema';
 -- Stored in: supabase/migrations_legacy_archived/20260727_153900_unschedule_dead_and_redundant_cron_jobs.sql
 -- Result: PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Migration: fix_company_team_members_rls_recursion
+-- Date: 2026-07-27
+-- Applied via: psql local (Supabase MCP not used for local DDL)
+-- Purpose: Break the infinite recursion between public.companies_select and
+--   public.company_team_members_select policies. Replace the EXISTS subquery
+--   on company_team_members in companies_select with a SECURITY DEFINER helper
+--   that bypasses RLS and returns whether the caller is an active member.
+-- SQL:
+--   CREATE OR REPLACE FUNCTION public.is_user_company_member(uuid)
+--     RETURNS boolean STABLE SECURITY DEFINER ...;
+--   GRANT EXECUTE ...;
+--   DROP POLICY companies_select ON public.companies;
+--   CREATE POLICY companies_select ON public.companies ... (uses is_user_company_member);
+-- Verification:
+--   - pg_policies shows companies_select no longer subqueries company_team_members
+--   - E2E 3.17/3.18 no longer throw 'infinite recursion in policy for relation company_team_members'
+-- Result: PASS
+-- ============================================================================

@@ -119,8 +119,8 @@ export default function AdminWorklistPage() {
       // Fetch pending profiles, jobs, events, mentors, and groups
       const [profileRes, jobRes, eventRes, mentorRes, groupRes] = await Promise.all([
         supabase
-          .from('profiles')
-          .select('id, full_name, email, role, approval_status, created_at')
+          .from('profiles_with_roles')
+          .select('id, full_name, email, effective_role as role, approval_status, created_at')
           .eq('approval_status', 'pending')
           .order('created_at', { ascending: false })
           .limit(50),

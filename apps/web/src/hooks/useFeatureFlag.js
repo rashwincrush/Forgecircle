@@ -27,7 +27,7 @@ export const TIER_GATES = {};
 export function useFeatureFlag(flagName) {
   const { data: featureFlags, isLoading: flagsLoading, error: flagsError } = useFeatureFlags();
   const { data: entitledFeatures, isLoading: entLoading, error: entError } = useEntitledFeatures();
-  const { profile } = useAuth();
+  const { profile, role } = useAuth();
   const { isEnabled: accessEnabled, isLoading: accessLoading } = useCanAccessFeature(flagName);
   const { missingRequires, isLoading: depsLoading } = useFeatureDependencies(flagName);
   const [hydrated, setHydrated] = useState(false);
@@ -37,8 +37,8 @@ export function useFeatureFlag(flagName) {
   }, []);
 
   const plan = profile?.plan || 'starter';
-  const role = profile?.role || '';
-  const isAdminLike = isAdminLikeHelper(role);
+  const effectiveRole = role || '';
+  const isAdminLike = isAdminLikeHelper(effectiveRole);
 
   const requiredTiers = TIER_GATES[flagName];
   const isLoading = flagsLoading || entLoading || accessLoading || depsLoading;
@@ -124,7 +124,7 @@ export function useFeatureFlag(flagName) {
 export function useFeatureFlagChecker() {
   const { data: featureFlags, isLoading: flagsLoading, error: flagsError } = useFeatureFlags();
   const { data: entitledFeatures, isLoading: entLoading, error: entError } = useEntitledFeatures();
-  const { profile, user } = useAuth();
+  const { profile, user, role } = useAuth();
   const [hydrated, setHydrated] = useState(false);
   const [accessCache, setAccessCache] = useState({});
   const [requestQueue, setRequestQueue] = useState([]);
@@ -141,8 +141,8 @@ export function useFeatureFlagChecker() {
   }, []);
 
   const plan = profile?.plan || 'starter';
-  const role = profile?.role || '';
-  const isAdminLike = isAdminLikeHelper(role);
+  const effectiveRole = role || '';
+  const isAdminLike = isAdminLikeHelper(effectiveRole);
   const isLoading = flagsLoading || entLoading;
   const error = flagsError || entError;
 
@@ -195,7 +195,7 @@ export function useFeatureFlagChecker() {
   const isEnabled = useCallback(
     (flag) => {
       if (!flag) return false;
-      if (!hydrated || isLoading || error) return false;
+      if (!hydrated || isLoading || error) return legacyEnabled(flag);
       if (accessCache[flag] !== undefined) return accessCache[flag];
 
       if (!requestedRef.current.has(flag)) {
