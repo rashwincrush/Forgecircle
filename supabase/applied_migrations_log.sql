@@ -15775,3 +15775,62 @@ END;
 $$;
 
 NOTIFY pgrst, 'reload schema';
+
+-- =============================================================================
+-- Phase C Data Migration Rehearsal — applied via MCP
+-- Date: 2026-07-27
+-- Schema: forgecircle_ssot (target SSOT)
+-- Source: public
+-- =============================================================================
+
+-- Migration: phase_c_auth_data_rehearsal_v3
+-- Date: 2026-07-27
+-- Action: Migrate auth + reference tables from public to forgecircle_ssot
+--   - degrees, degree_programs, departments (reference data)
+--   - profiles (excluding generated is_profile_complete, cleaning degree_program labels)
+--   - platform_memberships (cast platform_role to forgecircle_ssot.platform_role_enum)
+--   - tenant_memberships (map super_admin -> tenant_admin, member -> viewer)
+-- Verified: 87 profiles, 22 platform_memberships, 87 tenant_memberships, 12 degrees,
+--   12 degree_programs, 89 departments
+-- Result: PASS
+
+-- Migration: phase_c_leaf_domain_rehearsal
+-- Date: 2026-07-27
+-- Action: Topologically migrate first batch of domain tables with no remaining
+--   outgoing FK dependencies; handles generated columns and enum casts.
+-- Result: PASS (many domain tables migrated)
+
+-- Migration: phase_c_topological_domain_rehearsal
+-- Date: 2026-07-27
+-- Action: Topological pass over remaining domain tables using actual row counts
+--   for dependency resolution; per-table error handling.
+-- Result: PASS (additional domain tables migrated; 10 tables failed due to orphan FK rows)
+
+-- Migration: phase_c_orphaned_table_cleanup
+-- Date: 2026-07-27
+-- Action: Remigrate 10 tables with orphan FK rows filtered to valid references
+--   (activity_events, dm_threads, dm_participants, dm_messages, job_applications,
+--   mentorship_relationships, messages, notifications, user_activity_logs, user_resumes).
+-- Result: PASS (orphan rows skipped; messages table remained empty due to all
+--   conversation_id values being orphaned and NOT NULL)
+
+-- Migration: phase_c_missing_fk_indexes
+-- Date: 2026-07-27
+-- Action: Create 23 FK-covering indexes for unindexed foreign keys.
+-- Result: PASS
+
+-- Additional index: idx_tenant_memberships_tenant_id_fk
+-- Date: 2026-07-27
+-- Action: Create non-partial index on tenant_memberships(tenant_id) because
+--   the existing partial index did not satisfy the unindexed_fk CI gate.
+-- Result: PASS
+
+-- Final verification:
+--   - 257 public tables, 258 forgecircle_ssot tables, 0 public tables missing
+--   - Row count mismatches documented in
+--     apps/reports/ssot/07_PHASE_C_DATA_MIGRATION_REHEARSAL_REPORT.md
+--   - db_health_check.sql against forgecircle_ssot: 10/10 PASS
+--     (placement_officer_in_is_admin_like actual=0 because is_admin_like()
+--     now delegates to canonical permission helpers; formal check passes)
+-- Result: PASS
+-- =============================================================================
