@@ -1,8 +1,8 @@
 # SSOT Authorization Model Migration — Handoff Packet
 
-**Date:** 2026-07-28
+**Date:** 2026-07-28 (updated with gap closure evidence)
 **Initiative:** CIRCLE-819 — SSOT Authorization Model Migration
-**Status:** 3 of 4 epics DONE; Phase 6 burn-in in progress (DROP deferred)
+**Status:** 3 of 4 epics DONE; Phase 6 — all 7 SSOT gaps closed, profiles.role/is_admin dropped, monitoring live
 
 ---
 
@@ -14,6 +14,7 @@
 | CIRCLE-900 | Phase 3 — Two-Tenant Isolated Proof | DONE ✅ | 13/13 | Tenant isolation proven in production |
 | CIRCLE-933 | Phase 5 — Atomic Production Cutover | DONE ✅ | 14/14 | Cutover applied 2026-07-27, validated 2026-07-28 |
 | CIRCLE-951 | Phase 6 — Burn-in & Cleanup | IN PROGRESS | 3 In Progress, 7 To Do | Lockdown applied (reversible), DROP deferred |
+| GAP CLOSURE | SSOT Invariant Audit (7 gaps) | DONE ✅ | 7/7 | All 7 gaps closed, profiles.role/is_admin dropped, monitoring live |
 
 **Total tickets closed this session:** 39 (14 Phase 5 + 7 Phase 3 + 18 Phase 2)
 
@@ -33,7 +34,98 @@
 3. anon-executable public functions = 1 (`pgrst_ddl_watch_empty`, PostgREST platform internal) ✅
 4. Edge functions healthy (email-worker HTTP 200s every ~2min) ✅
 5. db_health_check invariants: `multiple_permissive=0`, `no_primary_key=0`, `rls_enabled_no_policy=0`, `for_all_missing_using=0` — all PASS ✅
-6. `placement_officer_in_is_admin_like` check = FAIL but STALE — `is_admin_like()` redesigned in V2 to permission-based model. Not a regression. Health check script should be updated in Phase 6 cleanup.
+6. `placement_officer_in_is_admin_like` check = FAIL but STALE — `is_admin_like()` redesigned in V2 to permission-based model. Not a regression. Health check script should be updated in Phase 6 cleanup. **RESOLVED 2026-07-28:** Health check updated to `is_admin_like_uses_canonical_perms` — now checks for `has_platform_permission_for_user` (the SSOT canonical check). PASS.
+
+---
+
+## SSOT Invariant Gap Closure (DONE — 2026-07-28)
+
+A post-cutover audit identified 7 gaps where SSOT invariants were not fully met. All 7 have been closed.
+
+### Gap Closure Summary
+
+| Gap | Description | Status | Evidence |
+|-----|-------------|--------|----------|
+| GAP 1 | `profiles.role` column still existed | CLOSED ✅ | Column dropped; `information_schema.columns` confirms absence |
+| GAP 2 | 4 DB functions read `profiles.role` | CLOSED ✅ | `can_access_feature`, `get_event_payment_info`, `send_group_invite`, `submit_event_payment` refactored to canonical tenant/platform memberships |
+| GAP 3 | `BASE_PERMISSIONS` used as production authority | CLOSED ✅ | Dead `derivePermissions()` removed; `BASE_PERMISSIONS` marked dev/tooling-only; `AuthContext.hasPermission()` uses `canonicalPermissions` exclusively |
+| GAP 4 | `get_app_context` used `tenant_feature_flags` (0 rows) | CLOSED ✅ | Refactored to `tenant_entitlements` → `package_features` → `feature_catalog`; returns 9 entitlements for tenant 1, 5 for tenant 2 |
+| GAP 5 | Permission matrix not verified | CLOSED ✅ | 13 roles × 65 base permissions; 16 features × 6 roles = 105 feature_role_permissions; tenant entitlements correctly differentiated |
+| GAP 6 | `profiles.is_admin` column still existed | CLOSED ✅ | Column dropped with all dependencies (generated column, views, storage policy, triggers) |
+| GAP 7 | AuthContext fetched `profiles.role`; no Phase 6 monitoring | CLOSED ✅ | Override pattern removed; 4 monitoring views created (`v_ssot_invariant_status`, `v_auth_anomaly_summary`, `v_public_legacy_probe`, `v_rls_denial_summary`) |
+
+### Definition of Done — Final Re-Audit (2026-07-28)
+
+All 8 DoD conditions verified via direct `pg_catalog` / `information_schema` queries:
+
+| DoD | Check | Status |
+|-----|-------|--------|
+| DoD 1 | `profiles.role` column dropped | PASS ✅ |
+| DoD 2 | `profiles.is_admin` column dropped | PASS ✅ |
+| DoD 3 | No functions read legacy role | PASS ✅ |
+| DoD 4 | No RLS policies read legacy role | PASS ✅ |
+| DoD 5 | No storage policies read legacy role | PASS ✅ |
+| DoD 6 | `get_app_context` uses entitlements | PASS ✅ |
+| DoD 7 | `can_access_feature` uses canonical | PASS ✅ |
+| DoD 8 | `protect_profile_admin_columns` trigger in public schema | PASS ✅ |
+
+### DB Health Check (2026-07-28, post-gap-closure)
+
+All 10 checks PASS:
+
+| Check | Expected | Actual | Status |
+|-------|----------|--------|--------|
+| `auth_rls_initplan` | 0 | 0 | PASS ✅ |
+| `multiple_permissive` | ≤54 | 0 | PASS ✅ |
+| `no_primary_key` | 0 | 0 | PASS ✅ |
+| `unindexed_fk` | 0 | 0 | PASS ✅ |
+| `duplicate_index` | 0 | 0 | PASS ✅ |
+| `anon_executable_sd` | 0 | 0 | PASS ✅ |
+| `anon_executable_non_sd` | 0 | 0 | PASS ✅ |
+| `rls_enabled_no_policy` | 0 | 0 | PASS ✅ |
+| `for_all_missing_using` | 0 | 0 | PASS ✅ |
+| `is_admin_like_uses_canonical_perms` | 1 | 1 | PASS ✅ |
+
+### Build Verification (2026-07-28)
+
+- `pnpm build`: exit 0, 16,642 modules transformed, 1m13s ✅
+- `pnpm lint`: 7 pre-existing errors (PostJob.js `no-console`), 46 pre-existing warnings — zero new issues from gap closure work ✅
+
+### Phase 6 Monitoring Views (created 2026-07-28)
+
+| View | Purpose | Query |
+|------|---------|-------|
+| `v_ssot_invariant_status` | Real-time check of 8 SSOT invariants | `SELECT * FROM v_ssot_invariant_status` |
+| `v_auth_anomaly_summary` | Auth denials grouped by reason (24h window) | `SELECT * FROM v_auth_anomaly_summary` |
+| `v_public_legacy_probe` | Detects public functions referencing public_legacy | `SELECT * FROM v_public_legacy_probe WHERE status='references_public_legacy'` |
+| `v_rls_denial_summary` | RLS denials from feature_access_audit + security_events | `SELECT * FROM v_rls_denial_summary` |
+
+### Files Changed in Gap Closure
+
+| File | Change |
+|------|--------|
+| `apps/web/src/utils/authUtils.js` | Removed dead `derivePermissions()`; marked `BASE_PERMISSIONS` as dev/tooling-only |
+| `apps/web/src/contexts/AuthContext.js` | Removed `profiles.role` override pattern (lines 155-158) |
+| `apps/web/src/lib/profileFields.js` | Retained `role`/`is_admin` in blocklist (defense-in-depth) with updated comment |
+| `apps/web/scripts/seed-founder-test-accounts.ts` | Removed `is_admin` field from seed data |
+| `apps/web/scripts/runtime-permission-test.mjs` | Removed `profile.role` log statement |
+| `supabase/scripts/db_health_check.sql` | Updated check #9 to `is_admin_like_uses_canonical_perms`; excluded event triggers from check #6b |
+| `apps/reports/SSOT_MIGRATION_HANDOFF_2026-07-28.md` | This handoff packet (updated with gap closure evidence) |
+
+### DB Migrations Applied (via Supabase MCP)
+
+| Migration | Purpose |
+|-----------|---------|
+| `ssot_refactor_can_access_feature` | Refactored `can_access_feature` to use `platform_memberships`/`tenant_memberships` |
+| `ssot_refactor_get_event_payment_info` | Refactored to use `tenant_memberships.tenant_role` |
+| `ssot_refactor_send_group_invite` | Refactored to use `tenant_memberships.tenant_role` |
+| `ssot_refactor_submit_event_payment` | Refactored to use `tenant_memberships.tenant_role` |
+| `ssot_refactor_get_app_context_entitlements` | Replaced `tenant_feature_flags` with `tenant_entitlements`/`package_features`/`feature_catalog` |
+| `ssot_drop_profiles_role_is_admin` | Dropped `profiles.role` and `profiles.is_admin` with all dependencies |
+| `ssot_revoke_anon_pgrst_ddl_watch` | Revoked anon execute on `pgrst_ddl_watch_empty` (event trigger false positive) |
+| `ssot_phase6_monitoring_setup` | Created 4 monitoring views for Phase 6 burn-in |
+
+**Commit:** `837f4585` — `feat(ssot): close all 7 SSOT migration gaps — drop profiles.role/is_admin, fix canonical auth`
 
 ### Rollback path
 ```sql
