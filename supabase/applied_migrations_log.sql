@@ -15860,3 +15860,26 @@ NOTIFY pgrst, 'reload schema';
 -- Result: PASS
 
 -- =============================================================================
+-- Legacy profiles.role function rewrite — applied via MCP
+-- Date: 2026-07-27
+-- Schema: forgecircle_ssot
+-- =============================================================================
+
+-- Migration: rewrite_profiles_role_functions
+-- Date: 2026-07-27
+-- Action: Rewrote 8 forgecircle_ssot functions whose source contained
+--   profiles.role IN (...) auth checks. Replaced with canonical helpers:
+--   - get_active_smtp_settings, test_email_configuration, upsert_smtp_settings:
+--     is_platform_admin()
+--   - get_event_analytics, get_group_analytics, get_mentorship_analytics:
+--     is_admin_like()
+--   - get_job_analytics: is_admin_like() OR
+--     has_tenant_permission_for_user(auth.uid(), current_tenant_id(), 'jobs.post')
+--   - enforce_job_admin_only_fields (trigger): is_admin_like() OR is_service_role()
+-- Verification:
+--   - Zero functions in forgecircle_ssot reference profiles.role
+--   - db_health_check.sql against forgecircle_ssot: 10/10 PASS
+-- Stored in: supabase/migrations_legacy_archived/20260727_143000_rewrite_profiles_role_functions.sql
+-- Result: PASS
+
+-- =============================================================================
