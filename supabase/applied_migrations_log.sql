@@ -15908,3 +15908,57 @@ NOTIFY pgrst, 'reload schema';
 -- Result: PASS
 
 -- =============================================================================
+-- ForgeCircle SSOT Phase D cutover safety + core auth migration batch
+-- Date: 2026-07-27
+-- Schema: forgecircle_ssot
+-- =============================================================================
+
+-- Migration: unqualify_forgecircle_ssot_function_refs
+-- Date: 2026-07-27
+-- Action: Remove explicit `forgecircle_ssot.` qualifiers from inside all
+--   forgecircle_ssot function bodies. The CREATE header is protected so the
+--   functions stay in the same schema; the bodies now resolve through
+--   search_path both before and after the public/forgecircle_ssot cutover.
+-- Verification:
+--   - No function body in forgecircle_ssot contains `forgecircle_ssot.`
+--   - get_app_context(), get_my_permissions(), authorize(), can_access_feature(),
+--     is_tenant_admin(), is_institute_owner(), set_current_tenant() remain callable
+-- Stored in: supabase/migrations_legacy_archived/20260727_151500_unqualify_forgecircle_ssot_function_refs.sql
+-- Result: PASS
+
+-- Migration: core_auth_membership_functions
+-- Date: 2026-07-27
+-- Action: Rewrite core auth, app context and membership functions to use the
+--   canonical permission model (platform_memberships, tenant_memberships,
+--   role_permissions/permissions) and target schema tables. Includes:
+--   - get_app_context: target-native, tenant_feature_flags for entitlements
+--   - get_my_permissions: target-native permission aggregation
+--   - is_tenant_admin / is_institute_owner / set_current_tenant: target-native
+--   - authorize: tenant_role checks using valid tenant_role_enum labels
+--   - can_access_feature: unqualified target refs, tenant_role column fix
+--   - add_tenant_member / remove_tenant_member: tenant_role mapping, auth checks
+--   - create_tenant_invitation: target-native, dropped and recreated to change
+--     return row type from public.tenant_invitations to tenant_invitations
+--   - trg_ensure_default_membership / handle_new_user_tenant_membership:
+--     target refs and tenant_role mapping for profile->membership sync
+-- Verification:
+--   - get_app_context() returns authenticated=true with correct platform_role,
+--     tenant_role, permissions and entitlements for test admin user
+--   - authorize('job_posting') returns true for platform admin
+--   - can_access_feature('jobs_enabled','view') true for admin, false for student
+--   - add_tenant_member and remove_tenant_member succeed for admin caller
+--   - create_tenant_invitation returns a tenant_invitations row
+-- Stored in: supabase/migrations_legacy_archived/20260727_151600_core_auth_membership_functions.sql
+-- Result: PASS
+
+-- Migration: add_tenant_memberships_unique_constraint
+-- Date: 2026-07-27
+-- Action: Add UNIQUE (tenant_id, user_id) constraint on forgecircle_ssot.tenant_memberships
+--   to match the legacy public schema and support ON CONFLICT (tenant_id, user_id)
+--   in add_tenant_member. No duplicates existed at apply time.
+-- Verification:
+--   - add_tenant_member('...', user_id, 'member') inserts/upserts successfully
+-- Stored in: supabase/migrations_legacy_archived/20260727_151700_add_tenant_memberships_unique_constraint.sql
+-- Result: PASS
+
+-- =============================================================================
