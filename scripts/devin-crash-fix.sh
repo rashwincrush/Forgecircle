@@ -1,7 +1,7 @@
 #!/bin/bash
 # Devin Chat Archive Script
 # Moves oversized Devin chat history (.ndjson) files to a backup folder so you can delete them later.
-# Archives chats from yesterday 00:00 until today 03:00, > 20 MB, skipping the active session.
+# Archives chats from yesterday 00:00 until today 09:00, > 20 MB, skipping the active session.
 # This version does NOT kill Devin, does NOT clear workspace state, and does NOT delete files permanently.
 # Safe to run while Devin is open (it archives already-written chat files).
 
@@ -20,7 +20,7 @@ usage() {
   echo ""
   echo "Defaults:"
   echo "  Threshold: 20M"
-  echo "  Time window: yesterday 00:00 - today 03:00 local time"
+  echo "  Time window: yesterday 00:00 - today 09:00 local time"
   echo "  Skips the currently active Devin chat session"
   exit 1
 }
@@ -53,17 +53,17 @@ else
   STAT_BSD=0
 fi
 
-# Time window: yesterday 00:00 - today 03:00
+# Time window: yesterday 00:00 - today 09:00
 if [ "$STAT_BSD" -eq 1 ]; then
   YESTERDAY_MIDNIGHT=$(date -v-1d -v0H -v0M -v0S +%s)
-  TODAY_3AM=$(date -v3H -v0M -v0S +%s)
+  TODAY_9AM=$(date -v9H -v0M -v0S +%s)
 else
   YESTERDAY_MIDNIGHT=$(date -d "yesterday 00:00:00" +%s)
-  TODAY_3AM=$(date -d "today 03:00:00" +%s)
+  TODAY_9AM=$(date -d "today 09:00:00" +%s)
 fi
 
 START_EPOCH="$YESTERDAY_MIDNIGHT"
-END_EPOCH="$TODAY_3AM"
+END_EPOCH="$TODAY_9AM"
 
 # Warn if running inside Devin/Windsurf/VSCode
 if [ -n "$DEVIN_SESSION_ID" ] || [ -n "$WINDSURF_SESSION_ID" ] || [ -n "$VSCODE_PID" ]; then
