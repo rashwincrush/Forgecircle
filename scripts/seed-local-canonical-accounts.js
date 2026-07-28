@@ -516,16 +516,16 @@ async function ensureDegreePrograms() {
 
 async function ensureFeatureFlags() {
   const flags = [
-    { key: 'admin_console_enabled', enabled: true },
-    { key: 'placements_enabled', enabled: true },
-    { key: 'jobs_enabled', enabled: true },
-    { key: 'events_enabled', enabled: true },
-    { key: 'directory_enabled', enabled: true },
-    { key: 'messaging_enabled', enabled: true },
-    { key: 'notifications_enabled', enabled: true },
-    { key: 'ai_features_enabled', enabled: false },
-    { key: 'alumni_giving_enabled', enabled: true },
-    { key: 'mentorship_enabled', enabled: true },
+    { key: 'admin_console_enabled', enabled: true, tenant_id: TENANT_A },
+    { key: 'placements_enabled', enabled: true, tenant_id: TENANT_A },
+    { key: 'jobs_enabled', enabled: true, tenant_id: TENANT_A },
+    { key: 'events_enabled', enabled: true, tenant_id: TENANT_A },
+    { key: 'directory_enabled', enabled: true, tenant_id: TENANT_A },
+    { key: 'messaging_enabled', enabled: true, tenant_id: TENANT_A },
+    { key: 'notifications_enabled', enabled: true, tenant_id: TENANT_A },
+    { key: 'ai_features_enabled', enabled: false, tenant_id: TENANT_A },
+    { key: 'alumni_giving_enabled', enabled: true, tenant_id: TENANT_A },
+    { key: 'mentorship_enabled', enabled: true, tenant_id: TENANT_A },
   ];
   const { ok, data } = await dbQuery('feature_flags', 'insert', {
     body: flags,
@@ -559,8 +559,8 @@ function mapAccountToPlatformRole(account) {
 
 async function ensureTenants() {
   const tenants = [
-    { id: TENANT_A, slug: 'default', legal_name: 'Acme Institute', display_name: 'Acme Institute', status: 'active' },
-    { id: TENANT_B, slug: 'beta', legal_name: 'Beta Tech', display_name: 'Beta Tech', status: 'active' },
+    { id: TENANT_A, tenant_id: TENANT_A, slug: 'default', legal_name: 'Acme Institute', display_name: 'Acme Institute', status: 'active' },
+    { id: TENANT_B, tenant_id: TENANT_B, slug: 'beta', legal_name: 'Beta Tech', display_name: 'Beta Tech', status: 'active' },
   ];
   for (const t of tenants) {
     const { error } = await adminClient

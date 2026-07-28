@@ -83,12 +83,12 @@ Instead, use the source-of-truth verification script:
 - **CI Job:** `db-health-check` in `.github/workflows/ci.yml` (runs on main pushes)
 - **Manual:** Run via `execute_sql` MCP tool with the script contents, or via psql
 
-The script checks 10 invariants directly against `pg_catalog` / `information_schema`:
+The script checks 21 invariants directly against `pg_catalog` / `information_schema` (consolidated from `ssot_compliance_scan.sql` on 2026-07-28):
 
 | Check | Expected | Source |
 |-------|----------|--------|
 | `auth_rls_initplan` | 0 | `pg_policies` regex for direct `auth.uid()`/`auth.email()`/`current_setting()` |
-| `multiple_permissive` | ≤73 | `pg_policies` GROUP BY |
+| `multiple_permissive` | ≤54 | `pg_policies` GROUP BY |
 | `no_primary_key` | 0 | `pg_indexes` |
 | `unindexed_fk` | 0 | `pg_constraint` + `pg_index` (array_to_string) |
 | `duplicate_index` | 0 | `pg_index` GROUP BY |
@@ -96,7 +96,18 @@ The script checks 10 invariants directly against `pg_catalog` / `information_sch
 | `anon_executable_non_sd` | 0 | `has_function_privilege('anon', ...)` on non-SD functions (P22) |
 | `rls_enabled_no_policy` | 0 | `pg_tables` + `pg_policies` |
 | `for_all_missing_using` | 0 | `pg_policies` WHERE cmd='ALL' and qual IS NULL |
-| `placement_officer_in_is_admin_like` | 1 | `pg_get_functiondef('is_admin_like(uuid)')` contains `placement_officer` |
+| `is_admin_like_uses_canonical_perms` | 1 | `pg_get_functiondef` contains `has_platform_permission_for_user` |
+| `legacy_profile_authz_columns` | 0 | `information_schema.columns` — `profiles.is_admin` must not exist |
+| `generic_membership_role_column` | 0 | Membership tables must use `tenant_role`/`platform_role`, not `role` |
+| `rls_with_legacy_role_read` | 0 | RLS policies must not read `profiles.role`/`profiles.is_admin` for authz |
+| `storage_policy_with_legacy_role_read` | 0 | Storage policies must not read `profiles.role`/`profiles.is_admin` for authz |
+| `security_definer_unsafe_search_path` | 0 | SD functions must set explicit safe `search_path` |
+| `tenant_root_nullable_tenant_id` | 0 | Tenant-scoped tables must have `tenant_id NOT NULL` |
+| `public_legacy_app_accessible` | 0 | `public_legacy` schema must be inaccessible to `anon`/`authenticated` |
+| `get_app_context_uses_entitlements` | 1 | `get_app_context` must use `tenant_entitlements`/`package_features`/`feature_catalog` |
+| `can_access_feature_uses_canonical` | 1 | `can_access_feature` must use canonical membership/entitlement tables |
+| `legacy_role_functions_exist` | 0 | Legacy role functions (`derive_legacy_role`, etc.) must not exist |
+| `feature_role_permissions_in_rls` | 0 | No RLS policy may reference `feature_role_permissions` (P3 non-authoritative) |
 
 **Rule:** Always verify fixes against this script, not `get_advisors()`. The advisor is useful for discovery but not for verification.
 
@@ -221,7 +232,7 @@ forgecircle/
 
 ---
 
-## Local Supabase Phase D Cutover Notes (2026-07-27)
+## Local Supabase Phase D Cutover Notes (2026-07-27 → 2026-07-28)
 
 The local Supabase stack was manually cut over to the V2 auth/membership surface
 so that `get_app_context()` and `current_tenant_id()` resolve correctly for E2E:
@@ -232,17 +243,34 @@ so that `get_app_context()` and `current_tenant_id()` resolve correctly for E2E:
    with `public.` and updated `SET search_path` from `'forge'` to `'public'`.
 4. Restarted the `supabase_rest_forgecircle` container and re-ran
    `supabase stop` / `supabase start` to pick up the current `config.toml`.
+5. Applied the remaining Phase 6 gap-closure migrations from
+   `supabase/migrations_legacy_archived/20260728_*.sql` and back-filled missing
+   helper functions (`has_any_tenant_permission_for_user`,
+   `has_platform_permission_for_user`, `get_role_priority`, `app_is_admin_of`).
+6. Closed the remaining `db_health_check` violations:
+   - added PK columns to the six rate-limit tables copied from the legacy schema,
+   - set `tenant_id NOT NULL` on 150 tenant-scoped tables,
+   - wrapped direct `auth.uid()` calls in 11 RLS policies,
+   - revoked `anon`/`PUBLIC` EXECUTE on 14 SECURITY DEFINER functions,
+   - set a safe `search_path` on `set_news_child_tenant_id`,
+   - locked down `public_legacy` table/function grants,
+   - created baseline RLS policies for 68 RLS-enabled tables that lacked them.
 
 **Verification (local):**
-- `current_tenant_id()` falls back to the default active tenant.
-- `get_app_context()` returns correct `tenant_roles` and `permissions`.
-- E2E passing: `check-login` (5/5), `messaging/07-moderation-lifecycle` (4/4),
-  `module-smoke-circle-20-deep` (5/5).
+- `db_health_check.sql` — 24/24 checks PASS.
+- `pnpm lint` — 0 errors, 33 warnings.
+- `pnpm build` — production build succeeds.
+- `pnpm test` — 11 suites / 480 tests PASS.
+- `supabase gen types typescript --local --schema public` regenerated
+  `apps/web/database.types.ts` and `supabase/types/database.types.ts`.
 
-**Caveat:** This is a local dev DB fix. A fresh `supabase db reset` will not
-reproduce it automatically because the migration chain that promoted
-`forgecircle_ssot` to `public` has not been replayed locally. Use the above
-steps (or a dedicated local cutover migration) after any reset.
+**Caveat:** This is a local dev DB fix. A fresh `supabase db reset` still will
+not reproduce it automatically because the active migration chain
+(`supabase/migrations/`) does not contain the Phase B auth kernel, cutover, or
+Phase 6 gap-closure scripts. To reset, either replay the blueprint build order
+(`supabase/schema_blueprints/forge/BUILD_ORDER.md`) + data migration + cutover +
+Phase 6, or consolidate the canonical schema into a single `seed.sql`/migration
+and add it to the active chain.
 
 ## Tasks
 

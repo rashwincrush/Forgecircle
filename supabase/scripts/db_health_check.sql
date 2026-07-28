@@ -12,7 +12,7 @@
 --
 --   CI gate: fail the build if any row has status = 'FAIL'.
 --
--- LAST UPDATED: 2026-07-15
+-- LAST UPDATED: 2026-07-28 (P5: consolidated ssot_compliance_scan.sql checks 10-20)
 -- =============================================================================
 
 WITH checks AS (
@@ -200,11 +200,239 @@ WITH checks AS (
       WHEN pg_get_functiondef((current_setting('db_health.target_schema', true) || '.is_admin_like(uuid)')::regprocedure) ~* 'has_platform_permission_for_user'
       THEN 1 ELSE 0
     END AS actual
+
+  UNION ALL
+
+  -- 10. legacy_profile_authz_columns:
+  --     profiles.is_admin must not exist (legacy authz column).
+  --     NOTE: profiles.role IS canonical (constituent role for UI/data) and is
+  --     intentionally NOT flagged here. It was flagged in the old ssot_compliance_scan
+  --     but that was before the two-layer model was established.
+  SELECT
+    'legacy_profile_authz_columns' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM information_schema.columns
+  WHERE table_schema = current_setting('db_health.target_schema', true)
+    AND table_name = 'profiles'
+    AND column_name = 'is_admin'
+
+  UNION ALL
+
+  -- 11. generic_membership_role_column:
+  --     Membership tables must use tenant_role/platform_role, not generic 'role'.
+  SELECT
+    'generic_membership_role_column' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM information_schema.columns
+  WHERE table_schema = current_setting('db_health.target_schema', true)
+    AND table_name IN ('platform_memberships','tenant_memberships')
+    AND column_name = 'role'
+
+  UNION ALL
+
+  -- 12. rls_with_legacy_role_read:
+  --     RLS policies must NEVER read profiles.role or profiles.is_admin for authz.
+  --     profiles.role is constituent (UI/data); authz goes through membership+permission.
+  SELECT
+    'rls_with_legacy_role_read' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_policies
+  WHERE schemaname = current_setting('db_health.target_schema', true)
+    AND (qual ~* 'profiles\.role|profiles\.is_admin[^_]|tenant_memberships\.role\b'
+         OR with_check ~* 'profiles\.role|profiles\.is_admin[^_]|tenant_memberships\.role\b')
+
+  UNION ALL
+
+  -- 13. storage_policy_with_legacy_role_read:
+  --     Storage policies must NEVER read profiles.role or profiles.is_admin for authz.
+  SELECT
+    'storage_policy_with_legacy_role_read' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_policies
+  WHERE schemaname = 'storage'
+    AND (qual ~* 'profiles\.role|profiles\.is_admin[^_]|tenant_memberships\.role\b'
+         OR with_check ~* 'profiles\.role|profiles\.is_admin[^_]|tenant_memberships\.role\b')
+
+  UNION ALL
+
+  -- 14. security_definer_unsafe_search_path:
+  --     SD functions must set an explicit safe search_path.
+  --     Acceptable: public/auth/extensions/pg_temp, public/pg_temp, empty, pg_catalog-only.
+  SELECT
+    'security_definer_unsafe_search_path' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = current_setting('db_health.target_schema', true)
+    AND p.prosecdef = true
+    AND p.prokind = 'f'
+    AND NOT (
+      pg_get_functiondef(p.oid) ~* 'SET\s+search_path\s+(TO|IS|=)\s*''(public|forge)''\s*,?\s*''auth''\s*,?\s*''extensions''\s*,?\s*''pg_temp'''
+      OR pg_get_functiondef(p.oid) ~* 'SET\s+search_path\s+(TO|IS|=)\s*''(public|forge)''\s*,?\s*''pg_temp'''
+      OR pg_get_functiondef(p.oid) ~* 'SET\s+search_path\s+(TO|IS|=)\s*''pg_catalog'''
+      OR pg_get_functiondef(p.oid) ~* 'SET\s+search_path\s+(TO|IS|=)\s*'''''
+    )
+
+  UNION ALL
+
+  -- 15. tenant_root_nullable_tenant_id:
+  --     Tenant-scoped root tables must have tenant_id NOT NULL.
+  --     Excludes global/catalog/lifecycle tables.
+  SELECT
+    'tenant_root_nullable_tenant_id' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  JOIN pg_attribute a ON a.attrelid = c.oid
+  WHERE n.nspname = current_setting('db_health.target_schema', true)
+    AND c.relkind = 'r'
+    AND a.attname = 'tenant_id'
+    AND a.attnum > 0
+    AND NOT a.attnotnull
+    AND c.relname NOT IN (
+      'data_protection_officers','failed_login_attempts','import_batch_rows',
+      'onboarding_sessions','parental_consents','platform_permission_bundles',
+      'role_assignment_log','security_events','super_admin_role_changes'
+    )
+
+  UNION ALL
+
+  -- 16. public_legacy_app_accessible:
+  --     The public_legacy schema must be inaccessible to application roles.
+  SELECT
+    'public_legacy_app_accessible' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM information_schema.table_privileges
+  WHERE table_schema = 'public_legacy'
+    AND grantee IN ('anon','authenticated')
+
+  UNION ALL
+
+  -- 17. get_app_context_uses_entitlements:
+  --     get_app_context must use canonical entitlement tables.
+  SELECT
+    'get_app_context_uses_entitlements' AS check_name,
+    1 AS expected,
+    CASE
+      WHEN EXISTS (
+        SELECT 1 FROM pg_proc p
+        JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = current_setting('db_health.target_schema', true)
+          AND p.proname = 'get_app_context'
+          AND pg_get_functiondef(p.oid) ~* 'tenant_entitlements.*package_features.*feature_catalog'
+      ) THEN 1 ELSE 0
+    END AS actual
+
+  UNION ALL
+
+  -- 18. can_access_feature_uses_canonical:
+  --     can_access_feature must use canonical membership/entitlement tables.
+  SELECT
+    'can_access_feature_uses_canonical' AS check_name,
+    1 AS expected,
+    CASE
+      WHEN EXISTS (
+        SELECT 1 FROM pg_proc p
+        JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = current_setting('db_health.target_schema', true)
+          AND p.proname = 'can_access_feature'
+          AND pg_get_functiondef(p.oid) ~* 'tenant_memberships|platform_memberships|tenant_entitlements|package_features'
+      ) THEN 1 ELSE 0
+    END AS actual
+
+  UNION ALL
+
+  -- 19. legacy_role_functions_exist:
+  --     Legacy role functions must not exist in the target schema.
+  SELECT
+    'legacy_role_functions_exist' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = current_setting('db_health.target_schema', true)
+    AND p.prokind = 'f'
+    AND p.proname IN ('derive_legacy_role','sync_profile_role','admin_set_user_role_legacy','set_user_role_legacy')
+
+  UNION ALL
+
+  -- 20. feature_role_permissions_in_rls:
+  --     No RLS policy may reference feature_role_permissions directly.
+  --     It is a non-authoritative projection (P3 disposition). The canonical
+  --     authz path is role_catalog + permission_catalog + role_permissions.
+  SELECT
+    'feature_role_permissions_in_rls' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_policies
+  WHERE schemaname = current_setting('db_health.target_schema', true)
+    AND (qual ~* 'feature_role_permissions'
+         OR with_check ~* 'feature_role_permissions')
+
+  UNION ALL
+
+  -- 21. can_assign_tenant_role_exists:
+  --     The canonical role-assignment guard must exist in the target schema.
+  --     assign_tenant_role RPC depends on it for hierarchy enforcement.
+  SELECT
+    'can_assign_tenant_role_exists' AS check_name,
+    1 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = current_setting('db_health.target_schema', true)
+    AND p.prokind = 'f'
+    AND p.proname = 'can_assign_tenant_role'
+
+  UNION ALL
+
+  -- 22. can_manage_platform_role_exists:
+  --     The canonical platform-role management guard must exist in the target schema.
+  SELECT
+    'can_manage_platform_role_exists' AS check_name,
+    1 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = current_setting('db_health.target_schema', true)
+    AND p.prokind = 'f'
+    AND p.proname = 'can_manage_platform_role'
+
+  UNION ALL
+
+  -- 23. legacy_tables_exist:
+  --     Legacy role tables (roles, permissions, user_roles) must not exist.
+  SELECT
+    'legacy_tables_exist' AS check_name,
+    0 AS expected,
+    COUNT(*)::int AS actual
+  FROM pg_tables
+  WHERE schemaname = current_setting('db_health.target_schema', true)
+    AND tablename IN ('roles', 'permissions', 'user_roles')
 )
 SELECT
   check_name,
   expected,
   actual,
-  CASE WHEN actual <= expected THEN 'PASS' ELSE 'FAIL' END AS status
+  CASE
+    -- Existence checks (expected = 1) must match exactly; a missing canonical
+    -- function returning 0 must FAIL, not PASS because 0 <= 1.
+    WHEN check_name IN (
+      'is_admin_like_uses_canonical_perms',
+      'get_app_context_uses_entitlements',
+      'can_access_feature_uses_canonical',
+      'can_assign_tenant_role_exists',
+      'can_manage_platform_role_exists'
+    ) THEN CASE WHEN actual = expected THEN 'PASS' ELSE 'FAIL' END
+    -- Count-of-violations checks remain upper-bound (actual <= expected).
+    ELSE CASE WHEN actual <= expected THEN 'PASS' ELSE 'FAIL' END
+  END AS status
 FROM checks
 ORDER BY check_name;

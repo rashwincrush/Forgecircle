@@ -1,14 +1,23 @@
 # Active Migration Chain
 
-**Date:** 2026-07-17  
-**Source-of-truth DB:** `sjksibkuxvduuuvakwqx` (Alumni-Standalone)
+**Date:** 2026-07-28  
+**Source-of-truth DB:** local canonical public schema (`supabase/migrations/20260728_*`)
 
 ## Active Migration Files
 
 ### Validated chain
 These migrations are validated and may run against a fresh local database.
 
-**Note:** Migrations 4-8 (control plane Phases 0.5, 2, 3, 4, 6) have been applied to production and archived to `supabase/migrations_legacy_archived/` per the locked migration workflow. For a fresh local reset, copy them back from the archive before running `supabase db reset`.
+| Order | File | Status | Purpose |
+|-------|------|--------|---------|
+| 1 | `20260728000000_canonical_public_baseline_pre.sql` | Active | Canonical public schema baseline — tables, functions, RLS policies, grants |
+| 2 | `20260728000001_canonical_public_baseline_post.sql` | Active | Post-baseline cleanup and data fix scripts |
+| 3 | `20260728_000002_drop_get_my_permissions_overload.sql` | Active | Remove overloaded `get_my_permissions(uuid)` so PostgREST can call the no-arg RPC used by the frontend |
+
+`supabase/seed.sql` seeds the permission/role catalogs and default tenant required for a fresh local reset.
+
+### Historical chain (archived)
+The previous production migration chain has been superseded by the canonical baseline above. Older migration files are archived in `supabase/migrations_legacy_archived/` per the locked migration workflow.
 
 | Order | File | Status | Purpose |
 |-------|------|--------|---------|
