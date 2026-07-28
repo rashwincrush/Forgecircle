@@ -1,0 +1,903 @@
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:380: ERROR:  operator does not exist: text = app_role_enum
+LINE 17:         and p.role in ('admin'::app_role_enum, 'super_admin'...
+                            ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:448: ERROR:  type "public.user_invitations" does not exist
+LINE 7:   v_invitation public.user_invitations;
+                       ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:718: ERROR:  function public.app_is_admin() does not exist
+LINE 7:   where public.app_is_admin()   -- only admins
+                ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:902: ERROR:  function public.app_is_admin() does not exist
+LINE 8:   where public.app_is_admin()
+                ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:946: ERROR:  operator does not exist: text = app_role_enum
+LINE 25:         and p.role in ('admin'::app_role_enum, 'super_admin'...
+                            ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:1077: ERROR:  function fc_is_admin() does not exist
+LINE 6: ...)=false and coalesce(is_approved,false)=false and fc_is_admi...
+                                                             ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:1285: ERROR:  type "public.user_invitations" does not exist
+LINE 7:   v_invitation public.user_invitations;
+                       ^
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:1475: ERROR:  type "public.user_invitations" does not exist
+LINE 7:   v_invitation public.user_invitations;
+                       ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:1743: ERROR:  no function body specified
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:1835: ERROR:  syntax error at or near "DEFINER"
+LINE 1: SECURITY DEFINER
+                 ^
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:1940: ERROR:  type "public.alumni_giving_recurring_schedules" does not exist
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:2184: ERROR:  relation "public.super_admin_role_changes" does not exist
+CONTEXT:  compilation of PL/pgSQL function "approve_super_admin_change" near line 4
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:3072: ERROR:  type "public.alumni_giving_recurring_schedules" does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:3086: ERROR:  relation "failed_login_attempts" does not exist
+LINE 9:   FROM failed_login_attempts
+               ^
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:3118: ERROR:  relation "password_history" does not exist
+LINE 6:     SELECT 1 FROM password_history
+                          ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:3328: ERROR:  type "public.event_payment_status" does not exist
+LINE 7:   v_old_status public.event_payment_status;
+                       ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:3874: ERROR:  type "public.alumni_giving_recurring_schedules" does not exist
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:5530: ERROR:  no function body specified
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:5555: ERROR:  syntax error at or near "STABLE"
+LINE 1: STABLE
+        ^
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:5566: ERROR:  no function body specified
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:5580: ERROR:  syntax error at or near "STABLE"
+LINE 1: STABLE
+        ^
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:5697: ERROR:  type "public.directory_profiles_public" does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:5742: ERROR:  column a.applicant_id does not exist
+LINE 32:     left join public.profiles p on p.id = a.applicant_id
+                                                   ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:6282: ERROR:  no function body specified
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:6296: ERROR:  syntax error at or near "DEFINER"
+LINE 1: SECURITY DEFINER
+                 ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:6900: ERROR:  function public.is_admin() does not exist
+LINE 16:         or public.is_admin()
+                    ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7034: ERROR:  type "public.v_mentors_public" does not exist
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7219: ERROR:  no function body specified
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7243: ERROR:  syntax error at or near "STABLE"
+LINE 1: STABLE
+        ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7371: ERROR:  no function body specified
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7383: ERROR:  syntax error at or near "DEFINER"
+LINE 1: SECURITY DEFINER
+                 ^
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7396: ERROR:  no function body specified
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7407: ERROR:  syntax error at or near "DEFINER"
+LINE 1: SECURITY DEFINER
+                 ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7512: ERROR:  function public.get_my_posted_jobs_v2(integer, integer, unknown, unknown, unknown) does not exist
+LINE 6:   from public.get_my_posted_jobs_v2(50,0,null,'created_at','...
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7537: ERROR:  column "company_name" does not exist
+LINE 8:     company_name,
+            ^
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7613: ERROR:  column j.company_name does not exist
+LINE 9:       j.company_name,
+              ^
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7632: ERROR:  type public.alumni_giving_recurring_frequency does not exist
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7990: ERROR:  no function body specified
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:7999: ERROR:  syntax error at or near "STABLE"
+LINE 1: STABLE
+        ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:8679: ERROR:  column "viewer_id" does not exist
+LINE 8:       COUNT(DISTINCT viewer_id)::bigint AS unique_viewers,
+                             ^
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:8693: ERROR:  column ea.attendance_status does not exist
+LINE 10:     AND ea.attendance_status IN ('going', 'attended')
+                 ^
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:8728: ERROR:  function public.can_view_profile_avatar(uuid) does not exist
+LINE 8:     and public.can_view_profile_avatar(p.id);
+                ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:8878: ERROR:  column "settings" does not exist
+LINE 5:   SELECT NULLIF(settings->>'second_locale', '') FROM tenants...
+                        ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:9002: ERROR:  relation "user_sessions" does not exist
+LINE 6:   FROM user_sessions
+               ^
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:9099: ERROR:  operator does not exist: text = uuid
+LINE 7:     WHERE session_id = p_session_id
+                             ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:9255: ERROR:  no function body specified
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:9274: ERROR:  syntax error at or near "DEFINER"
+LINE 1: SECURITY DEFINER
+                 ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:9637: ERROR:  type public.mentorship_request_status does not exist
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:10806: ERROR:  cannot change return type of existing function
+HINT:  Use DROP FUNCTION request_connection_for_event(uuid) first.
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:11760: ERROR:  function public.search_jobs_with_education(jsonb) does not exist
+LINE 5:   select public.search_jobs_with_education('{}'::jsonb);
+                 ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:11867: ERROR:  column pd.degree_code does not exist
+LINE 8:   CROSS JOIN LATERAL (VALUES (pd.degree_code), (pd.program_n...
+                                      ^
+HINT:  Perhaps you meant to reference the column "pd.degree_name".
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:12518: ERROR:  no function body specified
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:12538: ERROR:  syntax error at or near "DEFINER"
+LINE 1: SECURITY DEFINER
+                 ^
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:12628: ERROR:  type "feedback_interest_level" does not exist
+LINE 7:   v_interest feedback_interest_level;
+                     ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:13156: ERROR:  no function body specified
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:13182: ERROR:  syntax error at or near "DEFINER"
+LINE 1: SECURITY DEFINER
+                 ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:13687: ERROR:  no function body specified
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:13731: ERROR:  syntax error at or near "DEFINER"
+LINE 1: SECURITY DEFINER
+                 ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14060: ERROR:  type "achievement_category" does not exist
+LINE 8:   v_category achievement_category;
+                     ^
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14259: ERROR:  type "public.user_invitations" does not exist
+LINE 6:   v_invitation public.user_invitations;
+                       ^
+CREATE FUNCTION
+CREATE FUNCTION
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14559: ERROR:  type "public.event_payment_status" does not exist
+LINE 7:   v_old_status public.event_payment_status;
+                       ^
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14770: ERROR:  syntax error at or near ":"
+LINE 1: ...pany_team_member("uuid", "text", "text", "jsonb", :, :, :) F...
+                                                             ^
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14771: ERROR:  syntax error at or near ":"
+LINE 1: ...pany_team_member("uuid", "text", "text", "jsonb", :, :, :) T...
+                                                             ^
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14788: ERROR:  function public.admin_count_profiles_for_approval(text, text, text) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14789: ERROR:  function public.admin_count_profiles_for_approval(text, text, text) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14791: ERROR:  type "public" does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14792: ERROR:  type "public" does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14812: ERROR:  function public.admin_get_profile_approval_audit(uuid, integer, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14813: ERROR:  function public.admin_get_profile_approval_audit(uuid, integer, integer) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14821: ERROR:  type "public" does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14822: ERROR:  type "public" does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14824: ERROR:  function public.admin_list_profiles_for_approval(text, text, text, integer, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14825: ERROR:  function public.admin_list_profiles_for_approval(text, text, text, integer, integer) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14836: ERROR:  function public.admin_pending_counts() does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14837: ERROR:  function public.admin_pending_counts() does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14845: ERROR:  function public.admin_resend_invitation(uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14846: ERROR:  function public.admin_resend_invitation(uuid) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14854: ERROR:  function public.admin_revoke_invitation(uuid, text) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14855: ERROR:  function public.admin_revoke_invitation(uuid, text) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14878: ERROR:  function public.advance_recurring_schedule(uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14879: ERROR:  function public.advance_recurring_schedule(uuid) does not exist
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14884: ERROR:  function public.assign_tenant_entitlement(uuid, text, text, boolean, timestamp without time zone, timestamp without time zone) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14885: ERROR:  function public.assign_tenant_entitlement(uuid, text, text, boolean, timestamp without time zone, timestamp without time zone) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14902: ERROR:  function public.cancel_recurring_schedule(uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14903: ERROR:  function public.cancel_recurring_schedule(uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14905: ERROR:  function public.check_account_lockout(text) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14906: ERROR:  function public.check_account_lockout(text) does not exist
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14911: ERROR:  function public.check_password_history(text, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14912: ERROR:  function public.check_password_history(text, integer) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14923: ERROR:  function public.confirm_event_payment(uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14924: ERROR:  function public.confirm_event_payment(uuid) does not exist
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14929: ERROR:  function public.create_alumni_giving_item(text, text, text, numeric, text, text, text, text, boolean, boolean, text, boolean, boolean, boolean, text, timestamp without time zone, timestamp without time zone) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14930: ERROR:  function public.create_alumni_giving_item(text, text, text, numeric, text, text, text, text, boolean, boolean, text, boolean, boolean, boolean, text, timestamp without time zone, timestamp without time zone) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14941: ERROR:  function public.create_placement_offer(uuid, text, text, text, numeric, text, text, date, timestamp without time zone) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14942: ERROR:  function public.create_placement_offer(uuid, text, text, text, numeric, text, text, date, timestamp without time zone) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14944: ERROR:  function public.create_recurring_schedule(uuid, numeric, text, text, timestamp without time zone, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14945: ERROR:  function public.create_recurring_schedule(uuid, numeric, text, text, timestamp without time zone, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14947: ERROR:  function public.create_session_history_from_request(uuid, text, text, timestamp without time zone, timestamp without time zone) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:14948: ERROR:  function public.create_session_history_from_request(uuid, text, text, timestamp without time zone, timestamp without time zone) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15004: ERROR:  function public.export_alumni_giving_analytics(timestamp without time zone, timestamp without time zone, uuid, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15005: ERROR:  function public.export_alumni_giving_analytics(timestamp without time zone, timestamp without time zone, uuid, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15007: ERROR:  function public.export_alumni_giving_audit_events(timestamp without time zone, timestamp without time zone, uuid, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15008: ERROR:  function public.export_alumni_giving_audit_events(timestamp without time zone, timestamp without time zone, uuid, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15010: ERROR:  function public.get_activity_logs(integer, integer, uuid, text, text, text, timestamp without time zone, timestamp without time zone, text) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15011: ERROR:  function public.get_activity_logs(integer, integer, uuid, text, text, text, timestamp without time zone, timestamp without time zone, text) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15037: ERROR:  function public.get_applicant_profile_for_job(uuid, uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15038: ERROR:  function public.get_applicant_profile_for_job(uuid, uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15040: ERROR:  function public.get_applications_for_job_v2(uuid, integer, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15041: ERROR:  function public.get_applications_for_job_v2(uuid, integer, integer) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15109: ERROR:  function public.get_job_for_edit(uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15110: ERROR:  function public.get_job_for_edit(uuid) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15121: ERROR:  function public.get_mentors_for_current_mentee(integer, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15122: ERROR:  function public.get_mentors_for_current_mentee(integer, integer) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15154: ERROR:  function public.get_my_posted_jobs() does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15155: ERROR:  function public.get_my_posted_jobs() does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15157: ERROR:  function public.get_my_posted_jobs(uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15158: ERROR:  function public.get_my_posted_jobs(uuid) does not exist
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15163: ERROR:  function public.get_my_posted_jobs(text, text, text, integer, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15164: ERROR:  function public.get_my_posted_jobs(text, text, text, integer, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15166: ERROR:  function public.get_my_recurring_schedules() does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15167: ERROR:  function public.get_my_recurring_schedules() does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15220: ERROR:  function public.get_profile_view_stats(uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15221: ERROR:  function public.get_profile_view_stats(uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15223: ERROR:  function public.get_rsvp_rate() does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15224: ERROR:  function public.get_rsvp_rate() does not exist
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15229: ERROR:  function public.get_signed_avatar_urls(uuid[]) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15230: ERROR:  function public.get_signed_avatar_urls(uuid[]) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15241: ERROR:  function public.get_tenant_second_locale(uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15242: ERROR:  function public.get_tenant_second_locale(uuid) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15253: ERROR:  function public.get_user_sessions() does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15254: ERROR:  function public.get_user_sessions() does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15262: ERROR:  function public.is_session_revoked(uuid) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15263: ERROR:  function public.is_session_revoked(uuid) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15295: ERROR:  type "public" does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15296: ERROR:  type "public" does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15370: ERROR:  function public.revoke_my_session(uuid, timestamp without time zone) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15371: ERROR:  function public.revoke_my_session(uuid, timestamp without time zone) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15385: ERROR:  function public.schedule_interview(uuid, timestamp without time zone, integer, text) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15386: ERROR:  function public.schedule_interview(uuid, timestamp without time zone, integer, text) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15388: ERROR:  function public.schedule_mentorship_video_session(uuid, timestamp without time zone, timestamp without time zone, text, text, text, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15389: ERROR:  function public.schedule_mentorship_video_session(uuid, timestamp without time zone, timestamp without time zone, text, text, text, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15391: ERROR:  function public.search_jobs_with_education() does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15392: ERROR:  function public.search_jobs_with_education() does not exist
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15397: ERROR:  function public.search_jobs_with_education(boolean, integer, integer) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15398: ERROR:  function public.search_jobs_with_education(boolean, integer, integer) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15418: ERROR:  function public.send_offer_letter(uuid, text, text, text, timestamp without time zone) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15419: ERROR:  function public.send_offer_letter(uuid, text, text, text, timestamp without time zone) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15439: ERROR:  function public.submit_event_feedback(uuid, smallint, smallint, smallint, smallint, smallint, smallint, text, text, text, text) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15440: ERROR:  function public.submit_event_feedback(uuid, smallint, smallint, smallint, smallint, smallint, smallint, text, text, text, text) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15502: ERROR:  function public.upsert_my_achievement(uuid, text, text, text, date, text, text) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15503: ERROR:  function public.upsert_my_achievement(uuid, text, text, text, date, text, text) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15511: ERROR:  function public.validate_invitation_token(text) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15512: ERROR:  function public.validate_invitation_token(text) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15520: ERROR:  function public.verify_event_payment(uuid, text, text) does not exist
+psql:supabase/migrations/20260729000000_module_rpcs_consolidation.sql:15521: ERROR:  function public.verify_event_payment(uuid, text, text) does not exist
+REVOKE
+GRANT
+REVOKE
+GRANT
