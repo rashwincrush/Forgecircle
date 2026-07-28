@@ -77,36 +77,40 @@ def normalize_function_block(raw: str) -> str | None:
     header = raw[: m.start()].strip()
     body = raw[m.start():].strip()
 
-    # header ends with trailing whitespace/newlines; compact it.
+    # Compact whitespace in header (preserve quoted identifiers)
     header = re.sub(r'\s+', ' ', header)
 
-    # Extract signature + returns.
-    # CREATE [OR REPLACE] FUNCTION <signature> [RETURNS ...] [clauses]
-    # We can use a regex to pull out the signature up to RETURNS or LANGUAGE.
-    sig_match = re.match(
-        r'(CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:"?public"?\.)?"?\w+"?\s*\([^)]*\)\s*(?:RETURNS\s+(?:TABLE\s*\([^)]*\)|[^\s]+))?)\s*(.*)',
-        header,
-        re.IGNORECASE,
+    # Split signature from clauses.  The signature is everything up to the
+    # first clause keyword (LANGUAGE, SECURITY, IMMUTABLE, STABLE, VOLATILE, SET).
+    clause_pattern = re.compile(
+        r'\b(LANGUAGE|SECURITY|IMMUTABLE|STABLE|VOLATILE|SET)\b', re.IGNORECASE
     )
-    if not sig_match:
-        # Could be a table function with RETURNS TABLE spanning multiple lines; fallback.
-        return raw
-    signature = sig_match.group(1).strip()
-    rest = sig_match.group(2)
+    cm = clause_pattern.search(header)
+    if not cm:
+        signature = header
+        rest = ''
+    else:
+        signature = header[: cm.start()].strip()
+        rest = header[cm.start():].strip()
+
+    # If signature doesn't end with the RETURNS clause (e.g. multi-line RETURNS
+    # TABLE split by whitespace compaction), try to attach a leading RETURNS clause.
+    if not re.search(r'RETURNS\b', signature, re.IGNORECASE):
+        # The whole header may have been collapsed; extract the RETURNS clause
+        # from rest before the first clause keyword.
+        rm = re.search(r'RETURNS\s+.*?\b(?=LANGUAGE|SECURITY|IMMUTABLE|STABLE|VOLATILE|SET|$)', rest, re.IGNORECASE)
+        if rm:
+            signature = (signature + ' ' + rm.group(0).strip()).strip()
 
     # Parse clauses from rest.
-    clauses: dict[str, str] = {}
-    # Use regex to find LANGUAGE, SECURITY DEFINER/INVOKER, STABLE/IMMUTABLE/VOLATILE, SET search_path
     lang_m = re.search(r'LANGUAGE\s+["\']?[A-Za-z0-9_]+["\']?', rest, re.IGNORECASE)
     sec_m = re.search(r'SECURITY\s+(DEFINER|INVOKER)', rest, re.IGNORECASE)
     vol_m = re.search(r'\b(IMMUTABLE|STABLE|VOLATILE)\b', rest, re.IGNORECASE)
     # SET search_path can appear multiple times; keep the last or merge.
-    set_matches = re.finditer(r'SET\s+search_path\s+TO\s+[^;\n]+', rest, re.IGNORECASE)
-    set_clause = None
-    for sm in set_matches:
-        set_clause = sm.group(0)
+    set_matches = list(re.finditer(r'SET\s+search_path\s+TO\s+[^;\n]+', rest, re.IGNORECASE))
+    set_clause = set_matches[-1].group(0) if set_matches else None
 
-    # Rebuild header
+    # Rebuild header in canonical order
     parts = [signature]
     if lang_m:
         parts.append(lang_m.group(0))
@@ -115,11 +119,10 @@ def normalize_function_block(raw: str) -> str | None:
     if sec_m:
         parts.append(sec_m.group(0))
     if set_clause:
-        # normalize quote style and add pg_temp if missing
-        sp = set_clause.upper().replace('TO', 'TO').strip()
-        # Ensure search_path includes public and pg_temp
+        # normalize quote style and ensure public + pg_temp present
+        sp = set_clause.strip()
         if 'public' not in sp.lower():
-            sp = re.sub(r'TO\s+', 'TO public, ', sp, flags=re.IGNORECASE)
+            sp = re.sub(r'SET\s+search_path\s+TO\s+', 'SET search_path TO public, ', sp, flags=re.IGNORECASE)
         if 'pg_temp' not in sp.lower():
             sp += ", pg_temp"
         parts.append(sp)
