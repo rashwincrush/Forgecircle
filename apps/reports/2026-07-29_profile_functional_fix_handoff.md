@@ -40,12 +40,18 @@
 
 | Check | Result |
 |-------|--------|
-| `profile-functional.spec.ts` | **6/6 passed** |
+| `supabase db reset` | **success — all migrations applied** |
+| `profile-functional.spec.ts` (after reset) | **6/6 passed** |
 | `pnpm test` (unit) | **11 suites / 480 tests passed** |
 | `pnpm lint` | **0 errors, 33 warnings** |
 | `pnpm build` | **success** |
-| `db_health_check.sql` | **24/24 PASS** |
-| `supabase db reset` | Not re-run in this session; local DB already has the migrations applied. The active chain contains all 8 migrations. |
+| `db_health_check.sql` (after reset) | **24/24 PASS** |
+
+## Commit
+
+- Commit: `71c321bd` — `Canonical baseline + profile functional E2E fix.`
+- 323 files staged, 160,798 insertions, 4,313 deletions.
+- Excluded visual-regression `.png` screenshots in `apps/web/tests/e2e/sidebar/screenshots` and `apps/web/tests/e2e/visual-inconsistency` from the commit (left unstaged for review).
 
 ## Files changed
 
