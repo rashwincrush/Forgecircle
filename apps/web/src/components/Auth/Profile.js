@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
+import { canAccessAdminConsole } from '../../utils/capabilityAdapter';
 import logger from '../../utils/logger';
 import {
   EnvelopeIcon,
@@ -99,7 +100,7 @@ const normalizeUrl = (value) => {
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { user, profile, loading, updateProfile, getUserRole, fetchUserProfile, isAdminLike } = useAuth();
+  const { user, profile, loading, updateProfile, getUserRole, fetchUserProfile, permissions } = useAuth();
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
 
@@ -209,7 +210,7 @@ const Profile = () => {
   // Define isEmployer constant
   const isEmployer = getUserRole() === 'employer';
   const isStudent = getUserRole() === 'student';
-  const isAdminLikeRole = isAdminLike;
+  const isAdminLikeRole = canAccessAdminConsole(permissions);
   const [phoneCountryCode, setPhoneCountryCode] = useState('+91');
   const [phoneLocal, setPhoneLocal] = useState('');
   const currentYear = new Date().getFullYear();

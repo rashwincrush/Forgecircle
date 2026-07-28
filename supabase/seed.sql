@@ -223,6 +223,92 @@ INSERT INTO public.tenants VALUES ('00000000-0000-0000-0000-000000000001', 'defa
 
 
 --
+-- Data for Name: feature_catalog; Type: TABLE DATA; Schema: public; Owner: -
+-- Default feature package for the canonical local reset.
+--
+
+WITH default_tenant AS (
+    SELECT '00000000-0000-0000-0000-000000000001'::uuid AS id
+),
+feature_keys AS (
+    SELECT unnest(ARRAY[
+        'ai_features_enabled',
+        'alumni_giving_analytics_export_enabled',
+        'alumni_giving_audit_siem_export_enabled',
+        'alumni_giving_enabled',
+        'alumni_giving_recurring_enabled',
+        'breach_workflow_enabled',
+        'career_fit_enabled',
+        'content_reports_enabled',
+        'cookie_consent_enabled',
+        'event_payments_enabled',
+        'gdpr_rights_enabled',
+        'group_campaigns_enabled',
+        'jobs_enabled',
+        'mentor_match_ai_enabled',
+        'mentorship_enabled',
+        'message_search_enabled',
+        'offer_letters_enabled',
+        'placements_enabled',
+        'privacy_center_enabled',
+        'profile_genie_enabled',
+        'support_assistant_enabled',
+        'user_warnings_enabled',
+        'viewProfileAsPreview',
+        'admin_console_enabled',
+        'events_enabled',
+        'directory_enabled',
+        'notifications_enabled'
+    ]) AS feature_key
+),
+inserted_catalog AS (
+    INSERT INTO public.feature_catalog (feature_key, display_name, description, is_active, created_at, tenant_id)
+    SELECT fk.feature_key,
+           initcap(replace(replace(fk.feature_key, '_enabled', ''), '_', ' ')),
+           'Canonical feature flag',
+           true,
+           now(),
+           dt.id
+    FROM feature_keys fk, default_tenant dt
+    ON CONFLICT (feature_key) DO UPDATE SET is_active = EXCLUDED.is_active
+    RETURNING id, feature_key
+),
+inserted_package AS (
+    INSERT INTO public.packages (package_key, display_name, description, is_active, created_at, tenant_id)
+    SELECT 'default', 'Default Package', 'Default feature package for all tenants', true, now(), dt.id
+    FROM default_tenant dt
+    ON CONFLICT (package_key) DO NOTHING
+    RETURNING id
+),
+inserted_package_features AS (
+    INSERT INTO public.package_features (package_id, feature_id, created_at, tenant_id)
+    SELECT p.id, fc.id, now(), dt.id
+    FROM inserted_package p, inserted_catalog fc, default_tenant dt
+    ON CONFLICT (package_id, feature_id) DO NOTHING
+    RETURNING 1
+),
+inserted_flags AS (
+    INSERT INTO public.feature_flags (key, enabled, created_at, updated_at, tenant_id)
+    SELECT fc.feature_key,
+           CASE WHEN fc.feature_key IN ('ai_features_enabled', 'mentor_match_ai_enabled', 'career_fit_enabled', 'profile_genie_enabled', 'breach_workflow_enabled') THEN false ELSE true END,
+           now(),
+           now(),
+           dt.id
+    FROM inserted_catalog fc, default_tenant dt
+    ON CONFLICT (key) DO UPDATE SET enabled = EXCLUDED.enabled, updated_at = EXCLUDED.updated_at
+    RETURNING 1
+),
+inserted_entitlement AS (
+    INSERT INTO public.tenant_entitlements (tenant_id, package_id, source, is_active, starts_at, configured_at)
+    SELECT dt.id, p.id, 'seed', true, now(), now()
+    FROM default_tenant dt, inserted_package p
+    ON CONFLICT (tenant_id, package_id) DO NOTHING
+    RETURNING 1
+)
+SELECT 1;
+
+
+--
 -- PostgreSQL database dump complete
 --
 

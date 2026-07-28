@@ -13,6 +13,7 @@ import { useTenant } from '../../contexts/TenantContext';
 import { useSidebarNavigation } from '../../hooks/useSidebarNavigation';
 import { useMobileNav } from './MobileNavContext';
 import { SIDEBAR_COLLAPSE_KEY } from '../../navigation/sidebarNav';
+import { ROLE_LABELS } from '../../utils/roleLabels';
 import './v3-sidebar.css';
 
 /**
@@ -156,14 +157,7 @@ export default function V3Sidebar() {
     return () => document.removeEventListener('keydown', handleCtrlB);
   }, []);
 
-  const subtitle = useMemo(() => {
-    if (role === 'super_admin') return 'Super Admin';
-    if (role === 'admin') return 'Administration';
-    if (role === 'placement_officer') return 'Placement Officer';
-    if (role === 'employer') return 'Employer';
-    if (role === 'student') return 'Student';
-    return 'Alumni';
-  }, [role]);
+  const subtitle = useMemo(() => ROLE_LABELS[role] || 'Alumni', [role]);
 
   const filteredGroups = useMemo(() => {
     if (!search.trim()) return visibleGroups;

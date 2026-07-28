@@ -452,6 +452,9 @@ function buildLegacyProfileFields(account) {
     degree_program: account.degree_program || 'BTECH',
     tenant_id: account.tenant_id || TENANT_A,
     onboarding_completed_at: account.is_approved ? new Date().toISOString() : null,
+    is_mentor: account.is_mentor === true,
+    mentor_status: account.mentor_status || null,
+    mentee_status: account.mentee_status || null,
   };
 }
 
@@ -462,13 +465,20 @@ function buildV2ProfileFields(account) {
   return {
     email: account.email,
     lifecycle_status: lifecycleStatus,
+    approval_status: account.approval_status || 'pending',
+    is_approved: account.is_approved === true,
     first_name: account.first_name,
     last_name: account.last_name,
     full_name: account.full_name,
+    role: account.role || null,
+    department: account.department || null,
     graduation_year: account.batch ? parseInt(account.batch, 10) : null,
     degree_program: account.degree_program || 'BTECH',
     tenant_id: account.tenant_id || TENANT_A,
     onboarding_completed_at: account.is_approved ? new Date().toISOString() : null,
+    is_mentor: account.is_mentor === true,
+    mentor_status: account.mentor_status || null,
+    mentee_status: account.mentee_status || null,
   };
 }
 

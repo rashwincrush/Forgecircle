@@ -93,44 +93,44 @@ export default function AdminRoutes() {
       {/* Admin Console routes */}
       {isEnabled('admin_console_enabled') && (
         <>
-          <Route path="/admin/worklist" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminWorklistPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/analytics" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><Analytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/users" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/activity-logs" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><ActivityLogs /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/settings" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSettings /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/invites" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><InviteUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/csv" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><CSVImportExport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/profile-template/:discipline" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><ProfileTemplatePreview /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/data-tools" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><DataTools /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/events/:id/feedback" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><EventFeedbackReport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/mentor-approvals" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminMentorApprovals /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/verify" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><DataVerificationDashboard /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/groups" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminGroupsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/email-templates" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><EmailTemplateManager /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/email-templates/new" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><EmailTemplateEditor /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/email-templates/:id" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><EmailTemplateEditor /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/payments" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><PaymentVerificationQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/campaigns" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><CampaignReviewQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/alumni-giving" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/alumni-giving/verification" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/notifications" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminNotificationAnalytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/insights" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/super-admin" element={<ProtectedRoute requiredPermission="manage_settings"><AdminGate><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/platform-users" element={<ProtectedRoute requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PlatformUserManagement /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/feature-coverage" element={<ProtectedRoute requiredPermission="manage_settings"><AdminGate><ErrorBoundary><FeatureCoverageConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/packages" element={<ProtectedRoute requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PackageManagementConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/package-builder" element={<ProtectedRoute requiredPermission="manage_settings"><AdminGate><ErrorBoundary><PackageBuilder /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/news" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminNewsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/breach" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminBreachWorkflow /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/worklist" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminWorklistPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/analytics" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><Analytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/users" element={<ProtectedRoute requiredPermission="tenant.members.manage"><AdminGate><ErrorBoundary><AdminUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/activity-logs" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><ActivityLogs /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/settings" element={<ProtectedRoute requiredPermission="tenant.settings.manage"><AdminGate><ErrorBoundary><AdminSettings /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/invites" element={<ProtectedRoute requiredPermission="platform.users.invite"><AdminGate><ErrorBoundary><InviteUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/csv" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><CSVImportExport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/profile-template/:discipline" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><ProfileTemplatePreview /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/data-tools" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><DataTools /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/events/:id/feedback" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><EventFeedbackReport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/mentor-approvals" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><AdminMentorApprovals /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/verify" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><DataVerificationDashboard /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/groups" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminGroupsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/email-templates" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><EmailTemplateManager /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/email-templates/new" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><EmailTemplateEditor /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/email-templates/:id" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><EmailTemplateEditor /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/payments" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><PaymentVerificationQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/campaigns" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><CampaignReviewQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/alumni-giving" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/alumni-giving/verification" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/notifications" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminNotificationAnalytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/insights" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/super-admin" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/platform-users" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><PlatformUserManagement /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/feature-coverage" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><FeatureCoverageConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/packages" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><PackageManagementConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/package-builder" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><PackageBuilder /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/news" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminNewsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/breach" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminBreachWorkflow /></ErrorBoundary></AdminGate></ProtectedRoute>} />
         </>
       )}
 
       {/* Content Reports routes — gated by content_reports_enabled, not admin_console tier */}
       {isEnabled('content_reports_enabled') && (
         <>
-          <Route path="/admin/reports" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><SupportReportsDashboard /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/messaging" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><Navigate to="/admin/reports" replace /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/feedback" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><Navigate to="/admin/reports" replace /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/reports" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><SupportReportsDashboard /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/messaging" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><Navigate to="/admin/reports" replace /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/feedback" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><Navigate to="/admin/reports" replace /></ErrorBoundary></AdminGate></ProtectedRoute>} />
         </>
       )}
       {!isEnabled('content_reports_enabled') && (
@@ -144,8 +144,8 @@ export default function AdminRoutes() {
       {/* Support queue routes — gated by support_assistant_enabled, not admin_console tier */}
       {isEnabled('support_assistant_enabled') && (
         <>
-          <Route path="/admin/support" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/support/:ticketId" element={<ProtectedRoute requiredPermission="access:all"><AdminGate><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/support" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/support/:ticketId" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></AdminGate></ProtectedRoute>} />
         </>
       )}
       {!isEnabled('support_assistant_enabled') && (
@@ -159,7 +159,7 @@ export default function AdminRoutes() {
       <Route
         path="/founder-cockpit"
         element={
-          <ProtectedRoute requiredPermission="manage_settings">
+          <ProtectedRoute requiredPermission="platform.tenants.manage">
             <ErrorBoundary>
               <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading founder cockpit...</div>}>
                 <FounderCockpit />

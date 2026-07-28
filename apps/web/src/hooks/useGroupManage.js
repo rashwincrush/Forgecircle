@@ -2,13 +2,12 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import logger from '../utils/logger';
 import { useAuth } from '../contexts/AuthContext';
 import { showSuccess, showError } from '../components/shared';
+import { isGroupAdmin as checkIsGroupAdmin, isGroupModerator as checkIsGroupModerator } from '../utils/acl';
 import {
   fetchGroupDetails,
   updateGroupDetails,
   fetchGroupMembers,
   getMyGroupMembership,
-} from '../utils/supabase';
-import {
   listPendingMembers,
   approveGroupMember,
   rejectGroupMember,
@@ -60,11 +59,11 @@ export function useGroupManage(groupId, user) {
 
 
   const computeAdminCount = useCallback((memberList) => {
-    return memberList.filter((m) => m.role === 'admin').length;
+    return memberList.filter((m) => checkIsGroupAdmin(m)).length;
   }, []);
 
   const computeModeratorCount = useCallback((memberList) => {
-    return memberList.filter((m) => m.role === 'moderator').length;
+    return memberList.filter((m) => checkIsGroupModerator(m)).length;
   }, []);
 
   const computeMemberCount = useCallback((memberList) => {
@@ -99,10 +98,10 @@ export function useGroupManage(groupId, user) {
         canManage = true;
       } else if (user) {
         const { data: myMembership, error: membershipError } = await getMyGroupMembership(groupId, user.id);
-        if (!membershipError && myMembership && ['admin', 'owner'].includes(myMembership.role)) {
+        if (!membershipError && checkIsGroupAdmin(myMembership)) {
           canManage = true;
           isGroupAdminLocal = true;
-        } else if (!membershipError && myMembership && myMembership.role === 'moderator') {
+        } else if (!membershipError && checkIsGroupModerator(myMembership)) {
           canManage = true;
           isGroupModeratorLocal = true;
         } else {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../../utils/supabase';
+import { getUserSessions, revokeUserSession } from '../../api/auth';
 import toast from 'react-hot-toast';
 import logger from '../../utils/logger';
 import {
@@ -23,9 +23,8 @@ export default function SessionManager() {
   const loadSessions = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.rpc('get_user_sessions');
-      if (error) throw error;
-      setSessions(data || []);
+      const data = await getUserSessions();
+      setSessions(data);
     } catch (err) {
       logger.error('Error loading sessions:', err);
       toast.error('Failed to load active sessions.');
@@ -41,10 +40,7 @@ export default function SessionManager() {
   const handleRevoke = async (sessionId) => {
     setRevoking(sessionId);
     try {
-      const { error } = await supabase.rpc('revoke_user_session', {
-        p_session_id: sessionId,
-      });
-      if (error) throw error;
+      await revokeUserSession(sessionId);
       toast.success('Session revoked successfully.');
       await loadSessions();
     } catch (err) {

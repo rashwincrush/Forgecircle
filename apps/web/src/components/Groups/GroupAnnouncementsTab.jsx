@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { format } from 'date-fns';
-import DOMPurify from 'dompurify';
 import { sanitizeRichContent } from '../../utils/dompurifyConfig';
 import {
   fetchGroupAnnouncements,

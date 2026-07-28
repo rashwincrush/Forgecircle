@@ -5,7 +5,7 @@ import { fetchGroupsPagedRpc, joinGroupRpc, leaveGroupRpc } from '../../api/grou
 import { fetchMembershipMap } from '../../utils/memberships';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApproval } from '../../hooks/useApproval';
-import { canCreateGroup, canJoinGroup, getGroupStatus, isEmployer } from '../../utils/acl';
+import { canCreateGroupByPerms, canJoinGroup, getGroupStatus, isEmployer } from '../../utils/acl';
 import { Users, Search, Calendar, AlertCircle, RefreshCw, Lock, CheckCircle, GraduationCap } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import ImageWithFallback from '../common/ImageWithFallback';
@@ -243,7 +243,7 @@ const GroupCard = ({ group, isMember, isGroupAdmin, hasPendingRequest, onJoinLea
 };
 
 const GroupsList = () => {
-  const { user, isAdmin, hasPermission, userRole, isBlocked } = useAuth();
+  const { user, isAdmin, hasPermission, userRole, permissions, isBlocked } = useAuth();
   const { isApproved: isUserApproved } = useApproval();
   // P2: Store raw fetched groups separately so errors don't clear existing data
   const [allFetchedGroups, setAllFetchedGroups] = useState([]);
@@ -620,7 +620,7 @@ const GroupsList = () => {
 
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <h1 className="text-3xl font-bold text-gray-800 mb-4 md:mb-0">Networking Groups/Chapters</h1>
-        {user && canCreateGroup(userRole) && !isBlocked && (
+        {user && canCreateGroupByPerms(permissions) && !isBlocked && (
           <Link
             to="/groups/new"
             className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition-transform transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
@@ -792,7 +792,7 @@ const GroupsList = () => {
                 Clear search
               </button>
             )}
-            {user && canCreateGroup(userRole) && !searchQuery && (
+            {user && canCreateGroupByPerms(permissions) && !searchQuery && (
               <Link
                 to="/groups/new"
                 className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"

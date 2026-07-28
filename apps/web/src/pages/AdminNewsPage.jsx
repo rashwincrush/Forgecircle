@@ -13,7 +13,6 @@ import {
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
 import { supabase } from '../utils/supabase';
-import DOMPurify from 'dompurify';
 import { sanitizeRichContent } from '../utils/dompurifyConfig';
 import {
   fetchAllNews,

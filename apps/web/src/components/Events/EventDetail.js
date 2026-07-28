@@ -1,10 +1,26 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '../../utils/supabase';
 import { sanitizeUrl } from '../../utils/sanitize';
 import { validateFileMagicBytes } from '../../utils/fileValidation';
 import logger from '../../utils/logger';
+import {
+  upsertEventRsvp,
+  getEventVolunteers,
+  getEventAttendeesWithProfiles,
+  getEventAttendeeCount,
+  deleteEventSafe,
+  upsertEventAttendee,
+  deleteEventAttendee,
+  submitEventFeedback,
+  uploadEventImage,
+} from '../../api/events';
+import {
+  subscribeEventAttendeeRsvp,
+  subscribeEventAttendeeUpdates,
+  removeRealtimeChannel,
+} from '../../api/realtime';
+import { getCurrentUser } from '../../api/auth';
 import { buildEventImagePath } from '../../utils/storagePath';
 import { format, parseISO } from 'date-fns';
 import { utcToZonedTime } from 'date-fns-tz';
@@ -277,18 +293,12 @@ const EventDetail = () => {
   const upsertVolunteerRecord = useCallback(
     async (status, wantsVolunteer) => {
       if (!user?.id || !event?.id) return;
-      const { error } = await supabase
-        .from('event_rsvps')
-        .upsert(
-          {
-            event_id: event.id,
-            user_id: user.id,
-            attendance_status: status,
-            wants_to_volunteer: wantsVolunteer,
-          },
-          { onConflict: 'event_id,user_id' }
-        );
-      if (error) throw error;
+      await upsertEventRsvp({
+        event_id: event.id,
+        user_id: user.id,
+        attendance_status: status,
+        wants_to_volunteer: wantsVolunteer,
+      });
     },
     [event?.id, user?.id]
   );
@@ -297,9 +307,7 @@ const EventDetail = () => {
     if (!event?.id) return;
     setExportingVolunteers(true);
     try {
-      const { data, error } = await supabase.rpc('admin_get_event_volunteers', { p_event_id: event.id });
-      if (error) throw error;
-      const rows = Array.isArray(data) ? data : (data ? [data].flat() : []);
+      const rows = await getEventVolunteers(event.id);
       if (!rows || rows.length === 0) {
         toast.success('No volunteers have signed up yet.');
         return;
@@ -333,20 +341,12 @@ const EventDetail = () => {
   useEffect(() => {
     if (!id || !user?.id) return;
 
-    const channel = supabase
-      .channel(`event_attendees:${id}:${user.id}`)
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'event_attendees',
-        filter: `event_id=eq.${id}`,
-      }, () => {
-        queryClient.invalidateQueries({ queryKey: ['myRsvp', id] });
-      })
-      .subscribe();
+    const channel = subscribeEventAttendeeRsvp(id, user.id, () => {
+      queryClient.invalidateQueries({ queryKey: ['myRsvp', id] });
+    });
 
     return () => {
-      try { supabase.removeChannel(channel); }
+      try { removeRealtimeChannel(channel); }
       catch (e) { logger.warn('Failed to remove channel:', e); }
     };
   }, [id, user?.id, queryClient]);
@@ -364,39 +364,7 @@ const EventDetail = () => {
       if (!id) return;
 
       try {
-        const { data, error } = await supabase
-          .from('event_attendees')
-          .select(`
-            id,
-            user_id,
-            attendance_status,
-            is_waitlisted,
-            profiles:profiles(
-              id,
-              full_name,
-              first_name,
-              last_name,
-              avatar_url,
-              role,
-              current_position
-            )
-          `)
-          .eq('event_id', id)
-          .eq('attendance_status', 'going');
-
-        if (error) throw error;
-        let rows = data || [];
-        const missing = rows.filter(r => !r.profiles && r.user_id).map(r => r.user_id);
-        if (missing.length > 0) {
-          const { data: profs, error: pErr } = await supabase
-            .from('profiles_with_roles')
-            .select('id, full_name, first_name, last_name, avatar_url, effective_role as role, current_position')
-            .in('id', Array.from(new Set(missing)));
-          if (!pErr && Array.isArray(profs)) {
-            const pMap = new Map(profs.map(p => [p.id, p]));
-            rows = rows.map(r => (r.profiles ? r : { ...r, profiles: pMap.get(r.user_id) || null }));
-          }
-        }
+        const rows = await getEventAttendeesWithProfiles(id);
         if (!isMountedRef.current) return;
         setAttendees(rows);
       } catch (err) {
@@ -409,24 +377,13 @@ const EventDetail = () => {
     fetchAttendees();
 
     // Set up realtime subscription
-    const channel = supabase
-      .channel(`event-attendees-${id}`)
-      .on('postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'event_attendees',
-          filter: `event_id=eq.${id}`
-        },
-        () => {
-          fetchAttendees();
-          refetchRsvp();
-        }
-      )
-      .subscribe();
+    const channel = subscribeEventAttendeeUpdates(id, () => {
+      fetchAttendees();
+      refetchRsvp();
+    });
 
     return () => {
-      supabase.removeChannel(channel).catch(() => {});
+      removeRealtimeChannel(channel).catch(() => {});
     };
   }, [id, refetchRsvp]);
 
@@ -446,18 +403,13 @@ const EventDetail = () => {
         setIsAtCapacity(false);
         return;
       }
-      const { count, error } = await supabase
-        .from('event_attendees')
-        .select('*', { count: 'exact', head: true })
-        .eq('event_id', id)
-        .eq('attendance_status', 'going')
-        .eq('is_waitlisted', false);
-      if (error) {
+      try {
+        const count = await getEventAttendeeCount(id);
+        setIsAtCapacity(count >= event.max_attendees);
+      } catch (error) {
         logger.error('Capacity check error:', error);
         setIsAtCapacity(false);
-        return;
       }
-      setIsAtCapacity((count || 0) >= event.max_attendees);
     };
     check();
   }, [event?.max_attendees, attendees.length, id, iAmAttendee, iAmWaitlisted]);
@@ -492,8 +444,11 @@ const EventDetail = () => {
   const confirmDelete = async () => {
     setLoading(true);
     setShowDeleteModal(false);
-    const { error } = await supabase.rpc('delete_event_safe', { p_event_id: id });
-    if (error) {
+    try {
+      await deleteEventSafe(id);
+      if (!isMountedRef.current) return;
+      navigate('/events');
+    } catch (error) {
       logger.error('Error deleting event:', error);
       captureException(error, { component: 'EventDetail', action: 'confirmDelete' });
       const msg = String(error.message || '');
@@ -504,9 +459,6 @@ const EventDetail = () => {
         setError('Failed to delete event.');
       }
       setLoading(false);
-    } else {
-      if (!isMountedRef.current) return;
-      navigate('/events');
     }
   };
 
@@ -522,11 +474,7 @@ const EventDetail = () => {
         attendance_status: 'going'
       };
 
-      const { error } = await supabase
-        .from('event_attendees')
-        .upsert(row, { onConflict: 'event_id,user_id' });
-
-      if (error) throw error;
+      await upsertEventAttendee(row);
       await upsertVolunteerRecord('going', volunteerInterest);
 
       setShowRsvpSuccess(true);
@@ -566,17 +514,13 @@ const EventDetail = () => {
   // Capacity check helper (excludes waitlisted)
   const checkCapacity = async () => {
     if (!event?.max_attendees) return true; // no limit
-    const { count, error } = await supabase
-      .from('event_attendees')
-      .select('*', { count: 'exact', head: true })
-      .eq('event_id', id)
-      .eq('attendance_status', 'going')
-      .eq('is_waitlisted', false);
-    if (error) {
+    try {
+      const count = await getEventAttendeeCount(id);
+      return count < event.max_attendees;
+    } catch (error) {
       logger.error('Error checking capacity:', error);
       return false; // fail safe
     }
-    return (count || 0) < event.max_attendees;
   };
 
   // Update RSVP status
@@ -609,18 +553,12 @@ const EventDetail = () => {
     setRsvpLoading(true);
     try {
       if (status === 'going') {
-        const { error } = await supabase
-          .from('event_attendees')
-          .upsert(
-            {
-              event_id: id,
-              user_id: user.id,
-              attendance_status: 'going',
-              is_waitlisted: willBeWaitlisted
-            },
-            { onConflict: 'event_id,user_id' }
-          );
-        if (error) throw error;
+        await upsertEventAttendee({
+          event_id: id,
+          user_id: user.id,
+          attendance_status: 'going',
+          is_waitlisted: willBeWaitlisted
+        });
         await upsertVolunteerRecord('going', volunteerInterest);
         if (!isMountedRef.current) return;
         setShowRsvpSuccess(true);
@@ -629,12 +567,7 @@ const EventDetail = () => {
           toast.success('You have been added to the waiting list. You will be automatically promoted if a spot opens up.');
         }
       } else {
-        const { error } = await supabase
-          .from('event_attendees')
-          .delete()
-          .eq('event_id', id)
-          .eq('user_id', user.id);
-        if (error) throw error;
+        await deleteEventAttendee(id, user.id);
         await upsertVolunteerRecord('not_going', false);
         setVolunteerInterest(false);
         if (!isMountedRef.current) return;
@@ -679,23 +612,18 @@ const EventDetail = () => {
       if (proofFile) {
         setProofUploading(true);
         try {
-          const { data: authData } = await supabase.auth.getUser();
-          const authUserId = authData?.user?.id;
+          const authUser = await getCurrentUser();
+          const authUserId = authUser?.id;
           if (!authUserId) throw new Error('Could not resolve user identity for upload.');
           const tenantId = event?.tenant_id;
           if (!tenantId) throw new Error('Could not resolve tenant for upload.');
           const ext = proofFile.name.split('.').pop()?.toLowerCase() || 'bin';
           const objectPath = buildEventImagePath(tenantId, id, `proof-${authUserId}-${Date.now()}.${ext}`);
-          const { error: upErr } = await supabase.storage
-            .from('event-images')
-            .upload(objectPath, proofFile, {
-              upsert: false,
-              contentType: proofFile.type || 'application/octet-stream',
-              cacheControl: '31536000',
-            });
-          if (upErr) throw upErr;
-          const { data: pub } = supabase.storage.from('event-images').getPublicUrl(objectPath);
-          proofUploadUrl = pub?.publicUrl || null;
+          proofUploadUrl = await uploadEventImage(proofFile, objectPath, {
+            upsert: false,
+            contentType: proofFile.type || 'application/octet-stream',
+            cacheControl: '31536000',
+          });
         } catch (uploadErr) {
           logger.warn('Proof file upload failed, continuing with text reference only:', uploadErr);
           toast('Could not upload proof file. Submitting reference only.', { icon: '⚠️' });
@@ -781,33 +709,7 @@ const EventDetail = () => {
 
     setRsvpLoading(true);
     try {
-      const payload = {
-        event_id: id,
-        user_id: user.id,
-        rating: Math.round(Number(feedbackRating)),
-        comments: feedbackComment,
-      };
-
-      // Upsert fallback when unique constraint may be missing on (event_id,user_id)
-      const { data: existing, error: selErr } = await supabase
-        .from('event_feedback')
-        .select('id')
-        .eq('event_id', id)
-        .eq('user_id', user.id)
-        .maybeSingle();
-      if (selErr) throw selErr;
-      if (existing?.id) {
-        const { error: updErr } = await supabase
-          .from('event_feedback')
-          .update({ rating: payload.rating, comments: payload.comments })
-          .eq('id', existing.id);
-        if (updErr) throw updErr;
-      } else {
-        const { error: insErr } = await supabase
-          .from('event_feedback')
-          .insert(payload);
-        if (insErr) throw insErr;
-      }
+      await submitEventFeedback(id, user.id, { rating: feedbackRating, comments: feedbackComment });
 
       // Reset form and show success state
       if (!isMountedRef.current) return;
@@ -858,32 +760,7 @@ const EventDetail = () => {
 
     setRsvpLoading(true);
     try {
-      const payload = {
-        event_id: id,
-        user_id: user.id,
-        rating: Math.round(Number(rating)),
-        comments: comment,
-      };
-
-      const { data: existing2, error: selErr2 } = await supabase
-        .from('event_feedback')
-        .select('id')
-        .eq('event_id', id)
-        .eq('user_id', user.id)
-        .maybeSingle();
-      if (selErr2) throw selErr2;
-      if (existing2?.id) {
-        const { error: updErr2 } = await supabase
-          .from('event_feedback')
-          .update({ rating: payload.rating, comments: payload.comments })
-          .eq('id', existing2.id);
-        if (updErr2) throw updErr2;
-      } else {
-        const { error: insErr2 } = await supabase
-          .from('event_feedback')
-          .insert(payload);
-        if (insErr2) throw insErr2;
-      }
+      await submitEventFeedback(id, user.id, { rating, comments: comment });
 
       if (!isMountedRef.current) return;
       setFeedbackSubmitted(true);

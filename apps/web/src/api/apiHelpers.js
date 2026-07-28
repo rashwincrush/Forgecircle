@@ -1,20 +1,24 @@
 // src/api/apiHelpers.js
 // Shared API error handler, response standardizer, and auth guards.
+//
+// SSOT: Client-side guards use canonical permission checks via get_app_context()
+// and has_tenant_permission / has_platform_permission RPCs. These are UI-level
+// defense-in-depth only — backend RLS + protected RPCs remain the sole security
+// authority. No hardcoded role arrays.
 
 import { supabase } from '../utils/supabase';
 
 export const DEFAULT_PAGE_SIZE = 20;
 
-const ADMIN_TENANT_ROLES = ['tenant_owner', 'tenant_admin', 'super_admin', 'institute_owner'];
-const ADMIN_PLATFORM_ROLES = ['platform_owner', 'platform_admin'];
+// Canonical permission keys for admin-level guards.
+const ADMIN_PERMISSIONS = ['admin.console.access', 'tenant.members.manage', 'platform.tenants.manage'];
+const SUPER_ADMIN_PERMISSIONS = ['platform.tenants.manage', 'platform.users.invite'];
 
 /**
  * Client-side admin guard for api/*.js helpers.
- * Checks canonical tenant/platform memberships in the forge schema.
+ * Uses canonical permission checks via has_tenant_permission / has_platform_permission RPCs.
+ * Returns the first matching permission key, or throws ADMIN_REQUIRED.
  */
-const SUPER_ADMIN_TENANT_ROLES = ['super_admin', 'tenant_owner', 'institute_owner'];
-const SUPER_ADMIN_PLATFORM_ROLES = ['platform_owner'];
-
 export async function requireAdmin() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
@@ -23,27 +27,23 @@ export async function requireAdmin() {
     throw err;
   }
 
-  const { data: membership } = await supabase
-    .schema('public')
-    .from('tenant_memberships')
-    .select('tenant_role')
-    .eq('user_id', user.id)
-    .eq('is_active', true)
-    .in('tenant_role', ADMIN_TENANT_ROLES)
-    .maybeSingle();
+  // Check platform-level admin permissions first
+  for (const perm of ADMIN_PERMISSIONS) {
+    const { data: hasPerm } = await supabase.rpc('has_platform_permission', { p_permission_name: perm });
+    if (hasPerm === true) return perm;
+  }
 
-  if (membership) return membership.tenant_role;
-
-  const { data: platform } = await supabase
-    .schema('public')
-    .from('platform_memberships')
-    .select('platform_role')
-    .eq('user_id', user.id)
-    .eq('is_active', true)
-    .in('platform_role', ADMIN_PLATFORM_ROLES)
-    .maybeSingle();
-
-  if (platform) return platform.platform_role;
+  // Resolve current tenant ID for tenant-level permission checks
+  const { data: tenantId } = await supabase.rpc('current_tenant_id');
+  if (tenantId) {
+    for (const perm of ADMIN_PERMISSIONS) {
+      const { data: hasPerm } = await supabase.rpc('has_tenant_permission', {
+        p_tenant_id: tenantId,
+        p_permission_name: perm,
+      });
+      if (hasPerm === true) return perm;
+    }
+  }
 
   const err = new Error('Admin access required for this operation.');
   err.code = 'ADMIN_REQUIRED';
@@ -52,6 +52,8 @@ export async function requireAdmin() {
 
 /**
  * Client-side super-admin guard for api/*.js helpers.
+ * Uses canonical platform permission checks via has_platform_permission RPC.
+ * Returns the first matching permission key, or throws SUPER_ADMIN_REQUIRED.
  */
 export async function requireSuperAdmin() {
   const { data: { user } } = await supabase.auth.getUser();
@@ -61,27 +63,10 @@ export async function requireSuperAdmin() {
     throw err;
   }
 
-  const { data: membership } = await supabase
-    .schema('public')
-    .from('tenant_memberships')
-    .select('tenant_role')
-    .eq('user_id', user.id)
-    .eq('is_active', true)
-    .in('tenant_role', SUPER_ADMIN_TENANT_ROLES)
-    .maybeSingle();
-
-  if (membership) return membership.tenant_role;
-
-  const { data: platform } = await supabase
-    .schema('public')
-    .from('platform_memberships')
-    .select('platform_role')
-    .eq('user_id', user.id)
-    .eq('is_active', true)
-    .in('platform_role', SUPER_ADMIN_PLATFORM_ROLES)
-    .maybeSingle();
-
-  if (platform) return platform.platform_role;
+  for (const perm of SUPER_ADMIN_PERMISSIONS) {
+    const { data: hasPerm } = await supabase.rpc('has_platform_permission', { p_permission_name: perm });
+    if (hasPerm === true) return perm;
+  }
 
   const err = new Error('Super admin access required for this operation.');
   err.code = 'SUPER_ADMIN_REQUIRED';

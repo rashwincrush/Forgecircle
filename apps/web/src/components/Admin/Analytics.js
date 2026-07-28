@@ -13,7 +13,7 @@ import {
   BellIcon,
   NewspaperIcon
 } from '@heroicons/react/24/outline';
-import { supabase } from '../../utils/supabase';
+import { adminRpc, adminTableCount } from '../../api/admin';
 import { downloadCSV } from '../../utils/csv';
 import logger from '../../utils/logger';
 import { useAnalytics } from '../../hooks/useAnalytics';
@@ -96,10 +96,9 @@ const Analytics = () => {
     let mounted = true;
     (async () => {
       try {
-        const { data, error } = await supabase.rpc('get_admin_registration_chart', { p_days: 90 });
+        const data = await adminRpc('get_admin_registration_chart', { p_days: 90 });
         if (!mounted) return;
-        if (error) {
-          logger.error('User engagement chart fetch error:', error);
+        if (!data) {
           return;
         }
         if (Array.isArray(data)) {
@@ -160,13 +159,8 @@ const Analytics = () => {
     (async () => {
       try {
         setAlumniCountLoading(true);
-        const { data, error } = await supabase.rpc('get_alumni_approved_count');
+        const data = await adminRpc('get_alumni_approved_count');
         if (!mounted) return;
-        if (error) {
-          logger.error('Error fetching alumni count:', error);
-          setAlumniCount(null);
-          return;
-        }
         const count = typeof data === 'number' ? data : 0;
         setAlumniCount(count);
       } catch (e) {
@@ -191,10 +185,10 @@ const Analytics = () => {
       try {
         setNewsAnalytics((prev) => ({ ...prev, loading: true, error: null }));
         const [viewsData, popularData, catData, statsData] = await Promise.all([
-          supabase.rpc('get_news_views_over_time', { p_days: 30 }).then(({ data, error }) => error ? [] : data || []),
-          supabase.rpc('get_popular_news', { p_limit: 10, p_days: 30 }).then(({ data, error }) => error ? [] : data || []),
-          supabase.rpc('get_news_category_stats').then(({ data, error }) => error ? [] : data || []),
-          supabase.rpc('get_news_admin_stats').then(({ data, error }) => error ? [] : data || []),
+          adminRpc('get_news_views_over_time', { p_days: 30 }).catch(() => []),
+          adminRpc('get_popular_news', { p_limit: 10, p_days: 30 }).catch(() => []),
+          adminRpc('get_news_category_stats').catch(() => []),
+          adminRpc('get_news_admin_stats').catch(() => []),
         ]);
         if (!mounted) return;
         setNewsAnalytics({
@@ -220,22 +214,17 @@ const Analytics = () => {
     const fetchKpis = async () => {
       try {
         // Total attendees (stable): count rows in event_attendees with statuses
-        const { count: attendeesCount, error: attendeesError } = await supabase
-          .from('event_attendees')
-          .select('id', { count: 'exact', head: true })
-          .in('attendance_status', ['going', 'attended']);
-        if (attendeesError) throw attendeesError;
+        const attendeesCount = await adminTableCount('event_attendees', [
+          { column: 'attendance_status', op: 'in', value: ['going', 'attended'] },
+        ]);
 
         // Total events in period (optional; using overall count as placeholder)
-        const { count: eventsCount, error: eventsError } = await supabase
-          .from('events')
-          .select('id', { count: 'exact', head: true });
-        if (eventsError) throw eventsError;
+        const eventsCount = await adminTableCount('events');
 
         // Real metrics: RSVP Rate and Event Satisfaction
-        const [{ data: rsvpData }, { data: satData }] = await Promise.all([
-          supabase.rpc('get_rsvp_rate'),
-          supabase.rpc('get_event_satisfaction'),
+        const [rsvpData, satData] = await Promise.all([
+          adminRpc('get_rsvp_rate'),
+          adminRpc('get_event_satisfaction'),
         ]);
 
         if (!isMounted) return;
@@ -268,8 +257,8 @@ const Analytics = () => {
     let mounted = true;
     (async () => {
       try {
-        const { data: ov } = await supabase.rpc('get_user_analytics');
-        const { data: recent } = await supabase.rpc('get_recent_activity', { p_limit: 5 });
+        const ov = await adminRpc('get_user_analytics');
+        const recent = await adminRpc('get_recent_activity', { p_limit: 5 });
         if (!mounted) return;
         setOverviewRpc(ov || null);
         setRecentRpc(recent || []);
@@ -286,9 +275,9 @@ const Analytics = () => {
     let mounted = true;
     (async () => {
       try {
-        const [{ data: sr }, { data: tf }] = await Promise.all([
-          supabase.rpc('get_job_success_rate', { p_days: 90 }),
-          supabase.rpc('get_avg_time_to_fill', { p_days: 90 }),
+        const [sr, tf] = await Promise.all([
+          adminRpc('get_job_success_rate', { p_days: 90 }),
+          adminRpc('get_avg_time_to_fill', { p_days: 90 }),
         ]);
         if (!mounted) return;
         setRealJobMetrics({
@@ -337,10 +326,10 @@ const Analytics = () => {
     let mounted = true;
     (async () => {
       try {
-        const [{ data: reqCount }, { data: msr }, { data: ar }] = await Promise.all([
-          supabase.rpc('get_mentorship_requests_this_month'),
-          supabase.rpc('get_mentorship_success_rate', { p_days: 90 }),
-          supabase.rpc('get_avg_session_rating'),
+        const [reqCount, msr, ar] = await Promise.all([
+          adminRpc('get_mentorship_requests_this_month'),
+          adminRpc('get_mentorship_success_rate', { p_days: 90 }),
+          adminRpc('get_avg_session_rating'),
         ]);
         if (!mounted) return;
         setRealMentorshipMetrics({
@@ -389,12 +378,8 @@ const Analytics = () => {
     let mounted = true;
     (async () => {
       try {
-        const { data, error } = await supabase.rpc('get_popular_news', { p_limit: 5, p_days: 30 });
+        const data = await adminRpc('get_popular_news', { p_limit: 5, p_days: 30 });
         if (!mounted) return;
-        if (error) {
-          logger.error('Top content fetch error:', error);
-          return;
-        }
         if (Array.isArray(data)) {
           setTopContent(data.map((row) => ({
             title: row.title || 'Untitled',

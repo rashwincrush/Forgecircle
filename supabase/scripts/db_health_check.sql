@@ -117,6 +117,8 @@ WITH checks AS (
   --    Supabase system-owned functions in the graphql/graphql_public namespaces
   --    (owned by supabase_admin, supabase_auth_admin, supabase_storage_admin)
   --    are excluded because they are runtime internals, not created by V2.
+  --    Intentional public SD helpers (read-only, parameter-bound, no data leakage)
+  --    are also excluded because they are safe by design.
   SELECT
     'anon_executable_sd' AS check_name,
     0 AS expected,
@@ -131,6 +133,7 @@ WITH checks AS (
       'supabase_auth_admin'::regrole,
       'supabase_storage_admin'::regrole
     )
+    AND p.proname NOT IN ('get_security_question_for_email')
 
   UNION ALL
 

@@ -3,6 +3,7 @@ import { sanitizeText } from '../utils/sanitize';
 import { withRetry } from '../utils/withRetry';
 import logger from '../utils/logger';
 import { checkRateLimit, rateLimitKey } from '../utils/clientRateLimiter';
+import { buildGroupAvatarPath } from '../utils/storagePath';
 import { withErrorHandler, requireAdmin, requireSuperAdmin } from './apiHelpers';
 
 // Create (pending) via SECURITY DEFINER RPC
@@ -902,3 +903,213 @@ export async function notifyGroupMembersAnnouncement(groupId) {
     logger.warn('notifyGroupMembersAnnouncement: non-fatal failure', e?.message || e);
   }
 }
+
+// Group resources
+export async function fetchGroupResources(groupId) {
+  const { data, error } = await supabase
+    .schema('public')
+    .from('group_resources')
+    .select(`
+      id, title, description, resource_type, url, storage_path, file_size, mime_type,
+      is_pinned, pin_order, download_count, created_at,
+      uploader:uploaded_by(id, full_name, avatar_url)
+    `)
+    .eq('group_id', groupId)
+    .order('is_pinned', { ascending: false })
+    .order('pin_order', { ascending: true })
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function toggleGroupResourcePin(id, currentPinned) {
+  const { error } = await supabase
+    .schema('public')
+    .from('group_resources')
+    .update({ is_pinned: !currentPinned, pin_order: !currentPinned ? 0 : null })
+    .eq('id', id);
+  if (error) throw error;
+}
+
+export async function deleteGroupResource(id) {
+  const { error } = await supabase.schema('public').from('group_resources').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function incrementResourceDownloadCount(resourceId) {
+  const { data, error } = await supabase.rpc('increment_resource_download_count', {
+    p_resource_id: resourceId,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function createGroupResource({ groupId, userId, title, description = '', resourceType, url = '' }) {
+  const { error } = await supabase.schema('public').from('group_resources').insert({
+    group_id: groupId,
+    uploaded_by: userId,
+    title: title.trim(),
+    description: description.trim() || null,
+    resource_type: resourceType,
+    url: url.trim() || null,
+  });
+  if (error) throw error;
+}
+
+// ─── Group Detail Helpers (moved/refactored from GroupDetail.js) ───────────────
+
+export async function countGroupMembers(groupId, { status } = {}) {
+  let q = supabase
+    .schema('public')
+    .from('group_members')
+    .select('user_id', { count: 'exact', head: true })
+    .eq('group_id', groupId);
+  if (status) q = q.eq('status', status);
+  const { count, error } = await q;
+  return { count: count ?? 0, error };
+}
+
+export async function countGroupAdminsExcluding(groupId, userId) {
+  const { count, error } = await supabase
+    .schema('public')
+    .from('group_members')
+    .select('role', { count: 'exact', head: true })
+    .eq('group_id', groupId)
+    .eq('role', 'admin')
+    .neq('user_id', userId);
+  return { count: count ?? 0, error };
+}
+
+export async function getMyGroupMembership(groupId, userId = null) {
+  let targetUserId = userId;
+  if (!targetUserId) {
+    const { data: authData, error: authErr } = await supabase.auth.getUser();
+    if (authErr || !authData?.user) return { data: null, error: authErr || new Error('Not authenticated') };
+    targetUserId = authData.user.id;
+  }
+  const { data, error } = await supabase
+    .schema('public')
+    .from('group_members')
+    .select('role, status')
+    .eq('group_id', groupId)
+    .eq('user_id', targetUserId)
+    .maybeSingle();
+  if (error && error.code === 'PGRST116') return { data: null, error: null };
+  return { data, error };
+}
+
+export async function uploadGroupAvatar(file, tenantId, groupId) {
+  const path = buildGroupAvatarPath(tenantId, groupId, 'avatar.jpg');
+  const { error: uploadError } = await supabase.storage
+    .from('group-avatars')
+    .upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg', cacheControl: '3600' });
+  if (uploadError) throw uploadError;
+
+  const { data: pub } = supabase.storage.from('group-avatars').getPublicUrl(path);
+  return { publicUrl: pub?.publicUrl || '', path };
+}
+
+export async function fetchGroupDetails(groupId, options = {}) {
+  const { includeMembers = false, memberLimit = 50 } = options;
+
+  const { data: base, error: groupErr } = await supabase
+    .schema('public')
+    .from('groups')
+    .select('*')
+    .eq('id', groupId)
+    .maybeSingle();
+
+  if (groupErr) return { data: null, error: groupErr };
+  if (!base) return { data: null, error: { message: 'Group not found', code: 'not_found' } };
+
+  const promises = [];
+
+  const creatorPromise = base?.created_by
+    ? supabase
+        .schema('public')
+        .from('profiles')
+        .select('id, full_name, avatar_url')
+        .eq('id', base.created_by)
+        .maybeSingle()
+    : Promise.resolve({ data: null });
+  promises.push(creatorPromise);
+
+  const membersPromise = includeMembers
+    ? fetchGroupMembers(groupId, memberLimit, 0)
+    : Promise.resolve({ data: null, error: null });
+  promises.push(membersPromise);
+
+  const [creatorResult, membersResult] = await Promise.all(promises);
+
+  const data = {
+    ...base,
+    creator: creatorResult.data || null,
+  };
+
+  if (includeMembers && !membersResult.error) {
+    data.members = membersResult.data;
+  }
+
+  return { data, error: null };
+}
+
+export async function fetchGroupMembers(groupId, limit = 50, offset = 0) {
+  const { data, error } = await supabase
+    .schema('public')
+    .from('group_members')
+    .select(`
+      role,
+      joined_at,
+      created_at,
+      user_id,
+      profiles!group_members_user_id_fkey ( id, full_name, avatar_url, headline )
+    `)
+    .eq('group_id', groupId)
+    .eq('status', 'active')
+    .order('joined_at', { ascending: false })
+    .range(offset, offset + limit - 1);
+
+  if (error) return { data: null, error };
+  const rows = Array.isArray(data) ? data : [];
+  const mapped = rows.map((r) => ({
+    role: r.role,
+    created_at: r.joined_at || r.created_at,
+    user: {
+      id: r.user_id,
+      full_name: r.profiles?.full_name,
+      avatar_url: r.profiles?.avatar_url,
+      headline: r.profiles?.headline,
+    },
+  }));
+  return { data: mapped, error: null };
+}
+
+export async function acceptGroupInvitation(groupId) {
+  try {
+    const data = await acceptGroupInvite(groupId);
+    return { data, error: null };
+  } catch (error) {
+    return { data: null, error };
+  }
+}
+
+export async function rejectGroupInvitation(groupId) {
+  try {
+    const data = await rejectGroupInvite(groupId);
+    return { data, error: null };
+  } catch (error) {
+    return { data: null, error };
+  }
+}
+
+// Legacy group helpers still defined in utils/supabase.js; exposed here so
+// GroupDetail can import all group API from a single module.
+export {
+  fetchGroupPosts,
+  createGroupPost,
+  deleteGroupPost,
+  updateGroupPost,
+  removeGroupMember,
+  updateGroupDetails,
+  uploadPostImage,
+} from '../utils/supabase';

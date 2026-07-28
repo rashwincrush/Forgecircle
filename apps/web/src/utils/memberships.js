@@ -20,7 +20,7 @@ export async function fetchMembershipMap(supabase, groupIds) {
   const map = (activeRows || []).reduce((acc, row) => {
     acc[row.group_id] = {
       isMember: true,
-      isAdmin: row.role === 'admin',
+      isAdmin: ['admin', 'owner'].includes(row.role),
       isPending: false,
     };
     return acc;

@@ -1,6 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase, onPostgresChangesOnce } from '../../utils/supabase';
+import { onPostgresChangesOnce } from '../../api/realtime';
+import {
+  getFeaturedEvents,
+  getEvents,
+  getEventAttendanceCounts,
+  getEventRsvpStatusesForCounts,
+  getEventAttendeeStatusesForCounts,
+} from '../../api/events';
 import logger from '../../utils/logger';
 import ErrorBoundary from '../shared/ErrorBoundary';
 import {
@@ -174,22 +181,9 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
     try {
       if (!isMountedRef.current) return;
       setFeaturedLoading(true);
-      let q = supabase
-        .from('events')
-        .select('id, title, start_date, end_date, featured_image_url, is_featured')
-        .eq('is_featured', true)
-        .order('is_featured', { ascending: false })
-        .order('start_date', { ascending: true })
-        .limit(8);
-
-      if (!isAdmin) {
-        q = q.eq('is_published', true).eq('approval_status', 'approved');
-      }
-
-      const { data, error } = await q;
-      if (error) throw error;
+      const data = await getFeaturedEvents(isAdmin);
       if (!isMountedRef.current) return;
-      setFeaturedEvents(data || []);
+      setFeaturedEvents(data);
     } catch (e) {
       logger.error('Error fetching featured events:', e);
       if (isMountedRef.current) {
@@ -274,55 +268,12 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
       setError('');
 
       const nowIso = new Date().toISOString();
-      let query = supabase
-        .from('events')
-        .select(`
-          id,
-          title,
-          description,
-          category,
-          start_date,
-          end_date,
-          featured_image_url,
-          is_virtual,
-          event_type,
-          venue,
-          address,
-          location,
-          is_published,
-          approval_status
-        `);
-
-      // Role gating (same for everyone except admins)
-      if (!isAdmin) {
-        query = query.eq('is_published', true).eq('approval_status', 'approved');
-      }
-
-      // Category filter (wire to DB for actual categories; virtual/in-person remain client-side)
-      if (activeCategory !== 'all' && activeCategory !== 'virtual' && activeCategory !== 'in-person') {
-        query = query.eq('category', activeCategory);
-      }
-
-      // Apply sort/filter mode
-      if (sortBy === 'upcoming') {
-        query = query
-          .gt('start_date', nowIso)
-          .order('start_date', { ascending: true });
-      } else if (sortBy === 'closed') {
-        // Closed if already ended, OR (no end_date AND start_date < now)
-        query = query
-          .or(`end_date.lt.${nowIso},and(end_date.is.null,start_date.lt.${nowIso})`)
-          .order('end_date', { ascending: false, nullsFirst: true })
-          .order('start_date', { ascending: false }); // tie-breaker
-      } else {
-        // oldest
-        query = query.order('start_date', { ascending: true });
-      }
-
-      query = query.limit(500);
-
-      const { data: eventsData, error: fetchError } = await query;
-      if (fetchError) throw fetchError;
+      const eventsData = await getEvents({
+        isAdmin,
+        activeCategory,
+        sortBy,
+        nowIso,
+      });
 
       if (eventsData?.length) {
         const eventIds = eventsData.map(e => e.id);
@@ -330,9 +281,7 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
         // Optional RPC-based counts
         let counts = {};
         try {
-          const { data: rpcCounts, error: rpcErr } =
-            await supabase.rpc('get_event_attendance_counts', { p_event_ids: eventIds });
-          if (rpcErr) throw rpcErr;
+          const rpcCounts = await getEventAttendanceCounts(eventIds);
           if (Array.isArray(rpcCounts)) {
             counts = rpcCounts.reduce((acc, r) => {
               acc[r.event_id] = r.total_attendees || 0;
@@ -345,10 +294,7 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
 
         // Fallback: RSVPs
         try {
-          const { data: rsvpData } = await supabase
-            .from('event_rsvps')
-            .select('event_id, attendance_status')
-            .in('event_id', eventIds);
+          const rsvpData = await getEventRsvpStatusesForCounts(eventIds);
 
           if (Array.isArray(rsvpData)) {
             const goingSet = new Set(['going','attending','checked_in','attended']);
@@ -365,10 +311,7 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
 
         // Fallback: attendees table
         try {
-          const { data: attData } = await supabase
-            .from('event_attendees')
-            .select('event_id, attendance_status')
-            .in('event_id', eventIds);
+          const attData = await getEventAttendeeStatusesForCounts(eventIds);
 
           if (Array.isArray(attData)) {
             const goingSet = new Set(['going','attending','checked_in','attended']);

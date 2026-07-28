@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useMentorshipRoleContext } from '../../hooks/useMentorshipRoleContext';
 import { useAuth } from '../../contexts/AuthContext.js';
+import { isAdmin, isStudent } from '../../utils/roleIdentity';
 import { useFeatureFlags } from '../../hooks/usePayments.js';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag.js';
 import { FeatureUnavailable } from '../common/FeatureUnavailable';
@@ -126,10 +127,10 @@ function MentorshipHubContent() {
     const syncMentorStatus = profile?.mentor_status || null;
     const syncMenteeStatus = profile?.mentee_status || null;
     const syncRole = profile?.role || 'alumni';
-    const syncIsStudent = syncRole === 'student';
+    const syncIsStudent = isStudent(syncRole);
     const syncApprovalStatus = profile?.approval_status || null;
     const syncIsApproved = syncApprovalStatus === 'approved' || profile?.is_approved === true;
-    const syncIsAdmin = syncRole === 'admin' || syncRole === 'super_admin';
+    const syncIsAdmin = isAdmin(syncRole);
 
     const syncIsMenteeApproved = syncIsApproved && (
       syncIsStudent ||

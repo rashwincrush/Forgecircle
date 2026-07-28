@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
-import { supabase } from '../../../utils/supabase';
+import { adminRpc } from '../../../api/admin';
 import { Button } from '../../../components/ui/button';
 import {
   Card,
@@ -36,12 +36,12 @@ export default function AdminJobApplicationEditPage() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const { data, error } = await supabase.rpc('get_admin_job_application', {
+        const data = await adminRpc('get_admin_job_application', {
           p_application_id: id,
         });
 
-        if (error || !data) {
-          throw new Error(error?.message || 'Application not found');
+        if (!data) {
+          throw new Error('Application not found');
         }
 
         setApplication(data);
@@ -63,13 +63,12 @@ export default function AdminJobApplicationEditPage() {
     setSaving(true);
     const toastId = toast.loading('Updating application status...');
     try {
-      const { data, error } = await supabase.rpc('set_admin_job_application_status', {
+      const data = await adminRpc('set_admin_job_application_status', {
         p_application_id: id,
         p_status: status,
         p_notes: null,
       });
 
-      if (error) throw error;
       if (!data?.success) {
         throw new Error(data?.error || 'Failed to update status');
       }

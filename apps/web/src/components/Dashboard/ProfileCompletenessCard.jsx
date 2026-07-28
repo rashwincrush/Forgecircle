@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import { supabase } from '../../utils/supabase';
+import { getProfileCompletenessScore } from '../../api/dashboard';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 
@@ -41,11 +41,7 @@ export default function ProfileCompletenessCard({ onNavigateToProfile }) {
     if (!user?.id) return;
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc(
-        'calculate_profile_completeness_score',
-        { p_user_id: user.id }
-      );
-      if (error) throw error;
+      const result = await getProfileCompletenessScore(user.id);
       setData(result);
     } catch (err) {
       logger.error('[ProfileCompletenessCard] Error fetching score:', err);

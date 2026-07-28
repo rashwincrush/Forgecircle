@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useMentorshipRoleContext } from '../../hooks/useMentorshipRoleContext';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag.js';
-import { useAuth } from '../../contexts/AuthContext.js';
+import { usePermissions } from '../../hooks/usePermissions';
 import clsx from 'clsx';
 import MobileTabSheet from '../common/MobileTabSheet';
 import {
@@ -34,9 +34,7 @@ export default function MentorshipTabs() {
   const navigate = useNavigate();
   const roleContext = useMentorshipRoleContext();
   const mentorshipEnabled = useFeatureFlag('mentorship_enabled');
-  const { getUserRole } = useAuth();
-  const userRole = getUserRole();
-  const isAdmin = userRole === 'admin' || userRole === 'super_admin';
+  const { isAdmin } = usePermissions();
 
   const tabParam = searchParams.get('tab');
 

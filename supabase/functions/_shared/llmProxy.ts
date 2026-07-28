@@ -9,20 +9,37 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-// P0-SEC: Centralized AI usage logging — all LLM calls logged for audit trail
-async function logAIUsage(params: {
-  userId: string;
+// P0-SEC: Centralized AI usage logging — all LLM calls and AI outputs logged for audit trail
+export async function logAIUsage(params: {
+  userId: string | null;
   feature: string;
   provider: string;
   model: string;
   status: 'success' | 'error';
   fallbackUsed: boolean;
+  action?: string;
+  outputSummary?: string;
+  extraMetadata?: Record<string, any>;
   error?: string;
 }): Promise<void> {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     if (!supabaseUrl || !serviceKey) return;
+    const body: Record<string, any> = {
+      user_id: params.userId,
+      feature: params.feature,
+      action: params.action ?? 'llm_call',
+      model_used: params.model,
+      status: params.status,
+      ...(params.outputSummary ? { output_summary: params.outputSummary.slice(0, 500) } : {}),
+      metadata: {
+        provider: params.provider,
+        fallback_used: params.fallbackUsed,
+        ...(params.error && { error: params.error.slice(0, 200) }),
+        ...(params.extraMetadata || {}),
+      },
+    };
     await fetch(`${supabaseUrl}/rest/v1/ai_usage_logs`, {
       method: 'POST',
       headers: {
@@ -31,18 +48,7 @@ async function logAIUsage(params: {
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal',
       },
-      body: JSON.stringify({
-        user_id: params.userId,
-        feature: params.feature,
-        action: 'llm_call',
-        model_used: params.model,
-        status: params.status,
-        metadata: {
-          provider: params.provider,
-          fallback_used: params.fallbackUsed,
-          ...(params.error && { error: params.error.slice(0, 200) }),
-        },
-      }),
+      body: JSON.stringify(body),
     });
   } catch {
     // Non-blocking — don't fail the LLM call if logging fails
@@ -57,7 +63,7 @@ export interface LLMMessage {
 export interface LLMCallParams {
   feature: string;
   messages: LLMMessage[];
-  userId: string;
+  userId: string | null;
   jsonMode?: boolean;
   maxTokens?: number;
   temperature?: number;

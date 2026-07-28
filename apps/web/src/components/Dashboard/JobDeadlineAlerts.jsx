@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { getJobDeadlineAlerts } from '../../api/dashboard';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 
@@ -43,10 +43,7 @@ export default function JobDeadlineAlerts() {
     if (!user?.id) return;
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc('get_job_deadline_alerts', {
-        p_user_id: user.id,
-      });
-      if (error) throw error;
+      const result = await getJobDeadlineAlerts(user.id);
       setData(result);
     } catch (err) {
       logger.error('[JobDeadlineAlerts] Error:', err);

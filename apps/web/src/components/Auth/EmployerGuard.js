@@ -2,7 +2,9 @@ import logger from '../../utils/logger';
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { supabase } from '../../utils/supabase';
+import { getAuthSession } from '../../api/auth';
+import { getCompaniesByCreator, getCompanyIdsForTeamMember } from '../../api/companies';
+import { fetchJobRow } from '../../api/jobs';
 import LoadingScreen from '../common/LoadingScreen';
 
 /**
@@ -59,26 +61,14 @@ const EmployerGuard = ({
       // Also check team membership via RPC to avoid recursive RLS on company_team_members
       let myCompanyIds = [];
       try {
-        const { data, error } = await supabase
-          .from('companies')
-          .select('id')
-          .eq('created_by', user.id);
-
-        if (error) {
-          logger.warn('[EmployerGuard] companies fetch error', error);
-        } else {
-          myCompanyIds = (data || []).map(r => r.id);
-        }
+        const companies = await getCompaniesByCreator(user.id);
+        myCompanyIds = (companies || []).map(r => r.id);
 
         // Also include companies where the user is a team member (not just creator)
-        // Use a direct query on company_team_members — if RLS blocks it, fall back silently
+        // If RLS blocks it, fall back silently
         try {
-          const { data: teamCompanies, error: teamError } = await supabase
-            .from('company_team_members')
-            .select('company_id')
-            .eq('user_id', user.id);
-
-          if (!teamError && teamCompanies) {
+          const teamCompanies = await getCompanyIdsForTeamMember(user.id);
+          if (teamCompanies) {
             const teamCompanyIds = teamCompanies.map(r => r.company_id);
             // Merge and deduplicate
             myCompanyIds = [...new Set([...myCompanyIds, ...teamCompanyIds])];
@@ -112,17 +102,9 @@ const EmployerGuard = ({
       // Job ownership path: fetch the job row (base table, no joins).
       if (jobId) {
         // Make sure we have a fresh JWT in case of timing
-        await supabase.auth.getSession();
+        await getAuthSession();
 
-        const fetchOnce = async () => {
-          const { data, error, status } = await supabase
-            .from('jobs')
-            .select('id, posted_by, user_id, created_by, company_id')
-            .eq('id', jobId)
-            .single();
-
-          return { data, error, status };
-        };
+        const fetchOnce = async () => fetchJobRow(jobId);
 
         let jobRow = null;
         let last = await fetchOnce();

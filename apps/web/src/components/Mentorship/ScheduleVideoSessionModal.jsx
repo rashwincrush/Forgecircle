@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { XMarkIcon, CalendarIcon, ClockIcon } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
-import { supabase } from '../../utils/supabase';
+import { scheduleMentorshipVideoSession } from '../../api/mentorship';
 import { generateAllCalendarLinks } from '../../utils/googleCalendarLinkGenerator';
 import { generateMentorshipJitsiLink } from '../../utils/jitsiMeetGenerator';
 
@@ -74,19 +74,15 @@ export default function ScheduleVideoSessionModal({
 
       // Use canonical RPC for scheduling — never write directly to the table.
       const durationMinutes = Math.round((endDateTime.getTime() - startDateTime.getTime()) / 60000);
-      const { error } = await supabase.rpc('schedule_mentorship_video_session', {
-        p_mentorship_request_id: mentorshipRequestId,
-        p_scheduled_start_time: startDateTime.toISOString(),
-        p_scheduled_end_time: endDateTime.toISOString(),
-        p_timezone: userTimezone,
-        p_meeting_url: meetingLink,
-        p_session_notes: null,
-        p_duration_minutes: durationMinutes,
+      await scheduleMentorshipVideoSession({
+        mentorshipRequestId,
+        scheduledStartTime: startDateTime.toISOString(),
+        scheduledEndTime: endDateTime.toISOString(),
+        timezone: userTimezone,
+        meetingUrl: meetingLink,
+        sessionNotes: null,
+        durationMinutes,
       });
-
-      if (error) {
-        throw error;
-      }
 
       toast.success('Video session scheduled! Jitsi Meet link generated.');
       if (onSuccess) {

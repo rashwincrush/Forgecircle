@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { toast } from 'react-hot-toast';
-import { supabase } from '../../utils/supabase';
+import {
+  fetchGroupResources,
+  toggleGroupResourcePin,
+  deleteGroupResource,
+  incrementResourceDownloadCount,
+  createGroupResource,
+} from '../../api/groups';
 import { useAuth } from '../../contexts/AuthContext';
 import { Skeleton } from '../ui/skeleton';
 import { DeleteConfirmationDialog } from '../shared/ConfirmationDialog';
@@ -49,19 +55,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
   const fetchResources = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .schema('public').from('group_resources')
-        .select(`
-          id, title, description, resource_type, url, storage_path, file_size, mime_type,
-          is_pinned, pin_order, download_count, created_at,
-          uploader:uploaded_by(id, full_name, avatar_url)
-        `)
-        .eq('group_id', groupId)
-        .order('is_pinned', { ascending: false })
-        .order('pin_order', { ascending: true })
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
+      const data = await fetchGroupResources(groupId);
       setResources(data || []);
     } catch (err) {
       toast.error('Failed to load resources');
@@ -76,11 +70,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
 
   const handlePinToggle = async (id, currentPinned) => {
     try {
-      const { error } = await supabase
-        .schema('public').from('group_resources')
-        .update({ is_pinned: !currentPinned, pin_order: !currentPinned ? 0 : null })
-        .eq('id', id);
-      if (error) throw error;
+      await toggleGroupResourcePin(id, currentPinned);
       toast.success(currentPinned ? 'Unpinned' : 'Pinned');
       fetchResources();
     } catch (err) {
@@ -98,8 +88,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
     if (!resourceToDelete) return;
     setDeleteLoading(true);
     try {
-      const { error } = await supabase.schema('public').from('group_resources').delete().eq('id', resourceToDelete);
-      if (error) throw error;
+      await deleteGroupResource(resourceToDelete);
       toast.success('Resource deleted');
       fetchResources();
     } catch (err) {
@@ -118,11 +107,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
     }
     // Increment download count atomically via RPC (fixes race condition)
     try {
-      const { data: newCount, error } = await supabase.rpc(
-        'increment_resource_download_count',
-        { p_resource_id: resource.id }
-      );
-      if (error) throw error;
+      const newCount = await incrementResourceDownloadCount(resource.id);
       // Optimistically update local state with server-returned count
       setResources(prev =>
         prev.map(r => (r.id === resource.id ? { ...r, download_count: newCount } : r))
@@ -290,15 +275,14 @@ function CreateResourceForm({ groupId, userId, onSuccess, onCancel }) {
     }
     setSaving(true);
     try {
-      const { error } = await supabase.schema('public').from('group_resources').insert({
-        group_id: groupId,
-        uploaded_by: userId,
-        title: title.trim(),
-        description: description.trim() || null,
-        resource_type: resourceType,
-        url: url.trim() || null,
+      await createGroupResource({
+        groupId,
+        userId,
+        title,
+        description,
+        resourceType,
+        url,
       });
-      if (error) throw error;
       toast.success('Resource added');
       onSuccess();
     } catch (err) {

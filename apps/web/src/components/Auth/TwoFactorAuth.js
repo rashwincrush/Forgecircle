@@ -6,7 +6,13 @@ import {
   ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
 import { QRCodeSVG } from 'qrcode.react';
-import { supabase } from '../../utils/supabase';
+import {
+  get2faSettings,
+  upsert2faSettings,
+  delete2faSettings,
+  signInWithPassword,
+  signOutGlobal,
+} from '../../api/auth';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 import toast from 'react-hot-toast';
@@ -101,12 +107,7 @@ const TwoFactorAuth = () => {
   const checkStatus = useCallback(async () => {
     if (!user?.id) { setLoading(false); return; }
     try {
-      const { data, error } = await supabase
-        .from('user_2fa_settings')
-        .select('is_enabled, backup_codes')
-        .eq('user_id', user.id)
-        .maybeSingle();
-      if (error) throw error;
+      const data = await get2faSettings(user.id);
       setEnabled(data?.is_enabled || false);
       if (data?.backup_codes?.length) setBackupCodes(data.backup_codes);
     } catch (err) {
@@ -148,17 +149,13 @@ const TwoFactorAuth = () => {
       }
 
       const codes = generateBackupCodes();
-      const { error: upsertError } = await supabase
-        .from('user_2fa_settings')
-        .upsert({
-          user_id: user.id,
-          totp_secret: secret,
-          is_enabled: true,
-          backup_codes: codes,
-          enabled_at: new Date().toISOString(),
-        }, { onConflict: 'user_id' });
-
-      if (upsertError) throw upsertError;
+      await upsert2faSettings({
+        user_id: user.id,
+        totp_secret: secret,
+        is_enabled: true,
+        backup_codes: codes,
+        enabled_at: new Date().toISOString(),
+      });
 
       setEnabled(true);
       setBackupCodes(codes);
@@ -186,21 +183,15 @@ const TwoFactorAuth = () => {
     setError('');
     try {
       // Verify password by re-authenticating
-      const { error: reauthError } = await supabase.auth.signInWithPassword({
-        email: user.email,
-        password: reauthPassword,
-      });
-      if (reauthError) {
+      try {
+        await signInWithPassword(user.email, reauthPassword);
+      } catch (reauthError) {
         setError('Password verification failed. Please try again.');
         setDisabling(false);
         return;
       }
 
-      const { error: deleteError } = await supabase
-        .from('user_2fa_settings')
-        .delete()
-        .eq('user_id', user.id);
-      if (deleteError) throw deleteError;
+      await delete2faSettings(user.id);
       setEnabled(false);
       setBackupCodes([]);
       setShowBackupCodes(false);
@@ -210,7 +201,7 @@ const TwoFactorAuth = () => {
       // Invalidate all sessions after 2FA disable to force re-authentication
       setTimeout(async () => {
         try {
-          await supabase.auth.signOut({ scope: 'global' });
+          await signOutGlobal();
         } catch {
           // Silent fail
         }

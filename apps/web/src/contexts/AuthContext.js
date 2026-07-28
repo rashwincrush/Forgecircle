@@ -5,14 +5,12 @@ import { supabase, mapOAuthToProfileData, onPostgresChangesOnce } from '../utils
 import { upsertMyProfileFillOnly } from '../services/profile';
 import { filterUserEditableProfileFields } from '../lib/profileFields';
 import {
-  isPlacementStaff,
   getEffectiveRole,
   getEffectiveTenantRole,
   getEffectivePlatformRole,
-  isAdmin as checkAdmin,
-  isSuperAdmin as checkSuperAdmin,
-  hasPermission as checkCanonicalPermission,
-} from '../utils/roles';
+} from '../utils/roleRouting';
+import { isAdminLevelUser } from '../utils/capabilityAdapter';
+import { hasPermission as checkCanonicalPermission } from '../utils/legacyPermissionAdapter';
 import logger from '../utils/logger';
 import { initPushNotifications } from '../utils/pushNotificationManager';
 // P1-4: Pure auth utilities extracted to utils/authUtils.js to reduce AuthContext size
@@ -20,8 +18,10 @@ import {
   fingerprintToken,
   extractSessionId,
   extractJwtExpiry,
-  DEV_MOCK_PERMISSIONS,
+  PREVIEW_MOCK_PERMISSIONS,
 } from '../utils/authUtils';
+// P0-5: Defense-in-depth session security monitoring (token tampering + storage events)
+import { useSessionSecurityMonitor } from '../utils/sessionSecurity';
 
 const isDevRuntime = process.env.NODE_ENV === 'development';
 
@@ -503,6 +503,27 @@ export const AuthProvider = ({ children }) => {
     window.location.href = '/logged-out';
   }, [session]);
 
+  // P0-5: Defense-in-depth session security monitor.
+  // Sets up periodic token-tampering checks and cross-tab storage event
+  // monitoring. On anomaly detection, calls signOut() and surfaces a warning.
+  // This is additive — it does NOT replace Supabase auth or RLS, and it does
+  // NOT modify localStorage usage (the Supabase SDK manages that internally).
+  const { anomaly: sessionSecurityAnomaly } = useSessionSecurityMonitor({
+    session,
+    signOut,
+  });
+
+  // Surface a security warning to the user when an anomaly is detected.
+  useEffect(() => {
+    if (sessionSecurityAnomaly) {
+      logger.error(`[AuthContext] Session security anomaly: ${sessionSecurityAnomaly}`);
+      // Set a visible warning via a global flag that UI banners can read.
+      try {
+        window.sessionStorage.setItem('fc_security_warning', sessionSecurityAnomaly);
+      } catch (_) { /* ignore */ }
+    }
+  }, [sessionSecurityAnomaly]);
+
   const updateProfile = useCallback(async (updates) => {
     if (!user) throw new Error('No authenticated user');
 
@@ -681,7 +702,7 @@ export const AuthProvider = ({ children }) => {
     const mockUser = getDevMockUser();
     const mockProfile = getDevMockProfile();
     const devTenantId = 'dev-tenant-0000-0000-0000-000000000000';
-    const devPermissions = DEV_MOCK_PERMISSIONS[nextRole] || [];
+    const devPermissions = PREVIEW_MOCK_PERMISSIONS[nextRole] || [];
     const mockAppContext = {
       authenticated: true,
       user_id: mockUser.id,
@@ -723,7 +744,7 @@ export const AuthProvider = ({ children }) => {
       initializedRef.current = true;
       profileFetchedRef.current = mockUser.id;
       const devTenantId = 'dev-tenant-0000-0000-0000-000000000000';
-      const devPermissions = DEV_MOCK_PERMISSIONS[devRole] || [];
+      const devPermissions = PREVIEW_MOCK_PERMISSIONS[devRole] || [];
       const mockAppContext = {
         authenticated: true,
         user_id: mockUser.id,
@@ -1066,13 +1087,9 @@ export const AuthProvider = ({ children }) => {
   }, [canonicalPermissions]);
 
   // Role convenience flags are derived only from the canonical forge context.
-  const isAdmin = checkAdmin(userRole);
-  const isSuperAdminFn = useCallback(() => checkSuperAdmin(userRole), [userRole]);
-  const isAdminFn = useCallback(() => checkAdmin(userRole), [userRole]);
-  const isPlacementStaffFn = useCallback(() =>
-    isPlacementStaff(userRole),
-    [userRole]
-  );
+  // Uses permission-based check from capabilityAdapter instead of legacy role name.
+  const isAdmin = isAdminLevelUser(canonicalPermissions);
+  const isAdminFn = useCallback(() => isAdminLevelUser(canonicalPermissions), [canonicalPermissions]);
 
   // SSOT: admin-like status is a canonical permission check, not a legacy role label.
   // Any user with a tenant/platform admin or placement-officer-equivalent permission
@@ -1089,6 +1106,37 @@ export const AuthProvider = ({ children }) => {
       'placement_reports.view',
     ],
     []
+  );
+
+  // SSOT: super-admin status is a canonical platform-level permission check.
+  // Replaces legacy role-string comparison (['super_admin','institute_owner',
+  // 'platform_owner','platform_admin']). Backend RLS remains authoritative.
+  const SUPER_ADMIN_PERMISSIONS = useMemo(
+    () => [
+      'platform.tenants.manage',
+      'platform.settings.manage',
+    ],
+    []
+  );
+
+  // SSOT: placement-staff status is a canonical permission check.
+  // Replaces legacy role-string array (['admin','super_admin','institute_owner',
+  // 'placement_officer','tenant_admin']). Backend RLS remains authoritative.
+  const PLACEMENT_STAFF_PERMISSIONS = useMemo(
+    () => [
+      'placement_drives.manage',
+      'placement_reports.view',
+    ],
+    []
+  );
+
+  const isSuperAdminFn = useCallback(
+    () => hasAnyPermission(SUPER_ADMIN_PERMISSIONS),
+    [hasAnyPermission, SUPER_ADMIN_PERMISSIONS]
+  );
+  const isPlacementStaffFn = useCallback(
+    () => hasAnyPermission(PLACEMENT_STAFF_PERMISSIONS),
+    [hasAnyPermission, PLACEMENT_STAFF_PERMISSIONS]
   );
 
   // Derived approval convenience flags for current user (canonical lifecycle_status model)

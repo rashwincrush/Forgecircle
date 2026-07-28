@@ -1,13 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../utils/supabase';
+import { getAdminUsers, searchAdminUserByEmail } from '../../api/admin';
+import {
+  getTenants,
+  getTenantMembershipsForUserIds,
+  assignPlatformRole,
+  addTenantMember,
+  removeTenantMember,
+} from '../../api/tenants';
 import { useAuth } from '../../contexts/AuthContext';
-import { changeUserRole } from '../../utils/changeUserRole';
+import { canPerformSuperAdminActions } from '../../utils/capabilityAdapter';
+import { isAdmin } from '../../utils/roleIdentity';
+import { ROLE_LABELS } from '../../utils/roleLabels';
 import logger from '../../utils/logger';
 import toast from 'react-hot-toast';
 
+// Canonical platform_role_enum values (FW1: assign_platform_role RPC)
 const PLATFORM_ROLES = [
-  { value: 'admin', label: 'Admin' },
-  { value: 'super_admin', label: 'Super Admin' },
+  { value: 'platform_admin', label: 'Platform Admin' },
+  { value: 'platform_owner', label: 'Platform Owner' },
+  { value: 'implementation_officer', label: 'Implementation Officer' },
 ];
 
 const TENANT_ROLES = [
@@ -18,7 +29,7 @@ const TENANT_ROLES = [
 ];
 
 export default function PlatformUserManagement() {
-  const { user: currentUser, role: currentRole } = useAuth();
+  const { user: currentUser, permissions } = useAuth();
   const [users, setUsers] = useState([]);
   const [tenants, setTenants] = useState([]);
   const [memberships, setMemberships] = useState([]);
@@ -27,7 +38,7 @@ export default function PlatformUserManagement() {
 
   const [searchEmail, setSearchEmail] = useState('');
   const [foundUser, setFoundUser] = useState(null);
-  const [selectedRole, setSelectedRole] = useState('admin');
+  const [selectedRole, setSelectedRole] = useState('platform_admin');
 
   const [addMember, setAddMember] = useState({
     userId: '',
@@ -35,7 +46,7 @@ export default function PlatformUserManagement() {
     role: 'admin',
   });
 
-  const isSuperAdmin = currentRole === 'super_admin';
+  const isSuperAdmin = canPerformSuperAdminActions({ permissions });
 
   const loadData = async () => {
     setLoading(true);
@@ -43,13 +54,7 @@ export default function PlatformUserManagement() {
       // Fetch users with individual error handling
       let userList = [];
       try {
-        const usersRes = await supabase
-          .from('profiles_with_roles')
-          .select('id, first_name, last_name, email, effective_role as role, is_active, approval_status')
-          .or('effective_role.eq.admin,effective_role.eq.super_admin')
-          .order('updated_at', { ascending: false });
-        if (usersRes.error) throw usersRes.error;
-        userList = usersRes.data || [];
+        userList = await getAdminUsers();
         setUsers(userList);
       } catch (err) {
         logger.error('Failed to fetch users:', err);
@@ -59,9 +64,8 @@ export default function PlatformUserManagement() {
 
       // Fetch tenants with individual error handling
       try {
-        const tenantsRes = await supabase.from('tenants').select('id, display_name, slug').order('display_name', { ascending: true });
-        if (tenantsRes.error) throw tenantsRes.error;
-        setTenants(tenantsRes.data || []);
+        const tenantList = await getTenants();
+        setTenants(tenantList.sort((a, b) => (a.display_name || '').localeCompare(b.display_name || '')));
       } catch (err) {
         logger.error('Failed to fetch tenants:', err);
         setTenants([]);
@@ -72,12 +76,8 @@ export default function PlatformUserManagement() {
       if (userList.length > 0) {
         try {
           const userIds = userList.map((u) => u.id);
-          const { data: memData, error: memError } = await supabase
-            .from('tenant_memberships')
-            .select('id, user_id, tenant_id, tenant_role as role, tenants(display_name, slug)')
-            .in('user_id', userIds);
-          if (memError) throw memError;
-          setMemberships(memData || []);
+          const memData = await getTenantMembershipsForUserIds(userIds);
+          setMemberships(memData);
         } catch (err) {
           logger.error('Failed to fetch memberships:', err);
           setMemberships([]);
@@ -105,18 +105,13 @@ export default function PlatformUserManagement() {
     }
     setProcessing(true);
     try {
-      const { data, error } = await supabase
-        .from('profiles_with_roles')
-        .select('id, first_name, last_name, email, effective_role as role, is_active')
-        .eq('email', searchEmail.trim().toLowerCase())
-        .limit(1);
-      if (error) throw error;
-      if (!data || data.length === 0) {
+      const data = await searchAdminUserByEmail(searchEmail);
+      if (!data) {
         toast.error('No user found with this email.');
         setFoundUser(null);
         return;
       }
-      setFoundUser(data[0]);
+      setFoundUser(data);
     } catch (err) {
       logger.error('Find user failed', err);
       toast.error('Search failed.');
@@ -133,16 +128,9 @@ export default function PlatformUserManagement() {
     }
     setProcessing(true);
     try {
-      const { success, error } = await changeUserRole({
-        userId: foundUser.id,
-        currentUserId: currentUser?.id,
-        oldRole: foundUser.role,
-        newRole: selectedRole,
-      });
-      if (!success) {
-        if (error) toast.error(error);
-        return;
-      }
+      // FW1: Use canonical assign_platform_role RPC (not changeUserRole which
+      // routes to assign_tenant_role for tenant-level roles)
+      await assignPlatformRole(foundUser.id, selectedRole);
       toast.success(`User assigned as ${selectedRole}.`);
       setSearchEmail('');
       setFoundUser(null);
@@ -160,12 +148,7 @@ export default function PlatformUserManagement() {
     }
     setProcessing(true);
     try {
-      const { error } = await supabase.rpc('add_tenant_member', {
-        p_tenant_id: addMember.tenantId,
-        p_user_id: addMember.userId,
-        p_role: addMember.role,
-      });
-      if (error) throw error;
+      await addTenantMember(addMember.tenantId, addMember.userId, addMember.role);
       toast.success('User added to tenant.');
       setAddMember({ userId: '', tenantId: '', role: 'admin' });
       await loadData();
@@ -181,11 +164,7 @@ export default function PlatformUserManagement() {
     if (!window.confirm(`Remove user from ${tenantName}?`)) return;
     setProcessing(true);
     try {
-      const { error } = await supabase.rpc('remove_tenant_member', {
-        p_tenant_id: tenantId,
-        p_user_id: userId,
-      });
-      if (error) throw error;
+      await removeTenantMember(tenantId, userId);
       toast.success('Removed from tenant.');
       await loadData();
     } catch (err) {
@@ -352,8 +331,8 @@ export default function PlatformUserManagement() {
                       </div>
                       <div className="text-xs text-[var(--fc-text-muted)]">{u.email}</div>
                       <div className="mt-1 flex gap-2">
-                        <span className={`rounded-full px-2 py-0.5 text-xs ${u.role === 'super_admin' ? 'bg-[var(--fc-primary-soft)] text-[var(--fc-primary)]' : 'bg-[var(--fc-surface-soft)] text-[var(--fc-text-muted)]'}`}>
-                          {u.role}
+                        <span className={`rounded-full px-2 py-0.5 text-xs ${isAdmin(u.role) ? 'bg-[var(--fc-primary-soft)] text-[var(--fc-primary)]' : 'bg-[var(--fc-surface-soft)] text-[var(--fc-text-muted)]'}`}>
+                          {ROLE_LABELS[u.role] || u.role}
                         </span>
                         <span className={`rounded-full px-2 py-0.5 text-xs ${u.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                           {u.is_active ? 'active' : 'inactive'}

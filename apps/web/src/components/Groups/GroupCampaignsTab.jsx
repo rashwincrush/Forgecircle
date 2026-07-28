@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useAuth } from '../../contexts/AuthContext';
+import { isAlumni } from '../../utils/roleIdentity';
 import { useFeatureFlagChecker } from '../../hooks/useFeatureFlag';
 import {
   useGroupCampaigns,
@@ -25,7 +26,7 @@ import LinkedGivingWidget from '../AlumniGiving/LinkedGivingWidget';
 import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 
 export default function GroupCampaignsTab({ groupId, isAdmin, isModerator }) {
-  const { user, userRole } = useAuth();
+  const { user, userRole, isAdminLike } = useAuth();
   const navigate = useNavigate();
   const isEnabled = useFeatureFlagChecker();
   const campaignsEnabled = isEnabled('group_campaigns_enabled');
@@ -337,7 +338,7 @@ export default function GroupCampaignsTab({ groupId, isAdmin, isModerator }) {
                 {isActive && (() => {
                   const hubItem = hubEnabled ? campaignHubMap[campaign.id] : null;
                   if (hubItem) {
-                    if (!['alumni', 'admin', 'super_admin'].includes(userRole)) return null;
+                    if (!isAlumni(userRole) && !isAdminLike) return null;
                     return (
                       <button
                         onClick={(e) => {

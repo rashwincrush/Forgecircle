@@ -12,7 +12,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../../utils/supabase';
+import { getTenantSecondLocale, getTenantLanguageEntitlements, setTenantSecondLocale } from '../../api/tenants';
 import { LOCALE_METADATA } from '../../hooks/useTenantLocales';
 import logger from '../../utils/logger';
 import toast from 'react-hot-toast';
@@ -48,32 +48,11 @@ export default function LanguageAdminPanel({ tenant, onRefresh }) {
     setError(null);
     try {
       // Get current second locale
-      const { data: secondLocale, error: localeErr } = await supabase.rpc(
-        'get_tenant_second_locale',
-        { p_tenant_id: tenant.id }
-      );
-      if (localeErr) throw localeErr;
+      const secondLocale = await getTenantSecondLocale(tenant.id);
       setCurrentSecondLocale(secondLocale);
 
       // Get entitled language features for this tenant
-      const { data: entitlements, error: entErr } = await supabase
-        .from('tenant_entitlements')
-        .select(`
-          id,
-          status,
-          is_addon,
-          package_id,
-          packages:package_id (
-            id,
-            package_key,
-            metadata
-          )
-        `)
-        .eq('tenant_id', tenant.id)
-        .eq('status', 'active')
-        .eq('is_addon', true);
-
-      if (entErr) throw entErr;
+      const entitlements = await getTenantLanguageEntitlements(tenant.id);
 
       // Extract entitled locales from package metadata
       const locales = new Set();
@@ -101,10 +80,7 @@ export default function LanguageAdminPanel({ tenant, onRefresh }) {
   const handleSetSecondLocale = async (locale) => {
     setSettingLocale(locale);
     try {
-      const { error: rpcErr } = await supabase.rpc('set_tenant_second_locale', {
-        p_locale: locale === 'en' ? null : locale,
-      });
-      if (rpcErr) throw rpcErr;
+      await setTenantSecondLocale(locale === 'en' ? null : locale);
 
       setCurrentSecondLocale(locale === 'en' ? null : locale);
       toast.success(

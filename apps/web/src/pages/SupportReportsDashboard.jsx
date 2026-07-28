@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
-import { useAuth } from '../contexts/AuthContext';
+import { usePermissions } from '../hooks/usePermissions';
 import { useFeatureFlag } from '../hooks/useFeatureFlag';
 import {
   Flag, ShieldAlert, User, MessageSquare, Users,
@@ -25,10 +25,9 @@ const STATUS_CONFIG = {
 };
 
 export default function SupportReportsDashboard() {
-  const { getUserRole } = useAuth();
   const contentReportsEnabled = useFeatureFlag('content_reports_enabled');
-  const userRole = getUserRole?.();
-  const isPlatformAdmin = userRole === 'admin' || userRole === 'super_admin';
+  const { isAdmin: isAdminUser } = usePermissions();
+  const isPlatformAdmin = isAdminUser;
 
   const [activeTab, setActiveTab] = useState('reports');
   const [reports, setReports] = useState([]);

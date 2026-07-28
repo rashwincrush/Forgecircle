@@ -59,12 +59,15 @@ export const extractJwtExpiry = (accessToken) => {
 };
 
 /**
- * DEV-ONLY mock permissions for role preview and local auth bypass.
+ * PREVIEW-ONLY mock permissions for role preview and local auth bypass.
  *
  * *** NOT A PRODUCTION AUTHORITY — DO NOT USE FOR ACCESS CONTROL ***
  * This constant is used ONLY for:
  *   1. Dev auth bypass (local development mock sessions, hard-blocked in production)
  *   2. Admin "View As Role" preview (UI-only rendering; backend RLS enforces real perms)
+ *
+ * Renamed from DEV_MOCK_PERMISSIONS to PREVIEW_MOCK_PERMISSIONS on 2026-07-28 to
+ * make the intent explicit: this is for preview mode only, not development auth.
  *
  * The production authorization path uses canonicalPermissions from get_app_context()
  * / get_my_permissions() RPC results exclusively. See AuthContext.hasPermission().
@@ -74,7 +77,7 @@ export const extractJwtExpiry = (accessToken) => {
  * be both mentor and mentee simultaneously, and mentorship capabilities are gated by
  * the request:mentorship and manage:mentorship permissions on their base role.
  */
-export const DEV_MOCK_PERMISSIONS = {
+export const PREVIEW_MOCK_PERMISSIONS = {
   // Alumni role permissions
   alumni: [
     'access:dashboard',
@@ -176,6 +179,6 @@ export const DEV_MOCK_PERMISSIONS = {
 };
 
 // derivePermissions() was removed as part of SSOT migration gap closure.
-// It was dead code (never imported) and used DEV_MOCK_PERMISSIONS (formerly BASE_PERMISSIONS)
+// It was dead code (never imported) and used PREVIEW_MOCK_PERMISSIONS (formerly BASE_PERMISSIONS)
 // as an authority, which violated the SSOT invariant. The production authorization path uses
 // canonicalPermissions from get_app_context() exclusively.

@@ -2,6 +2,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { createPortal } from 'react-dom';
 import { getAccountStatus } from '../../../utils/accountStatus';
+import { getEffectiveRole } from '../../../utils/roleRouting';
+import { ROLE_LABELS as CANONICAL_ROLE_LABELS } from '../../../utils/roleLabels';
+import { isAdmin } from '../../../utils/roleIdentity';
 import './admin-users-v3.css';
 import {
   PencilIcon,
@@ -14,45 +17,35 @@ import {
   EllipsisVerticalIcon,
 } from '@heroicons/react/24/outline';
 
-const ROLE_LABELS = {
-  alumni: 'alumni',
-  mentor: 'mentor',
-  employer: 'employer',
-  mentee_student: 'mentee student',
-  student: 'student',
-  admin: 'admin',
-  super_admin: 'super admin',
-  placement: 'placement',
-};
-
 function getRoleBadgeClass(role) {
-  // Map to prototype role-badge classes
-  if (role === 'super_admin') return 'au-role-badge super_admin';
-  if (role === 'admin') return 'au-role-badge admin';
-  if (role === 'mentor') return 'au-role-badge mentor';
-  if (role === 'employer') return 'au-role-badge employer';
-  if (role === 'alumni') return 'au-role-badge alumni';
-  if (role === 'placement') return 'au-role-badge placement';
+  // Map canonical or legacy roles to legacy badge class names
+  const effective = getEffectiveRole(role) || role;
+  if (effective === 'super_admin') return 'au-role-badge super_admin';
+  if (effective === 'admin') return 'au-role-badge admin';
+  if (effective === 'mentor') return 'au-role-badge mentor';
+  if (effective === 'employer' || effective === 'recruiter') return 'au-role-badge employer';
+  if (effective === 'alumni') return 'au-role-badge alumni';
+  if (effective === 'placement_officer' || effective === 'placement') return 'au-role-badge placement';
   // students → blue (prototype: student = blue)
   return 'au-role-badge student';
 }
 
 function getRoleLabel(role) {
-  return ROLE_LABELS[role] || 'unknown';
+  return CANONICAL_ROLE_LABELS[role] || CANONICAL_ROLE_LABELS[getEffectiveRole(role)] || role || 'Unknown';
 }
 
 function getAvatarColorClass(role) {
-  switch (role) {
-    case 'admin':
-    case 'super_admin':
-      return 'teal';
+  if (isAdmin(role)) return 'teal';
+  switch (getEffectiveRole(role) || role) {
     case 'mentor':
       return 'blue';
     case 'employer':
+    case 'recruiter':
       return 'amber';
     case 'alumni':
       return 'purple';
     case 'placement':
+    case 'placement_officer':
       return 'green';
     default:
       return 'blue'; // students
@@ -91,7 +84,7 @@ function MentorStatus({ user, deriveMentorStatus }) {
   const mentorStatus = deriveMentorStatus ? deriveMentorStatus(user) : user.mentor_status;
   if (!mentorStatus) {
     // Alumni with no mentor status → "Not set"; others → "—"
-    if (user.role === 'alumni') {
+    if (getEffectiveRole(user.role) === 'alumni') {
       return <span className="au-mentor-status not_set">Not set</span>;
     }
     return <span className="au-mentor-status not_set">—</span>;

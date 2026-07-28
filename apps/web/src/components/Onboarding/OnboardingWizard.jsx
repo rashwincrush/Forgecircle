@@ -1,9 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import {
+  getCurrentUser,
+  updateOnboardingSkipped,
+  updateProfile,
+  upsertStudentPlacementProfile,
+} from '../../api/auth';
+import { setOnboardingRole } from '../../api/onboarding';
+import { ensureEmployerCompany, updateCompany } from '../../api/companies';
 import toast from 'react-hot-toast';
 import logger from '../../utils/logger';
-import { getRoleHomePath } from '../../utils/roles';
+import { getRoleHomePath } from '../../utils/roleRouting';
 import { useAuth } from '../../contexts/AuthContext';
 import '../Auth/authV2.css';
 
@@ -111,7 +118,7 @@ export default function OnboardingWizard() {
   // Canonical role from auth context (no profiles.role query)
   useEffect(() => {
     const fetchRole = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const user = await getCurrentUser();
       if (!user) {
         navigate('/login');
         return;
@@ -134,25 +141,7 @@ export default function OnboardingWizard() {
     // Direct profiles.role update is blocked by block_direct_role_updates trigger.
     if (data?.roleConfirmed && data?.selectedRole && data.selectedRole !== userRole) {
       try {
-        const { data: sessionData } = await supabase.auth.getSession();
-        const accessToken = sessionData?.session?.access_token;
-        if (accessToken) {
-          const resp = await fetch(
-            `${import.meta.env.VITE_SUPABASE_URL || ''}/functions/v1/set-role`,
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${accessToken}`,
-              },
-              body: JSON.stringify({ role: data.selectedRole }),
-            }
-          );
-          if (!resp.ok) {
-            const errBody = await resp.json().catch(() => ({}));
-            throw new Error(errBody.error || `set-role failed: ${resp.status}`);
-          }
-        }
+        await setOnboardingRole(data.selectedRole);
         setUserRole(data.selectedRole);
         setTotalSteps(STEPS_BY_ROLE[data.selectedRole] || 5);
       } catch (err) {
@@ -178,10 +167,7 @@ export default function OnboardingWizard() {
     try {
       // Persist a skip marker so ProtectedRoute doesn't keep redirecting back
       if (userId) {
-        await supabase
-          .from('profiles')
-          .update({ onboarding_skipped: true })
-          .eq('id', userId);
+        await updateOnboardingSkipped(userId);
       }
       localStorage.removeItem(STORAGE_KEY);
       toast.success('Onboarding skipped. You can complete it later.');
@@ -198,45 +184,36 @@ export default function OnboardingWizard() {
       // 1. Update profiles with snake_case mapped fields + durable completion marker
       const profileUpdate = mapToProfileColumns(allData);
       profileUpdate.onboarding_completed_at = new Date().toISOString();
-      const { error: profileErr } = await supabase
-        .from('profiles')
-        .update(profileUpdate)
-        .eq('id', userId);
-      if (profileErr) throw profileErr;
+      await updateProfile(userId, profileUpdate);
 
       // 2. If employer — create/update company row
       if (userRole === 'employer' && allData.companyName) {
-        const { data: companyId, error: ensureError } = await supabase.rpc('ensure_employer_company');
-        if (ensureError) {
-          logger.warn('ensure_employer_company failed during onboarding:', ensureError);
-        } else if (companyId) {
-          const { error: companyUpdateErr } = await supabase
-            .from('companies')
-            .update({
+        try {
+          const companyId = await ensureEmployerCompany();
+          if (companyId) {
+            await updateCompany(companyId, {
               name: allData.companyName,
               industry: allData.industry || null,
               website: allData.companyWebsite || null,
               location: allData.companyLocation || allData.location || null,
               linkedin_url: allData.companyLinkedinUrl || null,
-            })
-            .eq('id', companyId);
-          if (companyUpdateErr) {
-            logger.warn('Company update failed during onboarding:', companyUpdateErr);
+            });
           }
+        } catch (companyErr) {
+          logger.warn('Company update failed during onboarding:', companyErr);
         }
       }
 
       // 3. If student — upsert student_placement_profiles
       if (userRole === 'student' && (allData.cgpa || allData.backlogStatus || allData.certifications)) {
-        const { error: sppErr } = await supabase
-          .from('student_placement_profiles')
-          .upsert({
+        try {
+          await upsertStudentPlacementProfile({
             profile_id: userId,
             cgpa: allData.cgpa ? parseFloat(allData.cgpa) : null,
             backlog_status: allData.backlogStatus || 'none',
             certifications: allData.certifications || [],
-          }, { onConflict: 'profile_id' });
-        if (sppErr) {
+          });
+        } catch (sppErr) {
           logger.warn('student_placement_profiles upsert failed:', sppErr);
         }
       }

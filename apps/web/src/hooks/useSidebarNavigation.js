@@ -18,7 +18,15 @@ import { useAuth } from '../contexts/AuthContext';
 import { useFeatureFlags, useEntitledFeatures } from './usePayments';
 import { TIER_GATES } from './useFeatureFlag';
 import { NAV_GROUPS, SIDEBAR_COLLAPSE_KEY } from '../navigation/sidebarNav';
-import { isPlacementStaff as isPlacementStaffHelper, getRoleHomePath } from '../utils/roles';
+import { getRoleHomePath } from '../utils/roleRouting';
+import {
+  canManagePlacement,
+  isAdminLevelUser,
+  canAccessAdminConsole,
+  canPerformSuperAdminActions,
+} from '../utils/capabilityAdapter';
+import { isEmployer, isStudent, isAlumni } from '../utils/roleIdentity';
+import { ROLE_LABELS } from '../utils/roleLabels';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 
@@ -31,6 +39,7 @@ import logger from '../utils/logger';
  * @param {string} ctx.role
  * @param {boolean} ctx.isAdmin
  * @param {boolean} ctx.isAdminLike
+ * @param {boolean} ctx.isSuperAdmin
  * @param {boolean} ctx.isPlacementStaff
  * @param {string} ctx.plan
  * @param {Record<string, boolean>} ctx.featureFlags
@@ -40,16 +49,16 @@ import logger from '../utils/logger';
 export function filterNavItem(item, ctx) {
   // Role-specific path blocks (preserved from original Navigation.js)
   // FC-UI-12R: Employers can now access Groups (removed /groups block)
-  if (ctx.role === 'employer' && item.path === '/directory') return false;
+  if (isEmployer(ctx.role) && item.path === '/directory') return false;
   // Alumni Giving: only alumni/admin/super_admin
-  if (item.path?.startsWith('/alumni-giving') && !['alumni', 'admin', 'super_admin'].includes(ctx.role)) return false;
+  if (item.path?.startsWith('/alumni-giving') && !(isAlumni(ctx.role) || ctx.isAdminLike)) return false;
   // Student Placement portal: only student/alumni
-  if (item.path?.startsWith('/placement/') && !['student', 'alumni'].includes(ctx.role)) return false;
+  if (item.path?.startsWith('/placement/') && !(isStudent(ctx.role) || isAlumni(ctx.role))) return false;
 
   // Employer-only items: hidden for non-employers
-  if (item.employerOnly && ctx.role !== 'employer') return false;
+  if (item.employerOnly && !isEmployer(ctx.role)) return false;
   // Employer-hidden items: hidden for employers (e.g. job-seeker-only pages)
-  if (item.employerHidden && ctx.role === 'employer') return false;
+  if (item.employerHidden && isEmployer(ctx.role)) return false;
 
   // Plan-tier gate (admin/placement staff bypass)
   const requiredPlans = item.flag ? TIER_GATES[item.flag] : undefined;
@@ -68,7 +77,7 @@ export function filterNavItem(item, ctx) {
   // Admin-only / super-admin-only
   if (item.adminOnly) {
     if (!ctx.isAdmin) return false;
-    if (item.superAdminOnly && ctx.role !== 'super_admin') return false;
+    if (item.superAdminOnly && !ctx.isSuperAdmin) return false;
   }
 
   // Placement-only
@@ -108,8 +117,8 @@ export function filterNavGroups(groups, ctx) {
     .map((group) => {
       // Group-level filters
       if (group.adminOnly && !ctx.isAdmin) return null;
-      // P1-1: Group-level superAdminOnly — hide entire hub for non-super_admin
-      if (group.superAdminOnly && ctx.role !== 'super_admin') return null;
+      // P1-1: Group-level superAdminOnly — hide entire hub for non-super-admins
+      if (group.superAdminOnly && !ctx.isSuperAdmin) return null;
       if (group.placementOnly && !ctx.isPlacementStaff) return null;
       if (group.employerOnly && ctx.role !== 'employer') return null;
       // Group-level employerHidden: hide entire module for employers
@@ -174,12 +183,15 @@ export function findActiveGroupId(visibleGroups, pathname, search) {
  */
 export function useSidebarNavigation() {
   const location = useLocation();
-  const { getUserRole, hasPermission, isAdmin, isAdminLike, profile } = useAuth();
+  const { getUserRole, hasPermission, permissions, profile } = useAuth();
   const { data: featureFlags } = useFeatureFlags();
   const { data: entitledFeatures } = useEntitledFeatures();
 
   const role = getUserRole();
-  const isPlacementStaff = isPlacementStaffHelper(role);
+  const isAdmin = isAdminLevelUser(permissions);
+  const isAdminLike = canAccessAdminConsole(permissions);
+  const isPlacementStaff = canManagePlacement(permissions);
+  const isSuperAdmin = canPerformSuperAdminActions({ permissions });
   const plan = profile?.plan || 'starter';
 
   // Merge: entitlements win over global flags (Phase 3 resolution order)
@@ -240,8 +252,8 @@ export function useSidebarNavigation() {
   }, [profile?.id, allFlags]);
 
   const ctx = useMemo(
-    () => ({ role, isAdmin, isAdminLike, isPlacementStaff, plan, featureFlags: mergedFlags, featureAccess, hasPermission }),
-    [role, isAdmin, isAdminLike, isPlacementStaff, plan, mergedFlags, featureAccess, hasPermission]
+    () => ({ role, isAdmin, isAdminLike, isSuperAdmin, isPlacementStaff, plan, featureFlags: mergedFlags, featureAccess, hasPermission }),
+    [role, isAdmin, isAdminLike, isSuperAdmin, isPlacementStaff, plan, mergedFlags, featureAccess, hasPermission]
   );
 
   const visibleGroups = useMemo(() => {
@@ -266,15 +278,7 @@ export function useSidebarNavigation() {
     [location.pathname, location.search]
   );
 
-  const roleLabel = useMemo(() => {
-    if (role === 'super_admin') return 'Super Admin';
-    if (role === 'admin') return 'Administrator';
-    if (role === 'employer') return 'Employer';
-    if (role === 'student') return 'Student';
-    if (role === 'alumni') return 'Alumni';
-    if (role === 'placement_officer') return 'Placement Officer';
-    return 'User';
-  }, [role]);
+  const roleLabel = useMemo(() => ROLE_LABELS[role] || 'User', [role]);
 
   return { visibleGroups, activeGroupId, isActive, roleLabel, role, featureAccessLoading };
 }

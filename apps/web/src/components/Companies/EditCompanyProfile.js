@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../../utils/supabase';
+import { ensureEmployerCompany, getCompanyById, uploadCompanyLogo, updateCompany } from '../../api/companies';
+import { getCurrentUser, updateProfile } from '../../api/auth';
 import { buildCompanyLogoPath } from '../../utils/storagePath';
 import { useNotification } from '../../hooks/useNotification';
 import { stripExifAndResize } from '../../utils/imageProcessing';
@@ -31,20 +32,16 @@ const EditCompanyProfileContent = ({ user }) => {
       setLoading(true);
       // The existing SECURITY DEFINER RPC ensures the employer has a company row and returns its
       // id, avoiding the recursive RLS policy on company_team_members that otherwise causes a 500.
-      const { data: companyId, error: ensureError } = await supabase.rpc('ensure_employer_company');
-      if (ensureError) throw ensureError;
+      const companyId = await ensureEmployerCompany();
       if (!companyId) {
         throw new Error('No company associated with this account.');
       }
 
       // P2-SEC: Select only needed company columns for edit form
-      const { data: companyData, error: companyError } = await supabase
-        .from('companies')
-        .select('id, name, industry, description, website, location, logo_url, public_profile, contact_email, size, founded_year, linkedin_url, created_at')
-        .eq('id', companyId)
-        .single();
-
-      if (companyError) throw companyError;
+      const companyData = await getCompanyById(
+        companyId,
+        'id, name, industry, description, website, location, logo_url, public_profile, contact_email, size, founded_year, linkedin_url, created_at'
+      );
 
       setCompany(companyData);
       setFormData({
@@ -122,37 +119,19 @@ const EditCompanyProfileContent = ({ user }) => {
         const fileName = `${Date.now()}.${fileExt}`;
         const filePath = buildCompanyLogoPath(tenantId, company.id, fileName);
 
-        const { error: uploadError } = await supabase.storage
-          .from('company-logos')
-          .upload(filePath, logoFile);
-
-        if (uploadError) throw uploadError;
-
-        const { data: publicUrlData } = supabase.storage
-          .from('company-logos')
-          .getPublicUrl(filePath);
-
-        logoUrl = publicUrlData.publicUrl;
+        logoUrl = await uploadCompanyLogo(logoFile, filePath);
       }
 
       // Only send fields that exist on the companies table
       // company_size lives on profiles, not companies
       const { company_size, ...companyFields } = formData;
-      const { error: updateError } = await supabase
-        .from('companies')
-        .update({ ...companyFields, logo_url: logoUrl })
-        .eq('id', company.id);
-
-      if (updateError) throw updateError;
+      await updateCompany(company.id, { ...companyFields, logo_url: logoUrl });
 
       // Update company_size on profiles (separate table)
       if (company_size !== undefined) {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          await supabase
-            .from('profiles')
-            .update({ company_size })
-            .eq('id', user.id);
+        const currentUser = await getCurrentUser();
+        if (currentUser) {
+          await updateProfile(currentUser.id, { company_size });
         }
       }
 

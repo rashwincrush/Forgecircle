@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { supabase } from '../../utils/supabase';
+import { withdrawApplication } from '../../api/jobs';
 import { toast } from 'react-hot-toast';
 
 const ApplicationWithdraw = ({ applicationId, jobTitle, onWithdraw }) => {
@@ -13,12 +13,7 @@ const ApplicationWithdraw = ({ applicationId, jobTitle, onWithdraw }) => {
     try {
       setIsWithdrawing(true);
 
-      const { data, error } = await supabase.rpc('withdraw_application', {
-        p_application_id: applicationId,
-        p_reason: reason.trim() || null,
-      });
-
-      if (error) throw error;
+      const data = await withdrawApplication(applicationId, reason);
 
       if (data?.success) {
         toast.success('Application withdrawn successfully');

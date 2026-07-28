@@ -23,7 +23,7 @@ import {
   Link as LinkIcon,
   CheckCircle as CheckIcon,
 } from '@mui/icons-material';
-import { supabase } from '../../utils/supabase';
+import { createSessionHistoryFromRequest, updateSessionFeedback } from '../../api/mentorship';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
@@ -81,12 +81,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
     setError('');
 
     try {
-      const { data, error } = await supabase.rpc('create_session_history_from_request', {
-        p_mentorship_request_id: mentorshipRequest.id,
-        p_session_status: 'completed',
-      });
-
-      if (error) throw error;
+      const data = await createSessionHistoryFromRequest(mentorshipRequest.id, 'completed');
 
       setCompletedSession({ id: data });
       toast.success('Session marked as completed');
@@ -110,17 +105,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
     try {
       const isMentor = user?.id === mentorshipRequest?.mentor_id;
 
-      const { error } = await supabase.rpc('update_session_feedback', {
-        p_session_history_id: completedSession.id,
-        p_mentor_feedback: isMentor ? feedback.mentorFeedback : null,
-        p_mentor_rating: isMentor ? feedback.mentorRating : null,
-        p_mentor_feedback_topics: isMentor ? feedback.mentorTopics.split(',').map(t => t.trim()).filter(Boolean) : null,
-        p_mentee_feedback: !isMentor ? feedback.menteeFeedback : null,
-        p_mentee_rating: !isMentor ? feedback.menteeRating : null,
-        p_mentee_feedback_topics: !isMentor ? feedback.menteeTopics.split(',').map(t => t.trim()).filter(Boolean) : null,
-      });
-
-      if (error) throw error;
+      await updateSessionFeedback(completedSession.id, feedback, isMentor);
 
       toast.success('Feedback saved successfully');
 

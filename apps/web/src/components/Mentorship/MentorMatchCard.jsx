@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { findMentorMatch } from '../../api/mentorship';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 
@@ -29,10 +29,7 @@ export default function MentorMatchCard() {
     setState('loading');
     setErrorMsg('');
     try {
-      const { data, error } = await supabase.functions.invoke('find-mentor-match', {
-        body: { userId: user.id },
-      });
-      if (error) throw error;
+      const data = await findMentorMatch(user.id);
       if (data?.fallback) {
         setErrorMsg(data.message || 'Mentor matching unavailable. Browse all mentors.');
         setState('error');

@@ -8,9 +8,11 @@ import {
   Search, ChevronRight, FileCheck, ListChecks, Square, CheckSquare,
 } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
-import { useAuth } from '../../contexts/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import { adminUpdateMentorStatus, adminUpdateMentorStatusBulk, notifyMentorApprovalDecision } from '../../services/adminMentorship';
 import { toast } from 'react-hot-toast';
+import { isAdmin, isAlumni } from '../../utils/roleIdentity';
+import { ROLE_LABELS } from '../../utils/roleLabels';
 import logger from '../../utils/logger';
 
 const TABS = [
@@ -302,7 +304,7 @@ function ActionBar({ canApprove, mutatingId, applicantId, applicantName, onAppro
 /* ---------- main component ---------- */
 
 const AdminMentorApprovals = () => {
-  const { userRole } = useAuth();
+  const { isAdmin: isAdminUser } = usePermissions();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [pending, setPending] = useState([]);
@@ -350,11 +352,11 @@ const AdminMentorApprovals = () => {
 
   /* ---- derived data ---- */
   const alumniRequests = useMemo(
-    () => pending.filter((p) => !['admin', 'super_admin'].includes(p.applicant?.role)),
+    () => pending.filter((p) => !isAdmin(p.applicant?.role)),
     [pending]
   );
   const adminRequests = useMemo(
-    () => pending.filter((p) => ['admin', 'super_admin'].includes(p.applicant?.role)),
+    () => pending.filter((p) => isAdmin(p.applicant?.role)),
     [pending]
   );
 
@@ -397,7 +399,7 @@ const AdminMentorApprovals = () => {
   const oldestWaiting = pending.length > 0 ? formatWaitingTimeLong(pending[0].created_at) : null;
 
   /* ---- actions ---- */
-  const canApprove = userRole === 'admin' || userRole === 'super_admin';
+  const canApprove = isAdminUser;
 
   const handleDecision = async (userId, decision, reason) => {
     setMutatingId(userId + ':' + decision);
@@ -834,13 +836,13 @@ const AdminMentorApprovals = () => {
                       </div>
                       <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                         <span className={'inline-flex items-center rounded-full px-1.5 py-0 text-[10px] font-medium ' +
-                          (a.role === 'alumni'
+                          (isAlumni(a.role)
                             ? 'bg-blue-50 text-blue-700 border border-blue-100'
-                            : a.role === 'admin' || a.role === 'super_admin'
+                            : isAdmin(a.role)
                             ? 'bg-purple-50 text-purple-700 border border-purple-100'
                             : 'bg-gray-50 text-gray-700 border border-gray-100'
                           )}>
-                          {a.role || 'alumni'}
+                          {ROLE_LABELS[a.role] || 'Alumni'}
                         </span>
                       </div>
                       {(a.current_job_title || a.company_name) && (
@@ -883,13 +885,13 @@ const AdminMentorApprovals = () => {
                             <div className="flex items-center gap-2 flex-wrap">
                               <h2 className="text-lg font-bold text-gray-900">{getApplicantDisplayName(selectedRecord.applicant)}</h2>
                               <span className={'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium border ' +
-                                (selectedRecord.applicant?.role === 'alumni'
+                                (isAlumni(selectedRecord.applicant?.role)
                                   ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                  : selectedRecord.applicant?.role === 'admin' || selectedRecord.applicant?.role === 'super_admin'
+                                  : isAdmin(selectedRecord.applicant?.role)
                                   ? 'bg-purple-50 text-purple-700 border-purple-200'
                                   : 'bg-gray-50 text-gray-700 border-gray-200'
                                 )}>
-                                {selectedRecord.applicant?.role || 'alumni'}
+                                {ROLE_LABELS[selectedRecord.applicant?.role] || 'Alumni'}
                               </span>
                             </div>
                             <p className="text-sm text-gray-500 mt-0.5">{selectedRecord.applicant?.email}</p>

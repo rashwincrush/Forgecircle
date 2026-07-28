@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { supabase } from '../../utils/supabase';
+import { ensureEmployerCompany, getCompanyById, getCompanyTeamMembers } from '../../api/companies';
+import { getEmployerJobs } from '../../api/jobs';
 import { sanitizeUrl } from '../../utils/sanitize';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
@@ -58,37 +59,33 @@ const EmployerCompanyProfile = () => {
     setLoading(true);
     try {
       // Ensure company exists and get its ID
-      const { data: companyId, error: ensureError } = await supabase.rpc('ensure_employer_company');
-      if (ensureError) throw ensureError;
+      const companyId = await ensureEmployerCompany();
       if (!companyId) {
         setLoading(false);
         return;
       }
 
       // Fetch company details
-      const { data: companyData, error: companyError } = await supabase
-        .from('companies')
-        .select('*')
-        .eq('id', companyId)
-        .single();
-      if (companyError) throw companyError;
+      const companyData = await getCompanyById(companyId);
       setCompany(companyData);
 
       // Fetch jobs for this company
-      const { data: employerJobs, error: jobsError } = await supabase
-        .from('jobs')
-        .select('id, title, location, job_type, status')
-        .or(`posted_by.eq.${employerId},created_by.eq.${employerId},user_id.eq.${employerId}`)
-        .order('created_at', { ascending: false });
-      if (jobsError) logger.warn('Failed to fetch employer jobs:', jobsError);
-      setJobs(employerJobs || []);
+      let employerJobs = [];
+      try {
+        employerJobs = await getEmployerJobs(employerId);
+      } catch (jobsError) {
+        logger.warn('Failed to fetch employer jobs:', jobsError);
+      }
+      setJobs(employerJobs);
 
       // Fetch team members via RPC to avoid recursive RLS on company_team_members
       // (Direct table access causes 500 errors — see EditCompanyProfile.js for the same pattern)
-      const { data: teamData, error: teamError } = await supabase.rpc('get_company_team_members', {
-        p_company_id: companyId,
-      });
-      if (teamError) logger.warn('Failed to fetch team:', teamError);
+      let teamData = [];
+      try {
+        teamData = await getCompanyTeamMembers(companyId);
+      } catch (teamError) {
+        logger.warn('Failed to fetch team:', teamError);
+      }
 
       const mappedTeam = (teamData || []).map(m => ({
         id: m.id,

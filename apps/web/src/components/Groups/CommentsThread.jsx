@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { addComment, editComment, fetchComments } from '../../api/comments'
-import { supabase } from '../../utils/supabase'
-import { canCommentOnGroup, getGroupStatus } from '../../utils/acl'
+import { addComment, editComment, fetchComments, subscribeToGroupComments } from '../../api/comments'
+import { canCommentOnGroupByPerms, getGroupStatus } from '../../utils/acl'
 import { useAuth } from '../../contexts/AuthContext'
 import { useApproval } from '../../hooks/useApproval'
 import { useAvatars } from '../../hooks/useAvatar'
@@ -17,7 +16,7 @@ function timeAgo(ts) {
 }
 
 export default function CommentsThread({ postId, group, isMember }) {
-  const { user, userRole } = useAuth()
+  const { user, permissions } = useAuth()
   const { isApproved } = useApproval()
   const [comments, setComments] = useState([])
   const [loading, setLoading] = useState(true)
@@ -31,7 +30,7 @@ export default function CommentsThread({ postId, group, isMember }) {
   const canComment =
     isApproved &&
     isMember &&
-    canCommentOnGroup(group, userRole, isMember)
+    canCommentOnGroupByPerms(group, permissions, isMember)
 
   // eslint-disable-next-line no-unused-vars
   const channelRef = useRef(null)
@@ -64,32 +63,21 @@ export default function CommentsThread({ postId, group, isMember }) {
     if (!postId) return;
 
     // Use a fresh per-mount channel for this post, same pattern as useDmRealtime
-    const topic = `gc:${postId}:${Date.now()}`
-    const ch = supabase.channel(topic)
+    const unsubscribe = subscribeToGroupComments(postId, (payload) => {
+      setComments((prev) => {
+        if (payload.eventType === 'INSERT') {
+          // Avoid duplicate rows when we already optimistically inserted
+          // and then replaced with the saved row: if this id exists, skip.
+          if (prev.some((c) => c.id === payload.new.id)) return prev
+          return [...prev, payload.new]
+        }
+        if (payload.eventType === 'UPDATE') return prev.map(c => c.id === payload.new.id ? payload.new : c)
+        if (payload.eventType === 'DELETE') return prev.filter(c => c.id !== payload.old.id)
+        return prev
+      })
+    })
 
-    ch.on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'group_comments', filter: `post_id=eq.${postId}` },
-      (payload) => {
-        setComments((prev) => {
-          if (payload.eventType === 'INSERT') {
-            // Avoid duplicate rows when we already optimistically inserted
-            // and then replaced with the saved row: if this id exists, skip.
-            if (prev.some((c) => c.id === payload.new.id)) return prev
-            return [...prev, payload.new]
-          }
-          if (payload.eventType === 'UPDATE') return prev.map(c => c.id === payload.new.id ? payload.new : c)
-          if (payload.eventType === 'DELETE') return prev.filter(c => c.id !== payload.old.id)
-          return prev
-        })
-      }
-    )
-
-    ch.subscribe()
-
-    return () => {
-      try { ch.unsubscribe() } catch (_) { void 0 }
-    }
+    return unsubscribe
   }, [postId])
 
   const onSubmit = async (e) => {

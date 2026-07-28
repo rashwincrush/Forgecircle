@@ -19,6 +19,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from './AuthContext';
+import { usePermissions } from '../hooks/usePermissions';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 
@@ -45,6 +46,7 @@ export const PREVIEW_ROLES = [
 
 export function ViewAsRoleProvider({ children }) {
   const { getUserRole, user } = useAuth();
+  const { isSuperAdmin } = usePermissions();
   const realRole = getUserRole();
   const [previewRole, setPreviewRole] = useState(null);
   const [previewStartedAt, setPreviewStartedAt] = useState(null);
@@ -103,7 +105,7 @@ export function ViewAsRoleProvider({ children }) {
   }, [user?.id]);
 
   const startPreview = useCallback((role) => {
-    if (realRole !== 'super_admin') {
+    if (!isSuperAdmin) {
       logger.warn('View-as-role: only super_admin can start preview');
       return;
     }
@@ -128,7 +130,7 @@ export function ViewAsRoleProvider({ children }) {
 
     // Audit log
     logPreviewSession('start', role);
-  }, [realRole, logPreviewSession]);
+  }, [isSuperAdmin, logPreviewSession]);
 
   const exitPreview = useCallback(() => {
     const exitedRole = previewRole;

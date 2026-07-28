@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { supabase } from '../../utils/supabase';
+import {
+  getCsvImportHistory,
+  getTableColumns,
+  uploadCsvFile,
+  invokeImportProcessor,
+  getTableData,
+} from '../../api/csvImport';
 import logger from '../../utils/logger';
 import Papa from 'papaparse';
 import { isBlockedExtension, getFileExtension } from '../../utils/blockedExtensions';
@@ -134,13 +140,8 @@ const CSVImportExport = () => {
     setError('');
     try {
       // V2 schema: csv_import_history is a child log of import_batches.
-      const { data, error: historyError } = await supabase
-        .from('csv_import_history')
-        .select('*, import_batches(*)')
-        .order('created_at', { ascending: false });
-
-      if (historyError) throw historyError;
-      setImportHistory(data || []);
+      const data = await getCsvImportHistory();
+      setImportHistory(data);
     } catch (err) {
       logger.error('Error fetching import history:', err);
       setError('Failed to load import history');
@@ -237,9 +238,7 @@ const CSVImportExport = () => {
     setError('');
 
     try {
-      const { data, error } = await supabase.rpc('get_table_columns', { table_name: tableName });
-
-      if (error) throw error;
+      const data = await getTableColumns(tableName);
 
       const filteredColumns = (data || []).filter(col =>
         !['id', 'created_at', 'updated_at'].includes(col.column_name)
@@ -318,17 +317,7 @@ const CSVImportExport = () => {
     const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
     // Stage uploads under a temporary prefix; import-processor moves the file
     // to csv_files/{tenant_id}/imports/{batch_id}/{file_name} when it creates the batch.
-    const path = `${tenantId}/imports/staging/${fileName}`;
-
-    const { error: uploadError } = await supabase
-      .storage
-      .from('csv_files')
-      .upload(path, selectedFile, {
-        cacheControl: '3600',
-        upsert: false
-      });
-
-    if (uploadError) throw uploadError;
+    const path = await uploadCsvFile(tenantId, fileName, selectedFile);
     return path;
   };
 
@@ -348,18 +337,13 @@ const CSVImportExport = () => {
       const path = await uploadFileToStorage();
       setFilePath(path);
 
-      const { data, error: fnError } = await supabase.functions.invoke('import-processor', {
-        body: {
-          action: 'dry-run',
-          filePath: path,
-          targetTable: selectedTable,
-          columnMapping: buildColumnMappingPayload(),
-          validationMode,
-          duplicateStrategy
-        }
+      const data = await invokeImportProcessor('dry-run', {
+        filePath: path,
+        targetTable: selectedTable,
+        columnMapping: buildColumnMappingPayload(),
+        validationMode,
+        duplicateStrategy,
       });
-
-      if (fnError) throw fnError;
       if (!data || !data.success) {
         const firstError = data?.errors?.[0]?.message || 'Dry run failed';
         throw new Error(firstError);
@@ -393,19 +377,14 @@ const CSVImportExport = () => {
         return;
       }
 
-      const { data, error: fnError } = await supabase.functions.invoke('import-processor', {
-        body: {
-          action: 'execute',
-          filePath,
-          targetTable: selectedTable,
-          columnMapping: buildColumnMappingPayload(),
-          validationMode,
-          duplicateStrategy,
-          csvImportHistoryId: currentHistoryId || undefined
-        }
+      const data = await invokeImportProcessor('execute', {
+        filePath,
+        targetTable: selectedTable,
+        columnMapping: buildColumnMappingPayload(),
+        validationMode,
+        duplicateStrategy,
+        csvImportHistoryId: currentHistoryId || undefined,
       });
-
-      if (fnError) throw fnError;
       if (!data || !data.success) {
         const firstError = data?.errors?.[0]?.message || 'Import failed';
         throw new Error(firstError);
@@ -439,14 +418,7 @@ const CSVImportExport = () => {
     setSuccess('');
 
     try {
-      const { data, error: fnError } = await supabase.functions.invoke('import-processor', {
-        body: {
-          action: 'rollback',
-          batchId
-        }
-      });
-
-      if (fnError) throw fnError;
+      const data = await invokeImportProcessor('rollback', { batchId });
       if (!data || !data.success) {
         throw new Error(data?.errors?.[0]?.message || 'Rollback failed');
       }
@@ -466,11 +438,7 @@ const CSVImportExport = () => {
     setError('');
 
     try {
-      const { data, error: tableError } = await supabase
-        .from(tableName)
-        .select('*');
-
-      if (tableError) throw tableError;
+      const data = await getTableData(tableName);
 
       if (!data || data.length === 0) {
         setError(`No data found in table ${tableName}`);

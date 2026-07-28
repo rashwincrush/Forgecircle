@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { supabase } from '../../utils/supabase';
+import { getAuthSession, refreshAuthSession, signOutAuth } from '../../api/auth';
 import { toast } from 'react-hot-toast';
 
 /**
@@ -35,19 +35,19 @@ export default function SessionExpiryWatcher() {
       // P2-SEC: Check for inactivity — auto-logout after 30 minutes
       const inactiveMs = Date.now() - lastActivityRef.current;
       if (inactiveMs > INACTIVITY_TIMEOUT_MS) {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { session } = await getAuthSession();
         if (session && !redirectingRef.current) {
           redirectingRef.current = true;
           toast.error('You have been logged out due to inactivity.', {
             duration: 3000,
             id: 'inactivity-logout',
           });
-          await supabase.auth.signOut();
+          await signOutAuth();
           setTimeout(() => { window.location.href = '/login'; }, 3000);
         }
         return;
       }
-      const { data: { session } } = await supabase.auth.getSession();
+      const { session } = await getAuthSession();
       if (!session) return;
 
       const expiresAt = session.expires_at; // Unix seconds
@@ -69,8 +69,13 @@ export default function SessionExpiryWatcher() {
       // Session expired — try refresh, if fails, redirect
       if (remainingSec <= 0 && !redirectingRef.current) {
         redirectingRef.current = true;
-        const { error: refreshError } = await supabase.auth.refreshSession();
-        if (refreshError || !(await supabase.auth.getSession()).data.session) {
+        try {
+          await refreshAuthSession();
+        } catch {
+          // refresh failed; fall through to redirect
+        }
+        const { session } = await getAuthSession();
+        if (!session) {
           toast.error('Your session has expired. Please log in again.', {
             duration: 3000,
             id: 'session-expired',

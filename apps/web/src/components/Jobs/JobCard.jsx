@@ -2,11 +2,11 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { getDeadline, computeJobApplyState, coalesceAppUrl, getOpportunitySourceBadge } from '../../utils/jobs';
-import { isAdmin } from '../../utils/roles';
+import { isAdminLevelUser } from '../../utils/capabilityAdapter';
 import { jobAnalytics } from '../../utils/jobAnalytics';
 import dayjs from 'dayjs';
 
-export default function JobCard({ row, role }) {
+export default function JobCard({ row, permissions }) {
   const applyState = computeJobApplyState(row);
   const expired = applyState.isClosed;
   const isQuick = applyState.isQuickLink;
@@ -17,7 +17,7 @@ export default function JobCard({ row, role }) {
   const sourceBadge = getOpportunitySourceBadge(row);
 
   const canManage =
-    isAdmin(role) || row.created_by === row?.__auth_user_id || row.employer_owner_id === row?.__auth_user_id;
+    isAdminLevelUser(permissions) || row.created_by === row?.__auth_user_id || row.employer_owner_id === row?.__auth_user_id;
 
   return (
     <article className="rounded-2xl border border-gray-200 p-5 shadow-sm bg-white focus-within:ring-2 focus-within:ring-ocean-500 focus-within:ring-offset-2">
@@ -134,5 +134,5 @@ JobCard.propTypes = {
     created_by: PropTypes.string,
     __auth_user_id: PropTypes.string,
   }).isRequired,
-  role: PropTypes.string.isRequired,
+  permissions: PropTypes.arrayOf(PropTypes.string),
 };

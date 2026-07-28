@@ -1,7 +1,7 @@
 import logger from '../../utils/logger';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { getAuthSession, getMyProfileFull, signOutAuth } from '../../api/auth';
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '../../constants/support';
 import AuthLayout from './AuthLayout';
 import './authV2.css';
@@ -15,7 +15,7 @@ const RejectionPage = () => {
   useEffect(() => {
     const fetchRejectionReason = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { session } = await getAuthSession();
         if (!session) {
           navigate('/login');
           return;
@@ -23,9 +23,7 @@ const RejectionPage = () => {
 
         // Use the SECURITY DEFINER RPC (same as AuthContext) because direct
         // select on profiles fails with CLS "permission denied for table profiles"
-        const { data: rpcData, error } = await supabase
-          .rpc('get_my_profile_full');
-        const data = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+        const data = await getMyProfileFull();
 
         if (error) throw error;
         setRejectionReason(data.rejection_reason || 'Your registration was rejected by an administrator.');
@@ -40,7 +38,7 @@ const RejectionPage = () => {
   }, [navigate]);
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    await signOutAuth();
     navigate('/login');
   };
 

@@ -1,15 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, Paper, Button, CircularProgress, Alert } from '@mui/material';
-import { Calendar, momentLocalizer } from 'react-big-calendar';
-import moment from 'moment';
+import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
+import { format, parse, startOfWeek, getDay } from 'date-fns';
+import { enUS } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 import SessionDetails from './SessionDetails';
 
-moment.locale('en-US');
-const localizer = momentLocalizer(moment);
+// P2-11: Replaced moment.js with date-fns (67KB bundle savings)
+const locales = { 'en-US': enUS };
+const localizer = dateFnsLocalizer({
+  format,
+  parse,
+  startOfWeek: (date) => startOfWeek(date, { locale: enUS }),
+  getDay,
+  locales,
+});
 
 const MentorshipCalendar = () => {
   const { user } = useAuth();
@@ -172,7 +180,7 @@ const MentorshipCalendar = () => {
                       {event.title}
                     </Typography>
                     <Typography variant="body2" color="textSecondary">
-                      {moment(event.start).format('MMMM D, YYYY h:mm A')} - {moment(event.end).format('h:mm A')}
+                      {format(event.start, 'MMMM d, yyyy h:mm a')} - {format(event.end, 'h:mm a')}
                     </Typography>
                   </Box>
                   {event.resource.meeting_url && (

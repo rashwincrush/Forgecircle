@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import { supabase } from '../../utils/supabase';
+import { getOfferLetterSignedUrl } from '../../api/jobs';
 import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
 
@@ -25,11 +25,7 @@ const OfferLetterView = ({ offer, isOpen, onClose, onViewed }) => {
       setLoading(true);
       setError(null);
 
-      const { data, error } = await supabase.rpc('get_offer_letter_signed_url', {
-        p_file_path: offer.file_path
-      });
-
-      if (error) throw error;
+      const data = await getOfferLetterSignedUrl(offer.file_path);
 
       if (data?.success && data?.signedUrl) {
         setSignedUrl(data.signedUrl);

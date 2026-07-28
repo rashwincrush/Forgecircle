@@ -22,8 +22,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { sanitizeRichContent } from '../../utils/dompurifyConfig';
 import { useAuth } from '../../contexts/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
+import { getEffectiveRole } from '../../utils/roleRouting';
 import { useRoleplay, ACTIVITY_TYPES } from '../../contexts/RoleplayContext';
-import { PERSONAS, SYSTEM_PANELS, UI_RECOVERY_SCREENS } from './personas.config';
+import { SYSTEM_PANELS, UI_RECOVERY_SCREENS } from './personas.config';
 import TenantManagementPanel from './TenantManagementPanel';
 import ViewAsRoleSelector from '../shared/ViewAsRoleSelector';
 import { supabase } from '../../utils/supabase';
@@ -222,13 +224,14 @@ const NotificationChannelStatus = () => {
 // ─── Main Cockpit Component ────────────────────────────────────────────
 const FounderCockpit = () => {
   const { getUserRole, profile, user } = useAuth();
+  const { isSuperAdmin } = usePermissions();
   const { isRoleplaying, activePersona, personas, startRoleplay, exitRoleplay, switching, error, activityFeed, clearActivityFeed } = useRoleplay();
   const navigate = useNavigate();
 
   const currentRole = getUserRole();
 
-  // Security: hard gate — only super_admin
-  if (currentRole !== 'super_admin') {
+  // Security: hard gate — only platform super-admin
+  if (!isSuperAdmin) {
     return (
       <div className="fc-gate">
         <Icon name="warning" />
@@ -347,7 +350,8 @@ const FounderCockpit = () => {
         </p>
         <div className="fc-panels-grid">
           {UI_RECOVERY_SCREENS.map((screen) => {
-            const accessible = !isRoleplaying || screen.roles.includes(activePersona?.role);
+            const effectiveRole = getEffectiveRole(activePersona?.role) || activePersona?.role;
+            const accessible = !isRoleplaying || screen.roles.map((r) => getEffectiveRole(r) || r).includes(effectiveRole);
             return (
               <button
                 key={screen.id}

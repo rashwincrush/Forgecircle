@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import {
   FunnelChart, Funnel, LabelList, Tooltip, ResponsiveContainer, Cell,
 } from 'recharts';
-import { supabase } from '../../utils/supabase';
+import { getJobPostingFunnel } from '../../api/dashboard';
 import logger from '../../utils/logger';
 
 /**
@@ -31,11 +31,8 @@ export default function JobPostingFunnel({ jobId }) {
     async function fetchFunnel() {
       setLoading(true);
       try {
-        const { data: result, error } = await supabase.rpc('get_job_posting_funnel', {
-          p_job_id: selectedJobId || null,
-        });
+        const result = await getJobPostingFunnel(selectedJobId);
         if (!isMounted) return;
-        if (error) throw error;
 
         const jobs = result?.jobs || [];
         if (!selectedJobId) {

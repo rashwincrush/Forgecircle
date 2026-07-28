@@ -364,10 +364,8 @@ export default function ProfileCompletion() {
         first_name:         form.first_name.trim(),
         last_name:          form.last_name.trim(),
         degree_program:     form.degree_program || null,
-        degree:             form.degree_program || null,   // keep legacy column in sync
         department:         form.department     || null,
         company_name:       form.company_name.trim()  || null,
-        job_title:          form.job_title.trim()      || null,
         current_job_title:  form.job_title.trim()      || null,
         graduation_year:
           (role === 'alumni' && form.graduation_year)

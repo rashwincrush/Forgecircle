@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../utils/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { isGroupAdmin } from '../utils/acl';
 
 async function getMyMembership(supabase, groupId) {
   const { data: authData, error: authErr } = await supabase.auth.getUser();
@@ -34,10 +35,10 @@ export default function RequireGroupAdmin({ children }) {
   // SSOT: site admin is a canonical permission, not a legacy role label.
   const siteAdminPermissions = ['admin.console.access', 'tenant.content.moderate', 'platform.tenants.manage'];
   const isSiteAdmin = hasAnyPermission(siteAdminPermissions);
-  const isGroupAdmin = !!membership && (membership.role === 'admin' || membership.role === 'owner');
+  const isGroupAdminUser = !!membership && isGroupAdmin(membership);
   const isGroupModerator = !!membership && membership.role === 'moderator';
 
-  if (!isSiteAdmin && !isGroupAdmin && !isGroupModerator) {
+  if (!isSiteAdmin && !isGroupAdminUser && !isGroupModerator) {
     return <Navigate to={`/groups/${id}`} replace />;
   }
 

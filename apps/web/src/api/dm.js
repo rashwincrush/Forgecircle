@@ -377,3 +377,74 @@ export async function fetchThreadMessages(threadId, options = {}) {
 
   return withRetry(call, { maxRetries: 2, delayMs: 800, timeoutMs: 15000 });
 }
+
+// ─── Thread / Profile / Storage helpers for the chat UI ──────────────────────
+
+export async function getDmThreadById(threadId) {
+  if (!threadId) return null;
+  const { data, error } = await supabase
+    .from('dm_threads')
+    .select('id')
+    .eq('id', threadId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function getMyDmThreadByThreadId(threadId) {
+  if (!threadId) return null;
+  const { data, error } = await supabase
+    .from('v_my_dm_threads')
+    .select('*')
+    .eq('thread_id', threadId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function getMyDmThreadByOtherUserId(otherUserId) {
+  if (!otherUserId) return null;
+  const { data, error } = await supabase
+    .from('v_my_dm_threads')
+    .select('*')
+    .eq('other_user_id', otherUserId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function getPublicProfileById(userId) {
+  if (!userId) return null;
+  const { data, error } = await supabase
+    .from('alumni_directory_public')
+    .select('id, full_name, avatar_url, current_job_title, company_name, location_city, location_country')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function markDmThreadRead(threadId, userId) {
+  if (!threadId || !userId) return;
+  const { error } = await supabase.rpc('dm_mark_thread_read', {
+    p_thread_id: threadId,
+    p_user_id: userId,
+  });
+  if (error) throw error;
+}
+
+export async function uploadMessageAttachment(fileName, file) {
+  if (!fileName || !file) throw new Error('fileName and file required');
+  const { data, error } = await supabase.storage
+    .from('message-attachments')
+    .upload(fileName, file, {
+      cacheControl: '3600',
+      upsert: false,
+    });
+  if (error) throw error;
+  return data;
+}
+
+// Re-export legacy helpers used by the chat components while they are
+// being moved behind the API boundary.
+export { createThread, checkConnectionStatus } from '../utils/supabase';

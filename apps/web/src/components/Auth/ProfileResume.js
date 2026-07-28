@@ -1,7 +1,15 @@
 import logger from '../../utils/logger';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { supabase } from '../../utils/supabase';
+import {
+  getUserResumes,
+  getSignedResumeUrl as getResumeSignedUrl,
+  uploadResumeFile,
+  insertUserResume,
+  setPrimaryResume,
+  removeResumeFile,
+  deleteUserResume,
+} from '../../api/resumes';
 import { toast } from 'react-hot-toast';
 import { validateFileMagicBytes } from '../../utils/fileValidation';
 import { buildResumePath, getPathFromPublicUrl } from '../../utils/storagePath';
@@ -32,26 +40,16 @@ const ProfileResume = () => {
   const fetchResumes = async () => {
     try {
       setIsLoading(true);
-      const { data, error } = await supabase
-        .from('user_resumes')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('uploaded_at', { ascending: false });
-
-      if (error) throw error;
-      const rows = Array.isArray(data) ? data : [];
+      const rows = await getUserResumes(user.id);
 
       const enriched = await Promise.all(rows.map(async (row) => {
         const out = { ...row };
         try {
           const path = getResumePathFromValue(row.file_url || '');
           if (path) {
-            const { data: signed, error: signErr } = await supabase
-              .storage
-              .from('resumes')
-              .createSignedUrl(path, 60 * 60);
-            if (!signErr && signed?.signedUrl) {
-              out._signedUrl = signed.signedUrl;
+            const signedUrl = await getResumeSignedUrl(path, 60 * 60);
+            if (signedUrl) {
+              out._signedUrl = signedUrl;
             }
           }
         } catch (_) { /* ignore */ }
@@ -118,14 +116,7 @@ const ProfileResume = () => {
         `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
       );
 
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('resumes')
-        .upload(filePath, file, {
-          upsert: true,
-          cacheControl: '3600'
-        });
-
-      if (uploadError) throw uploadError;
+      const uploadData = await uploadResumeFile(file, filePath);
 
       const storagePath = uploadData?.path || filePath;
 
@@ -143,12 +134,7 @@ const ProfileResume = () => {
       // Log the structure we're trying to insert
       logger.log("Inserting resume data:", resumeData);
 
-      const { error: insertError } = await supabase
-        .from('user_resumes')
-        .insert([resumeData])
-        .select();
-
-      if (insertError) throw insertError;
+      await insertUserResume(resumeData);
 
       toast.success('Resume uploaded successfully');
       fetchResumes(); // Refresh the list
@@ -165,12 +151,7 @@ const ProfileResume = () => {
   const handleSetPrimary = async (resumeId) => {
     try {
       // P2-SEC: Use atomic RPC to prevent race condition (two-step update replaced)
-      const { error } = await supabase.rpc('set_primary_resume', {
-        p_user_id: user.id,
-        p_resume_id: resumeId,
-      });
-
-      if (error) throw error;
+      await setPrimaryResume(user.id, resumeId);
 
       toast.success('Primary resume updated');
       fetchResumes(); // Refresh the list
@@ -189,20 +170,15 @@ const ProfileResume = () => {
 
       if (filePath) {
         // Delete file from storage
-        const { error: storageError } = await supabase.storage
-          .from('resumes')
-          .remove([filePath]);
-
-        if (storageError) logger.error('Error deleting file from storage:', storageError);
+        try {
+          await removeResumeFile(filePath);
+        } catch (storageError) {
+          logger.error('Error deleting file from storage:', storageError);
+        }
       }
 
       // Delete record from database
-      const { error: dbError } = await supabase
-        .from('user_resumes')
-        .delete()
-        .eq('id', resumeId);
-
-      if (dbError) throw dbError;
+      await deleteUserResume(resumeId);
 
       toast.success('Resume deleted successfully');
       fetchResumes(); // Refresh the list

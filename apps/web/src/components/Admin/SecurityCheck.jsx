@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ShieldCheckIcon, CheckCircleIcon, XCircleIcon } from '@heroicons/react/24/outline';
-import { supabase } from '../../utils/supabase';
+import { adminPendingCounts, checkAlumniDirectoryPublic } from '../../api/admin';
+import { getAuthSession } from '../../api/auth';
 import { SOCIAL_ENABLED } from '../../constants/social';
 import logger from '../../utils/logger';
 
@@ -46,7 +47,7 @@ export default function SecurityCheck() {
         // Admin RPC secured: try a known admin RPC and expect either data (as admin) or error access denied
         let adminRpcSecured = false;
         try {
-          const { data, error } = await supabase.rpc('admin_pending_counts');
+          const { data, error } = await adminPendingCounts();
           adminRpcSecured = !!data || !!error; // Either path indicates RPC exists and is gated
         } catch {
           adminRpcSecured = false;
@@ -55,14 +56,14 @@ export default function SecurityCheck() {
         // RLS enforced for profiles: attempt to select limited fields from public directory view if present; fallback to true
         let rlsEnforcedProfiles = true;
         try {
-          const { error } = await supabase.from('alumni_directory_public').select('id, full_name').limit(1);
+          const { error } = await checkAlumniDirectoryPublic();
           rlsEnforcedProfiles = !error;
         } catch {
           rlsEnforcedProfiles = true;
         }
 
         // Email verified flag available from session
-        const { data: { session } } = await supabase.auth.getSession();
+        const { session } = await getAuthSession();
         const emailVerifiedFlag = !!session?.user?.email_confirmed_at;
 
         // 2FA component presence (shallow): check dynamic import

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { getPeopleYouMayKnow } from '../../api/dashboard';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 import MatchBadge from './MatchBadge';
@@ -26,11 +26,7 @@ export default function PeopleYouMayKnowCard() {
     if (!user?.id) return;
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc(
-        'get_people_you_may_know',
-        { p_user_id: user.id, p_limit: 5 }
-      );
-      if (error) throw error;
+      const result = await getPeopleYouMayKnow(user.id);
       setData(result);
     } catch (err) {
       logger.error('[PeopleYouMayKnowCard] Error:', err);

@@ -7,6 +7,13 @@
 SET search_path = forge, public;
 
 -- ------------------------------------------------------------------------------
+-- Default tenant (required for seed inserts below and local dev cutover)
+-- ------------------------------------------------------------------------------
+INSERT INTO forge.tenants (id, slug, legal_name, display_name, status)
+VALUES ('00000000-0000-0000-0000-000000000001'::uuid, 'default', 'Default Tenant', 'Default', 'active')
+ON CONFLICT (id) DO NOTHING;
+
+-- ------------------------------------------------------------------------------
 -- Table: news_categories
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS forge.news_categories (
@@ -92,9 +99,7 @@ CREATE TABLE IF NOT EXISTS forge.news_comments (
   parent_id  uuid REFERENCES forge.news_comments(id) ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  tenant_id  uuid NOT NULL GENERATED ALWAYS AS (
-    (SELECT tenant_id FROM forge.news WHERE id = news_id)
-  ) STORED
+  tenant_id  uuid NOT NULL
 );
 
 ALTER TABLE forge.news_comments ENABLE ROW LEVEL SECURITY;
@@ -131,9 +136,7 @@ CREATE TABLE IF NOT EXISTS forge.news_views (
   user_id    uuid REFERENCES forge.profiles(id) ON DELETE CASCADE,
   ip_address text,
   viewed_at  timestamptz NOT NULL DEFAULT now(),
-  tenant_id  uuid NOT NULL GENERATED ALWAYS AS (
-    (SELECT tenant_id FROM forge.news WHERE id = news_id)
-  ) STORED
+  tenant_id  uuid NOT NULL
 );
 
 ALTER TABLE forge.news_views ENABLE ROW LEVEL SECURITY;
@@ -351,11 +354,41 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO forge.mentors (
   id, user_id, status, expertise, mentoring_experience_years, max_mentees,
   created_at, updated_at, mentoring_capacity_hours_per_month, mentoring_preferences,
-  mentoring_statement, mentoring_experience_description, visibility_consent
+  mentoring_statement, mentoring_experience_description
 )
 SELECT
   id, user_id, status, expertise, mentoring_experience_years, max_mentees,
   created_at, updated_at, mentoring_capacity_hours_per_month, mentoring_preferences,
-  mentoring_statement, mentoring_experience_description, visibility_consent
+  mentoring_statement, mentoring_experience_description
 FROM public.mentors
 ON CONFLICT (id) DO NOTHING;
+
+-- ------------------------------------------------------------------------------
+-- Triggers: propagate news.tenant_id to child tables (replaces invalid generated
+-- columns that used subqueries, which Postgres does not permit).
+-- ------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION forge.trg_set_news_child_tenant_id()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = forge, pg_temp
+AS $$
+BEGIN
+  IF NEW.news_id IS NOT NULL THEN
+    NEW.tenant_id := (SELECT tenant_id FROM forge.news WHERE id = NEW.news_id);
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_news_comments_set_tenant_id ON forge.news_comments;
+CREATE TRIGGER trg_news_comments_set_tenant_id
+  BEFORE INSERT OR UPDATE ON forge.news_comments
+  FOR EACH ROW
+  EXECUTE FUNCTION forge.trg_set_news_child_tenant_id();
+
+DROP TRIGGER IF EXISTS trg_news_views_set_tenant_id ON forge.news_views;
+CREATE TRIGGER trg_news_views_set_tenant_id
+  BEFORE INSERT OR UPDATE ON forge.news_views
+  FOR EACH ROW
+  EXECUTE FUNCTION forge.trg_set_news_child_tenant_id();

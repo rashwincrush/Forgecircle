@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { getAlumniAtCompany } from '../../api/dashboard';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 import MatchBadge from './MatchBadge';
@@ -27,11 +27,7 @@ export default function AlumniAtCompanyCard() {
     if (!user?.id) return;
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc(
-        'get_alumni_at_company',
-        { p_user_id: user.id, p_limit: 5 }
-      );
-      if (error) throw error;
+      const result = await getAlumniAtCompany(user.id);
       setData(result);
     } catch (err) {
       logger.error('[AlumniAtCompanyCard] Error:', err);

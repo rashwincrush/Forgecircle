@@ -1,6 +1,9 @@
 // _shared/responseHelpers.ts
 // Shared response validation helpers for Edge Functions.
 // Created: 2026-07-13 — fixes 4 broken edge functions that imported this module.
+// Updated: 2026-07-30 — P1-7: Standardized error handling with sanitized error/success responses.
+
+import { corsHeaders as getCorsHeaders } from "./cors.ts";
 
 /**
  * Validates that an object contains all required fields (non-null, non-undefined).
@@ -20,26 +23,57 @@ export function validateRequiredFields(
 }
 
 /**
- * Sanitize an error for safe client-facing responses.
- * Returns a generic message instead of raw internal error details.
- * Logs the full error server-side for debugging.
+ * P1-7: Postgres internal error patterns that leak schema information.
+ * If an error message matches any of these, it is replaced with a generic
+ * "Internal server error" to prevent schema/table/function name leakage.
+ */
+const DB_ERROR_PATTERNS: RegExp[] = [
+  /relation ".*" does not exist/i,
+  /function .* does not exist/i,
+  /column ".*" of relation ".*" does not exist/i,
+  /schema ".*" does not exist/i,
+  /type ".*" does not exist/i,
+  /permission denied for (table|sequence|function|schema) .*/i,
+  /unrecognized configuration parameter ".*"/i,
+];
+
+/**
+ * Extract a safe, client-facing error message from an error object.
  *
- * @param error - The caught error object
- * @param context - A short description of what was being attempted (e.g. "send email")
- * @param fallbackMsg - Optional custom user-facing message
- * @returns A safe, user-friendly error string
+ * P1-7: Strips Postgres internals (schema names, table names, function names)
+ * to prevent schema information leakage. User-facing errors (validation messages,
+ * "Missing required field", etc.) are passed through unchanged.
+ *
+ * The full error is always logged server-side for debugging.
+ *
+ * @param error - The caught error object (Error, PostgresError, string, or unknown)
+ * @param fallback - Generic message to use if the error is empty or is a DB internal error.
+ *                   Defaults to "Internal server error".
+ * @returns A safe, user-facing error string
  */
 export function safeErrorMessage(
   error: unknown,
-  context: string,
-  fallbackMsg?: string
+  fallback: string = "Internal server error"
 ): string {
-  // Log full error server-side only
-  const errMsg = error instanceof Error ? error.message : String(error);
-  console.error(`[${context}] Internal error:`, errMsg);
+  // Extract the error message
+  const errMsg = error instanceof Error ? error.message : String(error ?? "");
 
-  // Return generic message to client
-  return fallbackMsg || 'An unexpected error occurred. Please try again later.';
+  // Always log the full error server-side for debugging
+  console.error("[safeErrorMessage] Internal error:", errMsg);
+
+  // If no extractable message, return the fallback
+  if (!errMsg || errMsg === "undefined" || errMsg === "null") {
+    return fallback;
+  }
+
+  // P1-7: Check for Postgres internal error patterns — sanitize to prevent
+  // schema information leakage (table names, function names, column names)
+  if (DB_ERROR_PATTERNS.some((p) => p.test(errMsg))) {
+    return "Internal server error";
+  }
+
+  // Pass through user-facing errors (validation messages, "Missing required field", etc.)
+  return errMsg;
 }
 
 /**
@@ -47,8 +81,8 @@ export function safeErrorMessage(
  *
  * @param status - HTTP status code
  * @param error - The caught error object (or string)
- * @param context - Short description of the operation
- * @param safeMsg - Optional custom user-facing message
+ * @param context - Short description of the operation (used for server-side logging)
+ * @param safeMsg - Optional custom user-facing fallback message
  * @returns Response object with sanitized error
  */
 export function safeErrorResponse(
@@ -57,10 +91,69 @@ export function safeErrorResponse(
   context: string,
   safeMsg?: string
 ): Response {
-  const msg = safeErrorMessage(error, context, safeMsg);
+  console.error(`[${context}] Error occurred`);
+  const msg = safeErrorMessage(error, safeMsg);
   return new Response(JSON.stringify({ error: msg }), {
     status,
     headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+/**
+ * P1-7: Create a JSON error response with CORS headers, sanitizing the message.
+ *
+ * If `message` is a string, it is used directly (assumed already user-facing).
+ * If `message` is an error object or unknown, it is passed through `safeErrorMessage`
+ * to strip any Postgres internals before being sent to the client.
+ *
+ * @param req - The incoming Request (used to resolve CORS origin)
+ * @param message - A user-facing error string, or an error object to sanitize
+ * @param status - HTTP status code (default 400)
+ * @param corsHeaders - Optional pre-computed CORS headers object. If omitted,
+ *                      headers are derived from `req` via `corsHeaders(req)`.
+ * @returns Response with JSON `{ error: <safe message> }` and CORS headers
+ */
+export function errorResponse(
+  req: Request,
+  message: unknown,
+  status: number = 400,
+  corsHeaders?: Record<string, string>
+): Response {
+  const safeMsg =
+    typeof message === "string" ? message : safeErrorMessage(message);
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(corsHeaders || getCorsHeaders(req)),
+  };
+
+  return new Response(JSON.stringify({ error: safeMsg }), {
+    status,
+    headers,
+  });
+}
+
+/**
+ * P1-7: Create a JSON success response with CORS headers.
+ *
+ * @param req - The incoming Request (used to resolve CORS origin)
+ * @param data - The response body (any JSON-serializable value)
+ * @param status - HTTP status code (default 200)
+ * @returns Response with JSON body and CORS headers
+ */
+export function successResponse(
+  req: Request,
+  data: unknown,
+  status: number = 200
+): Response {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...getCorsHeaders(req),
+  };
+
+  return new Response(JSON.stringify(data), {
+    status,
+    headers,
   });
 }
 

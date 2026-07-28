@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
-import { supabase } from '../../utils/supabase';
+import { getMfaAal } from '../../api/auth';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import {
   AlertTriangle, Plus, CheckCircle, Clock, XCircle, Shield, Users,
@@ -54,8 +54,8 @@ export default function AdminBreachWorkflow() {
   useEffect(() => {
     const checkMfa = async () => {
       try {
-        const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if (!error && data?.currentLevel === 'aal2') {
+        const data = await getMfaAal();
+        if (data?.currentLevel === 'aal2') {
           setMfaVerified(true);
         }
       } catch {

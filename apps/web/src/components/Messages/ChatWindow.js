@@ -2,7 +2,7 @@ import logger from '../../utils/logger';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
-import { supabase, createThread, checkConnectionStatus } from '../../utils/supabase';
+
 import { useLocation, useNavigate } from 'react-router-dom';
 import { idempotentConnect, getLatestEdge, acceptPending, declinePending, cancelPending } from '../../utils/connections';
 import {
@@ -22,14 +22,34 @@ import { getDisconnectCooldown, clearDisconnectCooldown, formatCooldownTime } fr
 import AvatarComponent from '../common/Avatar';
 import { useDmRealtime } from '../../hooks/useDmRealtime';
 import { useAvatar } from '../../hooks/useAvatar';
-import { ensureDmThreadWith, sendDmMessage, mapDmErrorToMessage, fetchThreadMessages } from '../../api/dm';
+import {
+  ensureDmThreadWith,
+  sendDmMessage,
+  mapDmErrorToMessage,
+  fetchThreadMessages,
+  createThread,
+  checkConnectionStatus,
+  getDmThreadById,
+  getMyDmThreadByThreadId,
+  getMyDmThreadByOtherUserId,
+  getPublicProfileById,
+  markDmThreadRead,
+  uploadMessageAttachment,
+} from '../../api/dm';
+import {
+  getMentorshipRequestById,
+  findMentorshipRelationshipByMentorMentee,
+  getMentorshipRelationshipById,
+} from '../../api/mentorship';
+import { createRealtimeChannel, removeRealtimeChannel } from '../../api/realtime';
 import { useProfileById } from '../../hooks/useProfileById';
 import { useAuth } from '../../contexts/AuthContext';
+import { isAlumni, isStudent } from '../../utils/roleIdentity';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import ToneAssistant from '../common/ToneAssistant';
 import { buildCompanyPath, buildJobPath, buildProfilePath } from '../../utils/canonicalRoutes';
 import { buildMessageAttachmentPath } from '../../utils/storagePath';
-import { BLOCKED_EXTENSIONS, isBlockedExtension, getFileExtension } from '../../utils/blockedExtensions';
+import { isBlockedExtension, getFileExtension } from '../../utils/blockedExtensions';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB (aligned with MessageBubble.js)
 const ALLOWED_FILE_TYPES = [
@@ -95,7 +115,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
   const navigate = useNavigate();
   const location = useLocation();
   const { profile: otherUserProfile } = useProfileById(activeThread?.other_user_id);
-  const { isFullyApproved, approvalStatus, isBlocked, userRole } = useAuth();
+  const { isFullyApproved, approvalStatus, isBlocked, userRole, isAdminLike } = useAuth();
 
   const { avatarUrl: peerAvatarUrl } = useAvatar(activeThread?.other_user_id, {
     useSignedUrl: true,
@@ -132,42 +152,22 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
         // relationship state that drives the banner must be reconstructed from
         // DB rows, not inferred from the URL alone.
         if (!relationshipId && ctxRequestId) {
-          const { data: req, error: reqError } = await supabase
-            .from('mentorship_requests')
-            .select('mentor_id, mentee_id')
-            .eq('id', ctxRequestId)
-            .maybeSingle();
-
-          if (reqError) throw reqError;
+          const req = await getMentorshipRequestById(ctxRequestId);
 
           if (req?.mentor_id && req?.mentee_id) {
-            const { data: rel, error: relError } = await supabase
-              .from('mentorship_relationships')
-              .select('id')
-              .eq('mentor_id', req.mentor_id)
-              .eq('mentee_id', req.mentee_id)
-              .order('created_at', { ascending: false })
-              .limit(1)
-              .maybeSingle();
-
-            if (relError) throw relError;
+            const rel = await findMentorshipRelationshipByMentorMentee(req.mentor_id, req.mentee_id);
             relationshipId = rel?.id || null;
           }
         }
 
         if (!relationshipId || cancelled) return;
 
-        const { data, error } = await supabase
-          .from('mentorship_relationships')
-          .select('id, status, mentor_id, mentee_id, start_date, end_date')
-          .eq('id', relationshipId)
-          .maybeSingle();
+        const data = await getMentorshipRelationshipById(relationshipId);
 
-        if (!error && data && !cancelled) {
+        if (data && !cancelled) {
           setMentorshipRelationship(data);
 
-          channel = supabase
-            .channel(`mentorship-rel-${relationshipId}`)
+          channel = createRealtimeChannel(`mentorship-rel-${relationshipId}`)
             .on(
               'postgres_changes',
               {
@@ -194,7 +194,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
     return () => {
       cancelled = true;
       if (channel) {
-        supabase.removeChannel(channel);
+        removeRealtimeChannel(channel);
       }
     };
   }, [isMentorshipContext, ctxRelationshipId, ctxRequestId]);
@@ -247,21 +247,13 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
         if (!thread) { setActiveThread(null); return; }
         // If we have a thread_id, validate it exists in dm_threads
         if (thread.thread_id) {
-          const { data: th } = await supabase
-            .from('dm_threads')
-            .select('id')
-            .eq('id', thread.thread_id)
-            .maybeSingle();
+          const th = await getDmThreadById(thread.thread_id);
           if (th) { if (!cancelled && isMountedRef.current) setActiveThread(thread); return; }
         }
         // If missing or invalid thread_id but we have other_user_id, try to create/resolve
         if (thread.other_user_id) {
           try { await createThread(currentUser.id, thread.other_user_id); } catch(_) { /* ignore */ }
-          const { data: resolved } = await supabase
-            .from('v_my_dm_threads')
-            .select('*')
-            .eq('other_user_id', thread.other_user_id)
-            .maybeSingle();
+          const resolved = await getMyDmThreadByOtherUserId(thread.other_user_id);
           if (!cancelled && isMountedRef.current) setActiveThread(resolved || { other_user_id: thread.other_user_id });
         } else {
           if (!cancelled && isMountedRef.current) setActiveThread(thread);
@@ -290,11 +282,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
             setMessages([]);
             setOtherProfile(null);
           }
-          const { data: pub } = await supabase
-            .from('alumni_directory_public')
-            .select('id, full_name, avatar_url, current_job_title, company_name, location_city, location_country')
-            .eq('id', activeThread.other_user_id)
-            .maybeSingle();
+          const pub = await getPublicProfileById(activeThread.other_user_id);
           if (pub && isMountedRef.current) {
             setOtherProfile({
               id: pub.id,
@@ -314,10 +302,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
 
           // Mark this thread as read for the current user so unread counts clear
           try {
-            await supabase.rpc('dm_mark_thread_read', {
-              p_thread_id: threadId,
-              p_user_id: currentUser.id,
-            });
+            await markDmThreadRead(threadId, currentUser.id);
           } catch (markErr) {
             logger.warn('Failed to mark DM thread as read', markErr);
           }
@@ -338,11 +323,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
     if (activeThread?.other_user_id && !activeThread?.thread_id) {
       (async () => {
         try {
-          const { data: pub } = await supabase
-            .from('alumni_directory_public')
-            .select('id, full_name, avatar_url, current_job_title, company_name, location_city, location_country')
-            .eq('id', activeThread.other_user_id)
-            .maybeSingle();
+          const pub = await getPublicProfileById(activeThread.other_user_id);
           if (pub) {
             setOtherProfile({
               id: pub.id,
@@ -507,15 +488,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
         `${Date.now()}.${safeExt}`
       );
 
-      // eslint-disable-next-line no-unused-vars
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('message-attachments')
-        .upload(fileName, file, {
-          cacheControl: '3600',
-          upsert: false
-        });
-
-      if (uploadError) throw uploadError;
+      await uploadMessageAttachment(fileName, file);
 
       // P0 fix (FE-002): Use sanitized filename in message metadata.
       // The message-attachments bucket is private, so the client renders it via
@@ -580,11 +553,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
           try {
             const ensuredId = await ensureDmThreadWith(activeThread.other_user_id);
             if (ensuredId && ensuredId !== activeThread.thread_id) {
-              const { data: found } = await supabase
-                .from('v_my_dm_threads')
-                .select('*')
-                .eq('thread_id', ensuredId)
-                .maybeSingle();
+              const found = await getMyDmThreadByThreadId(ensuredId);
               if (found) setActiveThread(found);
             }
             await sendDmMessage(ensuredId || activeThread.thread_id, toSend);
@@ -648,11 +617,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
       await Promise.all([
         checkConnection(),
         (async () => {
-          const { data: updated } = await supabase
-            .from('v_my_dm_threads')
-            .select('*')
-            .eq('other_user_id', activeThread.other_user_id)
-            .maybeSingle();
+          const updated = await getMyDmThreadByOtherUserId(activeThread.other_user_id);
           if (updated && isMountedRef.current) setActiveThread(updated);
         })()
       ]);
@@ -746,7 +711,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                   </span>
                   {(
                     activeThread.other_user_role === 'employer' ||
-                    ['alumni', 'student', 'admin', 'super_admin'].includes(userRole)
+                    isAlumni(userRole) || isStudent(userRole) || isAdminLike
                   ) && (
                     <button
                       type="button"

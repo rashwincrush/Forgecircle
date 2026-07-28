@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { getAuthSession } from '../../api/auth';
+import { getMenteeProfile, upsertMenteeProfile } from '../../api/mentorship';
 import { useNotification } from '../common/NotificationCenter';
 import { useBeforeUnload } from '../../hooks/useBeforeUnload';
 import { XMarkIcon, PlusIcon } from '@heroicons/react/24/outline';
@@ -54,13 +55,7 @@ const MenteeRegistrationForm = () => {
 
   const fetchUserAndProfile = useCallback(async (sessionUser) => {
     try {
-      const { data: menteeProfile, error } = await supabase
-        .from('mentee_profiles')
-        .select('id, user_id, goals, experience, preferred_mentor_domains, status, created_at, updated_at')
-        .eq('user_id', sessionUser.id)
-        .single();
-
-      if (error && error.code !== 'PGRST116') throw error; // Ignore 'no rows found' error
+      const menteeProfile = await getMenteeProfile(sessionUser.id);
 
       if (menteeProfile) {
         setFormData({
@@ -83,7 +78,7 @@ const MenteeRegistrationForm = () => {
 
   useEffect(() => {
     const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { session } = await getAuthSession();
       if (!session) {
         navigate('/login', { state: { from: '/register-mentee' } });
         notification.showWarning('You must be logged in to register as a mentee.');
@@ -144,11 +139,7 @@ const MenteeRegistrationForm = () => {
     };
 
     try {
-      const { error } = await supabase
-        .from('mentee_profiles')
-        .upsert(profileData, { onConflict: 'user_id' });
-
-      if (error) throw error;
+      await upsertMenteeProfile(profileData);
 
       notification.showSuccess('Mentee profile saved successfully!');
       setIsDirty(false);

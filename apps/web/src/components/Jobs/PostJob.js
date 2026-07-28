@@ -1,7 +1,19 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { supabase } from '../../utils/supabase';
+import { isAdminLevelUser } from '../../utils/capabilityAdapter';
+import { isAlumni } from '../../utils/roleIdentity';
+import {
+  getAuthToken,
+  getAuthSession,
+  checkJobPostingRateLimit,
+  ensureEmployerCompany,
+  lookupCompanyByName,
+  findExistingJob,
+  uploadCompanyLogo,
+  insertQuickLinkJob,
+  createJobSafe,
+} from '../../api/jobPosting';
 import { toast } from 'react-hot-toast';
 import { validateImageFile } from '../../utils/fileValidation';
 import logger from '../../utils/logger';
@@ -134,9 +146,10 @@ const DESCRIPTION_FIELDS_TO_SANITIZE = ['description', 'requirements', 'nice_to_
 
 const PostJob = () => {
   const { t } = useTranslation();
-  const { user, profile, userRole, isAdmin } = useAuth();
+  const { user, profile, userRole, permissions } = useAuth();
+  const isAdmin = isAdminLevelUser(permissions);
   const { loading: apprLoading, isApprovedEmployer } = useApproval();
-  const isJobLeadContributor = ['alumni', 'admin', 'super_admin'].includes(userRole);
+  const isJobLeadContributor = isAlumni(userRole) || isAdmin;
 
   const navigate = useNavigate();
 
@@ -446,11 +459,7 @@ const PostJob = () => {
   // P3: Check job posting rate limit via DB function before insert
   const checkRateLimit = async () => {
     try {
-      const { data, error } = await supabase.rpc('check_job_posting_rate_limit');
-      if (error) {
-        logger.warn('Rate limit check failed (allowing):', error);
-        return true; // Fail open — don't block on RPC error
-      }
+      const data = await checkJobPostingRateLimit();
       if (data === false) {
         toast.error(t('postJob.errors.rateLimit'), {
           duration: 6000,
@@ -499,8 +508,7 @@ const PostJob = () => {
     aiAbortControllerRef.current = abortController;
 
     // Get auth token
-    const { data: { session } } = await supabase.auth.getSession();
-    const token = session?.access_token;
+    const token = await getAuthToken();
 
     try {
       const result = await callJobPostAI(sanitizedJobText, token, abortController.signal);
@@ -985,16 +993,14 @@ const PostJob = () => {
     let employerCompanyId = null;
     if (userRole === 'employer') {
       try {
-        const { data: cid, error: cerr } = await supabase.rpc('ensure_employer_company');
-        if (cerr || !cid) {
+        employerCompanyId = await ensureEmployerCompany();
+      } catch (err) {
+        if (err?.code === 'NO_COMPANY') {
           toast.error('Please set up your company profile before posting a job.');
           navigate('/company');
-          isSubmittingRef.current = false;
-          return;
+        } else {
+          toast.error('Unable to verify company profile. Please try again.');
         }
-        employerCompanyId = cid;
-      } catch {
-        toast.error('Unable to verify company profile. Please try again.');
         isSubmittingRef.current = false;
         return;
       }
@@ -1028,7 +1034,7 @@ const PostJob = () => {
 
     setIsSubmitting(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { session } = await getAuthSession();
       if (!session?.user?.id) {
         toast.error(t('postJob.errors.loginRequired'));
         return;
@@ -1063,22 +1069,8 @@ const PostJob = () => {
             `${session.user.id}-${fileId}_${cleanFileName}`
           );
 
-          const { error: uploadError } = await supabase.storage
-            .from('company-logos')
-            .upload(fileName, logoFile, {
-              cacheControl: '3600',
-              upsert: false,
-              contentType: logoFile.type || 'image/png' // Finding 23: set contentType explicitly
-            });
-
-          if (uploadError) {
-            throw new Error(`Failed to upload logo: ${uploadError.message}`);
-          }
-
-          const { data: urlData } = supabase.storage
-            .from('company-logos')
-            .getPublicUrl(fileName);
-          logoUrl = urlData.publicUrl;
+          const { publicUrl } = await uploadCompanyLogo(logoFile, fileName);
+          logoUrl = publicUrl;
         } catch (err) {
           logger.error('Logo upload failed (quick link):', err);
           setLogoUploading(false);
@@ -1089,7 +1081,7 @@ const PostJob = () => {
       }
 
       // Re-check session after async logo upload — session may have expired
-      const { data: { session: currentSession } } = await supabase.auth.getSession();
+      const { session: currentSession } = await getAuthSession();
       if (!currentSession?.user?.id || currentSession.user.id !== session.user.id) {
         toast.error('Your session has expired. Please log in again to post this job.');
         setIsSubmitting(false);
@@ -1125,10 +1117,7 @@ const PostJob = () => {
         // Finding 24: idempotency token — prevents duplicate inserts from double-clicks/retries
         idempotency_key: `quicklink_${session.user.id}_${Date.now()}`,
       };
-      const { data: quickLinkJob, error: jobError } = await supabase
-        .from('jobs')
-        .insert(insertPayload, { returning: 'representation' });
-      if (jobError) throw jobError;
+      const quickLinkJob = await insertQuickLinkJob(insertPayload);
 
       trackJobEvent('postjob_submitted', { mode: 'quick_link', jobOrigin, status: insertPayload.approval_status });
       // P2-92: Increase toast duration for success messages so users can read next steps
@@ -1194,15 +1183,14 @@ const PostJob = () => {
     let formEmployerCompanyId = null;
     if (userRole === 'employer') {
       try {
-        const { data: cid, error: cerr } = await supabase.rpc('ensure_employer_company');
-        if (cerr || !cid) {
+        formEmployerCompanyId = await ensureEmployerCompany();
+      } catch (err) {
+        if (err?.code === 'NO_COMPANY') {
           toast.error('Please set up your company profile before posting a job.');
           navigate('/company');
-          return;
+        } else {
+          toast.error('Unable to verify company profile. Please try again.');
         }
-        formEmployerCompanyId = cid;
-      } catch {
-        toast.error('Unable to verify company profile. Please try again.');
         return;
       }
     }
@@ -1277,7 +1265,7 @@ const PostJob = () => {
       }
     }
 
-    const { data: { session } } = await supabase.auth.getSession();
+    const { session } = await getAuthSession();
     if (!session?.user?.id) {
       toast.error(t('postJob.errors.loginRequired'));
       return;
@@ -1285,14 +1273,12 @@ const PostJob = () => {
 
     // Finding 35: Check for duplicate job posts (same title + company + deadline)
     try {
-      const { data: existing } = await supabase
-        .from('jobs')
-        .select('id, title, company_name, deadline')
-        .eq('created_by', session.user.id)
-        .ilike('title', formData.title.trim())
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      const existing = await findExistingJob({
+        createdBy: session.user.id,
+        title: formData.title.trim(),
+        companyName: formData.company_name,
+        deadline: formData.deadline,
+      });
 
       if (existing) {
         const sameCompany = (existing.company_name || '').toLowerCase() === (formData.company_name || '').trim().toLowerCase();
@@ -1338,22 +1324,8 @@ const PostJob = () => {
             `${session.user.id}-${fileId}_${cleanFileName}`
           );
 
-          const { error: uploadError } = await supabase.storage
-            .from('company-logos')
-            .upload(fileName, logoFile, {
-              cacheControl: '3600',
-              upsert: false,
-              contentType: logoFile.type || 'image/png' // Finding 23: set contentType explicitly
-            });
-
-          if (uploadError) {
-            throw new Error(`Failed to upload logo: ${uploadError.message}`);
-          }
-
-          const { data: urlData } = supabase.storage
-            .from('company-logos')
-            .getPublicUrl(fileName);
-          jobLogoUrl = urlData.publicUrl;
+          const { publicUrl } = await uploadCompanyLogo(logoFile, fileName);
+          jobLogoUrl = publicUrl;
         } catch (err) {
           logger.error('Logo upload failed (full form):', err);
           setLogoUploading(false);
@@ -1364,7 +1336,7 @@ const PostJob = () => {
       }
 
       // Re-check session after async logo upload — session may have expired
-      const { data: { session: currentSession } } = await supabase.auth.getSession();
+      const { session: currentSession } = await getAuthSession();
       if (!currentSession?.user?.id || currentSession.user.id !== session.user.id) {
         toast.error('Your session has expired. Please log in again to post this job.');
         setIsSubmitting(false);
@@ -1379,13 +1351,8 @@ const PostJob = () => {
       let resolvedCompanyId = formEmployerCompanyId || null;
       if (!resolvedCompanyId && payload.company_name) {
         try {
-          const { data: compRow, error: compErr } = await supabase
-            .from('companies')
-            .select('id')
-            .eq('name', payload.company_name)
-            .eq('tenant_id', profile?.tenant_id)
-            .maybeSingle();
-          if (!compErr && compRow?.id) {
+          const compRow = await lookupCompanyByName(payload.company_name);
+          if (compRow?.id) {
             resolvedCompanyId = compRow.id;
           }
         } catch (compLookupErr) {
@@ -1412,14 +1379,7 @@ const PostJob = () => {
         idempotency_key: `form_${session.user.id}_${Date.now()}`,
       };
       logger.log("Submitting In-App job with payload:", insertPayload);
-      const { data: newJob, error: jobError } = await supabase
-        .rpc('create_job_safe', { p_job_data: insertPayload });
-
-      if (jobError) {
-        logger.error("Error creating job:", jobError);
-        logger.error('Full job creation error:', JSON.stringify(jobError, null, 2));
-        throw new Error(`Failed to create job: ${jobError.message || 'RLS/validation error'}`);
-      }
+      const newJob = await createJobSafe(insertPayload);
 
       logger.log("Job created successfully");
       trackJobEvent('postjob_submitted', { mode: 'form', jobOrigin, status: insertPayload.approval_status, jobId: Array.isArray(newJob) ? newJob[0]?.id : newJob?.id });

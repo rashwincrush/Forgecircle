@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { supabase } from '../../utils/supabase';
+import { adminRpc, recordCsvImportHistory } from '../../api/admin';
 import logger from '../../utils/logger';
 import Papa from 'papaparse';
 import {
@@ -142,12 +142,10 @@ const CSVExport = () => {
 
       // P1-SEC: Use server-side authorized RPC instead of direct table access
       // The RPC verifies admin role server-side and logs the export action
-      const { data, error } = await supabase.rpc('export_table_data', {
+      const data = await adminRpc('export_table_data', {
         p_table_name: tableName,
         p_max_rows: MAX_EXPORT_ROWS,
       });
-
-      if (error) throw error;
 
       if (!data || data.length === 0) {
         setError(`No data found in table ${tableName}`);
@@ -216,17 +214,17 @@ const CSVExport = () => {
       setSuccess(`${tableConfig.label} data exported successfully to ${fileName}`);
 
       // Record export action
-      const { error: recordError } = await supabase
-        .from('csv_import_history')
-        .insert([{
+      try {
+        await recordCsvImportHistory({
           user_id: user.id,
           filename: fileName,
           target_table: tableName,
           status: 'success',
           action_type: 'export'
-        }]);
-
-      if (recordError) logger.error('Error logging export action:', recordError);
+        });
+      } catch (recordError) {
+        logger.error('Error logging export action:', recordError);
+      }
 
     } catch (err) {
       logger.error('Error exporting data:', err);

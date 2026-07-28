@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import {
+  getEventTitle,
+  getEventFeedback,
+  getEventAttendeeStatuses,
+  getEventRsvpStatuses,
+  getEventFeedbackCsv,
+} from '../../api/events';
 import { ArrowLeft, Star, MessageSquare, Download } from 'lucide-react';
 import logger from '../../utils/logger';
 import { format, parseISO } from 'date-fns';
@@ -15,58 +21,19 @@ const EventFeedbackReport = () => {
 
   const fetchFeedbackData = useCallback(async () => {
     try {
-      const { data: eventData, error: eventError } = await supabase
-        .from('events')
-        .select('title')
-        .eq('id', id)
-        .single();
-
-      if (eventError) throw eventError;
+      const eventData = await getEventTitle(id);
       setEvent(eventData);
 
       // Pull detailed fields and join profile; order latest first
-      const { data: feedbackData, error: feedbackError } = await supabase
-        .from('event_feedback')
-        .select(`
-          id,
-          user_id,
-          event_id,
-          created_at,
-          updated_at,
-          rsvp_status,
-          overall_rating,
-          content_rating,
-          speakers_rating,
-          logistics_rating,
-          venue_rating,
-          communication_rating,
-          worked_well,
-          could_improve,
-          future_suggestions,
-          interest_level,
-          comments,
-          comment,
-          profiles:user_id(full_name, avatar_url)
-        `)
-        .eq('event_id', id)
-        .order('created_at', { ascending: false });
-
-      if (feedbackError) throw feedbackError;
-      let rows = feedbackData || [];
+      let rows = await getEventFeedback(id);
 
       // Backfill RSVP status for legacy rows without rsvp_status
       const missing = rows.filter(r => !r.rsvp_status).map(r => r.user_id);
       if (missing.length > 0) {
-        const { data: att } = await supabase
-          .from('event_attendees')
-          .select('user_id, attendance_status')
-          .eq('event_id', id)
-          .in('user_id', Array.from(new Set(missing)));
-        const { data: rsvps } = await supabase
-          .from('event_rsvps')
-          .select('user_id, attendance_status')
-          .eq('event_id', id)
-          .in('user_id', Array.from(new Set(missing)));
+        const [att, rsvps] = await Promise.all([
+          getEventAttendeeStatuses(id, missing),
+          getEventRsvpStatuses(id, missing),
+        ]);
         const map = new Map();
         (att || []).forEach(a => map.set(a.user_id, a.attendance_status));
         (rsvps || []).forEach(r => { if (!map.has(r.user_id)) map.set(r.user_id, r.attendance_status); });
@@ -104,8 +71,7 @@ const EventFeedbackReport = () => {
         <button
           onClick={async () => {
             try {
-              const { data, error } = await supabase.rpc('admin_get_event_feedback_csv', { p_event_id: id });
-              if (error) throw error;
+              const data = await getEventFeedbackCsv(id);
               const blob = new Blob([data || ''], { type: 'text/csv;charset=utf-8;' });
               const url = URL.createObjectURL(blob);
               const a = document.createElement('a');

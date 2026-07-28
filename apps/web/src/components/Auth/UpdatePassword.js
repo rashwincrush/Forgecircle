@@ -1,7 +1,7 @@
 import logger from '../../utils/logger';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { getAuthSession, updateUserPassword, signOutAuth } from '../../api/auth';
 import { useAuth } from '../../contexts/AuthContext';
 import { validatePassword } from '../../utils/passwordPolicy';
 import SecurityQuestionForm from '../Profile/SecurityQuestionForm';
@@ -20,7 +20,7 @@ const UpdatePassword = () => {
   useEffect(() => {
     // Check if we have a valid session for password update
     const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { session } = await getAuthSession();
       setHasSession(!!session);
     };
     checkSession();
@@ -44,23 +44,22 @@ const UpdatePassword = () => {
     setMessage('');
     setError('');
 
-    const { error } = await supabase.auth.updateUser({ password });
-
-    if (error) {
-      setError(getFriendlyErrorMessage(error, 'Failed to update password.'));
-    } else {
+    try {
+      await updateUserPassword(password);
       setMessage('Your password has been updated successfully. You will be signed out for security.');
 
       // Sign out for security after password change with error handling
       setTimeout(async () => {
         try {
-          await supabase.auth.signOut();
+          await signOutAuth();
         } catch (signOutError) {
           logger.warn('Signout failed, but password was updated successfully:', signOutError);
         }
         // Always redirect to login, even if signout fails
         navigate('/login');
       }, 2000);
+    } catch (error) {
+      setError(getFriendlyErrorMessage(error, 'Failed to update password.'));
     }
     setLoading(false);
   };

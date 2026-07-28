@@ -39,6 +39,7 @@
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react';
 import { supabase } from '../utils/supabase';
 import { useAuth } from './AuthContext';
+import { usePermissions } from '../hooks/usePermissions';
 import { PERSONAS, getPersonaById } from '../components/Founder/personas.config';
 import { setRoleplayActive } from '../utils/emailService';
 import logger from '../utils/logger';
@@ -65,7 +66,8 @@ export const ACTIVITY_TYPES = {
 const MAX_FEED_ENTRIES = 200;
 
 export function RoleplayProvider({ children }) {
-  const { user, getUserRole } = useAuth();
+  const { user } = useAuth();
+  const { isSuperAdmin } = usePermissions();
 
   // ── State ────────────────────────────────────────────────────────────
   const [isRoleplaying, setIsRoleplaying] = useState(false);
@@ -101,9 +103,8 @@ export function RoleplayProvider({ children }) {
       return;
     }
 
-    // Security: only super_admin can roleplay
-    const currentRole = getUserRole();
-    if (currentRole !== 'super_admin') {
+    // Security: only platform super-admin can roleplay
+    if (!isSuperAdmin) {
       setError('Only super_admin can use Founder Roleplay');
       return;
     }
@@ -174,7 +175,7 @@ export function RoleplayProvider({ children }) {
     } finally {
       setSwitching(false);
     }
-  }, [switching, isRoleplaying, getUserRole, user, logActivity]);
+  }, [switching, isRoleplaying, isSuperAdmin, user, logActivity]);
 
   // ── Exit Roleplay ────────────────────────────────────────────────────
   const exitRoleplay = useCallback(async () => {

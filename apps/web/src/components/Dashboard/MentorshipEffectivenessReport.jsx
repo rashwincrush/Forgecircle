@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
 } from 'recharts';
-import { supabase } from '../../utils/supabase';
+import { getMentorshipEffectivenessReport } from '../../api/dashboard';
 import logger from '../../utils/logger';
 
 /**
@@ -19,8 +19,7 @@ export default function MentorshipEffectivenessReport() {
   const fetchReport = useCallback(async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc('get_mentorship_effectiveness_report', {});
-      if (error) throw error;
+      const result = await getMentorshipEffectivenessReport();
       setData(result);
     } catch (err) {
       logger.error('[MentorshipEffectivenessReport] Error:', err);

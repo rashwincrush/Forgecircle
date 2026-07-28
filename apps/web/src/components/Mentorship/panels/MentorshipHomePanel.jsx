@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../../utils/supabase';
 import { useMentorshipRoleContext } from '../../../hooks/useMentorshipRoleContext';
 import { useAuth } from '../../../contexts/AuthContext.js';
+import { usePermissions } from '../../../hooks/usePermissions';
 import { getPublicIdentity } from '../../../lib/hydrateIdentity';
 import {
   MagnifyingGlassIcon,
@@ -29,9 +30,8 @@ import {
 export default function MentorshipHomePanel() {
   const navigate = useNavigate();
   const roleContext = useMentorshipRoleContext();
-  const { user, profile, getUserRole } = useAuth();
-  const userRole = getUserRole();
-  const isAdmin = userRole === 'admin' || userRole === 'super_admin';
+  const { user, profile } = useAuth();
+  const { isAdmin } = usePermissions();
 
   const {
     isStudent,

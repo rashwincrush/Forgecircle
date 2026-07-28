@@ -21,7 +21,7 @@ import {
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
 import { fetchCompaniesForCrm, fetchAdminProfiles, updateCompanyCrm } from '../../../api/placementApi';
-import { supabase } from '../../../utils/supabase';
+import { listAdminAndPoProfiles } from '../../../api/admin';
 import { useNotification } from '../../../hooks/useNotification';
 import { StatusBadge } from './shared';
 
@@ -90,11 +90,11 @@ export default function AdminCompaniesPage() {
   useEffect(() => {
     const load = async () => {
       setLoading(true);
-      const [companiesRes, ownersRes, placementOfficersRes] = await Promise.all([
+      const [companiesRes, ownersRes, placementOfficers] = await Promise.all([
         fetchCompaniesForCrm(),
         fetchAdminProfiles(),
         // P0 CLS fix: use same admin RPC (email is sensitive under CLS)
-        supabase.rpc('list_admin_and_po_profiles'),
+        listAdminAndPoProfiles(),
       ]);
       if (companiesRes.error) {
         showError('Failed to load companies');
@@ -102,7 +102,7 @@ export default function AdminCompaniesPage() {
         setCompanies(companiesRes.data || []);
       }
       const adminOwners = ownersRes.error ? [] : (ownersRes.data || []);
-      const poOwners = placementOfficersRes.error ? [] : (placementOfficersRes.data || []);
+      const poOwners = placementOfficers || [];
       // Merge and dedupe by id (placement officers + admins/super_admins)
       const mergedOwners = [...adminOwners];
       poOwners.forEach((po) => {

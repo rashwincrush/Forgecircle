@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
-import { supabase } from '../../utils/supabase';
+import { getDepartmentPlacementSummary } from '../../api/dashboard';
 import logger from '../../utils/logger';
 
 /**
@@ -28,10 +28,7 @@ export default function DepartmentPlacementReport({ academicYear }) {
   const fetchReport = useCallback(async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc('get_department_placement_summary', {
-        p_academic_year: academicYear || null,
-      });
-      if (error) throw error;
+      const result = await getDepartmentPlacementSummary(academicYear);
       setData(result);
     } catch (err) {
       logger.error('[DepartmentPlacementReport] Error:', err);

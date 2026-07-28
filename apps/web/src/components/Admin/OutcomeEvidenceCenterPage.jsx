@@ -11,7 +11,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../../contexts/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import { fetchOutcomeLeadershipSummary } from '../../api/admin';
 import { downloadCSV } from '../../utils/csv';
 import logger from '../../utils/logger';
@@ -286,8 +286,8 @@ function LeadershipSummaryTab() {
 }
 
 export default function OutcomeEvidenceCenterPage() {
-  const { userRole } = useAuth();
-  const canViewLeadership = userRole === 'admin' || userRole === 'super_admin';
+  const { isAdmin: isAdminUser } = usePermissions();
+  const canViewLeadership = isAdminUser;
   const [activeTab, setActiveTab] = useState(canViewLeadership ? 'leadership' : 'placement');
 
   // If role changes after mount, switch to the only available tab for placement officers

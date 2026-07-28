@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
-import { supabase } from '../../utils/supabase';
+import { adminRpc } from '../../api/admin';
 import logger from '../../utils/logger';
 import {
   MagnifyingGlassIcon,
@@ -434,9 +434,7 @@ const ActivityLogs = () => {
         params.p_to_date = end.toISOString();
       }
 
-      const { data, error: rpcError } = await supabase.rpc('get_activity_logs', params);
-
-      if (rpcError) throw rpcError;
+      const data = await adminRpc('get_activity_logs', params);
 
       const rows = data || [];
       setLogs(rows);

@@ -10,7 +10,7 @@ import JobCard from './JobCard';
 import { EmptyState } from '../shared/ListStates';
 
 const MyJobPostings = () => {
-  const { user, profile, isAdminLike, userRole } = useAuth();
+  const { user, profile, isAdminLike, permissions } = useAuth();
   const currentUser = profile || user;
   const navigate = useNavigate();
   const location = useLocation();
@@ -108,7 +108,7 @@ const MyJobPostings = () => {
       ) : (
         <div className="grid gap-4">
           {filteredJobs.map(job => (
-            <JobCard key={job.id} row={job} role={userRole} />
+            <JobCard key={job.id} row={job} permissions={permissions} />
           ))}
         </div>
       )}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { supabase } from '../../utils/supabase';
+import { respondToJobOffer } from '../../api/jobs';
 import { toast } from 'react-hot-toast';
 import logger from '../../utils/logger';
 import { jobAnalytics } from '../../utils/jobAnalytics';
@@ -38,8 +38,7 @@ const OfferLetterActions = ({ applicationId, offerId, offerStatus, onRespond, di
       if (offerId) {
         ({ data, error } = await respondToPlacementOffer(offerId, response));
       } else {
-        const rpcPayload = { p_offer_id: applicationId, p_response: response };
-        ({ data, error } = await supabase.rpc('respond_to_offer', rpcPayload));
+        data = await respondToJobOffer(applicationId, response);
       }
 
       if (error) throw error;

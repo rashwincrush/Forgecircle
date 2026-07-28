@@ -1,7 +1,7 @@
 import logger from '../../utils/logger';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { refreshAuthSession, getAuthSession, getProfileWithRolesById } from '../../api/auth';
 import LoadingSpinner from '../common/LoadingSpinner';
 
 const AuthCallback = () => {
@@ -13,21 +13,15 @@ const AuthCallback = () => {
     const handleAuthCallback = async () => {
       try {
         // Ensure session/JWT is fresh to avoid timing issues
-        try { await supabase.auth.refreshSession(); } catch (e) { /* ignore refresh errors */ }
-        const { data, error } = await supabase.auth.getSession();
+        try { await refreshAuthSession(); } catch (e) { /* ignore refresh errors */ }
+        const { session } = await getAuthSession();
 
-        if (error) throw error;
-
-        if (data?.session) {
+        if (session) {
           // Check if profile is complete — redirect to onboarding if not
-          const userId = data.session.user?.id;
+          const userId = session.user?.id;
           if (userId) {
             try {
-              const { data: profile } = await supabase
-                .from('profiles_with_roles')
-                .select('effective_role as role, approval_status, is_profile_complete, first_name, last_name, company_name, expected_graduation_year, graduation_year, degree_program')
-                .eq('id', userId)
-                .single();
+              const profile = await getProfileWithRolesById(userId);
 
               const role = profile?.role;
               const approvalStatus = profile?.approval_status;

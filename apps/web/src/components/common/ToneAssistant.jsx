@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { supabase } from '../../utils/supabase';
+import { toneRewrite } from '../../api/tone';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 
@@ -41,11 +41,7 @@ export default function ToneAssistant({
     if (!value?.trim()) return;
     setState('loading');
     try {
-      const { data, error } = await supabase.functions.invoke('tone-rewrite', {
-        body: { text: value, tone, userId: user?.id, context },
-      });
-      if (error) throw error;
-      if (data?.fallback) throw new Error(data.message);
+      const data = await toneRewrite({ text: value, tone, userId: user?.id, context });
       setRewritten(data.rewritten || '');
       setChangesMade(data.changesMade || '');
       setState('done');

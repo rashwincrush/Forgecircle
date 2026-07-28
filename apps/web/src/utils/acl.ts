@@ -1,42 +1,142 @@
-export type AppRole = 'alumni' | 'student' | 'employer' | 'admin' | 'super_admin' | 'placement_officer';
+import { getEffectiveRole } from './roleRouting';
+
+export type AppRole =
+  | 'alumni'
+  | 'student'
+  | 'employer'
+  | 'recruiter'
+  | 'admin'
+  | 'super_admin'
+  | 'placement_officer'
+  | 'tenant_admin'
+  | 'institute_owner'
+  | 'platform_owner'
+  | 'platform_admin'
+  | 'implementation_officer'
+  | 'viewer'
+  | 'mentor'
+  | 'faculty'
+  | 'staff'
+  | 'moderator';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Role Checks
+// Permission-based checks (canonical — P0-4 fix 2026-07-28)
+//
+// These functions accept a permissions array (from get_app_context() / AuthContext)
+// and check canonical permission keys. They replace the legacy role string
+// comparisons below. New code should use these variants.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const isSiteAdmin = (role?: AppRole) =>
-  role === 'admin' || role === 'super_admin';
+const ADMIN_CONSOLE_PERMS = ['admin.console.access', 'platform.tenants.manage'];
+const PLACEMENT_STAFF_PERMS = ['tenant.placement.manage', 'placement.manage'];
 
-export const isPlacementStaff = (role?: AppRole) =>
-  role === 'admin' || role === 'super_admin' || role === 'placement_officer';
+/** Check if permissions grant admin-level access (replaces isSiteAdmin(role)). */
+export const isSiteAdminByPerms = (permissions?: string[] | null): boolean => {
+  if (!permissions || !Array.isArray(permissions)) return false;
+  if (permissions.includes('access:all')) return true;
+  return ADMIN_CONSOLE_PERMS.some((p) => permissions.includes(p));
+};
 
-export const isEmployer = (role?: AppRole) => role === 'employer';
+/** Check if permissions grant placement-staff access (replaces isPlacementStaff(role)). */
+export const isPlacementStaffByPerms = (permissions?: string[] | null): boolean => {
+  if (!permissions || !Array.isArray(permissions)) return false;
+  if (permissions.includes('access:all')) return true;
+  return PLACEMENT_STAFF_PERMS.some((p) => permissions.includes(p));
+};
 
-export const isStudent = (role?: AppRole) => role === 'student';
+/** Check if permissions allow group creation (replaces canCreateGroup(role)). */
+export const canCreateGroupByPerms = (permissions?: string[] | null): boolean => {
+  if (!permissions || !Array.isArray(permissions)) return false;
+  if (permissions.includes('access:all')) return true;
+  return ADMIN_CONSOLE_PERMS.some((p) => permissions.includes(p));
+};
 
-export const isAlumni = (role?: AppRole) => role === 'alumni';
+// ─────────────────────────────────────────────────────────────────────────────
+// Role Checks (legacy — prefer permission-based variants above)
+//
+// These functions now accept either a legacy/canonical role string OR a
+// permissions array / appContext object. When a permissions source is supplied,
+// they delegate to the canonical permission-based variants. When a role string
+// is supplied, they map canonical platform/tenant roles to the legacy UI roles
+// via getEffectiveRole() so that direct 'super_admin' / 'admin' comparisons are
+// no longer the only path. New code should still prefer the ByPerms variants.
+// ─────────────────────────────────────────────────────────────────────────────
+
+type RoleOrPermissions = AppRole | string[] | { permissions?: string[] } | null | undefined;
+
+const asPermissions = (input: RoleOrPermissions): string[] | null => {
+  if (Array.isArray(input)) return input;
+  if (input && typeof input === 'object' && 'permissions' in input && Array.isArray((input as any).permissions)) {
+    return (input as any).permissions;
+  }
+  return null;
+};
+
+const asLegacyRole = (input: RoleOrPermissions): string | null => {
+  const perms = asPermissions(input);
+  if (perms) return null; // caller should use ByPerms path
+  if (typeof input === 'string') return getEffectiveRole(input) || input;
+  return null;
+};
+
+export const isSiteAdmin = (roleOrPermissions?: RoleOrPermissions) => {
+  const perms = asPermissions(roleOrPermissions);
+  if (perms) return isSiteAdminByPerms(perms);
+  const role = asLegacyRole(roleOrPermissions);
+  return role === 'admin' || role === 'super_admin';
+};
+
+export const isPlacementStaff = (roleOrPermissions?: RoleOrPermissions) => {
+  const perms = asPermissions(roleOrPermissions);
+  if (perms) return isPlacementStaffByPerms(perms);
+  const role = asLegacyRole(roleOrPermissions);
+  return role === 'admin' || role === 'super_admin' || role === 'placement_officer';
+};
+
+export const isEmployer = (roleOrPermissions?: RoleOrPermissions) => {
+  const role = asLegacyRole(roleOrPermissions);
+  if (!role) return false;
+  return role === 'employer' || role === 'recruiter';
+};
+
+export const isStudent = (roleOrPermissions?: RoleOrPermissions) => {
+  const role = asLegacyRole(roleOrPermissions);
+  return role === 'student';
+};
+
+export const isAlumni = (roleOrPermissions?: RoleOrPermissions) => {
+  const role = asLegacyRole(roleOrPermissions);
+  return role === 'alumni';
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Group Creation
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Only alumni and admins can create groups. Employers and students cannot. */
-export const canCreateGroup = (role?: AppRole) =>
-  role === 'alumni' || role === 'admin' || role === 'super_admin';
+export const canCreateGroup = (roleOrPermissions?: RoleOrPermissions) => {
+  const perms = asPermissions(roleOrPermissions);
+  if (perms) return canCreateGroupByPerms(perms);
+  const role = asLegacyRole(roleOrPermissions);
+  return role === 'alumni' || role === 'admin' || role === 'super_admin';
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Group Membership Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const isGroupAdmin = (m?: { status?: string; role?: 'admin' | 'owner' | 'member' }) =>
+export const isGroupAdmin = (m?: { status?: string; role?: 'admin' | 'owner' | 'member' | 'moderator' }) =>
   !!m && (m.status === 'active' || m.status === undefined) && (m.role === 'admin' || m.role === 'owner');
+
+export const isGroupModerator = (m?: { status?: string; role?: 'admin' | 'owner' | 'member' | 'moderator' }) =>
+  !!m && (m.status === 'active' || m.status === undefined) && m.role === 'moderator';
 
 export const canManageGroupLegacy = (
   me: { id?: string; role?: AppRole },
   group: any,
-  myMembership?: { role?: 'admin' | 'member' }
+  myMembership?: { status?: string; role?: 'admin' | 'owner' | 'member' }
 ) =>
-  isSiteAdmin(me?.role) || group?.created_by === me?.id || myMembership?.role === 'admin';
+  isSiteAdmin(me?.role) || group?.created_by === me?.id || isGroupAdmin(myMembership);
 
 export const canManageGroup = (
   isSiteAdminFlag: boolean,
@@ -139,6 +239,21 @@ export const canCommentOnGroup = (
   return !!isMember;
 };
 
+/**
+ * Permission-based variant of canCommentOnGroup (P0-4 fix).
+ * Accepts a permissions array instead of a role string.
+ */
+export const canCommentOnGroupByPerms = (
+  group: GroupForCommentCheck | null | undefined,
+  permissions?: string[] | null,
+  isMember?: boolean
+): boolean => {
+  if (!group) return false;
+  if (group.is_archived) return false;
+  if (isSiteAdminByPerms(permissions)) return true;
+  return !!isMember;
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Group Visibility
 // ─────────────────────────────────────────────────────────────────────────────
@@ -166,6 +281,27 @@ export const canViewGroupContent = (
   if (isSiteAdmin(role)) return true;
   if (isMember) return true;
   // Non-members can only view public, approved, non-archived groups
+  if (group.is_private) return false;
+  if (group.is_archived) return false;
+  if (!group.is_approved && group.approval_status !== 'approved') return false;
+  return true;
+};
+
+/**
+ * Permission-based variant of canViewGroupContent (P0-4 fix).
+ * Accepts permissions array + role (for employer identity check) instead of
+ * relying solely on role string comparison for admin checks.
+ */
+export const canViewGroupContentByPerms = (
+  group: GroupForVisibilityCheck | null | undefined,
+  role?: AppRole,
+  permissions?: string[] | null,
+  isMember?: boolean
+): boolean => {
+  if (!group) return false;
+  if (isEmployer(role)) return false;
+  if (isSiteAdminByPerms(permissions)) return true;
+  if (isMember) return true;
   if (group.is_private) return false;
   if (group.is_archived) return false;
   if (!group.is_approved && group.approval_status !== 'approved') return false;

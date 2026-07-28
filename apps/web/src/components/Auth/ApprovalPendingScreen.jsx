@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { getCurrentUser, getMyProfileFull, signOutAuth } from '../../api/auth';
 import { ArrowPathIcon, EnvelopeIcon, ArrowRightOnRectangleIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 import AuthLayout from './AuthLayout';
@@ -22,7 +22,7 @@ export default function ApprovalPendingScreen() {
   const checkApproval = async () => {
     setChecking(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const user = await getCurrentUser();
       if (!user) {
         navigate('/login');
         return;
@@ -30,9 +30,7 @@ export default function ApprovalPendingScreen() {
 
       // Use the SECURITY DEFINER RPC (same as AuthContext) because direct
       // select on profiles fails with CLS "permission denied for table profiles"
-      const { data: rpcData, error: profileErr } = await supabase
-        .rpc('get_my_profile_full');
-      const profile = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+      const profile = await getMyProfileFull();
 
       // Rejected → redirect to rejection page
       if (profile?.approval_status === 'rejected') {
@@ -70,7 +68,7 @@ export default function ApprovalPendingScreen() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    await signOutAuth();
     navigate('/login');
   };
 

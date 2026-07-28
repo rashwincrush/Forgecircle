@@ -16,7 +16,14 @@ import { mapMentorshipError } from '../../../services/mentorship';
 import { VideoCameraIcon, CalendarIcon, CheckCircleIcon, PlusIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import ScheduleVideoSessionModal from '../ScheduleVideoSessionModal';
 import SessionDetails from '../SessionDetails';
-import { supabase } from '../../../utils/supabase';
+import {
+  getSessionHistoryByRequestId,
+  getMentorshipSessionHistory,
+  getMentorshipProgress,
+  toggleGoalAchieved,
+  updateMentorshipGoals,
+  submitMentorshipFeedback,
+} from '../../../api/mentorship';
 import { trapFocus } from '../../../utils/a11y';
 
 /**
@@ -81,15 +88,10 @@ export default function MentorshipRelationshipCard({
 
     try {
       // Fetch session history if exists
-      const { data, error } = await supabase
-        .from('sessions_history')
-        .select('id, mentorship_request_id, session_date, duration_minutes, notes, status, created_at')
-        .eq('mentorship_request_id', requestId)
-        .maybeSingle();
+      const data = await getSessionHistoryByRequestId(requestId);
+      const first = data?.[0] || null;
 
-      if (error && error.code !== 'PGRST116') throw error;
-
-      setSessionHistory(data);
+      setSessionHistory(first);
       setSessionDetailsOpen(true);
     } catch (err) {
       logger.error('Error fetching session history:', err);
@@ -117,30 +119,7 @@ export default function MentorshipRelationshipCard({
     }
     setHistoryLoading(true);
     try {
-      // P2-1: Try enriched mentorship session history RPC (notes, goals, feedback)
-      // Fallback to legacy sessions_history query if RPC not yet deployed
-      let data = null;
-      let rpcError = null;
-      try {
-        const result = await supabase.rpc('get_mentorship_session_history', {
-          p_relationship_id: relationshipId
-        });
-        data = result.data;
-        rpcError = result.error;
-      } catch (e) {
-        rpcError = e;
-      }
-
-      if (rpcError || !data) {
-        // Fallback: legacy sessions_history query
-        const fallback = await supabase
-          .from('sessions_history')
-          .select('id, mentorship_request_id, session_date, duration_minutes, notes, status, created_at')
-          .or(`mentorship_request_id.eq.${relationshipId},mentor_id.eq.${otherUser?.id}`)
-          .order('created_at', { ascending: false });
-        if (fallback.error && fallback.error.code !== 'PGRST116') throw fallback.error;
-        data = fallback.data || [];
-      }
+      const data = await getMentorshipSessionHistory(relationshipId, otherUser?.id);
 
       // Normalize to legacy shape for backward-compat rendering
       const normalized = (data || []).map((s) => ({
@@ -792,10 +771,7 @@ function MentorshipProgress({ relationshipId, role }) {
 
   const fetchProgress = async () => {
     try {
-      const { data, error } = await supabase.rpc('get_mentorship_progress', {
-        p_relationship_id: relationshipId
-      });
-      if (error) throw error;
+      const data = await getMentorshipProgress(relationshipId);
       if (data?.success) {
         setProgress(data.progress);
       }
@@ -807,11 +783,7 @@ function MentorshipProgress({ relationshipId, role }) {
   const toggleGoal = async (goalId) => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.rpc('toggle_goal_achieved', {
-        p_relationship_id: relationshipId,
-        p_goal_id: goalId
-      });
-      if (error) throw error;
+      const data = await toggleGoalAchieved(relationshipId, goalId);
       if (data?.success) {
         await fetchProgress();
         toast.success(data.achieved ? 'Goal achieved! 🎉' : 'Goal marked incomplete');
@@ -835,12 +807,8 @@ function MentorshipProgress({ relationshipId, role }) {
         achieved: false
       };
 
-      const { data, error } = await supabase.rpc('update_mentorship_goals', {
-        p_relationship_id: relationshipId,
-        p_goals: [...currentGoals, newGoal]
-      });
+      const data = await updateMentorshipGoals(relationshipId, [...currentGoals, newGoal]);
 
-      if (error) throw error;
       if (data?.success) {
         await fetchProgress();
         setNewGoalText('');
@@ -859,12 +827,8 @@ function MentorshipProgress({ relationshipId, role }) {
 
     setLoading(true);
     try {
-      const { data, error } = await supabase.rpc('submit_mentorship_feedback', {
-        p_relationship_id: relationshipId,
-        p_feedback: feedbackText.trim()
-      });
+      const data = await submitMentorshipFeedback(relationshipId, feedbackText);
 
-      if (error) throw error;
       if (data?.success) {
         await fetchProgress();
         setShowFeedbackModal(false);

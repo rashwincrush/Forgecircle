@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { getAuthSession } from '../../api/auth';
+import { getJobForEdit, uploadCompanyLogo, updateJob } from '../../api/jobs';
 import { useAuth } from '../../contexts/AuthContext';
 import EmployerGuard from '../Auth/EmployerGuard';
 import logger from '../../utils/logger';
@@ -86,47 +87,18 @@ const EditJob = () => {
 
     try {
       // Snapshot session for visibility
-      const { data: { session } } = await supabase.auth.getSession();
+      const { session } = await getAuthSession();
       log.group('[EDIT] session', {
         hasSession: !!session,
         routeId: id
       });
 
-      let data = null, err = null, status = null;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const t0 = performance.now();
-        const resp = await supabase
-          .from('jobs')
-          .select(`
-            id, title, company_name, location, job_type,
-            description, requirements, skills, salary_range, application_url,
-            contact_name, contact_email, contact_phone,
-            external_url, apply_url, company_id, logo_url,
-            education_requirements,
-            posted_by, user_id, created_by, deadline, application_deadline,
-            is_active, is_approved,
-            company:companies(name, logo_url)
-          `)
-          .eq('id', id)
-          .or(`posted_by.eq.${user?.id},user_id.eq.${user?.id},created_by.eq.${user?.id}`)
-          .single();
-
-        data = resp.data; err = resp.error; status = resp.status;
-        log.group('[EDIT] fetch result', {
-          status: resp.status,
-          ms: +(performance.now() - t0).toFixed(1),
-          error: err ? { code: err.code, message: err.message, details: err.details } : null,
-          gotRow: !!data
-        });
-
-        if (!err && data) break; // success
-
-        const st = err?.status ?? status ?? 0;
-        if ([401, 403, 406].includes(st)) {
-          await new Promise(r => setTimeout(r, 250));
-          continue; // retry
-        }
-        break;
+      let data = null;
+      let err = null;
+      try {
+        data = await getJobForEdit(id, user?.id);
+      } catch (e) {
+        err = e;
       }
 
       if (err || !data) {
@@ -237,21 +209,7 @@ const EditJob = () => {
           `${user.id}-${Date.now()}_${cleanFileName}`
         );
 
-        const { error: uploadError } = await supabase.storage
-          .from('company-logos')
-          .upload(fileName, logoFile, {
-            cacheControl: '3600',
-            upsert: false,
-          });
-
-        if (uploadError) {
-          throw new Error(`Failed to upload logo: ${uploadError.message}`);
-        }
-
-        const { data: urlData } = supabase.storage
-          .from('company-logos')
-          .getPublicUrl(fileName);
-        uploadedLogoUrl = urlData.publicUrl;
+        uploadedLogoUrl = await uploadCompanyLogo(logoFile, fileName);
       } catch (err) {
         logger.error('Logo upload failed (edit job):', err);
         toast.error(`We could not upload the logo: ${err.message || 'Unknown error'}`);
@@ -367,23 +325,12 @@ const EditJob = () => {
     try {
       log.group('[EDIT] update submit', { id, payload: updateData });
       const t0 = performance.now();
-      const { data: upd, error: upErr, status } = await supabase
-        .from('jobs')
-        .update({
-          ...updateData,
-        })
-        .eq('id', id)
-        .select('id')
-        .single();
+      const upd = await updateJob(id, updateData);
 
       log.group('[EDIT] update result', {
-        status,
         ms: +(performance.now() - t0).toFixed(1),
-        error: upErr ? { code: upErr.code, message: upErr.message, details: upErr.details } : null,
         updated: !!upd?.id
       });
-
-      if (upErr) throw upErr;
 
       toast.success('Job updated successfully.');
       try {

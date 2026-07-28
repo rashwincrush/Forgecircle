@@ -1,0 +1,233 @@
+{
+  "generated_at": "2026-07-28T05:08:54.459635+00:00",
+  "risk_counts": {
+    "P0": 8,
+    "P1": 11,
+    "P2": 7,
+    "P3": 0,
+    "P4": 0
+  },
+  "risks": [
+    {
+      "id": "B2F-018",
+      "severity": "P1",
+      "category": "dead_rpc",
+      "description": "RESOLVED — Frontend calls RPC 'admin_hard_delete_user'; SQL definition added in supabase/main_schema.sql and applied_migrations_log.sql",
+      "callers": [
+        "apps/web/src/api/adminUsers.js"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-042",
+      "severity": "P1",
+      "category": "dead_rpc",
+      "description": "RESOLVED — Frontend calls RPC 'approve_super_admin_change' (plus request table + request_super_admin_change); SQL definition added in supabase/main_schema.sql and applied_migrations_log.sql",
+      "callers": [
+        "apps/web/src/components/Admin/SuperAdminPanel.js"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-089",
+      "severity": "P1",
+      "category": "dead_rpc",
+      "description": "RESOLVED — Frontend calls RPC 'export_table_data'; SQL definition added in supabase/main_schema.sql and applied_migrations_log.sql",
+      "callers": [
+        "apps/web/src/components/Admin/CSVExport.js"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-092",
+      "severity": "P1",
+      "category": "dead_rpc",
+      "description": "RESOLVED — Frontend calls RPC 'get_admin_job_application'; SQL definition added in supabase/main_schema.sql and applied_migrations_log.sql",
+      "callers": [
+        "apps/web/src/components/Admin/placement/AdminJobApplicationEditPage.jsx"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-144",
+      "severity": "P1",
+      "category": "dead_rpc",
+      "description": "RESOLVED — Frontend calls RPC 'get_my_consent_preferences'; SQL definition added in supabase/main_schema.sql and applied_migrations_log.sql",
+      "callers": [
+        "apps/web/src/api/privacy.js"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-220",
+      "severity": "P1",
+      "category": "dead_rpc",
+      "description": "RESOLVED — Frontend calls RPC 'request_connection_for_event'; SQL definition added in supabase/main_schema.sql and applied_migrations_log.sql",
+      "callers": [
+        "apps/web/src/utils/connections.js"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-237",
+      "severity": "P1",
+      "category": "dead_rpc",
+      "description": "RESOLVED — Frontend calls RPC 'set_admin_job_application_status'; SQL definition added in supabase/main_schema.sql and applied_migrations_log.sql",
+      "callers": [
+        "apps/web/src/components/Admin/placement/AdminJobApplicationEditPage.jsx"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-244",
+      "severity": "P4",
+      "category": "dead_rpc",
+      "description": "FALSE POSITIVE — 'some_rpc' appears only in a doc-block usage example in apps/web/src/utils/circuitBreaker.js; no actual call",
+      "callers": [
+        "apps/web/src/utils/circuitBreaker.js"
+      ],
+      "claim": "FALSE_POSITIVE"
+    },
+    {
+      "id": "B2F-261",
+      "severity": "P1",
+      "category": "dead_rpc",
+      "description": "RESOLVED — Frontend calls RPC 'update_my_consent_preference'; SQL definition added in supabase/main_schema.sql and applied_migrations_log.sql",
+      "callers": [
+        "apps/web/src/api/privacy.js"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-298",
+      "severity": "P0",
+      "category": "missing_table",
+      "description": "RESOLVED — Frontend queries view 'profiles_with_roles'; SQL definition added in supabase/main_schema.sql and applied_migrations_log.sql",
+      "callers": [
+        "apps/web/src/components/Admin/AdminNarrativeCard.jsx",
+        "apps/web/src/components/Placement/GlobalSearch.jsx"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "DBHC-anon_executable_non_sd",
+      "severity": "P0",
+      "category": "db_health",
+      "description": "db_health_check 'anon_executable_non_sd' FAIL: expected 0, actual 2",
+      "claim": "PROVEN_LOCAL"
+    },
+    {
+      "id": "DBHC-anon_executable_sd",
+      "severity": "P0",
+      "category": "db_health",
+      "description": "db_health_check 'anon_executable_sd' FAIL: expected 0, actual 91",
+      "claim": "PROVEN_LOCAL"
+    },
+    {
+      "id": "DBHC-auth_rls_initplan",
+      "severity": "P0",
+      "category": "db_health",
+      "description": "db_health_check 'auth_rls_initplan' FAIL: expected 0, actual 4",
+      "claim": "PROVEN_LOCAL"
+    },
+    {
+      "id": "DBHC-get_app_context_uses_entitlements",
+      "severity": "P1",
+      "category": "db_health",
+      "description": "db_health_check 'get_app_context_uses_entitlements' FAIL: expected 1, actual 0",
+      "claim": "PROVEN_LOCAL"
+    },
+    {
+      "id": "DBHC-is_admin_like_uses_canonical_perms",
+      "severity": "P1",
+      "category": "db_health",
+      "description": "db_health_check 'is_admin_like_uses_canonical_perms' FAIL: expected 1, actual 0",
+      "claim": "PROVEN_LOCAL"
+    },
+    {
+      "id": "DBHC-no_primary_key",
+      "severity": "P1",
+      "category": "db_health",
+      "description": "db_health_check 'no_primary_key' FAIL: expected 0, actual 2",
+      "claim": "PROVEN_LOCAL"
+    },
+    {
+      "id": "DBHC-public_legacy_app_accessible",
+      "severity": "P0",
+      "category": "db_health",
+      "description": "db_health_check 'public_legacy_app_accessible' FAIL: expected 0, actual 2871",
+      "claim": "PROVEN_LOCAL"
+    },
+    {
+      "id": "DBHC-security_definer_unsafe_search_path",
+      "severity": "P0",
+      "category": "db_health",
+      "description": "db_health_check 'security_definer_unsafe_search_path' FAIL: expected 0, actual 130",
+      "claim": "PROVEN_LOCAL"
+    },
+    {
+      "id": "DBHC-tenant_root_nullable_tenant_id",
+      "severity": "P0",
+      "category": "db_health",
+      "description": "db_health_check 'tenant_root_nullable_tenant_id' FAIL: expected 0, actual 1",
+      "claim": "PROVEN_LOCAL"
+    },
+    {
+      "id": "B2F-306-AI",
+      "severity": "P2",
+      "category": "ai_output_provenance",
+      "description": "AI/LLM edge function 'admin-narrative' invoked by frontend with provenance trace: model, provider, timestamp and output summary are logged to ai_usage_logs via _shared/llmProxy.ts; calls include X-API-Version header",
+      "callers": [
+        "apps/web/src/components/Admin/AdminNarrativeCard.jsx"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-307-AI",
+      "severity": "P2",
+      "category": "ai_output_provenance",
+      "description": "AI/LLM edge function 'check-job-fit' invoked by frontend with provenance trace: model, provider, timestamp and output summary are logged to ai_usage_logs via _shared/llmProxy.ts; calls include X-API-Version header",
+      "callers": [
+        "apps/web/src/components/Jobs/FitScoreCard.jsx"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-308-AI",
+      "severity": "P2",
+      "category": "ai_output_provenance",
+      "description": "AI/LLM edge function 'find-mentor-match' invoked by frontend with provenance trace: model, provider, timestamp and output summary are logged to ai_usage_logs via _shared/llmProxy.ts; calls include X-API-Version header",
+      "callers": [
+        "apps/web/src/components/Mentorship/MentorMatchCard.jsx"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-310-AI",
+      "severity": "P2",
+      "category": "ai_output_provenance",
+      "description": "AI/LLM edge function 'generate-profile' invoked by frontend with provenance trace: model, provider, timestamp and output summary are logged to ai_usage_logs via _shared/llmProxy.ts; calls include X-API-Version header",
+      "callers": [
+        "apps/web/src/components/Auth/ProfileGenieStep.jsx"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-316-AI",
+      "severity": "P2",
+      "category": "ai_output_provenance",
+      "description": "AI/LLM edge function 'tone-rewrite' invoked by frontend with provenance trace: model, provider, timestamp and output summary are logged to ai_usage_logs via _shared/llmProxy.ts; calls include X-API-Version header",
+      "callers": [
+        "apps/web/src/components/common/ToneAssistant.jsx"
+      ],
+      "claim": "PROVEN"
+    },
+    {
+      "id": "B2F-GAP-02",
+      "severity": "P2",
+      "category": "contract_versioning",
+      "description": "api_versions table enforced via X-API-Version header on Edge Function invocations and validated by _shared/apiVersion.ts",
+      "claim": "PROVEN"
+    }
+  ]
+}

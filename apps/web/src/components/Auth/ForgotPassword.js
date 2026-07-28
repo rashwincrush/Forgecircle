@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import {
+  getSecurityQuestionForEmail,
+  resetPasswordForEmail,
+  verifyAndResetPassword,
+} from '../../api/auth';
 import { EyeIcon, EyeSlashIcon, EnvelopeIcon, ShieldCheckIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { validatePassword } from '../../utils/passwordPolicy';
 import AuthLayout from './AuthLayout';
@@ -34,6 +38,26 @@ const ForgotPassword = () => {
   const [remainingAttempts, setRemainingAttempts] = useState(null);
   const [lockoutUntil, setLockoutUntil] = useState(null);
 
+  // Client-side rate limiting for password reset (defense-in-depth)
+  // Cooldown is stored in component state only — resets on page reload
+  const RESET_COOLDOWN_MS = 60 * 1000;
+  const [resetCooldownUntil, setResetCooldownUntil] = useState(null);
+  const [resetCooldownRemaining, setResetCooldownRemaining] = useState(0);
+
+  useEffect(() => {
+    if (!resetCooldownUntil) return;
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((resetCooldownUntil - Date.now()) / 1000));
+      setResetCooldownRemaining(remaining);
+      if (remaining <= 0) {
+        setResetCooldownUntil(null);
+      }
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [resetCooldownUntil]);
+
   // Step 1: Submit email to check if security question exists
   const handleEmailSubmit = async (e) => {
     e.preventDefault();
@@ -42,12 +66,7 @@ const ForgotPassword = () => {
     setMessage('');
 
     try {
-      const { data, error: rpcError } = await supabase.rpc('get_security_question_for_email', {
-        p_email: email.trim().toLowerCase(),
-        p_ip_address: null // Could pass client IP if available
-      });
-
-      if (rpcError) throw rpcError;
+      const data = await getSecurityQuestionForEmail(email);
 
       if (data?.success && data?.has_question) {
         setSecurityQuestion(data.question);
@@ -69,15 +88,14 @@ const ForgotPassword = () => {
 
   // Handle email reset (standard flow)
   const handleEmailReset = async () => {
+    // Client-side cooldown check (defense-in-depth)
+    if (resetCooldownUntil && resetCooldownUntil > Date.now()) return;
+
     setLoading(true);
     setError('');
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/update-password`,
-      });
-
-      if (error) throw error;
+      await resetPasswordForEmail(email, `${window.location.origin}/update-password`);
 
       setStep('email_sent');
       setMessage(t('auth.resetLinkSent'));
@@ -85,6 +103,8 @@ const ForgotPassword = () => {
       setError(err.message || t('auth.failedSendReset'));
     } finally {
       setLoading(false);
+      // Start 60s cooldown after any reset request (success or failure)
+      setResetCooldownUntil(Date.now() + RESET_COOLDOWN_MS);
     }
   };
 
@@ -111,14 +131,7 @@ const ForgotPassword = () => {
     setRemainingAttempts(null);
 
     try {
-      const { data, error: rpcError } = await supabase.rpc('verify_and_reset_password_combined', {
-        p_email: email.trim().toLowerCase(),
-        p_answer: answer,
-        p_new_password: newPassword,
-        p_ip_address: null
-      });
-
-      if (rpcError) throw rpcError;
+      const data = await verifyAndResetPassword(email, answer, newPassword);
 
       if (data?.success) {
         setStep('success');
@@ -224,14 +237,18 @@ const ForgotPassword = () => {
             <button
               type="button"
               onClick={handleEmailReset}
-              disabled={loading}
+              disabled={loading || resetCooldownRemaining > 0}
               className="w-full flex items-center justify-between p-4 border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors disabled:opacity-50"
             >
               <div className="flex items-center">
                 <EnvelopeIcon className="w-6 h-6 text-blue-600 mr-3" />
                 <div className="text-left">
                   <p className="font-medium text-gray-900">{t('auth.emailReset')}</p>
-                  <p className="text-sm text-gray-500">{t('auth.emailResetDesc')}</p>
+                  <p className="text-sm text-gray-500">
+                    {resetCooldownRemaining > 0
+                      ? t('auth.resetCooldown', { seconds: resetCooldownRemaining })
+                      : t('auth.emailResetDesc')}
+                  </p>
                 </div>
               </div>
               {loading && (

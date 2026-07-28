@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { supabase } from '../../utils/supabase';
+import { getDashboardSummaryForUser } from '../../api/dashboard';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
 import { Link } from 'react-router-dom';
@@ -31,11 +31,10 @@ export default function SuperAdminDashboardV3() {
       setLoading(true);
       setError(null);
       try {
-        const rpcPromise = supabase.rpc('get_dashboard_summary_for_user', { p_user_id: user.id });
+        const rpcPromise = getDashboardSummaryForUser(user.id);
         const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000));
-        const { data, error } = await Promise.race([rpcPromise, timeoutPromise]);
+        const data = await Promise.race([rpcPromise, timeoutPromise]);
         if (!isMounted) return;
-        if (error) throw error;
         setSummary(data || {});
       } catch (err) {
         if (!isMounted) return;

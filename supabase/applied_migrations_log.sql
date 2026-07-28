@@ -15407,6 +15407,13 @@ $function$;
 -- Next: Function rewrites (190 M-REWRITE functions)
 -- =============================================================================
 
+-- Migration: 20260728_000100_drop_dead_profile_columns
+-- Date: 2026-07-28
+-- Action: DROP COLUMN is_placement_officer, is_recruiter, persona from public.profiles
+-- Reason: legacy capability/classification flags replaced by role_catalog + tenant_memberships + permission_catalog
+-- Verification: information_schema.columns no longer lists the three columns; no function/RLS/view references them.
+-- Result: PASS
+
 -- =============================================================================
 -- Phase B Functions Migration — 7 migrations applied via MCP
 -- Date: 2026-07-26
@@ -16396,3 +16403,1107 @@ NOTIFY pgrst, 'reload schema';
 -- ============================================================================
 DROP FUNCTION IF EXISTS public.derive_legacy_role(uuid);
 DROP FUNCTION IF EXISTS public.admin_set_user_role_legacy(uuid, text, boolean);
+
+-- ============================================================================
+-- Migration: 20260728_000200_canonicalize_authz_gating_functions
+-- Date: 2026-07-28
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: P1a — Rewrite 6 authz-gating DB functions that read profiles.role /
+--   current_role_text() to use canonical permission helpers.
+--   profiles.role is the CONSTITUENT role (retained for UI/data); authorization
+--   must go through tenant_memberships/platform_memberships + permission_catalog.
+-- Functions rewritten:
+--   1. fc_is_employer()                       -> has_any_tenant_permission_for_user(uid,'jobs.manage')
+--   2. fc_is_employer_approved(uid)           -> jobs.manage + fc_is_fully_approved
+--   3. is_employer_user(uid)                  -> has_tenant_permission_for_user(uid,tenant,'jobs.manage')
+--   4. app_can_manage_job_applications        -> jobs.manage + approval + active/not-deleted
+--   5. admin_delete_user_rpc(target)          -> is_platform_admin OR tenant.members.manage; is_super_admin protection
+--   6. admin_warn_user(...)                   -> is_super_admin/is_platform_admin target protection; is_admin_like notify
+-- Behavior change: admin_delete_user_rpc requester gate narrows to platform_admin
+--   OR tenant members-managers (plain 'admin' tenant role no longer deletes users).
+-- Verification:
+--   - All 6 functions: role_read=clean, canonical_use=canonical (no profiles.role/current_role_text reads)
+--   - anon_exec=false, auth_exec=true on all 6 (grants preserved)
+--   - db_health_check.sql: 10/10 checks PASS
+-- Stored in: supabase/migrations_legacy_archived/20260728_000200_canonicalize_authz_gating_functions.sql
+-- Result: PASS
+-- ============================================================================
+
+-- ============================================================================
+-- Migration: 20260728_000300_canonical_assign_role_helpers
+-- Date: 2026-07-28
+-- Applied via: Supabase MCP apply_migration (2 statements: create + revoke-anon)
+-- Purpose: P2 / G1 remediation — Add canonical can_assign_tenant_role and
+--   can_manage_platform_role helpers; refactor assign_tenant_role to delegate
+--   to can_assign_tenant_role (removes inline hierarchy checks).
+-- Helpers added:
+--   can_assign_tenant_role(p_tenant_id uuid, p_target_role text) -> boolean
+--     Encodes: service_role bypass; assignor must hold active tenant membership;
+--     target priority > assignor priority; only institute_owner grants
+--     tenant_admin/institute_owner; unknown roles -> fail-closed (NULL priority).
+--   can_manage_platform_role(p_target_role text) -> boolean
+--     Encodes: service_role bypass; platform_owner manages all; platform_admin
+--     manages roles with priority > 20.
+-- Refactor: assign_tenant_role now calls can_assign_tenant_role instead of
+--   inlining get_user_tenant_role + get_role_priority + special-case IFs.
+-- Fix-up: REVOKE EXECUTE FROM anon, PUBLIC on both helpers (CREATE granted
+--   PUBLIC by default; P22 lesson — must revoke both anon AND PUBLIC).
+-- Verification:
+--   - assign_tenant_role: hierarchy_mode=delegated, uses_helper=uses_helper
+--   - All 3 functions: anon_exec=false, auth_exec=true, svc_exec=true
+--   - anon_executable_sd=0 PASS, anon_executable_non_sd=0 PASS
+--   - Hierarchy logic test (4 assignors x 13 targets = 52 cases): all verdicts
+--     match original assign_tenant_role behavior (self-assign DENY, upward DENY,
+--     institute_owner->tenant_admin ALLOW, tenant_admin->admin ALLOW, etc.)
+-- Stored in: supabase/migrations_legacy_archived/20260728_000300_canonical_assign_role_helpers.sql
+-- Result: PASS
+-- ============================================================================
+
+-- ============================================================================
+-- Migration: disposition_feature_role_permissions
+-- Date: 2026-07-28
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: P3 / G3 remediation — Formally disposition feature_role_permissions
+--   as a NON-AUTHORITATIVE PROJECTION. Adds table + column comments documenting
+--   that the canonical authz path is role_catalog + permission_catalog +
+--   role_permissions (via has_tenant_permission/has_platform_permission), and
+--   that this table is only a feature-level overlay read by can_access_feature()
+--   AFTER the canonical entitlement check.
+-- Findings (Discovery):
+--   - feature_role_permissions: 105 rows, columns (feature_key, role, permission_key).
+--   - Read by 2 functions: can_access_feature (feature gating, active) and authorize
+--     (legacy, DEAD CODE — not invoked by any frontend/edge code, only in generated types).
+--   - 0 RLS policies reference it. No dual authz path at the row-security level.
+--   - can_access_feature already comments it as "derived, non-authoritative projection"
+--     and only consults it after tenant_entitlements + package_features (canonical).
+--   - Separate legacy catalog tables exist: roles (12), permissions (16) — used only
+--     by authorize() (dead). Canonical: role_catalog (16), permission_catalog (65).
+-- Disposition: NON-AUTHORITATIVE. No data changes. Table comment makes status
+--   explicit and permanent. P5 will add a health-check guard preventing any RLS
+--   policy from referencing this table directly.
+-- Verification: obj_description confirms comment applied.
+-- Result: PASS
+-- ============================================================================
+
+-- ============================================================================
+-- Migration: 20260728_000400_canonicalize_permission_path
+-- Date: 2026-07-28
+-- Purpose: FW1-FW4 — Complete the canonical permission path.
+-- Changes:
+--   FW1: Added assign_platform_role(uuid, platform_role_enum, uuid, text) RPC
+--        Uses can_manage_platform_role (P2) for hierarchy gate.
+--        Deactivates existing platform memberships, inserts new one, logs to
+--        role_assignment_log with assignment_type='platform_grant'.
+--   FW2: Dropped dead authorize(text, uuid, uuid) function.
+--   FW3: Rewrote get_my_permissions to use permission_catalog + role_catalog
+--        instead of legacy permissions/roles tables. CRITICAL FIX: the frontend
+--        was receiving 16 permissions (legacy) instead of 65 (canonical).
+--        Added platform_admin branch (gets platform-level perms only) and
+--        implementation_officer branch (merges platform + tenant perms).
+--   FW4: Dropped dead get_user_permissions(uuid) and check_user_permission_bypass_rls(uuid, text).
+-- Fix-up: Revoked anon/PUBLIC execute on assign_platform_role (P22 pattern).
+-- Verification: get_my_permissions uses permission_catalog=true, role_catalog=true,
+--   no legacy permissions=true, no legacy roles=true. assign_platform_role
+--   anon_exec=false, auth_exec=true.
+-- Result: PASS
+-- ============================================================================
+
+-- ============================================================================
+-- Migration: 20260728_000500_drop_legacy_role_tables
+-- Date: 2026-07-28
+-- Purpose: FW5 — Drop legacy roles/permissions/user_roles tables and all
+--          functions that read from them.
+-- Prerequisites: FW1-FW4 (20260728_000400) applied.
+-- Changes:
+--   1. Rewrote _is_admin(uid) to delegate to canonical app_is_admin_of(uid)
+--      → is_admin_like(uid) → has_platform_permission_for_user +
+--      has_any_tenant_permission_for_user. Was using dynamic SQL to read
+--      roles/user_roles tables.
+--   2. Dropped 9 legacy functions: assign_role_bypass_rls, assign_user_role,
+--      check_user_role_bypass_rls, get_role_by_name, get_role_id_by_name,
+--      get_roles, get_user_roles_bypass_rls, remove_role_bypass_rls,
+--      remove_user_role. All had zero callers from frontend, edge functions,
+--      or other DB functions.
+--   3. Dropped user_roles table (6 rows, FK to roles, 1 RLS policy).
+--   4. Dropped roles table (12 rows).
+--   5. Dropped permissions table (16 rows).
+-- Verification: legacy_tables_exist check = 0 (PASS). _is_admin uses
+--   app_is_admin_of=true, no legacy roles=true, no legacy user_roles=true,
+--   anon_exec=false.
+-- Result: PASS
+-- ============================================================================
+
+-- ============================================================================
+-- Migration: add_admin_console_access_to_institute_owner
+-- Date: 2026-07-28
+-- Description: Add admin.console.access permission to institute_owner role.
+--   The institute_owner (priority 40) is the highest tenant role and was
+--   missing admin.console.access in the role_permissions seed. This caused
+--   institute_owners to be unable to access the admin console UI.
+-- Applied via: Supabase MCP apply_migration
+-- Verification: role_permission_matrix_tests.sql Test 2a returns true (PASS)
+-- Archived to: migrations_legacy_archived/20260728_000001_add_admin_console_to_institute_owner.sql
+-- Result: PASS
+-- ============================================================================
+
+
+-- ============================================================================
+-- Migration: b2f_profiles_with_roles
+-- Date: 2026-07-28
+-- Description: Create the missing public.profiles_with_roles view used by
+--   11+ frontend call sites.  Effective role is derived from the default active
+--   tenant membership, falling back to profiles.role.  security_invoker=true.
+-- Applied via: local psql validation against source schema; not pushed to prod.
+-- Source files: supabase/main_schema.sql, supabase/migrations_legacy_archived/20260728_160000_b2f_profiles_with_roles.sql
+-- Verification: B2F static scan re-run shows B2F-298 as PROVEN
+-- Result: PASS
+-- ============================================================================
+
+
+CREATE OR REPLACE VIEW "public"."profiles_with_roles" WITH ("security_invoker"='on') AS
+SELECT
+  p."id",
+  p."email",
+  p."first_name",
+  p."last_name",
+  p."full_name",
+  p."avatar_url",
+  p."graduation_year",
+  p."degree_program",
+  p."department",
+  p."company_name",
+  p."current_job_title",
+  p."current_position",
+  p."is_active",
+  p."approval_status",
+  p."is_deleted",
+  p."created_at",
+  p."updated_at",
+  p."is_profile_complete",
+  p."role",
+  COALESCE(tm."role", p."role"::text) AS "effective_role"
+FROM "public"."profiles" p
+LEFT JOIN LATERAL (
+  SELECT "role"
+  FROM "public"."tenant_memberships"
+  WHERE "user_id" = p."id"
+    AND "is_active" = true
+  ORDER BY "is_default" DESC, "created_at" DESC
+  LIMIT 1
+) tm ON true;
+
+
+ALTER VIEW "public"."profiles_with_roles" OWNER TO "postgres";
+
+
+COMMENT ON VIEW "public"."profiles_with_roles" IS
+  'P0 B2F fix: exposes profiles with a single effective_role derived from the default active tenant membership (or profiles.role fallback). security_invoker=true. See Phase 3 traceability report B2F-298.';
+
+
+GRANT SELECT ON "public"."profiles_with_roles" TO "authenticated";
+GRANT SELECT ON "public"."profiles_with_roles" TO "anon";
+
+
+-- ============================================================================
+-- Migration: b2f_dead_rpc_partial_fix
+-- Date: 2026-07-28
+-- Description: Implement 3 straightforward orphan RPCs found in Phase 3 trace:
+--   request_connection_for_event, get_my_consent_preferences,
+--   update_my_consent_preference.  Remaining 6 RPCs flagged for Layer 2 follow-up.
+-- Applied via: source schema update (not pushed to local drifted DB)
+-- Source files: supabase/main_schema.sql
+-- Result: PASS
+-- ============================================================================
+
+
+CREATE OR REPLACE FUNCTION "public"."request_connection_for_event"("p_event_id" "uuid") RETURNS TABLE("connection_id" "uuid", "status" "text")
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_owner uuid;
+  v_id uuid;
+  v_status text;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'unauthorized' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT COALESCE(e.organizer_id, e.created_by)
+  INTO v_owner
+  FROM public.events e
+  WHERE e.id = p_event_id;
+
+  IF v_owner IS NULL OR v_owner = auth.uid() THEN
+    RAISE EXCEPTION 'Invalid or self connection' USING ERRCODE = 'P0001';
+  END IF;
+
+  INSERT INTO public.connections AS c (requester_id, recipient_id, status)
+  VALUES (auth.uid(), v_owner, 'pending')
+  ON CONFLICT DO NOTHING
+  RETURNING c.id, c.status INTO v_id, v_status;
+
+  IF v_id IS NULL THEN
+    SELECT c.id, c.status
+    INTO v_id, v_status
+    FROM public.connections c
+    WHERE c.requester_id = auth.uid()
+      AND c.recipient_id = v_owner
+    LIMIT 1;
+  END IF;
+
+  RETURN QUERY SELECT v_id, v_status;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."request_connection_for_event"("p_event_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."get_my_consent_preferences"() RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_user_id uuid := auth.uid();
+BEGIN
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'unauthorized' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN COALESCE(
+    (SELECT jsonb_agg(jsonb_build_object(
+      'consent_type', pc.consent_type,
+      'granted', pc.granted,
+      'consent_version', pc.consent_version,
+      'source', pc.source,
+      'created_at', pc.created_at,
+      'updated_at', pc.updated_at
+    ))
+    FROM public.privacy_consents pc
+    WHERE pc.user_id = v_user_id),
+    '[]'::jsonb
+  );
+END;
+$$;
+
+
+ALTER FUNCTION "public"."get_my_consent_preferences"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."update_my_consent_preference"("p_consent_type" "text", "p_granted" boolean) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_user_id uuid := auth.uid();
+  v_version text;
+  r record;
+BEGIN
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'unauthorized' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_consent_type IS NULL THEN
+    RAISE EXCEPTION 'consent_type is required' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT version INTO v_version
+  FROM public.consent_versions
+  WHERE policy_type = p_consent_type
+    AND is_active = true
+  ORDER BY published_at DESC
+  LIMIT 1;
+
+  IF v_version IS NULL THEN
+    v_version := '1.0';
+  END IF;
+
+  INSERT INTO public.privacy_consents (user_id, consent_type, granted, consent_version, source)
+  VALUES (v_user_id, p_consent_type, p_granted, v_version, 'user')
+  ON CONFLICT (user_id, consent_type) DO UPDATE
+    SET granted = EXCLUDED.granted,
+        consent_version = EXCLUDED.consent_version,
+        source = 'user',
+        updated_at = now()
+  RETURNING * INTO r;
+
+  RETURN jsonb_build_object(
+    'success', true,
+    'consent_type', r.consent_type,
+    'granted', r.granted,
+    'consent_version', r.consent_version
+  );
+END;
+$$;
+
+
+ALTER FUNCTION "public"."update_my_consent_preference"("p_consent_type" "text", "p_granted" boolean) OWNER TO "postgres";
+
+
+GRANT EXECUTE ON FUNCTION "public"."request_connection_for_event"("p_event_id" "uuid") TO "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."get_my_consent_preferences"() TO "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."update_my_consent_preference"("p_consent_type" "text", "p_granted" boolean) TO "authenticated";
+
+
+
+
+-- ============================================================================
+-- Layer 2b (part 1): 3 dead RPCs for B2F traceability
+-- Migration: 20260728_180000_b2f_layer2b_3_rpcs
+-- Date: 2026-07-28
+-- Applied via: psql to local Phase-D DB (MCP not available)
+-- Functions: get_admin_job_application, set_admin_job_application_status, export_table_data
+-- Verification:
+--   - get_admin_job_application returns job application JSON for admin user
+--   - set_admin_job_application_status updates status and returns JSON
+--   - export_table_data returns JSONB array for allowlisted tables
+--   - non-admin access blocked with 'Admin access required'
+-- ============================================================================
+
+DROP FUNCTION IF EXISTS public.get_admin_job_application(uuid);
+
+CREATE OR REPLACE FUNCTION public.get_admin_job_application(p_application_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $$
+DECLARE
+  v_result jsonb;
+BEGIN
+  IF NOT public.is_admin_like(auth.uid()) THEN
+    RAISE EXCEPTION 'Admin access required'
+      USING ERRCODE = '42501';
+  END IF;
+
+  SELECT to_jsonb(t) INTO v_result
+  FROM public.job_applications t
+  WHERE t.id = p_application_id;
+
+  IF v_result IS NULL THEN
+    RAISE EXCEPTION 'Application not found'
+      USING ERRCODE = 'P0002';
+  END IF;
+
+  RETURN v_result;
+END;
+$$;
+
+ALTER FUNCTION public.get_admin_job_application(uuid) OWNER TO "postgres";
+GRANT EXECUTE ON FUNCTION public.get_admin_job_application(uuid) TO "authenticated";
+
+
+DROP FUNCTION IF EXISTS public.set_admin_job_application_status(uuid, text, text);
+
+CREATE OR REPLACE FUNCTION public.set_admin_job_application_status(
+  p_application_id uuid,
+  p_status text,
+  p_notes text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $$
+DECLARE
+  v_result jsonb;
+  v_valid_statuses text[] := ARRAY[
+    'submitted','under_review','shortlisted','interviewing','offered','hired','rejected','withdrawn'
+  ];
+BEGIN
+  IF NOT public.is_admin_like(auth.uid()) THEN
+    RAISE EXCEPTION 'Admin access required'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF p_status IS NULL OR NOT (p_status = ANY (v_valid_statuses)) THEN
+    RAISE EXCEPTION 'Invalid application status: %', p_status
+      USING ERRCODE = '22023';
+  END IF;
+
+  UPDATE public.job_applications t
+  SET
+    status                 = p_status,
+    internal_notes         = COALESCE(p_notes, t.internal_notes),
+    last_status_changed_at = now(),
+    status_changed_by      = auth.uid(),
+    updated_at             = now()
+  WHERE t.id = p_application_id
+  RETURNING to_jsonb(t.*) INTO v_result;
+
+  IF v_result IS NULL THEN
+    RAISE EXCEPTION 'Application not found'
+      USING ERRCODE = 'P0002';
+  END IF;
+
+  RETURN v_result;
+END;
+$$;
+
+ALTER FUNCTION public.set_admin_job_application_status(uuid, text, text) OWNER TO "postgres";
+GRANT EXECUTE ON FUNCTION public.set_admin_job_application_status(uuid, text, text) TO "authenticated";
+
+
+DROP FUNCTION IF EXISTS public.export_table_data(text, integer);
+
+CREATE OR REPLACE FUNCTION public.export_table_data(
+  p_table_name text,
+  p_max_rows integer DEFAULT 10000
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $$
+DECLARE
+  v_allowed text[] := ARRAY['profiles','events','companies','jobs','mentorship_requests','group_posts'];
+  v_result jsonb;
+BEGIN
+  IF NOT public.is_admin_like(auth.uid()) THEN
+    RAISE EXCEPTION 'Admin access required'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF p_table_name IS NULL OR NOT (p_table_name = ANY (v_allowed)) THEN
+    RAISE EXCEPTION 'Export not allowed for table: %', p_table_name
+      USING ERRCODE = '22023';
+  END IF;
+
+  IF p_max_rows IS NULL OR p_max_rows <= 0 OR p_max_rows > 10000 THEN
+    p_max_rows := 10000;
+  END IF;
+
+  EXECUTE format(
+    'SELECT COALESCE(jsonb_agg(to_jsonb(t)), ''[]''::jsonb) FROM (SELECT * FROM public.%I LIMIT %L) t',
+    p_table_name,
+    p_max_rows
+  ) INTO v_result;
+
+  RETURN v_result;
+END;
+$$;
+
+ALTER FUNCTION public.export_table_data(text, integer) OWNER TO "postgres";
+GRANT EXECUTE ON FUNCTION public.export_table_data(text, integer) TO "authenticated";
+
+
+
+
+-- ============================================================================
+-- Layer 2b (part 2): final 2 dead RPCs for B2F traceability
+-- Migration: 20260728_190000_b2f_layer2b_2_rpcs
+-- Date: 2026-07-28
+-- Applied via: psql to local Phase-D DB (MCP not available)
+-- Functions: admin_hard_delete_user, approve_super_admin_change (+ request RPC)
+-- Verification:
+--   - admin_hard_delete_user removes auth.users and marks profile deleted
+--   - request_super_admin_change creates a pending role-change request
+--   - approve_super_admin_change approves and sets platform_owner / tenant_admin
+-- ============================================================================
+
+DROP FUNCTION IF EXISTS public.admin_hard_delete_user(uuid);
+
+CREATE OR REPLACE FUNCTION public.admin_hard_delete_user(p_target uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_profile_exists boolean;
+  v_result jsonb;
+BEGIN
+  IF v_actor IS NULL THEN
+    RAISE EXCEPTION 'Authentication required'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT public.is_admin_like(v_actor) THEN
+    RAISE EXCEPTION 'Admin access required'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF p_target IS NULL THEN
+    RAISE EXCEPTION 'Target user is required'
+      USING ERRCODE = '23502';
+  END IF;
+
+  IF p_target = v_actor THEN
+    RAISE EXCEPTION 'Admins cannot hard-delete their own account'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM auth.users WHERE id = p_target) THEN
+    RAISE EXCEPTION 'User not found'
+      USING ERRCODE = 'P0002';
+  END IF;
+
+  SELECT EXISTS (SELECT 1 FROM public.profiles WHERE id = p_target) INTO v_profile_exists;
+
+  IF v_profile_exists THEN
+    UPDATE public.profiles
+    SET
+      is_deleted        = true,
+      lifecycle_status  = 'deleted',
+      email             = 'deleted-' || p_target::text || '@deleted.local',
+      full_name         = 'Deleted User',
+      first_name        = 'Deleted',
+      last_name         = 'User',
+      phone             = NULL,
+      phone_number      = NULL,
+      avatar_url        = NULL,
+      searchable_in_directory = false,
+      show_in_directory = false,
+      updated_at        = now()
+    WHERE id = p_target;
+
+    UPDATE public.tenant_memberships
+    SET is_active = false, is_default = false, revoked_at = now(), revoked_by = v_actor
+    WHERE user_id = p_target;
+
+    UPDATE public.platform_memberships
+    SET is_active = false, revoked_at = now(), revoked_by = v_actor
+    WHERE user_id = p_target;
+  END IF;
+
+  DELETE FROM auth.users WHERE id = p_target;
+
+  v_result := jsonb_build_object(
+    'success', true,
+    'deleted_user_id', p_target,
+    'profile_deleted', v_profile_exists
+  );
+
+  RETURN v_result;
+END;
+$$;
+
+ALTER FUNCTION public.admin_hard_delete_user(uuid) OWNER TO "postgres";
+GRANT EXECUTE ON FUNCTION public.admin_hard_delete_user(uuid) TO "authenticated";
+
+
+DROP TABLE IF EXISTS public.super_admin_role_changes CASCADE;
+
+CREATE TABLE public.super_admin_role_changes (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  target_user_id  uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  requested_by    uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  old_role        text NOT NULL,
+  new_role        text NOT NULL CHECK (new_role IN ('admin', 'super_admin')),
+  status          text NOT NULL DEFAULT 'pending'
+                  CHECK (status IN ('pending', 'approved', 'rejected', 'expired')),
+  reason          text,
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  updated_at      timestamptz NOT NULL DEFAULT now(),
+  expires_at      timestamptz NOT NULL DEFAULT (now() + interval '1 day')
+);
+
+CREATE INDEX idx_super_admin_role_changes_target_user_id ON public.super_admin_role_changes(target_user_id);
+CREATE INDEX idx_super_admin_role_changes_requested_by   ON public.super_admin_role_changes(requested_by);
+CREATE INDEX idx_super_admin_role_changes_status         ON public.super_admin_role_changes(status);
+
+ALTER TABLE public.super_admin_role_changes ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY super_admin_role_changes_select
+  ON public.super_admin_role_changes
+  FOR SELECT
+  TO authenticated
+  USING (
+    target_user_id = auth.uid()
+    OR requested_by = auth.uid()
+    OR public.is_admin_like(auth.uid())
+  );
+
+CREATE POLICY super_admin_role_changes_insert
+  ON public.super_admin_role_changes
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    requested_by = auth.uid()
+    AND public.is_admin_like(auth.uid())
+  );
+
+CREATE POLICY super_admin_role_changes_update
+  ON public.super_admin_role_changes
+  FOR UPDATE
+  TO authenticated
+  USING (public.is_admin_like(auth.uid()))
+  WITH CHECK (public.is_admin_like(auth.uid()));
+
+
+DROP FUNCTION IF EXISTS public.request_super_admin_change(uuid, text, text);
+
+CREATE OR REPLACE FUNCTION public.request_super_admin_change(
+  p_target_user_id uuid,
+  p_old_role text,
+  p_new_role text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_request jsonb;
+BEGIN
+  IF v_actor IS NULL THEN
+    RAISE EXCEPTION 'Authentication required'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT public.is_admin_like(v_actor) THEN
+    RAISE EXCEPTION 'Admin access required'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF p_target_user_id IS NULL OR p_old_role IS NULL OR p_new_role IS NULL THEN
+    RAISE EXCEPTION 'target_user_id, old_role and new_role are required'
+      USING ERRCODE = '23502';
+  END IF;
+
+  IF p_target_user_id = v_actor THEN
+    RAISE EXCEPTION 'Cannot request a role change for yourself'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF p_new_role NOT IN ('admin', 'super_admin') THEN
+    RAISE EXCEPTION 'Invalid new_role. Must be admin or super_admin'
+      USING ERRCODE = '22023';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id = p_target_user_id) THEN
+    RAISE EXCEPTION 'Target user not found'
+      USING ERRCODE = 'P0002';
+  END IF;
+
+  INSERT INTO public.super_admin_role_changes (
+    target_user_id,
+    requested_by,
+    old_role,
+    new_role
+  )
+  VALUES (
+    p_target_user_id,
+    v_actor,
+    p_old_role,
+    p_new_role
+  )
+  RETURNING to_jsonb(public.super_admin_role_changes.*) INTO v_request;
+
+  RETURN v_request;
+END;
+$$;
+
+ALTER FUNCTION public.request_super_admin_change(uuid, text, text) OWNER TO "postgres";
+GRANT EXECUTE ON FUNCTION public.request_super_admin_change(uuid, text, text) TO "authenticated";
+
+
+DROP FUNCTION IF EXISTS public.approve_super_admin_change(uuid, text);
+
+CREATE OR REPLACE FUNCTION public.approve_super_admin_change(
+  p_request_id uuid,
+  p_rejection_reason text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_request public.super_admin_role_changes%ROWTYPE;
+  v_default_tenant_id uuid;
+  v_result jsonb;
+BEGIN
+  IF v_actor IS NULL THEN
+    RAISE EXCEPTION 'Authentication required'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT public.is_admin_like(v_actor) THEN
+    RAISE EXCEPTION 'Admin access required'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF p_request_id IS NULL THEN
+    RAISE EXCEPTION 'request_id is required'
+      USING ERRCODE = '23502';
+  END IF;
+
+  SELECT * INTO v_request
+  FROM public.super_admin_role_changes
+  WHERE id = p_request_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Request not found'
+      USING ERRCODE = 'P0002';
+  END IF;
+
+  IF v_request.status != 'pending' THEN
+    RAISE EXCEPTION 'Request is not pending'
+      USING ERRCODE = '23503';
+  END IF;
+
+  IF v_request.requested_by = v_actor THEN
+    RAISE EXCEPTION 'Cannot approve your own request'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF v_request.expires_at < now() THEN
+    RAISE EXCEPTION 'Request has expired'
+      USING ERRCODE = '23503';
+  END IF;
+
+  IF p_rejection_reason IS NOT NULL AND p_rejection_reason <> '' THEN
+    UPDATE public.super_admin_role_changes
+    SET
+      status     = 'rejected',
+      reason     = p_rejection_reason,
+      updated_at = now()
+    WHERE id = p_request_id
+    RETURNING to_jsonb(public.super_admin_role_changes.*) INTO v_result;
+
+    RETURN v_result;
+  END IF;
+
+  SELECT default_tenant_id INTO v_default_tenant_id
+  FROM public.profiles
+  WHERE id = v_request.target_user_id;
+
+  IF v_request.new_role = 'super_admin' THEN
+    UPDATE public.platform_memberships
+    SET is_active = false
+    WHERE user_id = v_request.target_user_id;
+
+    INSERT INTO public.platform_memberships (
+      user_id,
+      platform_role,
+      is_active,
+      granted_by
+    )
+    VALUES (
+      v_request.target_user_id,
+      'platform_owner',
+      true,
+      v_actor
+    )
+    ON CONFLICT (user_id, platform_role) DO UPDATE
+    SET is_active = true,
+        granted_by = v_actor;
+
+    IF v_default_tenant_id IS NOT NULL THEN
+      UPDATE public.tenant_memberships
+      SET tenant_role = 'admin',
+          is_active   = true
+      WHERE user_id = v_request.target_user_id
+        AND tenant_id = v_default_tenant_id;
+    END IF;
+
+  ELSIF v_request.new_role = 'admin' THEN
+    UPDATE public.platform_memberships
+    SET is_active = false
+    WHERE user_id = v_request.target_user_id;
+
+    IF v_default_tenant_id IS NOT NULL THEN
+      UPDATE public.tenant_memberships
+      SET tenant_role = 'tenant_admin',
+          is_active   = true
+      WHERE user_id = v_request.target_user_id
+        AND tenant_id = v_default_tenant_id;
+    END IF;
+  END IF;
+
+  UPDATE public.super_admin_role_changes
+  SET
+    status     = 'approved',
+    updated_at = now()
+  WHERE id = p_request_id
+  RETURNING to_jsonb(public.super_admin_role_changes.*) INTO v_result;
+
+  RETURN v_result;
+END;
+$$;
+
+ALTER FUNCTION public.approve_super_admin_change(uuid, text) OWNER TO "postgres";
+GRANT EXECUTE ON FUNCTION public.approve_super_admin_change(uuid, text) TO "authenticated";
+
+
+
+
+-- ============================================================================
+-- Layer 1 reconciliation: profiles_with_roles view aligned to V2 SSOT cutover
+-- Migration: 20260728_200000_b2f_profiles_with_roles_reconcile
+-- Date: 2026-07-28
+-- Verification:
+--   - view returns rows with effective_role
+--   - admin query returns 'platform_owner' for platform_owner user
+-- ============================================================================
+
+DROP VIEW IF EXISTS public.profiles_with_roles;
+
+CREATE OR REPLACE VIEW public.profiles_with_roles
+WITH (security_invoker = 'on')
+AS
+SELECT
+  p.*,
+  COALESCE(
+    (SELECT pm.platform_role::text
+     FROM public.platform_memberships pm
+     WHERE pm.user_id = p.id
+       AND pm.is_active = true
+     ORDER BY CASE pm.platform_role WHEN 'platform_owner' THEN 0 WHEN 'platform_admin' THEN 1 ELSE 2 END
+     LIMIT 1),
+    (SELECT tm.tenant_role::text
+     FROM public.tenant_memberships tm
+     WHERE tm.user_id = p.id
+       AND tm.is_active = true
+       AND tm.is_default = true
+     LIMIT 1),
+    'student'
+  ) AS effective_role
+FROM public.profiles p
+WHERE p.is_deleted = false;
+
+
+ALTER VIEW public.profiles_with_roles OWNER TO "postgres";
+
+
+COMMENT ON VIEW public.profiles_with_roles IS
+  'B2F Fix Mode: profiles with an effective_role derived from the active platform/tenant membership hierarchy after the V2 SSOT cutover.';
+
+
+GRANT SELECT ON public.profiles_with_roles TO "authenticated";
+GRANT SELECT ON public.profiles_with_roles TO "anon";
+
+
+
+
+-- ============================================================================
+-- Layer 2a reconciliation: consent + connection RPCs aligned to cutover schema
+-- Migration: 20260728_210000_b2f_layer2a_consent_connection_reconcile
+-- Date: 2026-07-28
+-- Verification:
+--   - update_my_consent_preference returns {success, granted, consent_type, consent_version}
+--   - get_my_consent_preferences returns array of user_consents as consent preferences
+--   - request_connection_for_event uses events.organizer_id and returns {id, status}
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.connections (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  requester_id  uuid,
+  recipient_id  uuid,
+  status        text DEFAULT 'pending' CHECK (status IN ('pending','accepted','declined','cancelled','removed','blocked')),
+  created_at    timestamptz DEFAULT now(),
+  updated_at    timestamptz DEFAULT now(),
+  addressee_id  uuid,
+  version       integer DEFAULT 1,
+  e2e_run_id    text,
+  CONSTRAINT connections_no_self CHECK (requester_id <> recipient_id)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_connections_requester_recipient
+  ON public.connections (requester_id, recipient_id);
+
+ALTER TABLE public.connections ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS connections_select ON public.connections;
+CREATE POLICY connections_select
+  ON public.connections
+  FOR SELECT TO authenticated
+  USING (requester_id = auth.uid() OR recipient_id = auth.uid());
+
+DROP POLICY IF EXISTS connections_insert ON public.connections;
+CREATE POLICY connections_insert
+  ON public.connections
+  FOR INSERT TO authenticated
+  WITH CHECK (requester_id = auth.uid());
+
+DROP POLICY IF EXISTS connections_update ON public.connections;
+CREATE POLICY connections_update
+  ON public.connections
+  FOR UPDATE TO authenticated
+  USING (requester_id = auth.uid() OR recipient_id = auth.uid())
+  WITH CHECK (requester_id = auth.uid() OR recipient_id = auth.uid());
+
+
+DROP FUNCTION IF EXISTS public.request_connection_for_event(uuid);
+
+CREATE OR REPLACE FUNCTION public.request_connection_for_event(p_event_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $$
+DECLARE
+  v_user_id uuid := auth.uid();
+  v_organizer_id uuid;
+  v_id uuid;
+  v_status text;
+BEGIN
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT organizer_id INTO v_organizer_id
+  FROM public.events
+  WHERE id = p_event_id;
+
+  IF v_organizer_id IS NULL OR v_organizer_id = v_user_id THEN
+    RAISE EXCEPTION 'Invalid or self connection' USING ERRCODE = 'P0001';
+  END IF;
+
+  INSERT INTO public.connections (requester_id, recipient_id, status)
+  VALUES (v_user_id, v_organizer_id, 'pending')
+  ON CONFLICT (requester_id, recipient_id) DO NOTHING
+  RETURNING id, status INTO v_id, v_status;
+
+  IF v_id IS NULL THEN
+    SELECT c.id, c.status
+    INTO v_id, v_status
+    FROM public.connections c
+    WHERE c.requester_id = v_user_id
+      AND c.recipient_id = v_organizer_id
+    LIMIT 1;
+  END IF;
+
+  RETURN jsonb_build_object('id', v_id, 'status', v_status);
+END;
+$$;
+
+ALTER FUNCTION public.request_connection_for_event(uuid) OWNER TO "postgres";
+GRANT EXECUTE ON FUNCTION public.request_connection_for_event(uuid) TO "authenticated";
+
+
+DROP FUNCTION IF EXISTS public.get_my_consent_preferences();
+
+CREATE OR REPLACE FUNCTION public.get_my_consent_preferences()
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $$
+DECLARE
+  v_user_id uuid := auth.uid();
+BEGIN
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'unauthorized' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN COALESCE(
+    (SELECT jsonb_agg(jsonb_build_object(
+      'consent_type', uc.consent_type,
+      'granted',      uc.consent_given AND uc.revoked_at IS NULL,
+      'consent_version', COALESCE(uc.consent_text_hash, '1.0'),
+      'source',       'user_consents',
+      'created_at',   uc.granted_at,
+      'updated_at',   COALESCE(uc.revoked_at, uc.granted_at)
+    ))
+    FROM public.user_consents uc
+    WHERE uc.user_id = v_user_id),
+    '[]'::jsonb
+  );
+END;
+$$;
+
+ALTER FUNCTION public.get_my_consent_preferences() OWNER TO "postgres";
+GRANT EXECUTE ON FUNCTION public.get_my_consent_preferences() TO "authenticated";
+
+
+DROP FUNCTION IF EXISTS public.update_my_consent_preference(text, boolean);
+
+CREATE OR REPLACE FUNCTION public.update_my_consent_preference(
+  p_consent_type text,
+  p_granted boolean
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $$
+DECLARE
+  v_user_id uuid := auth.uid();
+  v_tenant_id uuid;
+  v_version text := '1.0';
+  r record;
+BEGIN
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'unauthorized' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_consent_type IS NULL THEN
+    RAISE EXCEPTION 'consent_type is required' USING ERRCODE = '22023';
+  END IF;
+
+  v_tenant_id := public.current_tenant_id();
+  IF v_tenant_id IS NULL THEN
+    v_tenant_id := (SELECT default_tenant_id FROM public.profiles WHERE id = v_user_id);
+  END IF;
+
+  IF v_tenant_id IS NULL THEN
+    v_tenant_id := '00000000-0000-0000-0000-000000000001'::uuid;
+  END IF;
+
+  INSERT INTO public.user_consents (
+    tenant_id,
+    user_id,
+    consent_type,
+    consent_given,
+    consent_text_hash,
+    granted_at,
+    revoked_at
+  )
+  VALUES (
+    v_tenant_id,
+    v_user_id,
+    p_consent_type,
+    p_granted,
+    v_version,
+    now(),
+    CASE WHEN p_granted THEN NULL ELSE now() END
+  )
+  ON CONFLICT (tenant_id, user_id, consent_type)
+  DO UPDATE SET
+    consent_given     = p_granted,
+    consent_text_hash = v_version,
+    granted_at        = CASE WHEN p_granted THEN now() ELSE public.user_consents.granted_at END,
+    revoked_at        = CASE WHEN p_granted THEN NULL ELSE now() END
+  RETURNING
+    consent_type,
+    consent_given,
+    consent_text_hash
+  INTO r;
+
+  RETURN jsonb_build_object(
+    'success', true,
+    'consent_type', r.consent_type,
+    'granted', r.consent_given,
+    'consent_version', r.consent_text_hash
+  );
+END;
+$$;
+
+ALTER FUNCTION public.update_my_consent_preference(text, boolean) OWNER TO "postgres";
+GRANT EXECUTE ON FUNCTION public.update_my_consent_preference(text, boolean) TO "authenticated";
+
+
+-- ============================================================================
+-- Migration: 20260728_235000_fix_pii_function_anon_execute
+-- Date: 2026-07-28
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Remove anon/PUBLIC EXECUTE on public.encrypt_pii_on_write()
+--   while preserving authenticated and service_role access.
+-- Verification: db_health_check.sql 24/24 PASS (anon_executable_sd: 0)
+--   Function body remains as SECURITY DEFINER trigger function.
+-- ============================================================================
+
+REVOKE EXECUTE ON FUNCTION public.encrypt_pii_on_write() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.encrypt_pii_on_write() TO authenticated, service_role;
+
+
+
+
+
+

@@ -3,10 +3,17 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
-import { supabase, signInWithEmail, signInWithGoogle, signInWithLinkedIn } from '../../utils/supabase';
+import { signInWithEmail, signInWithGoogle, signInWithLinkedIn } from '../../utils/supabase';
+import {
+  checkAccountLockout,
+  getFailedLoginAttempts,
+  recordFailedLogin,
+  logSecurityEvent,
+  clearFailedLogins,
+} from '../../api/auth';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { useAuth } from '../../contexts/AuthContext';
-import { getRoleHomePath } from '../../utils/roles';
+import { getRoleHomePath } from '../../utils/roleRouting';
 import AuthLayout from './AuthLayout';
 import './authV2.css';
 
@@ -37,9 +44,7 @@ const Login = () => {
     // P1-SEC: Use check_account_lockout RPC for server-side lockout verification
     // Falls back to direct table query if RPC is unavailable
     try {
-      const { data: lockoutData } = await supabase.rpc('check_account_lockout', {
-        p_email: email.toLowerCase().trim(),
-      });
+      const lockoutData = await checkAccountLockout(email);
 
       if (lockoutData?.is_locked) {
         const minutesLeft = Math.ceil(lockoutData.remaining_seconds / 60);
@@ -53,12 +58,7 @@ const Login = () => {
       // Fallback: direct table query if RPC is not available
       logger.warn('check_account_lockout RPC failed, trying direct query:', lockoutErr);
       try {
-        const { data: lockoutData } = await supabase
-          .from('failed_login_attempts')
-          .select('locked_until, attempt_count')
-          .eq('email', email.toLowerCase().trim())
-          .gt('locked_until', new Date().toISOString())
-          .maybeSingle();
+        const lockoutData = await getFailedLoginAttempts(email, true);
 
         if (lockoutData?.locked_until) {
           const lockedUntil = new Date(lockoutData.locked_until);
@@ -94,11 +94,7 @@ const Login = () => {
 
         // --- Record failed login attempt for brute force protection ---
         try {
-          await supabase.rpc('record_failed_login', {
-            p_email: email,
-            p_ip_address: null, // IP not available client-side
-            p_user_agent: navigator.userAgent,
-          });
+          await recordFailedLogin(email, navigator.userAgent);
         } catch (recordErr) {
           // Silent fail — don't block the error display
           logger.warn('Failed to record failed login attempt:', recordErr);
@@ -106,7 +102,7 @@ const Login = () => {
 
         // --- Log failed login to security_events ---
         try {
-          await supabase.from('security_events').insert({
+          await logSecurityEvent({
             event_type: 'failed_login',
             severity: 'medium',
             details: { email },
@@ -126,7 +122,7 @@ const Login = () => {
 
         // --- Clear failed login attempts on successful login ---
         try {
-          await supabase.rpc('clear_failed_logins', { p_email: email });
+          await clearFailedLogins(email);
         } catch (clearErr) {
           // Silent fail — don't block the redirect
           logger.warn('Failed to clear failed login attempts:', clearErr);

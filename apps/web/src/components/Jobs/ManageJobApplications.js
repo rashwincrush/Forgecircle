@@ -1,9 +1,22 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import {
+  getAuthSession,
+  getJobForOwner,
+  getApplicationsForJob,
+  getResumePathForViewer,
+  getSignedResumeUrl,
+  getProfileByIdForName,
+  setApplicationStatus,
+  uploadOfferLetter,
+  sendOfferLetter,
+  removeOfferLetter,
+  revertApplicationStatus,
+  saveApplicationNotes,
+  bulkSetApplicationStatus,
+} from '../../api/jobApplications';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
-import LoadingSpinner from '../common/LoadingSpinner';
 import { toast } from 'react-hot-toast';
 import { getLatestEdge, idempotentConnect } from '../../utils/connections';
 import { log } from '../../utils/log';
@@ -207,23 +220,12 @@ const ManageJobApplications = () => {
       if (!isMountedRef.current) return;
       setLoading(true);
       // Session snapshot
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await getAuthSession();
       log.group('[APPS] session', { hasSession: !!session, userId: session?.user?.id, jobId: actualJobId });
 
       // Fetch job details (admin-aware: allow admins to see any job)
       const t0 = performance.now();
-      let jobQuery = supabase
-        .from('jobs')
-        .select('id, title, posted_by, user_id, created_by, company_id')
-        .eq('id', actualJobId);
-
-      // If admin, no additional filter needed; RLS will allow
-      // If not admin, add ownership filter to prevent unauthorized access
-      if (!isAdmin) {
-        jobQuery = jobQuery.or(`posted_by.eq.${user.id},user_id.eq.${user.id},created_by.eq.${user.id}`);
-      }
-
-      const jobResp = await jobQuery.single();
+      const jobResp = await getJobForOwner(actualJobId, isAdmin, user.id);
       const jobData = jobResp.data; const jobError = jobResp.error;
       log.group('[APPS] job fetch', {
         ms: +(performance.now() - t0).toFixed(1),
@@ -252,11 +254,13 @@ const ManageJobApplications = () => {
         // Use owner-scoped RPC with paging and total_count
         const offset = (currentPage - 1) * pageSize;
         const t1 = performance.now();
-        const { data: rpcRows, error: rpcErr2 } = await supabase.rpc('get_applications_for_job_v2', {
-          p_job_id: actualJobId,
-          p_limit: pageSize,
-          p_offset: offset,
-        });
+        let rpcRows;
+        let rpcErr2 = null;
+        try {
+          rpcRows = await getApplicationsForJob(actualJobId, pageSize, offset);
+        } catch (err) {
+          rpcErr2 = err;
+        }
         log.group('[APPS] list via get_applications_for_job', {
           ms: +(performance.now() - t1).toFixed(1),
           error: rpcErr2 ? { code: rpcErr2.code, message: rpcErr2.message, details: rpcErr2.details } : null,
@@ -271,30 +275,15 @@ const ManageJobApplications = () => {
           const out = { ...row };
           try {
             // Derive an authorization-checked resume path via RPC before signing
-            const { data: resumePath, error: pathErr } = await supabase.rpc(
-              'get_job_application_resume_path_for_viewer',
-              { p_application_id: row.id }
-            );
-
-            if (!pathErr && resumePath) {
-              const { data: signed, error: signErr } = await supabase
-                .storage
-                .from('resumes')
-                .createSignedUrl(resumePath, 60 * 60);
-              if (!signErr && signed?.signedUrl) {
-                out._resume_signed_url = signed.signedUrl;
-              }
-            }
+            const resumePath = await getResumePathForViewer(row.id);
+            const signedUrl = await getSignedResumeUrl(resumePath, 60 * 60);
+            out._resume_signed_url = signedUrl;
           } catch (_) { /* ignore */ }
 
           try {
             // Applicant display name fallback if RPC did not return applicant_name
             if (!out.applicant_name && out.applicant_id) {
-              const { data: prof } = await supabase
-                .from('profiles')
-                .select('full_name, name, first_name, last_name')
-                .eq('id', out.applicant_id)
-                .maybeSingle();
+              const prof = await getProfileByIdForName(out.applicant_id);
               if (prof) {
                 out._applicant_display = (
                   prof.full_name ||
@@ -482,15 +471,14 @@ const ManageJobApplications = () => {
       }
 
       // GAP 1 FIX: Pass rejection reason and internal notes to RPC
-      const { error } = await supabase.rpc('set_application_status', {
-        p_application_id: applicationId,
-        p_status: newStatus,
-        p_notes: null,
-        p_rejection_reason: rejectionReason,
-        p_internal_notes: internalNotes,
-      });
-
-      if (error) throw error;
+      await setApplicationStatus(
+        applicationId,
+        newStatus,
+        previousStatus,
+        rejectionReason,
+        null,
+        internalNotes
+      );
 
       jobAnalytics.statusChanged(applicationId, previousStatus, newStatus);
 
@@ -586,27 +574,20 @@ const ManageJobApplications = () => {
       const filePath = buildOfferLetterPath(tenantId, applicationId, `${user.id}-${Date.now()}_${cleanFileName}`);
 
       // Upload file to offer-letters bucket
-      const { error: uploadError } = await supabase.storage
-        .from('offer-letters')
-        .upload(filePath, offerFile, {
-          cacheControl: '3600',
-        });
-
-      if (uploadError) {
-        throw new Error(`Failed to upload file: ${uploadError.message}`);
-      }
+      await uploadOfferLetter(offerFile, filePath);
 
       // Call RPC to send offer letter
-      const { data: rpcResult, error: rpcError } = await supabase.rpc('send_offer_letter', {
-        p_application_id: applicationId,
-        p_file_path: filePath,
-        p_file_name: offerFile.name,
-        p_notes: offerNotes?.trim() || null,
-      });
-
-      if (rpcError) {
+      let rpcResult;
+      try {
+        rpcResult = await sendOfferLetter(
+          applicationId,
+          filePath,
+          offerFile.name,
+          offerNotes?.trim() || null
+        );
+      } catch (rpcError) {
         // Clean up uploaded file on RPC failure
-        const removeResult = await supabase.storage.from('offer-letters').remove([filePath]);
+        try { await removeOfferLetter(filePath); } catch (_) { /* ignore */ }
         throw rpcError;
       }
 
@@ -660,13 +641,7 @@ const ManageJobApplications = () => {
 
     try {
       // Call RPC to revert status
-      const { error } = await supabase.rpc('set_application_status', {
-        p_application_id: applicationId,
-        p_status: previousStatus,
-        p_notes: null,
-      });
-
-      if (error) throw error;
+      await revertApplicationStatus(applicationId, previousStatus);
 
       // Clear stored previous status
       previousStatusesRef.current.delete(applicationId);
@@ -725,15 +700,11 @@ const ManageJobApplications = () => {
     if (!notesModalApp) return;
     setSavingNotes(true);
     try {
-      const { error } = await supabase
-        .from('job_applications')
-        .update({
-          employer_internal_notes: notesText || null,
-          interview_notes: interviewNotesText || null,
-        })
-        .eq('id', notesModalApp.id);
-
-      if (error) throw error;
+      await saveApplicationNotes(
+        notesModalApp.id,
+        notesText || null,
+        interviewNotesText || null
+      );
 
       // Update local state
       setApplications(apps =>
@@ -771,27 +742,13 @@ const ManageJobApplications = () => {
 
     try {
       // Derive an authorization-checked resume path via RPC before signing
-      const { data: resumePath, error: pathErr } = await supabase.rpc(
-        'get_job_application_resume_path_for_viewer',
-        { p_application_id: appId }
-      );
-
-      if (pathErr || !resumePath) {
-        throw new Error('Could not retrieve resume path');
-      }
+      const resumePath = await getResumePathForViewer(appId);
 
       // Generate signed URL
-      const { data: signed, error: signErr } = await supabase
-        .storage
-        .from('resumes')
-        .createSignedUrl(resumePath, 60 * 60);
-
-      if (signErr || !signed?.signedUrl) {
-        throw new Error('Could not generate resume URL');
-      }
+      const signedUrl = await getSignedResumeUrl(resumePath, 60 * 60);
 
       // Open in new tab
-      window.open(signed.signedUrl, '_blank', 'noopener,noreferrer');
+      window.open(signedUrl, '_blank', 'noopener,noreferrer');
 
       // Announce success
       setResumeAnnouncements(prev => ({ ...prev, [appId]: 'Resume opened in new tab.' }));
@@ -929,15 +886,9 @@ const ManageJobApplications = () => {
       );
 
       // Call bulk RPC
-      const { data: result, error } = await supabase.rpc('bulk_set_application_status', {
-        p_application_ids: idsToUpdate,
-        p_status: targetStatus,
-        p_notes: null,
-      });
+      const result = await bulkSetApplicationStatus(idsToUpdate, targetStatus);
 
       toast.dismiss(progressToastId);
-
-      if (error) throw error;
 
       idsToUpdate.forEach((id) => jobAnalytics.statusChanged(id, null, targetStatus));
 

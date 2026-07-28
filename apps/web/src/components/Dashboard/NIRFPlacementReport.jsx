@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from 'recharts';
-import { supabase } from '../../utils/supabase';
+import { getNIRFPlacementReport } from '../../api/dashboard';
 import logger from '../../utils/logger';
 
 /**
@@ -19,10 +19,7 @@ export default function NIRFPlacementReport({ academicYear }) {
   const fetchReport = useCallback(async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc('get_nirf_placement_report', {
-        p_academic_year: academicYear || null,
-      });
-      if (error) throw error;
+      const result = await getNIRFPlacementReport(academicYear);
       setData(result);
     } catch (err) {
       logger.error('[NIRFPlacementReport] Error:', err);

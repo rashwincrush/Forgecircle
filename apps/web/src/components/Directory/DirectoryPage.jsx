@@ -1,7 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../../utils/supabase';
+import {
+  fetchApprovedMentorIds,
+  fetchConnectionCounts,
+  fetchDirectoryConnectionStates,
+  fetchProfileEducation,
+} from '../../api/directory';
+import { getCurrentUser } from '../../api/auth';
 import DirectoryGrid from './DirectoryGrid';
 import DirectoryMetricCards from './DirectoryMetricCards';
 import DirectoryFilterPanel from './DirectoryFilterPanel';
@@ -77,8 +83,12 @@ export default function DirectoryPage() {
   // Load current user once
   useEffect(() => {
     (async () => {
-      const { data: { user }, error } = await supabase.auth.getUser();
-      if (!error && user) setMe(user);
+      try {
+        const user = await getCurrentUser();
+        if (user) setMe(user);
+      } catch (_) {
+        // Ignore auth errors; the directory is still useful for public views.
+      }
     })();
   }, []);
 
@@ -192,12 +202,7 @@ export default function DirectoryPage() {
     let cancelled = false;
     (async () => {
       try {
-        const { data, error } = await supabase
-          .from('v_profile_degrees_education')
-          .select('profile_id, education')
-          .in('profile_id', ids);
-
-        if (error) throw error;
+        const data = await fetchProfileEducation(ids);
 
         const map = new Map();
         (data || []).forEach((row) => {
@@ -233,41 +238,21 @@ export default function DirectoryPage() {
 
   const loadRels = useCallback(async () => {
     // Relationship states for all others
-    const { data, error } = await supabase
-      .from('v_directory_connection_states')
-      .select('other_user_id, status, pending_side, edge_ts');
-    if (!error) {
+    try {
+      const data = await fetchDirectoryConnectionStates();
       const map = new Map((data || []).map(r => [r.other_user_id, r]));
       setRelMap(map);
       setRelsLoaded(true);
+    } catch (_) {
+      // Best-effort: leave existing rels in place on failure.
     }
   }, []);
 
   const loadCounts = useCallback(async () => {
     if (!me?.id) return;
     // Use head:true exact counts to avoid transferring rows
-    const [recvRes, sentRes, connRes] = await Promise.all([
-      supabase
-        .from('connections')
-        .select('id', { count: 'exact', head: true })
-        .eq('recipient_id', me.id)
-        .eq('status', 'pending'),
-      supabase
-        .from('connections')
-        .select('id', { count: 'exact', head: true })
-        .eq('requester_id', me.id)
-        .eq('status', 'pending'),
-      supabase
-        .from('connections')
-        .select('id', { count: 'exact', head: true })
-        .or(`requester_id.eq.${me.id},recipient_id.eq.${me.id}`)
-        .eq('status', 'accepted')
-    ]);
-    setCounts({
-      received: recvRes?.count ?? 0,
-      sent: sentRes?.count ?? 0,
-      connected: connRes?.count ?? 0,
-    });
+    const counts = await fetchConnectionCounts(me.id);
+    setCounts(counts);
   }, [me?.id]);
 
   const reloadRelsAndCounts = useCallback(async () => {
@@ -279,11 +264,8 @@ export default function DirectoryPage() {
     let cancelled = false;
     (async () => {
       try {
-        const { data, error } = await supabase
-          .from('mentors')
-          .select('user_id')
-          .eq('status', 'approved');
-        if (!cancelled && !error && Array.isArray(data)) {
+        const data = await fetchApprovedMentorIds();
+        if (!cancelled && Array.isArray(data)) {
           setApprovedMentorIds(new Set(data.map((m) => m.user_id).filter(Boolean)));
         }
       } catch (e) {

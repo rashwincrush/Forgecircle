@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { supabase } from '../../utils/supabase';
+import {
+  getDashboardSummaryForUser,
+  recommendJobsForUser,
+  recommendMentorsForUser,
+  recommendEventsForUser,
+} from '../../api/dashboard';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
 import {
@@ -41,11 +46,10 @@ export default function StudentDashboardV3() {
       setLoading(true);
       setError(null);
       try {
-        const rpcPromise = supabase.rpc('get_dashboard_summary_for_user', { p_user_id: user.id });
+        const rpcPromise = getDashboardSummaryForUser(user.id);
         const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000));
-        const { data, error } = await Promise.race([rpcPromise, timeoutPromise]);
+        const data = await Promise.race([rpcPromise, timeoutPromise]);
         if (!isMounted) return;
-        if (error) throw error;
         setSummary(data || {});
       } catch (err) {
         if (!isMounted) return;
@@ -69,21 +73,21 @@ export default function StudentDashboardV3() {
       if (!user?.id) return;
       try {
         const [jobsRes, mentorsRes, eventsRes] = await Promise.allSettled([
-          supabase.rpc('recommend_jobs_for_user', { p_limit: 3, p_offset: 0 }),
-          supabase.rpc('recommend_mentors_for_user', { p_limit: 3, p_offset: 0 }),
-          supabase.rpc('recommend_events_for_user', { p_limit: 3, p_offset: 0 }),
+          recommendJobsForUser(3, 0),
+          recommendMentorsForUser(3, 0),
+          recommendEventsForUser(3, 0),
         ]);
         if (!isMounted) return;
-        if (jobsRes.status === 'fulfilled' && !jobsRes.value.error) {
-          const items = jobsRes.value.data?.items || [];
+        if (jobsRes.status === 'fulfilled' && !jobsRes.value?.error) {
+          const items = jobsRes.value?.items || [];
           if (items.length > 0) setRecommendedJobs(items);
         }
-        if (mentorsRes.status === 'fulfilled' && !mentorsRes.value.error) {
-          const items = mentorsRes.value.data?.items || [];
+        if (mentorsRes.status === 'fulfilled' && !mentorsRes.value?.error) {
+          const items = mentorsRes.value?.items || [];
           if (items.length > 0) setRecommendedMentors(items);
         }
-        if (eventsRes.status === 'fulfilled' && !eventsRes.value.error) {
-          const items = eventsRes.value.data?.items || [];
+        if (eventsRes.status === 'fulfilled' && !eventsRes.value?.error) {
+          const items = eventsRes.value?.items || [];
           if (items.length > 0) setRecommendedEvents(items);
         }
       } catch (err) {

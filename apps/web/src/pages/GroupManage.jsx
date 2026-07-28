@@ -3,14 +3,15 @@ import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useGroupManage } from '../hooks/useGroupManage';
 import { useAvatars } from '../hooks/useAvatar';
+import { isGroupAdmin, isGroupModerator } from '../utils/acl';
 import {
   ArrowLeft, Shield, AlertTriangle, Users, CheckCircle, XCircle,
   Search, ArrowDown, Trash2, Loader2,
-  ChevronDown, Eye, EyeOff, Settings, UserPlus,
-  LayoutDashboard, Bell, X, Mail, RefreshCw, ShieldCheck, Archive
+  ChevronDown, Eye, EyeOff, UserPlus,
+  Bell, X, Mail, RefreshCw, ShieldCheck, Archive
 } from 'lucide-react';
 import { LeaveConfirmationDialog } from '../components/shared';
-import { ROLE_LABELS } from '../utils/roles';
+import { ROLE_LABELS } from '../utils/roleLabels';
 
 // ── Small presentational components ──
 
@@ -91,7 +92,7 @@ const MemberAvatar = ({ src, alt, size = 'md' }) => {
 };
 
 const RoleBadge = ({ role }) => {
-  if (role === 'admin') {
+  if (isGroupAdmin({ role, status: 'active' })) {
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full border border-blue-100">
         <Shield className="w-3 h-3" />
@@ -99,7 +100,7 @@ const RoleBadge = ({ role }) => {
       </span>
     );
   }
-  if (role === 'moderator') {
+  if (isGroupModerator({ role, status: 'active' })) {
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-purple-50 text-purple-700 text-xs font-semibold rounded-full border border-purple-100">
         <ShieldCheck className="w-3 h-3" />
@@ -410,7 +411,7 @@ function MemberTableRow({
 }) {
   const { user, role } = member;
   const status = actionStatus;
-  const isAdmin = role === 'admin';
+  const isAdmin = isGroupAdmin({ role, status: 'active' });
 
   return (
     <div className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50/50 transition-colors">

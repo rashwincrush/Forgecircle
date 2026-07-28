@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Tab } from '@headlessui/react';
 import { useAuth } from '../../contexts/AuthContext';
-import { supabase } from '../../utils/supabase';
+import { adminRpc, getAdminUsers, searchAdminUserByEmail } from '../../api/admin';
 import toast from 'react-hot-toast';
 import logger from '../../utils/logger';
 import { toFriendlyToast } from '../../utils/errors';
@@ -10,6 +10,7 @@ import ContentApproval from './ContentApproval';
 import CSVExport from './CSVExport';
 import AdminUsersPage from './users/AdminUsersPage';
 import { Link, useSearchParams } from 'react-router-dom';
+import { getEffectiveRole } from '../../utils/roleRouting';
 import {
   Cog6ToothIcon,
   ShieldCheckIcon,
@@ -30,12 +31,13 @@ import MobileTabSheet from '../common/MobileTabSheet';
 import HealthDashboard from './HealthDashboard';
 import AppSettings from './AppSettings';
 import SuperAdminPanel from './SuperAdminPanel';
+import { isSuperAdmin as isSuperAdminRole } from '../../utils/roleIdentity';
+import { ROLE_LABELS } from '../../utils/roleLabels';
 
 // Reports component that includes CSV Export functionality, Metrics Export, and Feedback Report
 const Reports = () => {
-  const { getUserRole } = useAuth();
-  const userRole = getUserRole();
-  const isSuperAdmin = userRole === 'super_admin';
+  const { isSuperAdmin: checkIsSuperAdmin } = useAuth();
+  const isSuperAdmin = checkIsSuperAdmin();
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(null);
 
@@ -43,8 +45,7 @@ const Reports = () => {
     try {
       setExporting(true);
       setExportError(null);
-      const { data, error } = await supabase.rpc('export_admin_metrics', { p_format: 'json' });
-      if (error) throw error;
+      const data = await adminRpc('export_admin_metrics', { p_format: 'json' });
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -150,12 +151,7 @@ const SystemAdministration = () => {
   const fetchAdminUsers = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('profiles_with_roles')
-        .select('id, first_name, last_name, email, effective_role as role')
-        .or('effective_role.eq.admin,effective_role.eq.super_admin')
-        .order('updated_at', { ascending: false });
-      if (error) throw error;
+      const data = await getAdminUsers();
       setAdminUsers(data || []);
     } catch (err) {
       logger.error('Error fetching admin users:', err);
@@ -204,13 +200,8 @@ const SystemAdministration = () => {
 
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('profiles_with_roles')
-        .select('id, first_name, last_name, email, effective_role as role')
-        .ilike('email', targetEmail.trim())
-        .single();
+      const data = await searchAdminUserByEmail(targetEmail);
 
-      if (error) throw error;
       if (!data) {
         toast.error('No user found with that email');
         return;
@@ -313,10 +304,10 @@ const SystemAdministration = () => {
                 <div className="text-[var(--fc-text-muted)] text-sm">{admin.email}</div>
               </div>
               <div className="flex items-center">
-                <span className={`px-2 py-1 text-xs rounded mr-4 ${admin.role === 'super_admin' ? 'bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]' : 'bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]'}`}>
-                  {admin.role === 'super_admin' ? 'Super Admin' : 'Admin'}
+                <span className="px-2 py-1 text-xs rounded mr-4 bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]">
+                  {ROLE_LABELS[admin.role] || 'Admin'}
                 </span>
-                {admin.role === 'super_admin' ? (
+                {isSuperAdminRole(admin.role) ? (
                   <button
                     onClick={() => {
                       setSelectedUserForRoleChange(admin);
@@ -350,11 +341,11 @@ const SystemAdministration = () => {
 
 
 const AdminSettings = () => {
-  const { getUserRole, hasPermission } = useAuth();
+  const { isSuperAdmin: checkIsSuperAdmin, getUserRole, hasPermission } = useAuth();
+  const isSuperAdmin = checkIsSuperAdmin();
   const userRole = getUserRole();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [searchParams] = useSearchParams();
-  const isSuperAdmin = userRole === 'super_admin';
 
   // Define the consolidated tabs
   const tabs = [
@@ -561,11 +552,12 @@ const AdminSettings = () => {
           </div>
           <Tab.Panels className="mt-4">
             {availableTabs.map((tab, idx) => {
+              const effectiveUserRole = getEffectiveRole(userRole) || userRole || '';
               const isRoleAllowed =
-                !tab.allowedRoles || tab.allowedRoles.includes(userRole);
+                !tab.allowedRoles || tab.allowedRoles.map((r) => getEffectiveRole(r) || r).includes(effectiveUserRole);
               const shouldUsePermissionGate =
                 !isSuperAdmin &&
-                (!tab.allowedRoles || !tab.allowedRoles.includes(userRole));
+                !isRoleAllowed;
 
               const fallbackCard = (
                 <div className="bg-[var(--fc-accent-soft)] p-8 rounded-lg text-center">

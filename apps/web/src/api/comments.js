@@ -70,3 +70,23 @@ export async function deleteComment(id) {
   const { error } = await supabase.schema('public').from('group_comments').delete().eq('id', id)
   if (error) throw error
 }
+
+export function subscribeToGroupComments(postId, onChange) {
+  const topic = `gc:${postId}:${Date.now()}`
+  const ch = supabase.channel(topic)
+
+  ch.on(
+    'postgres_changes',
+    { event: '*', schema: 'public', table: 'group_comments', filter: `post_id=eq.${postId}` },
+    (payload) => {
+      if (!onChange) return
+      onChange(payload)
+    }
+  )
+
+  ch.subscribe()
+
+  return () => {
+    try { ch.unsubscribe() } catch (_) { void 0 }
+  }
+}

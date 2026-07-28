@@ -9,7 +9,13 @@
  * Migration: Import Bell from './Bell' instead of NotificationBell
  */
 import React, { useState, useEffect, useRef } from 'react';
-import { supabase, onPostgresChangesOnce } from '../../utils/supabase';
+import { onPostgresChangesOnce } from '../../api/realtime';
+import {
+  getUnreadNotificationsCountByType,
+  getNotificationsForUser,
+  markNotificationRead,
+  markAllNotificationsRead,
+} from '../../api/notifications';
 import { NOTIF_ID_FIELD, notifScopeFilter } from '../../utils/notifications';
 import logger from '../../utils/logger';
 import { BellIcon, EnvelopeIcon, UserIcon, CalendarIcon, BriefcaseIcon, ChatBubbleLeftRightIcon, UserGroupIcon } from '@heroicons/react/24/outline';
@@ -46,10 +52,7 @@ const NotificationBell = ({ currentUser }) => {
 
     const fetchUnreadCount = async () => {
       try {
-        const { data, error } = await supabase
-          .rpc('get_unread_notifications_count_by_type', { type_filter: '' });
-
-        if (error) throw error;
+        const data = await getUnreadNotificationsCountByType();
         setUnreadCount(data || 0);
       } catch (err) {
         logger.error('Error fetching notification count:', err);
@@ -128,15 +131,8 @@ const NotificationBell = ({ currentUser }) => {
     setLoading(true);
     try {
       // P2-SEC: Select only needed notification columns (avoid metadata PII)
-      const { data, error } = await supabase
-        .from('notifications')
-        .select('id, user_id, type, title, body, is_read, created_at, action_url')
-        .or(notifScopeFilter(currentUser.id))
-        .order('created_at', { ascending: false })
-        .limit(10);
-
-      if (error) throw error;
-      setNotifications(data || []);
+      const data = await getNotificationsForUser(currentUser.id, notifScopeFilter(currentUser.id), 10);
+      setNotifications(data);
     } catch (err) {
       logger.error('Error fetching notifications:', err);
     } finally {
@@ -155,11 +151,7 @@ const NotificationBell = ({ currentUser }) => {
   const markAsRead = async (notificationId) => {
     setMarkingRead(true);
     try {
-      const { error } = await supabase.rpc('mark_notification_read', {
-        p_notification_id: notificationId
-      });
-
-      if (error) throw error;
+      await markNotificationRead(notificationId);
 
       // Update local state
       setNotifications(prev =>
@@ -178,9 +170,7 @@ const NotificationBell = ({ currentUser }) => {
     if (!currentUser || notifications.length === 0) return;
     setMarkingAllRead(true);
     try {
-      const { error } = await supabase.rpc('mark_all_notifications_read');
-
-      if (error) throw error;
+      await markAllNotificationsRead();
 
       // Update local state
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));

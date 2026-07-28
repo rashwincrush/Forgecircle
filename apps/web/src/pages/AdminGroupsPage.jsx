@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../utils/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { usePermissions } from '../hooks/usePermissions';
 import { approveGroupRpc, rejectGroupRpc, archiveGroupRpc, deleteGroupRpc } from '../api/groups';
 import { getFriendlyErrorMessage } from '../utils/errors';
 import { showSuccess, showError } from '../components/shared';
@@ -65,8 +66,8 @@ function StatusBadge({ group }) {
 }
 
 export default function AdminGroupsPage() {
-  const { userRole, isAdminLike } = useAuth();
-  const isSuperAdmin = userRole === 'super_admin';
+  const { isAdminLike } = useAuth();
+  const { isSuperAdmin } = usePermissions();
   const isAdmin = isAdminLike;
 
   const [groups, setGroups] = useState([]);

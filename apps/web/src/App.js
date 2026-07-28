@@ -29,7 +29,7 @@ import CookieConsentBanner from './components/Privacy/CookieConsentBanner';
 import PWAInstallPrompt from './components/PWA/PWAInstallPrompt';
 import PWAMetaManager from './components/PWA/PWAMetaManager';
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
-import { getRoleHomePath } from './utils/roles';
+import { getRoleHomePath } from './utils/roleRouting';
 
 // Route modules (each owns its own lazy imports and feature-flag gating).
 // React Router v7 requires <Routes> children to be <Route> or <React.Fragment>.

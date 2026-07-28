@@ -17,9 +17,19 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../../utils/supabase';
+import {
+  getProfileByEmail,
+  getTenants,
+  getTenantMemberships,
+  getTenantEntitlements,
+  updateTenant,
+  createTenant,
+  addTenantMember,
+  removeTenantMember,
+} from '../../api/tenants';
 import { useRoleplay, ACTIVITY_TYPES } from '../../contexts/RoleplayContext';
-import { TENANT_ROLE_OPTIONS, ROLE_LABELS } from '../../utils/roles';
+import { TENANT_ROLE_OPTIONS, ROLE_LABELS } from '../../utils/roleLabels';
+import { isAdmin } from '../../utils/roleIdentity';
 import logger from '../../utils/logger';
 import LanguageAdminPanel from './LanguageAdminPanel';
 
@@ -74,7 +84,7 @@ const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, on
                   <span className="fc-tenant-member-name">{m.profiles?.full_name || m.profiles?.email || m.user_id.slice(0, 8)}</span>
                   <span className="fc-tenant-member-email">{m.profiles?.email}</span>
                   {/* P0-SEC: Use purple accent for admin role — not error red */}
-                  <span className="fc-tenant-member-role" style={{ color: m.tenant_role === 'admin' || m.tenant_role === 'super_admin' || m.tenant_role === 'institute_owner' ? '#7c3aed' : 'var(--fc-text-muted)' }}>{m.tenant_role ? ROLE_LABELS[m.tenant_role] : m.tenant_role}</span>
+                  <span className="fc-tenant-member-role" style={{ color: isAdmin(m.tenant_role) ? '#7c3aed' : 'var(--fc-text-muted)' }}>{m.tenant_role ? ROLE_LABELS[m.tenant_role] : m.tenant_role}</span>
                   {onRemoveMember && (
                     <button type="button" onClick={() => onRemoveMember(tenant.id, m.user_id, m.profiles?.full_name || m.profiles?.email || 'member')} className="fc-tenant-btn fc-tenant-btn-sm fc-tenant-btn-danger">Remove</button>
                   )}
@@ -241,12 +251,8 @@ const AddMemberModal = ({ tenant, onAdd, onClose, saving: parentSaving = false }
     setError(null);
     setSearchedUser(null);
     try {
-      const { data, error: queryError } = await supabase
-        .from('profiles')
-        .select('id, email, full_name')
-        .eq('email', email.trim())
-        .single();
-      if (queryError || !data) {
+      const data = await getProfileByEmail(email);
+      if (!data) {
         setError('User not found with that email');
       } else {
         setSearchedUser(data);
@@ -342,26 +348,18 @@ const TenantManagementPanel = () => {
     setLoading(true);
     setError(null);
     try {
-      const [tenantsRes, membershipsRes, entitlementsRes] = await Promise.all([
+      const [tenants, memberships, entitlements] = await Promise.all([
         // P2-SEC: Select only needed tenant columns
-        supabase.from('tenants').select('id, name, slug, status, created_at, updated_at, settings').order('created_at', { ascending: true }),
+        getTenants(),
         // SSOT: tenant_role is the canonical membership authority.
         // profiles join is display-only (full_name); role decisions use tenant_role.
-        supabase.from('tenant_memberships')
-          .select('id, tenant_id, user_id, tenant_role, created_at, profiles:profiles!tenant_memberships_user_id_fkey(id, full_name)')
-          .order('created_at', { ascending: true }),
-        supabase.from('tenant_entitlements')
-          .select('id, tenant_id, status, billing_cycle, packages:packages!tenant_entitlements_package_id_fkey(package_key, display_name)')
-          .order('created_at', { ascending: true }),
+        getTenantMemberships(),
+        getTenantEntitlements(),
       ]);
 
-      if (tenantsRes.error) throw tenantsRes.error;
-      if (membershipsRes.error) throw membershipsRes.error;
-      if (entitlementsRes.error) throw entitlementsRes.error;
-
-      setTenants(tenantsRes.data || []);
-      setMemberships(membershipsRes.data || []);
-      setEntitlements(entitlementsRes.data || []);
+      setTenants(tenants);
+      setMemberships(memberships);
+      setEntitlements(entitlements);
     } catch (err) {
       logger.error('[TenantPanel] Failed to fetch:', err);
       setError(err.message);
@@ -381,28 +379,10 @@ const TenantManagementPanel = () => {
     setMutationLoading(true);
     try {
       if (editingTenant) {
-        const { error: updateError } = await supabase.rpc('update_tenant', {
-          p_tenant_id: editingTenant.id,
-          p_name: formData.name,
-          p_plan: formData.plan,
-          p_primary_color: formData.primary_color,
-          p_domain: formData.domain,
-          p_logo_url: formData.logo_url,
-          p_is_active: formData.is_active,
-        });
-        if (updateError) throw updateError;
+        await updateTenant(editingTenant.id, formData);
         logActivity(ACTIVITY_TYPES.ACTION, `Updated tenant: ${formData.name}`);
       } else {
-        const { error: createError } = await supabase.rpc('create_tenant', {
-          p_slug: formData.slug,
-          p_name: formData.name,
-          p_plan: formData.plan,
-          p_primary_color: formData.primary_color,
-          p_domain: formData.domain,
-          p_logo_url: formData.logo_url,
-          p_settings: {},
-        });
-        if (createError) throw createError;
+        await createTenant(formData);
         logActivity(ACTIVITY_TYPES.ACTION, `Created tenant: ${formData.name} (${formData.slug})`);
       }
       await fetchData();
@@ -414,12 +394,7 @@ const TenantManagementPanel = () => {
   const handleAddMember = async (tenantId, userId, role) => {
     setMutationLoading(true);
     try {
-      const { error: addError } = await supabase.rpc('add_tenant_member', {
-        p_tenant_id: tenantId,
-        p_user_id: userId,
-        p_tenant_role: role,
-      });
-      if (addError) throw addError;
+      await addTenantMember(tenantId, userId, role);
       logActivity(ACTIVITY_TYPES.ACTION, `Added member to tenant ${tenantId.slice(0, 8)}... as ${role}`);
       await fetchData();
     } finally {
@@ -431,16 +406,11 @@ const TenantManagementPanel = () => {
     if (!window.confirm(`Remove ${userName} from this tenant?`)) return;
     setMutationLoading(true);
     try {
-      const { error: removeError } = await supabase.rpc('remove_tenant_member', {
-        p_tenant_id: tenantId,
-        p_user_id: userId,
-      });
-      if (removeError) {
-        setError(removeError.message);
-        return;
-      }
+      await removeTenantMember(tenantId, userId);
       logActivity(ACTIVITY_TYPES.ACTION, `Removed member ${userName} from tenant`);
       await fetchData();
+    } catch (removeError) {
+      setError(removeError.message);
     } finally {
       setMutationLoading(false);
     }

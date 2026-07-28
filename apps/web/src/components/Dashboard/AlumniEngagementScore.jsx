@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
 } from 'recharts';
-import { supabase } from '../../utils/supabase';
+import { getAlumniEngagementScores } from '../../api/dashboard';
 import logger from '../../utils/logger';
 
 /**
@@ -30,11 +30,7 @@ export default function AlumniEngagementScore({ academicYear }) {
   const fetchEngagement = useCallback(async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc('get_alumni_engagement_scores', {
-        p_academic_year: academicYear || null,
-        p_limit: 20,
-      });
-      if (error) throw error;
+      const result = await getAlumniEngagementScores(academicYear);
       setData(result);
     } catch (err) {
       logger.error('[AlumniEngagementScore] Error:', err);

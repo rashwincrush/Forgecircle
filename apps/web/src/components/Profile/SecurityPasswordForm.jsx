@@ -1,6 +1,13 @@
 import { useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
-import { supabase } from '../../utils/supabase';
+import {
+  checkPasswordHistory,
+  signInWithPassword,
+  updateUserPassword,
+  logSecurityEvent,
+  recordPasswordHistory,
+  signOutAuth,
+} from '../../api/auth';
 import { validatePassword, checkPasswordBreach } from '../../utils/passwordPolicy';
 import { log } from '../../utils/log';
 import { profileAnalytics } from '../../utils/profileAnalytics';
@@ -41,10 +48,8 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
       const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(next));
       const passwordHash = Array.from(new Uint8Array(hashBuffer))
         .map(b => b.toString(16).padStart(2, '0')).join('');
-      const { data: isNotInHistory, error: histError } = await supabase.rpc('check_password_history', {
-        p_password_hash: passwordHash,
-      });
-      if (!histError && isNotInHistory === false) {
+      const isNotInHistory = await checkPasswordHistory(passwordHash);
+      if (isNotInHistory === false) {
         return setError('This password was used recently. Please choose a different password.');
       }
     } catch (histErr) {
@@ -56,16 +61,13 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
     try {
       // If the user has a password, re-authenticate to be safe
       if (!isOAuthOnly) {
-        const email = user?.email;
-        const { error: reauthErr } = await supabase.auth.signInWithPassword({ email, password: current });
-        if (reauthErr) throw new Error('Current password is incorrect.');
+        await signInWithPassword(user?.email, current);
       }
 
-      const { error: updErr } = await supabase.auth.updateUser({ password: next });
-      if (updErr) throw updErr;
+      await updateUserPassword(next);
 
       // Log to security_events for audit trail
-      await supabase.from('security_events').insert({
+      logSecurityEvent({
         event_type: isOAuthOnly ? 'password_set' : 'password_changed',
         severity: 'high',
         user_id: user.id,
@@ -83,14 +85,14 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
         const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(next));
         const passwordHash = Array.from(new Uint8Array(hashBuffer))
           .map(b => b.toString(16).padStart(2, '0')).join('');
-        await supabase.rpc('record_password_history', { p_password_hash: passwordHash });
+        await recordPasswordHistory(passwordHash);
       } catch (histErr) {
         log('password-history-record', histErr);
       }
 
       // Sign out after password change for security (optional)
       if (!isOAuthOnly) {
-        await supabase.auth.signOut();
+        await signOutAuth();
       }
     } catch (err) {
       log('password-change', err);

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { isEmployer } from '../../utils/roles';
+import { isEmployer } from '../../utils/roleIdentity';
 
 /**
  * Wraps a route element. If the current user is an employer, renders

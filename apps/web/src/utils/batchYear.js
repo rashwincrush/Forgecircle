@@ -1,3 +1,5 @@
+import { isStudent, isEmployer, isAdmin } from './roleIdentity';
+
 /**
  * Centralized utility for batch/graduation year logic
  * Ensures consistent handling across registration, profile editing, and display
@@ -22,7 +24,7 @@ export function getProfileYearWriteFields(role, year) {
   }
 
   // Student/Mentee: write to expected_graduation_year
-  if (role === 'student' || role === 'mentee') {
+  if (isStudent(role) || role === 'mentee') {
     return {
       graduation_year: null, // Clear alumni field
       expected_graduation_year: isValidYear ? yearValue : null,
@@ -31,7 +33,7 @@ export function getProfileYearWriteFields(role, year) {
 
   // Employer/Admin: prefer graduation_year but allow either
   // Don't clear the other field in case they switch roles
-  if (role === 'employer' || role === 'admin') {
+  if (isEmployer(role) || isAdmin(role)) {
     return {
       graduation_year: isValidYear ? yearValue : null,
       // Keep expected_graduation_year as-is for admins

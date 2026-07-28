@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { supabase } from '../../utils/supabase';
+import { getNotificationAnalytics } from '../../api/admin';
 import { useAuth } from '../../contexts/AuthContext';
 import { DownloadIcon, BarChart3Icon } from 'lucide-react';
 import logger from '../../utils/logger';
@@ -27,10 +27,7 @@ export default function AdminNotificationAnalytics() {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: rpcError } = await supabase.rpc('get_notification_analytics', {
-        p_days: parseInt(range),
-      });
-      if (rpcError) throw rpcError;
+      const data = await getNotificationAnalytics(range);
       setStats(data || {});
     } catch (err) {
       logger.error('Failed to load notification analytics:', err);

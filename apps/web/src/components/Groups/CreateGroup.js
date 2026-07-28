@@ -4,7 +4,7 @@ import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { canCreateGroup } from '../../utils/acl';
+import { canCreateGroupByPerms, isSiteAdminByPerms } from '../../utils/acl';
 import { createGroup, updateGroupAvatarRpc, approveGroupRpc } from '../../api/groups';
 import logger from '../../utils/logger';
 import { getFriendlyErrorMessage } from '../../utils/errors';
@@ -22,15 +22,15 @@ const CreateGroup = () => {
   const [avatarFile, setAvatarFile] = useState(null);
   const [adminOnlyPosts, setAdminOnlyPosts] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { user, profile, userRole } = useAuth();
+  const { user, profile, permissions } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (user && !canCreateGroup(userRole)) {
+    if (user && !canCreateGroupByPerms(permissions)) {
       toast.error('You are not allowed to create a group.');
       navigate('/groups');
     }
-  }, [user, userRole, navigate]);
+  }, [user, permissions, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -117,7 +117,7 @@ const CreateGroup = () => {
       }
 
       // Auto-approve group if creator is admin/super_admin (prevents self-approval deadlock)
-      if (id && (userRole === 'admin' || userRole === 'super_admin')) {
+      if (id && isSiteAdminByPerms(permissions)) {
         try {
           await approveGroupRpc(id);
         } catch (approveErr) {
@@ -133,7 +133,7 @@ const CreateGroup = () => {
       const msg = String(`${err?.message || ''} ${err?.details || ''} ${err?.hint || ''}`);
       if (code === '42901' || /rate_limit/i.test(msg)) {
         if (/group_create/i.test(msg)) {
-          const limit = userRole === 'admin' || userRole === 'super_admin' ? 50 : 5;
+          const limit = isSiteAdminByPerms(permissions) ? 50 : 5;
           toast.error(`You have reached the daily group creation limit (${limit} per day). Please try again tomorrow.`, { id: toastId });
         } else {
           toast.error(getFriendlyErrorMessage(err, 'Too many requests. Please try again later.'), { id: toastId });

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { supabase } from '../../utils/supabase';
+import { getDashboardSummaryForUser, getLatestActiveJob } from '../../api/dashboard';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
 import {
@@ -39,11 +39,10 @@ export default function PlacementDashboardV3() {
       setLoading(true);
       setError(null);
       try {
-        const rpcPromise = supabase.rpc('get_dashboard_summary_for_user', { p_user_id: user.id });
+        const rpcPromise = getDashboardSummaryForUser(user.id);
         const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000));
-        const { data, error } = await Promise.race([rpcPromise, timeoutPromise]);
+        const data = await Promise.race([rpcPromise, timeoutPromise]);
         if (!isMounted) return;
-        if (error) throw error;
         setSummary(data || {});
       } catch (err) {
         if (!isMounted) return;
@@ -62,15 +61,8 @@ export default function PlacementDashboardV3() {
     let isMounted = true;
     async function fetchDefaultJob() {
       try {
-        const { data, error } = await supabase
-          .from('jobs')
-          .select('id')
-          .eq('is_active', true)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .single();
+        const data = await getLatestActiveJob();
         if (!isMounted) return;
-        if (error && error.code !== 'PGRST116') throw error;
         if (data?.id && isMounted) setDefaultJobId(data.id);
       } catch (err) {
         if (!isMounted) return;

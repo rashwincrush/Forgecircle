@@ -6,21 +6,17 @@ import { supabase } from '../utils/supabase';
 
 /**
  * Client-side guard for admin-only campaign functions.
+ * Uses canonical permission checks via has_platform_permission RPC.
  * RLS remains the source of truth, but this prevents non-admins from
  * accidentally calling admin-only operations and gives a clear error.
  */
 async function requireAdmin() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
-  const { data: prof } = await supabase
-    .schema('public')
-    .from('platform_memberships')
-    .select('platform_role')
-    .eq('user_id', user.id)
-    .in('platform_role', ['platform_owner', 'platform_admin', 'implementation_officer'])
-    .maybeSingle();
-  const role = prof?.platform_role;
-  if (!role) {
+  const { data: hasPerm } = await supabase.rpc('has_platform_permission', {
+    p_permission_name: 'admin.console.access',
+  });
+  if (!hasPerm) {
     const err = new Error('Admin access required for this operation.');
     err.code = 'ADMIN_REQUIRED';
     throw err;

@@ -8,15 +8,14 @@
 import React, { useState } from 'react';
 import { EyeIcon, UserCircleIcon } from '@heroicons/react/24/outline';
 import { useViewAsRole, PREVIEW_ROLES } from '../../contexts/ViewAsRoleContext';
-import { useAuth } from '../../contexts/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 
 export default function ViewAsRoleSelector() {
   const { isPreviewMode, startPreview, exitPreview, previewRole } = useViewAsRole();
-  const { getUserRole } = useAuth();
-  const realRole = getUserRole();
+  const { isSuperAdmin } = usePermissions();
   const [selectedRole, setSelectedRole] = useState('');
 
-  if (realRole !== 'super_admin') return null;
+  if (!isSuperAdmin) return null;
 
   if (isPreviewMode) {
     return (

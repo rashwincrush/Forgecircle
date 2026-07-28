@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { supabase } from '../../utils/supabase';
+import { onAuthStateChange } from '../../api/auth';
 
 /**
  * AuthListener
@@ -19,7 +19,7 @@ import { supabase } from '../../utils/supabase';
  */
 export default function AuthListener() {
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    const { data: { subscription } } = onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') {
         // Preserve hash because it may contain tokens
         const hash = window.location.hash || '';

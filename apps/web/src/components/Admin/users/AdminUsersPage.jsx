@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
+import { usePermissions } from '../../../hooks/usePermissions';
+import { isAdmin, isSuperAdmin as isSuperAdminRole, isAlumni } from '../../../utils/roleIdentity';
 import { toast } from 'react-hot-toast';
 import { getFriendlyErrorMessage } from '../../../utils/errors';
 import logger from '../../../utils/logger';
@@ -36,10 +38,11 @@ import { ConfirmationDialog } from '../../../components/shared';
 const PAGE_SIZE = 20;
 
 export default function AdminUsersPage() {
-  const { user: currentUser, role, getUserRole } = useAuth();
-  const canHardDelete = role === 'super_admin';
-  const canPurge = role === 'super_admin';
-  const canSoftDelete = role === 'admin' || role === 'super_admin';
+  const { user: currentUser } = useAuth();
+  const { isSuperAdmin, isAdminLike } = usePermissions();
+  const canHardDelete = isSuperAdmin;
+  const canPurge = isSuperAdmin;
+  const canSoftDelete = isAdminLike;
   const [searchParams] = useSearchParams();
 
   const [search, setSearch] = useState('');
@@ -103,7 +106,7 @@ export default function AdminUsersPage() {
 
   const deriveMentorStatus = (user) => {
     // Only alumni can be mentors; other roles should show no mentor status
-    if (user.role !== 'alumni') return null;
+    if (!isAlumni(user.role)) return null;
     // If there's an actual mentor record, return its status
     if (user.mentor_profile_status) return user.mentor_profile_status;
     if (user.mentor_status) return user.mentor_status;
@@ -114,12 +117,12 @@ export default function AdminUsersPage() {
   // Client-side filters for role, status (including deleted), and mentorship statuses.
   // This makes the grid behavior deterministic even if server-side filters change.
   const filteredRows = rows.filter((u) => {
-    // Role filter: "Admin" in the UI should match both admin and super_admin.
+    // Role filter: "Admin" in the UI should match admin, super_admin, and canonical equivalents.
     if (filters.role && filters.role !== 'all') {
       if (filters.role === 'admin') {
-        if (u.role !== 'admin' && u.role !== 'super_admin') {
-          return false;
-        }
+        if (!isAdmin(u.role)) return false;
+      } else if (filters.role === 'super_admin') {
+        if (!isSuperAdminRole(u.role)) return false;
       } else if (u.role !== filters.role) {
         return false;
       }
@@ -876,7 +879,7 @@ export default function AdminUsersPage() {
           setRoleEditUser(null);
         }}
         onSave={handleSaveRole}
-        isSuperAdminActor={getUserRole && getUserRole() === 'super_admin'}
+        isSuperAdminActor={isSuperAdmin}
       />
 
       <ConfirmationDialog

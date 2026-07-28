@@ -16,7 +16,7 @@
 // const GROQ_API_KEY = process.env.REACT_APP_GROQ_API_KEY; // NEVER expose in frontend
 // const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
-import { supabase } from '../utils/supabase';
+import { adminInvokeFunction } from '../api/admin';
 
 /**
  * Generates job alert suggestions using secure Edge Function
@@ -30,38 +30,10 @@ export async function generateJobAlertSuggestions(userProfile, userDescription) 
       return { success: false, error: 'Please describe what you are looking for' };
     }
 
-    const { data: { session } } = await supabase.auth.getSession();
-    const token = session?.access_token;
-
-    if (!token) {
-      return { success: false, error: 'Authentication required' };
-    }
-
-    const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL;
-    if (!SUPABASE_URL) {
-      return { success: false, error: 'Server is not configured (REACT_APP_SUPABASE_URL missing).' };
-    }
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/generate-alert-suggestions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        description: userDescription.trim(),
-        profile: userProfile || {},
-      }),
+    const data = await adminInvokeFunction('generate-alert-suggestions', {
+      description: userDescription.trim(),
+      profile: userProfile || {},
     });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      return {
-        success: false,
-        error: errorData.error || `Edge Function error: ${response.status}`
-      };
-    }
-
-    const data = await response.json();
     return data;
 
   } catch (error) {

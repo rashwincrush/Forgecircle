@@ -8,7 +8,9 @@ import {
   CalendarDaysIcon,
   BookmarkIcon,
 } from '@heroicons/react/24/outline';
-import { supabase } from '../../utils/supabase';
+import { getAuthSession } from '../../api/auth';
+import { getApplicantProfileForJob } from '../../api/jobs';
+import { getDirectoryPublicProfileById, getProfileDegreesEducation, getProfileExperienceFallback } from '../../api/profiles';
 import ConnectionCTA from '../shared/ConnectionCTA';
 import { TextPill } from '../shared/Chips';
 import { useConnectionRel } from '../../hooks/useConnectionRel';
@@ -64,7 +66,7 @@ const AlumniProfile = () => {
 
   useEffect(() => {
     const getCurrentUser = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { session } = await getAuthSession();
       if (session) {
         setCurrentUser(session.user);
       }
@@ -83,10 +85,7 @@ const AlumniProfile = () => {
         if (jobId) {
           // Employer/admin viewing an applicant from Manage Applications.
           // Use secure RPC that enforces job ownership + application existence.
-          const { data, error: rpcError } = await supabase.rpc('get_applicant_profile_for_job', {
-            p_job_id: jobId,
-            p_applicant_id: id,
-          });
+          const { data, error: rpcError } = await getApplicantProfileForJob(jobId, id);
 
           if (rpcError || !data) {
             setError("This profile isn’t available in the context of this job.");
@@ -99,16 +98,12 @@ const AlumniProfile = () => {
         } else {
           // Normal directory flow: use directory_profiles_public view
           // P2-SEC: Select only public-safe columns from directory view
-          const { data, error: supabaseError } = await supabase
-            .from('directory_profiles_public')
-            .select('id, first_name, last_name, full_name, primary_role, department, batch, location, bio, avatar_url, linkedin_url, github_url, portfolio_url, current_company, current_designation, company_name, current_job_title, is_mentor')
-            .eq('id', id)
-            .maybeSingle();
+          const { data, error: directoryError } = await getDirectoryPublicProfileById(id);
 
-          if (supabaseError || !data) {
+          if (directoryError || !data) {
             setError('This profile isn’t publicly visible.');
-            if (supabaseError) {
-              logger.error('Error fetching alumni from directory_profiles_public:', supabaseError);
+            if (directoryError) {
+              logger.error('Error fetching alumni from directory_profiles_public:', directoryError);
             }
             return;
           }
@@ -146,11 +141,7 @@ const AlumniProfile = () => {
         // fall back to any education array projected by the directory view.
         let education = Array.isArray(data.education) ? data.education : [];
         try {
-          const { data: degreesRow, error: degreesError } = await supabase
-            .from('v_profile_degrees_education')
-            .select('education')
-            .eq('profile_id', id)
-            .maybeSingle();
+          const { data: degreesRow, error: degreesError } = await getProfileDegreesEducation(id);
 
           if (!degreesError && Array.isArray(degreesRow?.education)) {
             // Normalize keys to match AlumniProfile expectations
@@ -258,11 +249,7 @@ const AlumniProfile = () => {
             rawExperience.length === 0 &&
             !transformed.experience_text
           ) {
-            const { data: profileRow, error: profileErr } = await supabase
-              .from('profiles')
-              .select('experience')
-              .eq('id', id)
-              .maybeSingle();
+            const { data: profileRow, error: profileErr } = await getProfileExperienceFallback(id);
 
             if (!profileErr && profileRow && typeof profileRow.experience === 'string') {
               transformed.experience_text = profileRow.experience;

@@ -1,7 +1,7 @@
 import logger from '../../utils/logger';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { resendSignupEmail, getAuthSession } from '../../api/auth';
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '../../constants/support';
 import LoadingSpinner from '../common/LoadingSpinner';
 import toast from 'react-hot-toast';
@@ -37,8 +37,7 @@ const VerifyEmailPage = () => {
     if (!email || resendLoading) return;
     setResendLoading(true);
     try {
-      const { error } = await supabase.auth.resend({ type: 'signup', email });
-      if (error) throw error;
+      await resendSignupEmail(email);
       setResent(true);
       setCountdown(60);
       toast.success('Verification email resent!');
@@ -53,8 +52,7 @@ const VerifyEmailPage = () => {
   const handleCheckVerification = async () => {
     setLoading(true);
     try {
-      const { data: { session }, error } = await supabase.auth.getSession();
-      if (error) throw error;
+      const { session } = await getAuthSession();
       if (session?.user?.email_confirmed_at) {
         navigate('/approval-pending', { replace: true });
       } else {

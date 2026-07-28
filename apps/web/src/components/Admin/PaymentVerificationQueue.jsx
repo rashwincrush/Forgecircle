@@ -13,7 +13,7 @@ import {
 } from '../../hooks/usePayments';
 
 const PaymentVerificationQueue = () => {
-  const { isAdmin, getUserRole } = useAuth();
+  const { isAdmin } = useAuth();
   const [selectedEventId, setSelectedEventId] = useState('');
   const [events, setEvents] = useState([]);
   const [eventsLoading, setEventsLoading] = useState(true);
@@ -21,8 +21,7 @@ const PaymentVerificationQueue = () => {
   const [adminNotes, setAdminNotes] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
 
-  const userRole = typeof getUserRole === 'function' ? getUserRole() : null;
-  const canAccess = isAdmin || userRole === 'admin' || userRole === 'super_admin';
+  const canAccess = isAdmin;
 
   const { data: payments, isLoading: paymentsLoading, refetch: refetchPayments } = useEventPaymentsForAdmin(selectedEventId);
 

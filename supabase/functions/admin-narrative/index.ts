@@ -2,7 +2,8 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.1";
 import { isFeatureFlagEnabled } from "../_shared/featureFlags.ts";
 import { corsHeaders, handleOptionsRequest } from "../_shared/cors.ts";
-import { callLLM } from "../_shared/llmProxy.ts";
+import { callLLM, logAIUsage } from "../_shared/llmProxy.ts";
+import { validateApiVersion } from "../_shared/apiVersion.ts";
 import { redactObject } from "../_shared/pii.ts";
 import { getAppContext, hasAnyPermission, PERMISSIONS } from "../_shared/canonicalAuth.ts";
 
@@ -71,6 +72,10 @@ serve(async (req) => {
         status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
+
+    // P2-CONTRACT: Validate X-API-Version header against api_versions.
+    const versionError = await validateApiVersion(req);
+    if (versionError) return versionError;
 
     // P1-SSOT: target the forge schema for all data operations.
     const supabase = createClient(supabaseUrl, serviceRoleKey, { db: { schema: 'public' } });

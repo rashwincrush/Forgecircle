@@ -1,3 +1,5 @@
+import { getEffectiveRole } from '../utils/roleRouting';
+
 // Help & Feedback OS — Deterministic Support Command / Quick Action Registry
 // Batch 1C: No AI. No dynamic execution. Role-aware, route-aware.
 
@@ -56,10 +58,12 @@ const ALL_ACTIONS = [
 export function getActionsForRole(role, currentRoute = '') {
   if (!role) return [];
   const route = (currentRoute || '').toLowerCase();
+  const effectiveRole = getEffectiveRole(role) || role;
 
   return ALL_ACTIONS.filter((action) => {
-    // Role check
-    if (!action.roles.includes(role)) return false;
+    // Role check: canonicalize both sides so platform_owner maps to super_admin, etc.
+    const actionRoles = action.roles.map((r) => getEffectiveRole(r) || r);
+    if (!actionRoles.includes(effectiveRole)) return false;
 
     // Route context check (if defined, only show on matching routes)
     if (action.routes && action.routes.length > 0) {

@@ -11,7 +11,7 @@ import {
   ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
-import { useAuth } from '../../contexts/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import {
   adminCreateInvitation,
   adminListInvitations,
@@ -36,9 +36,7 @@ const STATUS_STYLES = {
 };
 
 const InviteUsersPage = () => {
-  const { getUserRole } = useAuth();
-  const currentRole = getUserRole();
-  const isSuperAdmin = currentRole === 'super_admin';
+  const { isSuperAdmin } = usePermissions();
 
   const [invitations, setInvitations] = useState([]);
   const [loading, setLoading] = useState(true);

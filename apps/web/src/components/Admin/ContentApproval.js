@@ -5,8 +5,16 @@ import toast from 'react-hot-toast';
 import { getFriendlyErrorMessage, toFriendlyToast } from '../../utils/errors';
 import ContentDetailsModal from './ContentDetailsModal';
 import { useAuth } from '../../contexts/AuthContext';
-import { supabase } from '../../utils/supabase';
-import { applyPendingFilters } from '../../utils/pendingFilters';
+import { usePermissions } from '../../hooks/usePermissions';
+import {
+  getAdminJobs,
+  getAdminEvents,
+  getAdminGroups,
+  getAdminOtherContent,
+  approveAdminContentItem,
+  rejectAdminContentItem,
+  deleteAdminContentItem,
+} from '../../api/adminContent';
 import {
   CheckCircleIcon, XCircleIcon, EyeIcon, ChatBubbleLeftRightIcon,
   BriefcaseIcon, DocumentTextIcon, UserCircleIcon, UserGroupIcon,
@@ -19,7 +27,8 @@ import { ConfirmationDialog } from '../shared/ConfirmationDialog';
 const ContentApproval = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { user, userRole } = useAuth();
+  const { user } = useAuth();
+  const { isSuperAdmin } = usePermissions();
   const [searchParams] = useSearchParams();
 
   const [pendingJobs, setPendingJobs] = useState([]);
@@ -55,20 +64,15 @@ const ContentApproval = () => {
   const [confirmReason, setConfirmReason] = useState('');
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
-  const isSuperAdmin = userRole === 'super_admin';
+  // isSuperAdmin comes from usePermissions (canonical permission-based)
 
   const fetchPendingContent = useCallback(async () => {
     setLoading(true); setError(null);
     try {
       // Fetch jobs with individual error handling
       try {
-        let jq = supabase.from('jobs').select('*, profiles:user_id(first_name, last_name, full_name), sharer:profiles!jobs_shared_by_profile_id_fkey(id, first_name, last_name, full_name)');
-        if (statusFilter === 'pending') jq = applyPendingFilters(jq);
-        else if (statusFilter === 'approved') jq = jq.eq('is_approved', true);
-        else if (statusFilter === 'rejected') jq = jq.eq('is_rejected', true);
-        const { data: jobs, error: je } = await jq.order('created_at', { ascending: false }).limit(50);
-        if (je) throw je;
-        setPendingJobs((jobs || []).map(i => ({ ...i, type: 'Job', content_type: 'job', creator: i.profiles, sharer: i.sharer })));
+        const jobs = await getAdminJobs(statusFilter);
+        setPendingJobs(jobs.map(i => ({ ...i, type: 'Job', content_type: 'job', creator: i.profiles, sharer: i.sharer })));
       } catch (err) {
         logger.error('Failed to fetch jobs:', err);
         setPendingJobs([]);
@@ -76,13 +80,8 @@ const ContentApproval = () => {
 
       // Fetch events with individual error handling
       try {
-        let eq = supabase.from('events').select('*, profiles:user_id(first_name, last_name, full_name)');
-        if (statusFilter === 'pending') eq = eq.eq('approval_status', 'pending');
-        else if (statusFilter === 'approved') eq = eq.eq('approval_status', 'approved');
-        else if (statusFilter === 'rejected') eq = eq.eq('approval_status', 'rejected');
-        const { data: events, error: ee } = await eq.order('created_at', { ascending: false }).limit(50);
-        if (ee) throw ee;
-        setPendingEvents((events || []).map(i => ({ ...i, type: 'Event', content_type: 'event', creator: i.profiles })));
+        const events = await getAdminEvents(statusFilter);
+        setPendingEvents(events.map(i => ({ ...i, type: 'Event', content_type: 'event', creator: i.profiles })));
       } catch (err) {
         logger.error('Failed to fetch events:', err);
         setPendingEvents([]);
@@ -90,16 +89,9 @@ const ContentApproval = () => {
 
       // Fetch groups with individual error handling
       try {
-        let gq = supabase.schema('public').from('groups').select('*, profiles!groups_created_by_fkey(first_name, last_name, full_name)');
-        if (statusFilter === 'pending') gq = applyPendingFilters(gq).eq('is_archived', false);
-        else if (statusFilter === 'approved') gq = gq.eq('is_approved', true);
-        else if (statusFilter === 'rejected') gq = gq.eq('is_rejected', true);
-        const { data: groups, error: ge } = await gq
-          .order('created_at', { ascending: false })
-          .range(0, GROUPS_PAGE_SIZE - 1);
-        if (ge) throw ge;
-        setPendingGroups((groups || []).map(i => ({ ...i, type: 'Group', content_type: 'group', creator: i.profiles })));
-        setHasMoreGroups((groups || []).length === GROUPS_PAGE_SIZE);
+        const { data: groups } = await getAdminGroups(statusFilter, GROUPS_PAGE_SIZE, 0, false);
+        setPendingGroups(groups.map(i => ({ ...i, type: 'Group', content_type: 'group', creator: i.profiles })));
+        setHasMoreGroups(groups.length === GROUPS_PAGE_SIZE);
       } catch (err) {
         logger.error('Failed to fetch groups:', err);
         setPendingGroups([]);
@@ -107,13 +99,8 @@ const ContentApproval = () => {
 
       // Fetch other content with individual error handling
       try {
-        let oc = supabase.from('content_approvals').select('*, profiles:creator_id(first_name, last_name, full_name)');
-        if (statusFilter === 'pending') oc = oc.eq('status', 'pending');
-        else if (statusFilter === 'approved') oc = oc.eq('status', 'approved');
-        else if (statusFilter === 'rejected') oc = oc.eq('status', 'rejected');
-        const { data: other, error: oe } = await oc.order('created_at', { ascending: false }).limit(50);
-        if (oe) throw oe;
-        setPendingOtherContent((other || []).map(i => ({ ...i, type: 'Content', content_type: i.content_type || 'content', creator: i.profiles })));
+        const other = await getAdminOtherContent(statusFilter);
+        setPendingOtherContent(other.map(i => ({ ...i, type: 'Content', content_type: i.content_type || 'content', creator: i.profiles })));
       } catch (err) {
         logger.error('Failed to fetch other content:', err);
         setPendingOtherContent([]);
@@ -134,15 +121,8 @@ const ContentApproval = () => {
     const offset = (nextPage - 1) * GROUPS_PAGE_SIZE;
     setLoadingMoreGroups(true);
     try {
-      let gq = supabase.schema('public').from('groups').select('*, profiles!groups_created_by_fkey(first_name, last_name, email)');
-      if (statusFilter === 'pending') gq = applyPendingFilters(gq).eq('is_archived', false);
-      else if (statusFilter === 'approved') gq = gq.eq('is_approved', true);
-      else if (statusFilter === 'rejected') gq = gq.eq('is_rejected', true);
-      const { data: groups, error: ge } = await gq
-        .order('created_at', { ascending: false })
-        .range(offset, offset + GROUPS_PAGE_SIZE - 1);
-      if (ge) throw ge;
-      const mapped = (groups || []).map(i => ({ ...i, type: 'Group', content_type: 'group', creator: i.profiles }));
+      const { data: groups } = await getAdminGroups(statusFilter, GROUPS_PAGE_SIZE, offset, true);
+      const mapped = groups.map(i => ({ ...i, type: 'Group', content_type: 'group', creator: i.profiles }));
       setPendingGroups(prev => [...prev, ...mapped]);
       setHasMoreGroups(mapped.length === GROUPS_PAGE_SIZE);
       setGroupsPage(nextPage);
@@ -187,21 +167,10 @@ const ContentApproval = () => {
   const handleApprove = async (item) => {
     const { id, content_type } = item;
     try {
-      if (content_type === 'job') {
-        const { error: e } = await supabase.rpc('admin_set_job_approval', { p_job_id: id, p_approved: true, p_rejected: false, p_reason: null });
-        if (e) throw e;
-      } else if (content_type === 'group') {
-        const { error: e } = await supabase.schema('public').rpc('admin_review_group', { p_group_id: id, p_action: 'approve' });
-        if (e) throw e;
-        // P3 fix: Notify group creator of approval (fire-and-forget)
-        if (item.created_by) {
-          notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.name || 'Group', approved: true }).catch(() => {});
-        }
-      } else if (content_type === 'event') {
-        const { error: e } = await supabase.rpc('admin_approve_event', { p_event_id: id });
-        if (e) throw e;
-      } else {
-        await supabase.from('content_approvals').update({ status: 'approved', reviewer_id: user?.id, reviewed_at: new Date().toISOString() }).eq('id', id);
+      await approveAdminContentItem(item, user?.id);
+      // P3 fix: Notify group creator of approval (fire-and-forget)
+      if (content_type === 'group' && item.created_by) {
+        notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.name || 'Group', approved: true }).catch(() => {});
       }
       toast.success(`${item.type} approved`);
       removeFromState(id, content_type);
@@ -212,22 +181,10 @@ const ContentApproval = () => {
   const handleReject = async (item, reason) => {
     const { id, content_type } = item;
     try {
-      if (content_type === 'job') {
-        const { error: e } = await supabase.rpc('admin_set_job_approval', { p_job_id: id, p_approved: false, p_rejected: true, p_reason: reason || null });
-        if (e) throw e;
-      } else if (content_type === 'group') {
-        const { error: e } = await supabase.schema('public').rpc('admin_review_group', { p_group_id: id, p_action: 'reject', p_reason: reason || null });
-        if (e) throw e;
-        // P3 fix: Notify group creator of rejection (fire-and-forget)
-        if (item.created_by) {
-          notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.name || 'Group', approved: false, reason }).catch(() => {});
-        }
-      } else if (content_type === 'event') {
-        const { error: e } = await supabase.rpc('admin_reject_event', { p_event_id: id, p_reason: reason || null });
-        if (e) throw e;
-      } else {
-        const { error: e } = await supabase.from('content_approvals').update({ status: 'rejected', reviewer_id: user?.id, reviewed_at: new Date().toISOString(), rejection_reason: reason || null }).eq('id', id);
-        if (e) throw e;
+      await rejectAdminContentItem(item, user?.id, reason);
+      // P3 fix: Notify group creator of rejection (fire-and-forget)
+      if (content_type === 'group' && item.created_by) {
+        notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.name || 'Group', approved: false, reason }).catch(() => {});
       }
       toast.success(`${item.type} rejected`);
       removeFromState(id, content_type);
@@ -238,10 +195,11 @@ const ContentApproval = () => {
   const handleDelete = async (item) => {
     const { id, content_type } = item;
     try {
-      if (content_type === 'job') { const { error: e } = await supabase.rpc('admin_delete_job', { p_job_id: id }); if (e) throw e; }
-      else if (content_type === 'event') { const { error: e } = await supabase.rpc('admin_delete_event', { p_event_id: id }); if (e) throw e; }
-      else if (content_type === 'group') { await deleteGroupRpc(id); }
-      else { await supabase.from('content_approvals').delete().eq('id', id); }
+      if (content_type === 'group') {
+        await deleteGroupRpc(id);
+      } else if (content_type !== 'group') {
+        await deleteAdminContentItem(item);
+      }
       toast.success(`${item.type} deleted`);
       removeFromState(id, content_type);
       fetchPendingContent();

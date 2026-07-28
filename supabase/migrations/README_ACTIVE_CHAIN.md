@@ -13,8 +13,14 @@ These migrations are validated and may run against a fresh local database.
 | 1 | `20260728000000_canonical_public_baseline_pre.sql` | Active | Canonical public schema baseline — tables, functions, RLS policies, grants |
 | 2 | `20260728000001_canonical_public_baseline_post.sql` | Active | Post-baseline cleanup and data fix scripts |
 | 3 | `20260728_000002_drop_get_my_permissions_overload.sql` | Active | Remove overloaded `get_my_permissions(uuid)` so PostgREST can call the no-arg RPC used by the frontend |
+| 4 | `20260728000003_feature_entitlement_surface.sql` | Active | Make `can_access_feature` frontend-callable, add `get_feature_flags()` and `get_entitled_features()` RPCs |
+| 5 | `20260728000004_profile_canonical_columns.sql` | Active | Add profile columns the frontend expects (`approval_status`, `is_approved`, `department`, `role`, `is_mentor`, etc.) |
+| 6 | `20260728000005_priority_module_rpc_surface.sql` | Active | Priority module RPCs: directory, notifications, news, admin dashboard metrics |
+| 7 | `20260728000006_fix_get_app_context.sql` | Active | Fix `get_app_context` entitlements join (`package_features` uses `feature_id`, not `feature_key`) |
+| 8 | `20260728000007_profile_functional_rpc_surface.sql` | Active | Security question, resume profile columns, public directory profile RPC for `profile-functional.spec.ts` |
+| 9 | `20260728000008_profile_student_id.sql` | Active | Add `student_id` column to `profiles` for student completion form |
 
-`supabase/seed.sql` seeds the permission/role catalogs and default tenant required for a fresh local reset.
+`supabase/seed.sql` seeds the permission/role catalogs, default tenant, and default feature package/entitlements required for a fresh local reset.
 
 ### Historical chain (archived)
 The previous production migration chain has been superseded by the canonical baseline above. Older migration files are archived in `supabase/migrations_legacy_archived/` per the locked migration workflow.

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { supabase } from '../../utils/supabase';
+import { fetchJobById, uploadResume, applyToJob } from '../../api/jobs';
 import { logActivity } from '../../utils/activityLogger';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
@@ -97,7 +97,7 @@ export default function ApplyDialog({ open, onClose, jobId, deadline, onSuccess 
     // Guard against quick-link or closed jobs using latest job state
     let jobRow = null;
     try {
-      const { data, error: jobErr } = await supabase.rpc('get_job_details', { p_id: jobId });
+      const { data, error: jobErr } = await fetchJobById(jobId);
 
       if (jobErr || !data) {
         toast.error('This opportunity is no longer available.');
@@ -157,22 +157,19 @@ export default function ApplyDialog({ open, onClose, jobId, deadline, onSuccess 
         const uid = user.id;
         const uuid = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         const key = `${jobRow.tenant_id}/users/${uid}/resumes/${jobId}/${uuid}-${safeObjectName(file.name)}`;
-        const { data: uploadData, error: uploadErr } = await supabase.storage
-          .from('resumes')
-          .upload(key, file, {
-            upsert: true,
-            cacheControl: '3600',
-            contentType: file?.type || 'application/pdf',
-          });
+        const { data: uploadData, error: uploadErr } = await uploadResume(
+          file,
+          key,
+          file?.type || 'application/pdf'
+        );
         if (uploadErr) throw uploadErr;
         storagePath = uploadData?.path || key;
       }
 
       // Create application via canonical RPC so all server-side rules apply
-      const { error: applyError } = await supabase.rpc('job_apply', {
-        p_job_id: jobId,
-        p_resume_path: storagePath,
-        p_cover_letter: note || null,
+      const { error: applyError } = await applyToJob(jobId, {
+        resumePath: storagePath,
+        coverLetter: note,
       });
 
       if (applyError) {

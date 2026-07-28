@@ -5,11 +5,16 @@ import "./i18n"; // P6: i18n initialization (react-i18next)
 import App from "./App";
 import { lockdownConsoleInProduction } from "./utils/logger";
 import { initSentry, SentryErrorBoundary, withProfiler } from "./utils/sentry";
+import { initTelemetry } from "./utils/telemetry";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { registerServiceWorker } from "./utils/pwa";
 
 // App.js already wraps the tree with <Router> and <AuthProvider>
+
+// DISTRIBUTED TRACING: Initialize OpenTelemetry before Sentry so fetch/
+// Supabase/Edge calls carry W3C traceparent headers.
+initTelemetry();
 
 // ERROR TRACKING: Initialize Sentry for production error monitoring
 // Must be called before any errors can be captured

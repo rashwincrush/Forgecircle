@@ -96,6 +96,7 @@
     "securityQuestionDesc": "Answer your security question to reset",
     "emailReset": "Email Reset",
     "emailResetDesc": "Receive a password reset link via email",
+    "resetCooldown": "Please wait {{seconds}}s before requesting another reset",
     "noSecurityQuestion": "No security question set for this account. You can set one after logging in.",
     "securityQuestionLocked": "Security question reset is temporarily locked due to too many failed attempts. Please use email reset or try again later.",
     "yourAnswer": "Your Answer",
@@ -121,7 +122,17 @@
     "failedSendReset": "Failed to send reset email.",
     "verificationFailed": "Verification failed. Please try again.",
     "passwordsDoNotMatch": "Passwords do not match.",
-    "couldNotCheckSecurityQuestion": "Could not check security question. You can still use email reset."
+    "couldNotCheckSecurityQuestion": "Could not check security question. You can still use email reset.",
+    "parentalConsentTitle": "Parental Consent Required",
+    "parentalConsentSubtitle": "You are under 18. A parent or legal guardian must provide consent to complete registration.",
+    "parentName": "Parent/Guardian Full Name",
+    "parentEmail": "Parent/Guardian Email",
+    "parentPhone": "Parent/Guardian Phone",
+    "parentConsentLabel": "By providing this information, you (the parent/guardian) consent to the processing of your child's data in accordance with the DPDP Act 2023.",
+    "parentNameRequired": "Parent/guardian full name is required for minors.",
+    "parentEmailRequired": "A valid parent/guardian email is required for minors.",
+    "parentPhoneRequired": "Parent/guardian phone number is required for minors.",
+    "parentConsentRequired": "Parental consent is required to register as a minor."
   },
   "dashboard": {
     "welcome": "Welcome, {{name}}",

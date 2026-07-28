@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import { supabase } from '../../utils/supabase';
+import { getDataVerificationSnapshot } from '../../api/admin';
 
 const Section = ({ title, children, actions }) => (
   <div className="glass-card rounded-lg p-6">
@@ -47,17 +47,10 @@ export default function DataVerificationDashboard() {
     setLoading(true);
     setError(null);
     try {
-      const [jobsResp, appsResp, compsResp] = await Promise.all([
-        supabase.from('jobs').select('id,title,created_by,posted_by,company_id,is_active,is_approved,deadline,application_url,apply_url,external_url,created_at,updated_at').limit(200),
-        supabase.from('job_applications').select('id,job_id,applicant_id,status,resume_url,created_at').limit(200),
-        supabase.from('companies').select('id,name,created_by').limit(200)
-      ]);
-      if (jobsResp.error) throw jobsResp.error;
-      if (appsResp.error) throw appsResp.error;
-      if (compsResp.error) throw compsResp.error;
-      setJobs(jobsResp.data || []);
-      setApplications(appsResp.data || []);
-      setCompanies(compsResp.data || []);
+      const { jobs, applications, companies } = await getDataVerificationSnapshot();
+      setJobs(jobs);
+      setApplications(applications);
+      setCompanies(companies);
     } catch (e) {
       setError(e.message || String(e));
     } finally {

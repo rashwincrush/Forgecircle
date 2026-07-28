@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../utils/supabase';
-import { useAuth } from '../../contexts/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import toast from 'react-hot-toast';
 import { toFriendlyToast } from '../../utils/errors';
 import { Cog6ToothIcon } from '@heroicons/react/24/outline';
@@ -10,12 +10,10 @@ import logger from '../../utils/logger';
  * AppSettings - Allows super admins to manage system-wide settings
  */
 const AppSettings = () => {
-  const { getUserRole } = useAuth();
+  const { isSuperAdmin } = usePermissions();
   const [settings, setSettings] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
-  const isSuperAdmin = getUserRole() === 'super_admin';
 
   useEffect(() => {
     if (isSuperAdmin) {

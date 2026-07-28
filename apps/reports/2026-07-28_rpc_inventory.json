@@ -1,0 +1,2660 @@
+[
+  {
+    "rpc": "accept_group_invite",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "accept_transition_suggestion",
+    "present_in_db": false,
+    "files": [
+      "components/Jobs/JobAlerts.js"
+    ]
+  },
+  {
+    "rpc": "add_company_team_member",
+    "present_in_db": false,
+    "files": [
+      "api/companies.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "add_support_ticket_message",
+    "present_in_db": false,
+    "files": [
+      "api/support.js"
+    ]
+  },
+  {
+    "rpc": "add_tenant_member",
+    "present_in_db": false,
+    "files": [
+      "api/tenants.js",
+      "components/Founder/TenantManagementPanel.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_approve_event",
+    "present_in_db": false,
+    "files": [
+      "utils/moderationApi.js",
+      "api/adminContent.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_assign_support_ticket",
+    "present_in_db": false,
+    "files": [
+      "api/support.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_block_user",
+    "present_in_db": false,
+    "files": [
+      "api/warnings.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_count_profiles_for_approval",
+    "present_in_db": false,
+    "files": [
+      "api/adminUsers.js",
+      "api/admin.js"
+    ]
+  },
+  {
+    "rpc": "admin_create_invitation",
+    "present_in_db": false,
+    "files": [
+      "api/admin.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_delete_event",
+    "present_in_db": false,
+    "files": [
+      "api/adminContent.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_delete_job",
+    "present_in_db": false,
+    "files": [
+      "api/adminContent.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_delete_user_rpc",
+    "present_in_db": true,
+    "files": [
+      "api/adminUsers.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_force_mentor_unavailable",
+    "present_in_db": false,
+    "files": [
+      "services/mentorship.ts"
+    ]
+  },
+  {
+    "rpc": "admin_get_avatar",
+    "present_in_db": false,
+    "files": [
+      "services/avatar.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_get_event_feedback_csv",
+    "present_in_db": false,
+    "files": [
+      "api/events.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_get_event_volunteers",
+    "present_in_db": false,
+    "files": [
+      "api/events.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_get_profile_approval_audit",
+    "present_in_db": false,
+    "files": [
+      "api/admin.js"
+    ]
+  },
+  {
+    "rpc": "admin_get_validation_runs",
+    "present_in_db": false,
+    "files": [
+      "hooks/useDataValidation.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_hard_delete_user",
+    "present_in_db": false,
+    "files": [
+      "api/adminUsers.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_list_invitations",
+    "present_in_db": false,
+    "files": [
+      "api/admin.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_list_profiles_for_approval",
+    "present_in_db": false,
+    "files": [
+      "api/adminUsers.js",
+      "api/admin.js"
+    ]
+  },
+  {
+    "rpc": "admin_list_reports",
+    "present_in_db": false,
+    "files": [
+      "api/reports.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_list_support_tickets",
+    "present_in_db": false,
+    "files": [
+      "api/support.js"
+    ]
+  },
+  {
+    "rpc": "admin_list_users_with_last_login",
+    "present_in_db": false,
+    "files": [
+      "api/adminUsers.js"
+    ]
+  },
+  {
+    "rpc": "admin_pending_counts",
+    "present_in_db": false,
+    "files": [
+      "api/admin.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_purge_user_data",
+    "present_in_db": false,
+    "files": [
+      "api/adminUsers.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_reject_event",
+    "present_in_db": false,
+    "files": [
+      "utils/moderationApi.js",
+      "api/adminContent.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_resend_invitation",
+    "present_in_db": false,
+    "files": [
+      "api/admin.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_resolve_report",
+    "present_in_db": false,
+    "files": [
+      "api/warnings.js",
+      "api/reports.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_restore_user",
+    "present_in_db": false,
+    "files": [
+      "api/adminUsers.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_review_group",
+    "present_in_db": true,
+    "files": [
+      "api/adminContent.js"
+    ]
+  },
+  {
+    "rpc": "admin_revoke_invitation",
+    "present_in_db": false,
+    "files": [
+      "api/admin.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_run_validation",
+    "present_in_db": false,
+    "files": [
+      "hooks/useDataValidation.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_set_job_approval",
+    "present_in_db": true,
+    "files": [
+      "api/adminContent.js"
+    ]
+  },
+  {
+    "rpc": "admin_soft_delete_user",
+    "present_in_db": false,
+    "files": [
+      "api/adminUsers.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_toggle_active",
+    "present_in_db": false,
+    "files": [
+      "api/adminUsers.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_update_mentee_status",
+    "present_in_db": false,
+    "files": [
+      "services/adminMentorship.js"
+    ]
+  },
+  {
+    "rpc": "admin_update_mentor_status",
+    "present_in_db": false,
+    "files": [
+      "services/adminMentorship.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_update_mentor_status_bulk",
+    "present_in_db": false,
+    "files": [
+      "services/adminMentorship.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_update_profile_approval",
+    "present_in_db": false,
+    "files": [
+      "api/adminUsers.js",
+      "api/admin.js"
+    ]
+  },
+  {
+    "rpc": "admin_update_support_ticket_status",
+    "present_in_db": false,
+    "files": [
+      "api/support.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "admin_warn_user",
+    "present_in_db": true,
+    "files": [
+      "api/warnings.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "advance_recurring_schedule",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "app_role_of",
+    "present_in_db": true,
+    "files": [
+      "utils/supabase.js"
+    ]
+  },
+  {
+    "rpc": "apply_to_placement_drive_secure",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "approve_group",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "approve_group_member",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "archive_group",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "are_users_connected",
+    "present_in_db": false,
+    "files": [
+      "utils/supabase.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "assign_platform_role",
+    "present_in_db": true,
+    "files": [
+      "api/tenants.js",
+      "components/Admin/PlatformUserManagement.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "assign_tenant_entitlement",
+    "present_in_db": false,
+    "files": [
+      "utils/supabase.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "assign_tenant_role",
+    "present_in_db": true,
+    "files": [
+      "utils/changeUserRole.js",
+      "components/Admin/PlatformUserManagement.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "backfill_legacy_event_payments",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "backfill_legacy_group_campaigns",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "bulk_set_application_status",
+    "present_in_db": false,
+    "files": [
+      "api/jobApplications.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "calculate_profile_completeness_score",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js"
+    ]
+  },
+  {
+    "rpc": "can_access_feature",
+    "present_in_db": true,
+    "files": [
+      "hooks/useSidebarNavigation.js",
+      "hooks/useFeatureFlag.js",
+      "hooks/useJobTierAccess.js",
+      "hooks/useFeatureAccess.js"
+    ]
+  },
+  {
+    "rpc": "cancel_group_invite",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "cancel_group_join_request",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "cancel_mentorship_session",
+    "present_in_db": false,
+    "files": [
+      "api/mentorshipApi.js",
+      "services/mentorship.ts"
+    ]
+  },
+  {
+    "rpc": "cancel_recurring_schedule",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "check_account_lockout",
+    "present_in_db": false,
+    "files": [
+      "api/auth.js",
+      "components/Auth/Login.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "check_job_posting_rate_limit",
+    "present_in_db": false,
+    "files": [
+      "api/jobPosting.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "check_news_comment_rate_limit",
+    "present_in_db": true,
+    "files": [
+      "api/news.js"
+    ]
+  },
+  {
+    "rpc": "check_password_history",
+    "present_in_db": false,
+    "files": [
+      "api/auth.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "check_phone_taken",
+    "present_in_db": false,
+    "files": [
+      "components/Auth/Profile.js"
+    ]
+  },
+  {
+    "rpc": "check_student_eligibility",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "clear_failed_logins",
+    "present_in_db": false,
+    "files": [
+      "api/auth.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "confirm_alumni_giving_contribution",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js"
+    ]
+  },
+  {
+    "rpc": "confirm_campaign_contribution",
+    "present_in_db": true,
+    "files": [
+      "api/campaigns.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "confirm_event_payment",
+    "present_in_db": false,
+    "files": [
+      "api/payments.js"
+    ]
+  },
+  {
+    "rpc": "connection_accept",
+    "present_in_db": false,
+    "files": [
+      "hooks/useNotifications.ts",
+      "hooks/useConnectionsPanel.js",
+      "api/connections.js",
+      "api/notifications.ts",
+      "components/Admin/Analytics.js",
+      "components/Admin/ActivityLogs.js",
+      "components/shared/ConnectionCTA.jsx",
+      "components/Notifications/NotificationIcons.tsx",
+      "components/Notifications/NotificationItem.tsx"
+    ]
+  },
+  {
+    "rpc": "create_alumni_giving_item",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js"
+    ]
+  },
+  {
+    "rpc": "create_event_safe",
+    "present_in_db": false,
+    "files": [
+      "components/Events/CreateEvent.js"
+    ]
+  },
+  {
+    "rpc": "create_group_and_add_admin",
+    "present_in_db": true,
+    "files": [
+      "utils/supabase.js",
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "create_institution",
+    "present_in_db": false,
+    "files": [
+      "pages/InstitutionSignupPage.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "create_job_alert",
+    "present_in_db": false,
+    "files": [
+      "services/jobService.js"
+    ]
+  },
+  {
+    "rpc": "create_job_safe",
+    "present_in_db": false,
+    "files": [
+      "api/jobPosting.js"
+    ]
+  },
+  {
+    "rpc": "create_job_validated",
+    "present_in_db": false,
+    "files": [
+      "utils/supabase.js",
+      "services/jobService.js"
+    ]
+  },
+  {
+    "rpc": "create_placement_offer",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "create_recurring_schedule",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "create_report",
+    "present_in_db": false,
+    "files": [
+      "api/reports.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "create_session_history_from_request",
+    "present_in_db": false,
+    "files": [
+      "api/mentorship.js"
+    ]
+  },
+  {
+    "rpc": "create_support_ticket",
+    "present_in_db": false,
+    "files": [
+      "api/support.js"
+    ]
+  },
+  {
+    "rpc": "create_tenant",
+    "present_in_db": false,
+    "files": [
+      "api/tenants.js",
+      "pages/InstitutionSetupPage.jsx",
+      "components/Founder/TenantManagementPanel.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "create_tenant_invitation",
+    "present_in_db": false,
+    "files": [
+      "pages/InstitutionSetupPage.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "current_tenant_id",
+    "present_in_db": true,
+    "files": [
+      "contexts/TenantContext.js",
+      "api/apiHelpers.js",
+      "components/Admin/TenantSwitcher.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "delete_event_safe",
+    "present_in_db": false,
+    "files": [
+      "api/events.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "delete_group_secure",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "delete_job_alert",
+    "present_in_db": false,
+    "files": [
+      "services/jobService.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "delete_my_achievement",
+    "present_in_db": false,
+    "files": [
+      "hooks/useProfileAchievements.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "delete_my_degree",
+    "present_in_db": false,
+    "files": [
+      "hooks/useProfileDegrees.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "delete_user_avatar",
+    "present_in_db": false,
+    "files": [
+      "services/avatar.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "disable_job_secure",
+    "present_in_db": false,
+    "files": [
+      "services/jobService.js"
+    ]
+  },
+  {
+    "rpc": "dm_export_user_data",
+    "present_in_db": false,
+    "files": [
+      "api/dm.js"
+    ]
+  },
+  {
+    "rpc": "dm_get_or_create_thread",
+    "present_in_db": false,
+    "files": [
+      "utils/supabase.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "dm_mark_thread_read",
+    "present_in_db": false,
+    "files": [
+      "api/dm.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "end_impersonation",
+    "present_in_db": false,
+    "files": [
+      "api/admin.js",
+      "components/Layout/Header.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "ensure_alumni_giving_item_for_event_payment",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "ensure_alumni_giving_item_for_group_campaign",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "ensure_dm_thread_with",
+    "present_in_db": false,
+    "files": [
+      "api/dm.js"
+    ]
+  },
+  {
+    "rpc": "ensure_employer_company",
+    "present_in_db": false,
+    "files": [
+      "api/jobPosting.js",
+      "api/companies.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "export_alumni_giving_analytics",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "export_alumni_giving_audit_events",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "export_news_analytics",
+    "present_in_db": false,
+    "files": [
+      "api/news.js"
+    ]
+  },
+  {
+    "rpc": "get_admin_dashboard_metrics",
+    "present_in_db": false,
+    "files": [
+      "hooks/useAnalytics.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_admin_recipient_ids",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_admin_unread_count",
+    "present_in_db": true,
+    "files": [
+      "api/notifications.ts"
+    ]
+  },
+  {
+    "rpc": "get_alert_performance_stats",
+    "present_in_db": false,
+    "files": [
+      "components/Jobs/JobAlerts.js"
+    ]
+  },
+  {
+    "rpc": "get_all_profiles_count_by_role_admin",
+    "present_in_db": false,
+    "files": [
+      "hooks/useRoleCounts.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_alumni_at_company",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js"
+    ]
+  },
+  {
+    "rpc": "get_alumni_engagement_scores",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_alumni_giving_admin_queue",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js"
+    ]
+  },
+  {
+    "rpc": "get_alumni_giving_item_by_id",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_alumni_giving_item_stats",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_alumni_giving_items_for_entity",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_alumni_giving_leaderboard",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_app_context",
+    "present_in_db": true,
+    "files": [
+      "contexts/AuthContext.js",
+      "utils/changeUserRole.js",
+      "utils/circuitBreaker.js",
+      "utils/authUtils.js",
+      "utils/capabilityAdapter.js",
+      "utils/acl.ts",
+      "api/tenants.js",
+      "api/apiHelpers.js",
+      "components/Auth/ProtectedRoute.js",
+      "components/Admin/TenantSwitcher.jsx",
+      "components/Admin/PermissionMatrixViewer.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_applicant_profile_for_job",
+    "present_in_db": false,
+    "files": [
+      "api/jobs.js",
+      "components/Directory/AlumniProfile.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_applications_for_job_v2",
+    "present_in_db": false,
+    "files": [
+      "api/jobApplications.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_batch_placement_report",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "get_career_trajectory_jobs",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_cohort_tracking",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_company_hiring_report",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "get_company_team_members",
+    "present_in_db": false,
+    "files": [
+      "api/companies.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_connection_status",
+    "present_in_db": false,
+    "files": [
+      "hooks/useConnectionStatus.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_current_user_flags",
+    "present_in_db": true,
+    "files": [
+      "contexts/AuthContext.js"
+    ]
+  },
+  {
+    "rpc": "get_dashboard_summary_for_user",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js"
+    ]
+  },
+  {
+    "rpc": "get_data_subject_requests_for_admin",
+    "present_in_db": false,
+    "files": [
+      "api/privacy.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_department_placement_report",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "get_department_placement_summary",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_directory_plan_features",
+    "present_in_db": false,
+    "files": [
+      "services/directoryApi.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_directory_profiles",
+    "present_in_db": false,
+    "files": [
+      "hooks/useDirectory.js",
+      "hooks/useDirectorySecure.js",
+      "api/dm.js",
+      "services/directoryApi.js",
+      "components/Directory/DirectoryPage.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_directory_profiles_search",
+    "present_in_db": false,
+    "files": [
+      "hooks/useDirectory.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_directory_profiles_secure",
+    "present_in_db": false,
+    "files": [
+      "hooks/useDirectorySecure.js",
+      "api/dm.js",
+      "services/directoryApi.js",
+      "components/Directory/DirectoryPage.jsx"
+    ]
+  },
+  {
+    "rpc": "get_directory_role_counts",
+    "present_in_db": false,
+    "files": [
+      "hooks/useRoleCounts.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_drive_applicants",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "get_drives_matching_profile",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_eligible_students_for_drive",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "get_entitled_features",
+    "present_in_db": false,
+    "files": [
+      "utils/supabase.js",
+      "hooks/usePayments.js",
+      "components/Admin/PackageManagementConsole.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_event_attendance_counts",
+    "present_in_db": false,
+    "files": [
+      "api/events.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_event_feedback_details",
+    "present_in_db": false,
+    "files": [
+      "hooks/useEventFeedback.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_event_feedback_summary",
+    "present_in_db": false,
+    "files": [
+      "hooks/useEventFeedback.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_event_payment_info",
+    "present_in_db": false,
+    "files": [
+      "api/payments.js"
+    ]
+  },
+  {
+    "rpc": "get_expired_jobs_admin",
+    "present_in_db": true,
+    "files": [
+      "api/jobs.js"
+    ]
+  },
+  {
+    "rpc": "get_feature_flags",
+    "present_in_db": false,
+    "files": [
+      "hooks/usePayments.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_job_deadline_alerts",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_job_details",
+    "present_in_db": true,
+    "files": [
+      "api/jobs.js",
+      "services/jobService.js",
+      "components/Jobs/JobDetails.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_job_for_edit",
+    "present_in_db": false,
+    "files": [
+      "services/jobService.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_job_posting_funnel",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_jobs_public_v5",
+    "present_in_db": true,
+    "files": [
+      "api/jobs.js",
+      "services/jobService.js"
+    ]
+  },
+  {
+    "rpc": "get_mentor_contact",
+    "present_in_db": false,
+    "files": [
+      "services/directoryApi.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_mentors_for_current_mentee",
+    "present_in_db": false,
+    "files": [
+      "api/mentorship.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_mentorship_effectiveness_report",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_mentorship_progress",
+    "present_in_db": false,
+    "files": [
+      "api/mentorship.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_mentorship_session_history",
+    "present_in_db": false,
+    "files": [
+      "api/mentorship.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_my_achievements",
+    "present_in_db": false,
+    "files": [
+      "hooks/useProfileAchievements.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_my_alumni_giving_contributions",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_my_consent_preferences",
+    "present_in_db": false,
+    "files": [
+      "api/privacy.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_my_cookie_consent_history",
+    "present_in_db": false,
+    "files": [
+      "api/privacy.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_my_data_subject_requests",
+    "present_in_db": false,
+    "files": [
+      "api/privacy.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_my_degrees",
+    "present_in_db": false,
+    "files": [
+      "hooks/useProfileDegrees.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_my_event_feedback",
+    "present_in_db": false,
+    "files": [
+      "hooks/useEventFeedback.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_my_expired_jobs",
+    "present_in_db": true,
+    "files": [
+      "api/jobs.js"
+    ]
+  },
+  {
+    "rpc": "get_my_export_download_url",
+    "present_in_db": false,
+    "files": [
+      "api/privacy.js",
+      "api/__tests__/rpcs.test.js",
+      "pages/Profile/Security.jsx"
+    ]
+  },
+  {
+    "rpc": "get_my_permissions",
+    "present_in_db": true,
+    "files": [
+      "contexts/AuthContext.js",
+      "utils/authUtils.js",
+      "hooks/usePermissions.js"
+    ]
+  },
+  {
+    "rpc": "get_my_posted_jobs",
+    "present_in_db": false,
+    "files": [
+      "api/jobs.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_my_profile_full",
+    "present_in_db": true,
+    "files": [
+      "contexts/AuthContext.js",
+      "api/auth.js",
+      "api/news.js",
+      "services/profile.js",
+      "services/avatar.js",
+      "components/Auth/Profile.js"
+    ]
+  },
+  {
+    "rpc": "get_my_recurring_schedules",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_my_referral_impact",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "get_my_security_question",
+    "present_in_db": false,
+    "files": [
+      "hooks/useSecurityQuestion.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_naac_alumni_outcome_report",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_news_admin_stats",
+    "present_in_db": true,
+    "files": [
+      "api/news.js",
+      "components/Admin/Analytics.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_news_category_stats",
+    "present_in_db": true,
+    "files": [
+      "api/news.js",
+      "components/Admin/Analytics.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_news_views_over_time",
+    "present_in_db": true,
+    "files": [
+      "api/news.js",
+      "components/Admin/Analytics.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_nirf_placement_report",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_notification_analytics",
+    "present_in_db": false,
+    "files": [
+      "api/admin.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_notifications_paginated",
+    "present_in_db": true,
+    "files": [
+      "api/notifications.ts",
+      "components/Notifications/Notifications.js"
+    ]
+  },
+  {
+    "rpc": "get_offer_letter_for_applicant",
+    "present_in_db": false,
+    "files": [
+      "api/jobApplications.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_offer_letter_signed_url",
+    "present_in_db": false,
+    "files": [
+      "api/jobs.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_or_create_dm_thread",
+    "present_in_db": false,
+    "files": [
+      "utils/supabase.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_org_branding",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_outcome_leadership_summary",
+    "present_in_db": false,
+    "files": [
+      "api/admin.js"
+    ]
+  },
+  {
+    "rpc": "get_pending_transition_suggestions",
+    "present_in_db": false,
+    "files": [
+      "components/Jobs/JobAlerts.js"
+    ]
+  },
+  {
+    "rpc": "get_people_you_may_know",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js"
+    ]
+  },
+  {
+    "rpc": "get_placement_drive_summary",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "get_placement_funnel",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_placement_outcome_summary",
+    "present_in_db": false,
+    "files": [
+      "api/admin.js",
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "get_popular_news",
+    "present_in_db": false,
+    "files": [
+      "api/news.js",
+      "components/Admin/Analytics.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_profile_achievements",
+    "present_in_db": false,
+    "files": [
+      "hooks/useProfileAchievements.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_profile_bookmarks",
+    "present_in_db": false,
+    "files": [
+      "services/directoryApi.js"
+    ]
+  },
+  {
+    "rpc": "get_profile_by_id_admin",
+    "present_in_db": false,
+    "files": [
+      "utils/supabase.js"
+    ]
+  },
+  {
+    "rpc": "get_profile_contact_details",
+    "present_in_db": false,
+    "files": [
+      "hooks/useProfileContact.js",
+      "services/directoryApi.js"
+    ]
+  },
+  {
+    "rpc": "get_profile_view_stats",
+    "present_in_db": false,
+    "files": [
+      "services/directoryApi.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_recent_activity",
+    "present_in_db": false,
+    "files": [
+      "hooks/useRecentActivity.js",
+      "components/Admin/Analytics.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_referrals_for_job",
+    "present_in_db": true,
+    "files": [
+      "api/jobs.js"
+    ]
+  },
+  {
+    "rpc": "get_role_counts_for_user",
+    "present_in_db": false,
+    "files": [
+      "hooks/useRoleCounts.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_security_question_for_email",
+    "present_in_db": false,
+    "files": [
+      "api/auth.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_signed_avatar_url",
+    "present_in_db": false,
+    "files": [
+      "services/avatar.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_signed_avatar_urls",
+    "present_in_db": false,
+    "files": [
+      "services/avatar.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_support_ticket_detail",
+    "present_in_db": false,
+    "files": [
+      "api/support.js"
+    ]
+  },
+  {
+    "rpc": "get_table_columns",
+    "present_in_db": true,
+    "files": [
+      "api/auth.js",
+      "api/csvImport.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_tenant_available_locales",
+    "present_in_db": false,
+    "files": [
+      "hooks/useTenantLocales.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_tenant_language_pack",
+    "present_in_db": false,
+    "files": [
+      "hooks/useTenantLocales.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_tenant_second_locale",
+    "present_in_db": false,
+    "files": [
+      "api/tenants.js"
+    ]
+  },
+  {
+    "rpc": "get_unplaced_students",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "get_unread_notification_count",
+    "present_in_db": true,
+    "files": [
+      "api/notifications.ts"
+    ]
+  },
+  {
+    "rpc": "get_unread_notifications_count_by_type",
+    "present_in_db": false,
+    "files": [
+      "api/notifications.js",
+      "components/Notifications/NotificationBell.js"
+    ]
+  },
+  {
+    "rpc": "get_user_conversations_v2",
+    "present_in_db": false,
+    "files": [
+      "utils/supabase.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "get_user_sessions",
+    "present_in_db": false,
+    "files": [
+      "api/auth.js",
+      "components/Settings/SessionManager.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "has_platform_permission",
+    "present_in_db": true,
+    "files": [
+      "api/campaigns.js",
+      "api/apiHelpers.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "has_tenant_permission",
+    "present_in_db": true,
+    "files": [
+      "api/apiHelpers.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "increment_resource_download_count",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "inventory_legacy_alumni_giving_data",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "invite_member_by_email",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "is_profile_bookmarked",
+    "present_in_db": false,
+    "files": [
+      "services/directoryApi.js"
+    ]
+  },
+  {
+    "rpc": "is_session_revoked",
+    "present_in_db": false,
+    "files": [
+      "contexts/AuthContext.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "is_tenant_admin",
+    "present_in_db": true,
+    "files": [
+      "contexts/TenantContext.js"
+    ]
+  },
+  {
+    "rpc": "job_apply",
+    "present_in_db": true,
+    "files": [
+      "api/jobs.js",
+      "services/jobService.js"
+    ]
+  },
+  {
+    "rpc": "join_group",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js",
+      "components/Groups/GroupsList.js"
+    ]
+  },
+  {
+    "rpc": "leave_group",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "list_active_alumni_giving_items_with_stats",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js"
+    ]
+  },
+  {
+    "rpc": "list_admin_and_po_profiles",
+    "present_in_db": false,
+    "files": [
+      "api/admin.js",
+      "api/placementApi.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "list_all_alumni_giving_items_with_stats",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "list_groups_for_current_user",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "list_groups_for_current_user_paged",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "list_my_support_tickets",
+    "present_in_db": false,
+    "files": [
+      "api/support.js"
+    ]
+  },
+  {
+    "rpc": "list_pending_members",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "log_breach_access",
+    "present_in_db": false,
+    "files": [
+      "api/privacy.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "log_cookie_consent",
+    "present_in_db": false,
+    "files": [
+      "api/privacy.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "log_directory_action",
+    "present_in_db": false,
+    "files": [
+      "services/directoryApi.js"
+    ]
+  },
+  {
+    "rpc": "log_group_audit_event",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "log_profile_view",
+    "present_in_db": false,
+    "files": [
+      "services/directoryApi.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "lookup_profiles_by_email",
+    "present_in_db": true,
+    "files": [
+      "api/jobs.js",
+      "components/Placement/AlumniReferralSummarySection.jsx"
+    ]
+  },
+  {
+    "rpc": "manual_eligibility_override",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "mark_all_notifications_read",
+    "present_in_db": true,
+    "files": [
+      "api/notifications.ts",
+      "api/notifications.js"
+    ]
+  },
+  {
+    "rpc": "mark_notification_read",
+    "present_in_db": true,
+    "files": [
+      "api/notifications.ts",
+      "api/notifications.js"
+    ]
+  },
+  {
+    "rpc": "mark_notification_unread",
+    "present_in_db": true,
+    "files": [
+      "api/notifications.ts"
+    ]
+  },
+  {
+    "rpc": "mentorship_request_cancel",
+    "present_in_db": false,
+    "files": [
+      "hooks/useMentorshipAnalytics.js",
+      "api/notifications.ts",
+      "api/mentorshipApi.js",
+      "services/mentorship.ts",
+      "components/Notifications/NotificationIcons.tsx"
+    ]
+  },
+  {
+    "rpc": "mentorship_request_create",
+    "present_in_db": false,
+    "files": [
+      "utils/supabase.js",
+      "hooks/useMentorshipAnalytics.js",
+      "api/notifications.ts",
+      "api/mentorshipApi.js",
+      "services/mentorship.ts",
+      "components/Notifications/NotificationIcons.tsx"
+    ]
+  },
+  {
+    "rpc": "mentorship_request_respond_v2",
+    "present_in_db": false,
+    "files": [
+      "api/mentorshipApi.js",
+      "services/mentorship.ts"
+    ]
+  },
+  {
+    "rpc": "mentorship_toggle_availability",
+    "present_in_db": false,
+    "files": [
+      "services/mentorship.ts"
+    ]
+  },
+  {
+    "rpc": "notify_admin",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "notify_user",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js",
+      "api/dm.js",
+      "api/support.js",
+      "api/alumniGiving.js",
+      "api/news.js",
+      "api/jobs.js",
+      "api/placementApi.js",
+      "services/adminMentorship.js",
+      "components/Placement/AlumniReferralSummarySection.jsx"
+    ]
+  },
+  {
+    "rpc": "predict_placement_outcome",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "publish_scheduled_news",
+    "present_in_db": true,
+    "files": [
+      "api/news.js"
+    ]
+  },
+  {
+    "rpc": "recommend_events_for_user",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "recommend_jobs_for_user",
+    "present_in_db": false,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "recommend_mentors_for_user",
+    "present_in_db": true,
+    "files": [
+      "api/dashboard.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "record_failed_login",
+    "present_in_db": false,
+    "files": [
+      "api/auth.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "record_interview_feedback",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "record_password_history",
+    "present_in_db": false,
+    "files": [
+      "api/auth.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "record_support_search",
+    "present_in_db": false,
+    "files": [
+      "api/support.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "register_user_session",
+    "present_in_db": false,
+    "files": [
+      "contexts/AuthContext.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "registration_check_identity",
+    "present_in_db": false,
+    "files": [
+      "api/auth.js",
+      "components/Auth/EnhancedRegister.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "reject_group",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "reject_group_invite",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "reject_group_member",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "reject_transition_suggestion",
+    "present_in_db": false,
+    "files": [
+      "components/Jobs/JobAlerts.js"
+    ]
+  },
+  {
+    "rpc": "remove_connection",
+    "present_in_db": false,
+    "files": [
+      "hooks/useConnections.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "remove_member",
+    "present_in_db": true,
+    "files": [
+      "utils/supabase.js",
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "remove_package_feature_mapping",
+    "present_in_db": false,
+    "files": [
+      "utils/supabase.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "remove_team_member",
+    "present_in_db": false,
+    "files": [
+      "api/companies.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "remove_tenant_member",
+    "present_in_db": false,
+    "files": [
+      "api/tenants.js",
+      "components/Founder/TenantManagementPanel.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "request_account_deletion",
+    "present_in_db": false,
+    "files": [
+      "api/__tests__/rpcs.test.js",
+      "pages/Profile/Security.jsx"
+    ]
+  },
+  {
+    "rpc": "request_connection_for_event",
+    "present_in_db": false,
+    "files": [
+      "api/connections.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "request_connection_for_job",
+    "present_in_db": false,
+    "files": [
+      "api/connections.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "request_my_data_export",
+    "present_in_db": false,
+    "files": [
+      "api/privacy.js",
+      "api/__tests__/rpcs.test.js",
+      "pages/Profile/Security.jsx"
+    ]
+  },
+  {
+    "rpc": "resolve_sso_provider",
+    "present_in_db": false,
+    "files": [
+      "hooks/useSSOAuth.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "respond_to_offer",
+    "present_in_db": false,
+    "files": [
+      "api/jobs.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "respond_to_placement_offer",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "review_campaign",
+    "present_in_db": true,
+    "files": [
+      "hooks/useCampaigns.js",
+      "api/campaigns.js"
+    ]
+  },
+  {
+    "rpc": "revoke_my_session",
+    "present_in_db": false,
+    "files": [
+      "contexts/AuthContext.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "revoke_tenant_entitlement",
+    "present_in_db": false,
+    "files": [
+      "utils/supabase.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "revoke_user_session",
+    "present_in_db": false,
+    "files": [
+      "api/auth.js",
+      "components/Settings/SessionManager.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "rollback_email_template_version",
+    "present_in_db": false,
+    "files": [
+      "api/emailTemplates.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "save_employer_pipeline_stages",
+    "present_in_db": false,
+    "files": [
+      "api/jobs.js"
+    ]
+  },
+  {
+    "rpc": "save_mentor_profile",
+    "present_in_db": false,
+    "files": [
+      "services/mentors.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "schedule_interview",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js",
+      "components/Jobs/CompanyTeamManagement.js"
+    ]
+  },
+  {
+    "rpc": "schedule_mentorship_video_session",
+    "present_in_db": false,
+    "files": [
+      "api/mentorshipApi.js",
+      "api/mentorship.js"
+    ]
+  },
+  {
+    "rpc": "search_jobs_with_education",
+    "present_in_db": false,
+    "files": [
+      "api/jobs.js",
+      "services/jobService.js"
+    ]
+  },
+  {
+    "rpc": "search_support_articles",
+    "present_in_db": false,
+    "files": [
+      "api/support.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "send_dm_message",
+    "present_in_db": false,
+    "files": [
+      "api/dm.js",
+      "components/Messages/ChatWindow.js"
+    ]
+  },
+  {
+    "rpc": "send_drive_bulk_message",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "send_offer_letter",
+    "present_in_db": false,
+    "files": [
+      "api/jobApplications.js"
+    ]
+  },
+  {
+    "rpc": "set_application_status",
+    "present_in_db": false,
+    "files": [
+      "api/jobs.js",
+      "api/jobApplications.js",
+      "components/Jobs/CandidatePipeline.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "set_current_tenant",
+    "present_in_db": false,
+    "files": [
+      "api/tenants.js",
+      "components/Admin/TenantSwitcher.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "set_group_admin_only_posts",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "set_group_alumni_only",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "set_member_role",
+    "present_in_db": true,
+    "files": [
+      "utils/supabase.js",
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "set_my_security_question",
+    "present_in_db": false,
+    "files": [
+      "hooks/useSecurityQuestion.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "set_primary_resume",
+    "present_in_db": false,
+    "files": [
+      "api/resumes.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "set_tenant_second_locale",
+    "present_in_db": false,
+    "files": [
+      "hooks/useTenantLocales.js",
+      "api/tenants.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "set_user_preferred_locale",
+    "present_in_db": false,
+    "files": [
+      "hooks/useTenantLocales.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "submit_alumni_giving_contribution",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js"
+    ]
+  },
+  {
+    "rpc": "submit_campaign_contribution",
+    "present_in_db": true,
+    "files": [
+      "api/campaigns.js"
+    ]
+  },
+  {
+    "rpc": "submit_data_subject_request",
+    "present_in_db": false,
+    "files": [
+      "api/privacy.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "submit_event_feedback",
+    "present_in_db": false,
+    "files": [
+      "hooks/useEventFeedback.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "submit_event_payment",
+    "present_in_db": false,
+    "files": [
+      "api/payments.js"
+    ]
+  },
+  {
+    "rpc": "submit_mentorship_feedback",
+    "present_in_db": false,
+    "files": [
+      "api/mentorship.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "toggle_goal_achieved",
+    "present_in_db": false,
+    "files": [
+      "api/mentorship.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "toggle_job_bookmark",
+    "present_in_db": false,
+    "files": [
+      "utils/bookmarks.js",
+      "api/jobs.js"
+    ]
+  },
+  {
+    "rpc": "toggle_job_visibility",
+    "present_in_db": false,
+    "files": [
+      "services/jobService.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "toggle_profile_bookmark",
+    "present_in_db": false,
+    "files": [
+      "services/directoryApi.js"
+    ]
+  },
+  {
+    "rpc": "update_alumni_giving_item_status",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "update_application_pipeline_status",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "update_connection_status",
+    "present_in_db": false,
+    "files": [
+      "api/connections.js"
+    ]
+  },
+  {
+    "rpc": "update_data_subject_request",
+    "present_in_db": false,
+    "files": [
+      "api/privacy.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "update_event_safe",
+    "present_in_db": false,
+    "files": [
+      "components/Events/EditEvent.js"
+    ]
+  },
+  {
+    "rpc": "update_group_avatar",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "update_group_rate_limit_settings",
+    "present_in_db": true,
+    "files": [
+      "api/groups.js"
+    ]
+  },
+  {
+    "rpc": "update_institution_branding",
+    "present_in_db": false,
+    "files": [
+      "pages/InstitutionSetupPage.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "update_job_alert",
+    "present_in_db": false,
+    "files": [
+      "services/jobService.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "update_job_validated",
+    "present_in_db": false,
+    "files": [
+      "services/jobService.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "update_mentorship_goals",
+    "present_in_db": false,
+    "files": [
+      "api/mentorship.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "update_my_consent_preference",
+    "present_in_db": false,
+    "files": [
+      "api/privacy.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "update_org_branding",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "update_package_feature_mapping",
+    "present_in_db": false,
+    "files": [
+      "utils/supabase.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "update_placement_drive_status",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  },
+  {
+    "rpc": "update_session_feedback",
+    "present_in_db": false,
+    "files": [
+      "api/mentorship.js"
+    ]
+  },
+  {
+    "rpc": "update_team_member_role",
+    "present_in_db": false,
+    "files": [
+      "api/companies.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "update_tenant",
+    "present_in_db": false,
+    "files": [
+      "api/tenants.js",
+      "components/Founder/TenantManagementPanel.jsx",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "update_user_avatar",
+    "present_in_db": false,
+    "files": [
+      "services/avatar.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "upsert_my_achievement",
+    "present_in_db": false,
+    "files": [
+      "hooks/useProfileAchievements.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "upsert_my_degree",
+    "present_in_db": false,
+    "files": [
+      "hooks/useProfileDegrees.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "validate_backfill_status",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "validate_invitation_token",
+    "present_in_db": false,
+    "files": [
+      "api/admin.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "verify_alumni_giving_contribution",
+    "present_in_db": false,
+    "files": [
+      "api/alumniGiving.js"
+    ]
+  },
+  {
+    "rpc": "verify_and_reset_password_combined",
+    "present_in_db": false,
+    "files": [
+      "api/auth.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "verify_campaign_contribution",
+    "present_in_db": true,
+    "files": [
+      "api/campaigns.js"
+    ]
+  },
+  {
+    "rpc": "verify_event_payment",
+    "present_in_db": false,
+    "files": [
+      "api/payments.js"
+    ]
+  },
+  {
+    "rpc": "verify_my_security_answer",
+    "present_in_db": false,
+    "files": [
+      "hooks/useSecurityQuestion.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "withdraw_application",
+    "present_in_db": false,
+    "files": [
+      "api/jobs.js",
+      "api/placementApi.js",
+      "api/__tests__/rpcs.test.js"
+    ]
+  },
+  {
+    "rpc": "withdraw_placement_offer",
+    "present_in_db": false,
+    "files": [
+      "api/placementApi.js"
+    ]
+  }
+]

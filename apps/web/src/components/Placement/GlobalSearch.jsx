@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { supabase } from '../../utils/supabase';
+import { globalSearch } from '../../api/search';
 import logger from '../../utils/logger';
 
 export default function GlobalSearch() {
@@ -36,20 +36,8 @@ export default function GlobalSearch() {
     debounceRef.current = setTimeout(async () => {
       const q = query.trim().toLowerCase();
       try {
-        const [companiesRes, drivesRes, applicantsRes] = await Promise.all([
-          supabase.from('companies').select('id, name, industry, location').ilike('name', `%${q}%`).limit(5),
-          supabase.from('placement_drives').select('id, title, companies(name)').ilike('title', `%${q}%`).eq('is_deleted', false).limit(5),
-          // P0 CLS fix: email is sensitive under CLS — search by full_name only
-          supabase.from('profiles_with_roles').select('id, full_name').ilike('full_name', `%${q}%`).eq('effective_role', 'student').eq('is_deleted', false).limit(5),
-        ]);
-        if (companiesRes.error) throw companiesRes.error;
-        if (drivesRes.error) throw drivesRes.error;
-        if (applicantsRes.error) throw applicantsRes.error;
-        setResults({
-          companies: companiesRes.data || [],
-          drives: drivesRes.data || [],
-          applicants: applicantsRes.data || [],
-        });
+        const results = await globalSearch(q);
+        setResults(results);
         setShowDropdown(true);
       } catch (err) {
         logger.error('GlobalSearch query failed', { error: err?.message || String(err) });

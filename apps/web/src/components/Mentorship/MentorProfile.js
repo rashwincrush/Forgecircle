@@ -1,13 +1,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 import MentorContactPanel from './MentorContactPanel';
-// eslint-disable-next-line no-unused-vars
-import ApprovedGuard from '../guards/ApprovedGuard';
 import { useApproval } from '../../hooks/useApproval';
+import {
+  getPendingMentorshipRequest,
+  getMentorByUserId,
+  getMentorById,
+  getMentorshipRequestByMentorAndMentee,
+} from '../../api/mentorship';
 import { createMentorshipRequest, mapMentorshipError } from '../../services/mentorship';
 import { useMentorshipSummary } from '../../hooks/useMentorshipSummary';
 import { getPublicIdentity } from '../../lib/hydrateIdentity';
@@ -75,14 +78,8 @@ const MentorProfile = () => {
       const effectiveMentorUserId = mentor?.user_id || mentorId;
 
       // Prevent duplicate pending requests from this mentee to this mentor (extra UX guard; RPC also enforces)
-      const { data: dup, error: dupErr } = await supabase
-        .from('mentorship_requests')
-        .select('id, status')
-        .eq('mentor_id', effectiveMentorUserId)
-        .eq('mentee_id', user.id)
-        .eq('status', 'pending')
-        .maybeSingle();
-      if (!dupErr && dup) {
+      const dup = await getPendingMentorshipRequest(effectiveMentorUserId, user.id);
+      if (dup) {
         // UX: surface the error, then close and reset the modal so the
         // mentee sees the pending state + "View your request" CTA instead
         // of being stuck on the form after a no-op submit.
@@ -128,26 +125,22 @@ const MentorProfile = () => {
 
         // Primary: assume route param is user_id
         // P2-SEC: Select only needed mentor columns
-        const { data: mentorByUser, error: errByUser } = await supabase
-          .from('mentors')
-          .select('id, user_id, expertise, bio, availability, is_active, created_at')
-          .eq('user_id', mentorId)
-          .maybeSingle();
+        const mentorByUser = await getMentorByUserId(mentorId).catch((e) => {
+          logger.warn('MentorProfile: mentors row not accessible by user_id', e);
+          return null;
+        });
 
-        if (!errByUser && mentorByUser) {
+        if (mentorByUser) {
           mentorRow = mentorByUser;
         } else {
           // Fallback: try treating param as mentors.id
-          const { data: mentorById, error: errById } = await supabase
-            .from('mentors')
-            .select('id, user_id, expertise, bio, availability, is_active, created_at')
-            .eq('id', mentorId)
-            .maybeSingle();
+          const mentorById = await getMentorById(mentorId).catch((e) => {
+            logger.warn('MentorProfile: mentors row not accessible by id', e);
+            return null;
+          });
 
-          if (!errById && mentorById) {
+          if (mentorById) {
             mentorRow = mentorById;
-          } else if (errByUser || errById) {
-            logger.warn('MentorProfile: mentors row not accessible', errByUser || errById);
           }
         }
 
@@ -171,19 +164,7 @@ const MentorProfile = () => {
         // this mentee and mentor. Use order/limit so we never trigger the
         // PostgREST "JSON object requested, multiple (or no) rows returned" error.
         const effectiveMentorUserId = mentorRow?.user_id || mentorId;
-        // P2-SEC: Select only needed request columns
-        const { data: requestData, error: requestError } = await supabase
-          .from('mentorship_requests')
-          .select('id, mentor_id, mentee_id, status, message, created_at, updated_at')
-          .eq('mentor_id', effectiveMentorUserId)
-          .eq('mentee_id', user.id)
-          .in('status', ['pending', 'accepted'])
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        // PGRST116 = no rows in single mode; treat as non-fatal
-        if (requestError && requestError.code !== 'PGRST116') throw requestError;
+        const requestData = await getMentorshipRequestByMentorAndMentee(effectiveMentorUserId, user.id);
         if (requestData) setExistingRequest(requestData);
 
       } catch (error) {

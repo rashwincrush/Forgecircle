@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { supabase } from '../../utils/supabase';
+import {
+  getEmployerPipelineJobs,
+  getEmployerPipelineStages,
+  getApplicationsForJobIds,
+  setApplicationStatus,
+  saveEmployerPipelineStages,
+} from '../../api/jobs';
 import logger from '../../utils/logger';
 import { toFriendlyToast } from '../../utils/errors';
 import { toast } from 'react-hot-toast';
@@ -122,7 +128,7 @@ const KanbanColumn = ({ stage, applicants, onMove, onView, onDragStart, onDragEn
 
 // ─── Main CandidatePipeline ───
 const CandidatePipeline = () => {
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [applicants, setApplicants] = useState([]);
@@ -169,23 +175,17 @@ const CandidatePipeline = () => {
     ));
 
     // Persist via RPC
-    supabase
-      .rpc('set_application_status', {
-        p_application_id: applicant.id,
-        p_status: targetStageKey,
-        p_notes: null,
+    setApplicationStatus(applicant.id, targetStageKey, null)
+      .then(() => {
+        toast.success(`Moved to ${targetStage.label}`);
       })
-      .then(({ error }) => {
-        if (error) {
-          logger.error('DnD: Failed to update status:', error);
-          // Revert
-          setApplicants(prev => prev.map(a =>
-            a.id === applicant.id ? { ...a, status: applicant.status } : a
-          ));
-          toFriendlyToast(toast, error, 'Failed to move candidate.');
-        } else {
-          toast.success(`Moved to ${targetStage.label}`);
-        }
+      .catch((error) => {
+        logger.error('DnD: Failed to update status:', error);
+        // Revert
+        setApplicants(prev => prev.map(a =>
+          a.id === applicant.id ? { ...a, status: applicant.status } : a
+        ));
+        toFriendlyToast(toast, error, 'Failed to move candidate.');
       });
   };
 
@@ -196,15 +196,7 @@ const CandidatePipeline = () => {
       // Fetch employer's jobs (with company_id for custom stages)
       // E3 fix: Include co_owner_id so employers can see jobs created by
       // placement officers under their company (co-ownership model).
-      const { data: employerJobs, error: jobsError } = await supabase
-        .from('jobs')
-        .select('id, title, company_id, co_owner_id')
-        .or(`posted_by.eq.${employerId},created_by.eq.${employerId},user_id.eq.${employerId},co_owner_id.eq.${employerId}`)
-        .order('created_at', { ascending: false });
-
-      if (jobsError) throw jobsError;
-
-      const allJobs = employerJobs || [];
+      const allJobs = await getEmployerPipelineJobs(employerId);
       setJobs(allJobs);
       const jobIds = allJobs.map(j => j.id);
 
@@ -212,14 +204,9 @@ const CandidatePipeline = () => {
       const firstCompanyId = allJobs.find(j => j.company_id)?.company_id;
       if (firstCompanyId) {
         setCompanyId(firstCompanyId);
-        const { data: customStages, error: stagesError } = await supabase
-          .from('employer_pipeline_stages')
-          .select('stage_key, stage_label, stage_color, stage_bg, sort_order, is_terminal')
-          .eq('company_id', firstCompanyId)
-          .eq('is_active', true)
-          .order('sort_order', { ascending: true });
+        const customStages = await getEmployerPipelineStages(firstCompanyId);
 
-        if (!stagesError && customStages && customStages.length > 0) {
+        if (customStages && customStages.length > 0) {
           setPipelineStages(customStages.map(s => ({
             key: s.stage_key,
             label: s.stage_label,
@@ -235,21 +222,7 @@ const CandidatePipeline = () => {
       }
 
       // Fetch all applications for these jobs
-      const { data: apps, error: appsError } = await supabase
-        .from('job_applications')
-        .select(`
-          id,
-          job_id,
-          applicant_id,
-          status,
-          created_at,
-          profiles:applicant_id(full_name, first_name, last_name, experience, headline),
-          jobs:job_id(title)
-        `)
-        .in('job_id', jobIds)
-        .order('created_at', { ascending: false });
-
-      if (appsError) throw appsError;
+      const apps = await getApplicationsForJobIds(jobIds);
 
       const mapped = (apps || []).map(a => ({
         id: a.id,
@@ -289,13 +262,7 @@ const CandidatePipeline = () => {
 
     try {
       // Use set_application_status RPC for audit trail (status_changed_by, last_status_changed_at)
-      const { error } = await supabase.rpc('set_application_status', {
-        p_application_id: applicant.id,
-        p_status: newStatus,
-        p_notes: null,
-      });
-
-      if (error) throw error;
+      await setApplicationStatus(applicant.id, newStatus, null);
       toast.success(`Moved to ${PIPELINE_STAGES[newIdx].label}`);
     } catch (err) {
       logger.error('Failed to update applicant status:', err);
@@ -448,22 +415,7 @@ const StageConfigPanel = ({ companyId, currentStages, onSave, onClose }) => {
     setSaving(true);
     try {
       // Use the audited RPC wrapper for audit-log parity with other placement mutations
-      const stagePayload = stages.map((s, idx) => ({
-        stage_key: s.key,
-        stage_label: s.label,
-        stage_color: s.color,
-        stage_bg: s.bg,
-        sort_order: idx,
-        is_terminal: false,
-      }));
-
-      const { data, error } = await supabase
-        .rpc('save_employer_pipeline_stages', {
-          p_company_id: companyId,
-          p_stages: stagePayload,
-        });
-
-      if (error) throw error;
+      const data = await saveEmployerPipelineStages(companyId, stages);
 
       if (data && data.success === false) {
         throw new Error(data.error || 'Failed to save pipeline stages');

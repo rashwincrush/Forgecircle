@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { getCareerTrajectoryJobs } from '../../api/dashboard';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 import MatchScoreRing from './MatchScoreRing';
@@ -22,11 +22,7 @@ export default function CareerTrajectoryJobs() {
     if (!user?.id) return;
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc('get_career_trajectory_jobs', {
-        p_user_id: user.id,
-        p_limit: 5,
-      });
-      if (error) throw error;
+      const result = await getCareerTrajectoryJobs(user.id);
       setData(result);
     } catch (err) {
       logger.error('[CareerTrajectoryJobs] Error:', err);

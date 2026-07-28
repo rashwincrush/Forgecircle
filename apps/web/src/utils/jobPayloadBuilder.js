@@ -2,7 +2,7 @@
  * @fileoverview Helper to build a job payload that matches the public.jobs schema.
  */
 import { parseINR } from './money';
-import { JOB_TYPE_VALUES, EXPERIENCE_LEVEL_VALUES, EDUCATION_REQUIREMENTS_VALUES, isValidEnum } from './validators';
+import { JOB_TYPE_VALUES, EXPERIENCE_LEVEL_VALUES, isValidEnum } from './validators';
 
 /**
  * Converts a CSV string to a clean array of strings.
@@ -17,16 +17,6 @@ const splitCsvToArray = (str) => {
     .filter(Boolean);
   // Limit to 20 skills max to prevent oversized arrays
   return arr.length ? arr.slice(0, 20) : null;
-};
-
-/**
- * Safely converts a value to an integer, returning null for invalid numbers.
- * @param {any} val The value to convert.
- * @returns {number | null} The number or null.
- */
-const toIntOrNull = (val) => {
-  const num = parseInt(val, 10);
-  return isNaN(num) ? null : num;
 };
 
 /**

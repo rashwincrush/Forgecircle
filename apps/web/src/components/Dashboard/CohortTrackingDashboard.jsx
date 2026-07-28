@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from 'recharts';
-import { supabase } from '../../utils/supabase';
+import { getCohortTracking } from '../../api/dashboard';
 import logger from '../../utils/logger';
 
 /**
@@ -19,8 +19,7 @@ export default function CohortTrackingDashboard() {
   const fetchCohorts = useCallback(async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc('get_cohort_tracking', {});
-      if (error) throw error;
+      const result = await getCohortTracking();
       setData(result);
     } catch (err) {
       logger.error('[CohortTrackingDashboard] Error:', err);

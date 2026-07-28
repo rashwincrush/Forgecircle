@@ -6,7 +6,7 @@
  *
  * Usage:
  *   const breaker = createCircuitBreaker('supabase_rpc', { threshold: 5, cooldownMs: 30000 });
- *   const result = await breaker.execute(() => supabase.rpc('some_rpc'));
+ *   const result = await breaker.execute(() => supabase.rpc('get_app_context'));
  */
 import logger from './logger';
 

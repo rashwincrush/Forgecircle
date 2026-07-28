@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
-import { supabase } from '../../utils/supabase';
+import { getCurrentUser } from '../../api/auth';
+import { getAdminUserIds } from '../../api/admin';
+import { insertNotification } from '../../api/notifications';
 import toast from 'react-hot-toast';
 import logger from '../../utils/logger';
 
@@ -15,11 +17,9 @@ const ClarificationModal = ({ isOpen, onClose, rejectionReason }) => {
     setIsSubmitting(true);
     try {
       // 1. Store the clarification
-      const { data: profileData, error: profileError } = await supabase.auth.getUser();
+      const profileData = await getCurrentUser();
 
-      if (profileError) throw profileError;
-
-      const userId = profileData.user.id;
+      const userId = profileData.id;
 
       // Skip updating the profile for now until we confirm the schema
       // Instead, store the clarification in localStorage temporarily
@@ -31,28 +31,21 @@ const ClarificationModal = ({ isOpen, onClose, rejectionReason }) => {
       localStorage.setItem('userClarifications', JSON.stringify(clarifications));
 
       // 2. Create notifications for all admin users
-      const { data: adminUsers, error: adminError } = await supabase
-        .from('profiles_with_roles')
-        .select('id')
-        .or('effective_role.eq.admin,effective_role.eq.super_admin');
-
-      if (adminError) throw adminError;
+      const adminUsers = await getAdminUserIds();
 
       // Create a notification for each admin
       if (adminUsers && adminUsers.length > 0) {
-        const notificationPromises = adminUsers.map(admin => {
-          return supabase
-            .from('notifications')
-            .insert({
-              recipient_id: admin.id,
-              type: 'clarification_submitted',
-              // ADMIN-ONLY: Email is intentionally included here in the notification content for moderation / user management.
-              content: `Rejected user (${profileData.user.email}) has sent a clarification.`,
-              sender_id: userId,
-              is_read: false,
-              created_at: new Date().toISOString()
-            });
-        });
+        const notificationPromises = adminUsers.map(admin =>
+          insertNotification({
+            recipient_id: admin.id,
+            type: 'clarification_submitted',
+            // ADMIN-ONLY: Email is intentionally included here in the notification content for moderation / user management.
+            content: `Rejected user (${profileData.email}) has sent a clarification.`,
+            sender_id: userId,
+            is_read: false,
+            created_at: new Date().toISOString()
+          })
+        );
 
         await Promise.all(notificationPromises);
       }

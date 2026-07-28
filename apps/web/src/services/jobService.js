@@ -4,7 +4,7 @@
  */
 
 import { supabase } from '../utils/supabase';
-import { mapJobError, isRetryableError } from '../utils/jobErrors';
+import { mapJobError } from '../utils/jobErrors';
 import { sanitizeUrl, sanitizeText } from '../utils/sanitize';
 import { withRetry } from '../utils/withRetry';
 import logger from '../utils/logger';

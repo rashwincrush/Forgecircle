@@ -11,6 +11,8 @@ set -e
 DRY_RUN=0
 THRESHOLD_ARG="20M"
 BEFORE_EPOCH=""
+START_EPOCH_ARG=""
+END_EPOCH_ARG=""
 SMALL_MODE=0
 
 usage() {
@@ -19,6 +21,8 @@ usage() {
   echo "Options:"
   echo "  --dry-run       Only track/report matching files; do not move them"
   echo "  --before-epoch  Unix timestamp; only archive files created before this time"
+  echo "  --start-epoch  Unix timestamp; override the start of the time window"
+  echo "  --end-epoch    Unix timestamp; override the end of the time window"
   echo ""
   echo "Modes:"
   echo "  20M|50M         Default: archive files larger than threshold"
@@ -36,6 +40,8 @@ parse_args() {
     case "$1" in
       --dry-run) DRY_RUN=1 ;;
       --before-epoch) shift; BEFORE_EPOCH="$1" ;;
+      --start-epoch) shift; START_EPOCH_ARG="$1" ;;
+      --end-epoch) shift; END_EPOCH_ARG="$1" ;;
       --help|-h) usage ;;
       --small) SMALL_MODE=1; THRESHOLD_ARG="20M" ;;
       small) SMALL_MODE=1; THRESHOLD_ARG="20M" ;;
@@ -80,8 +86,8 @@ else
     TODAY_9AM=$(date -d "today 09:00:00" +%s)
   fi
 
-  START_EPOCH="$YESTERDAY_MIDNIGHT"
-  END_EPOCH="$TODAY_9AM"
+  START_EPOCH="${START_EPOCH_ARG:-$YESTERDAY_MIDNIGHT}"
+  END_EPOCH="${END_EPOCH_ARG:-$TODAY_9AM}"
 fi
 
 # Warn if running inside Devin/Windsurf/VSCode

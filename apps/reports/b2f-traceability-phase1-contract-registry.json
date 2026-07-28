@@ -1,0 +1,6244 @@
+{
+  "generated_at": "2026-07-28T05:08:54.433263+00:00",
+  "scope": "Phase 1 + Phase 2 contract surface mapping",
+  "source_files": [
+    "/tmp/b2f_web_surface.json",
+    "/tmp/schema_summary3.json"
+  ],
+  "totals": {
+    "rpc": 277,
+    "table_view_refs": 28,
+    "edge_functions": 11,
+    "storage_buckets": 4,
+    "auth_calls": 85,
+    "routes": 344
+  },
+  "schema_totals": {
+    "tables": 278,
+    "views": 79,
+    "functions": 1140,
+    "policies": 1971
+  },
+  "registry": [
+    {
+      "b2f_id": "B2F-001",
+      "type": "RPC",
+      "name": "add_company_team_member",
+      "callers": [
+        "apps/web/src/components/Jobs/CompanyTeamManagement.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-002",
+      "type": "RPC",
+      "name": "add_support_ticket_message",
+      "callers": [
+        "apps/web/src/api/support.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-003",
+      "type": "RPC",
+      "name": "add_tenant_member",
+      "callers": [
+        "apps/web/src/components/Admin/PlatformUserManagement.jsx",
+        "apps/web/src/components/Founder/TenantManagementPanel.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-004",
+      "type": "RPC",
+      "name": "admin_approve_event",
+      "callers": [
+        "apps/web/src/components/Admin/ContentApproval.js",
+        "apps/web/src/utils/moderationApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-005",
+      "type": "RPC",
+      "name": "admin_assign_support_ticket",
+      "callers": [
+        "apps/web/src/api/support.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-006",
+      "type": "RPC",
+      "name": "admin_block_user",
+      "callers": [
+        "apps/web/src/api/warnings.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-007",
+      "type": "RPC",
+      "name": "admin_count_profiles_for_approval",
+      "callers": [
+        "apps/web/src/api/admin.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-008",
+      "type": "RPC",
+      "name": "admin_create_invitation",
+      "callers": [
+        "apps/web/src/api/admin.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-009",
+      "type": "RPC",
+      "name": "admin_delete_event",
+      "callers": [
+        "apps/web/src/components/Admin/ContentApproval.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-010",
+      "type": "RPC",
+      "name": "admin_delete_job",
+      "callers": [
+        "apps/web/src/components/Admin/ContentApproval.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-011",
+      "type": "RPC",
+      "name": "admin_delete_user_rpc",
+      "callers": [
+        "apps/web/src/api/adminUsers.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-012",
+      "type": "RPC",
+      "name": "admin_force_mentor_unavailable",
+      "callers": [
+        "apps/web/src/services/mentorship.ts"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-013",
+      "type": "RPC",
+      "name": "admin_get_avatar",
+      "callers": [
+        "apps/web/src/services/avatar.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-014",
+      "type": "RPC",
+      "name": "admin_get_event_feedback_csv",
+      "callers": [
+        "apps/web/src/components/Admin/EventFeedbackReport.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-015",
+      "type": "RPC",
+      "name": "admin_get_event_volunteers",
+      "callers": [
+        "apps/web/src/components/Events/EventDetail.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-016",
+      "type": "RPC",
+      "name": "admin_get_profile_approval_audit",
+      "callers": [
+        "apps/web/src/api/admin.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-017",
+      "type": "RPC",
+      "name": "admin_get_validation_runs",
+      "callers": [
+        "apps/web/src/hooks/useDataValidation.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-018",
+      "type": "RPC",
+      "name": "admin_hard_delete_user",
+      "callers": [
+        "apps/web/src/api/adminUsers.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-019",
+      "type": "RPC",
+      "name": "admin_list_invitations",
+      "callers": [
+        "apps/web/src/api/admin.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-020",
+      "type": "RPC",
+      "name": "admin_list_profiles_for_approval",
+      "callers": [
+        "apps/web/src/api/admin.js",
+        "apps/web/src/api/adminUsers.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-021",
+      "type": "RPC",
+      "name": "admin_list_reports",
+      "callers": [
+        "apps/web/src/api/reports.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-022",
+      "type": "RPC",
+      "name": "admin_list_support_tickets",
+      "callers": [
+        "apps/web/src/api/support.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-023",
+      "type": "RPC",
+      "name": "admin_list_users_with_last_login",
+      "callers": [
+        "apps/web/src/api/adminUsers.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-024",
+      "type": "RPC",
+      "name": "admin_pending_counts",
+      "callers": [
+        "apps/web/src/components/Admin/SecurityCheck.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-025",
+      "type": "RPC",
+      "name": "admin_purge_user_data",
+      "callers": [
+        "apps/web/src/api/adminUsers.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-026",
+      "type": "RPC",
+      "name": "admin_reject_event",
+      "callers": [
+        "apps/web/src/components/Admin/ContentApproval.js",
+        "apps/web/src/utils/moderationApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-027",
+      "type": "RPC",
+      "name": "admin_resend_invitation",
+      "callers": [
+        "apps/web/src/api/admin.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-028",
+      "type": "RPC",
+      "name": "admin_resolve_report",
+      "callers": [
+        "apps/web/src/api/reports.js",
+        "apps/web/src/api/warnings.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-029",
+      "type": "RPC",
+      "name": "admin_restore_user",
+      "callers": [
+        "apps/web/src/api/adminUsers.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-030",
+      "type": "RPC",
+      "name": "admin_revoke_invitation",
+      "callers": [
+        "apps/web/src/api/admin.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-031",
+      "type": "RPC",
+      "name": "admin_run_validation",
+      "callers": [
+        "apps/web/src/hooks/useDataValidation.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-032",
+      "type": "RPC",
+      "name": "admin_set_job_approval",
+      "callers": [
+        "apps/web/src/components/Admin/ContentApproval.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-033",
+      "type": "RPC",
+      "name": "admin_soft_delete_user",
+      "callers": [
+        "apps/web/src/api/adminUsers.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-034",
+      "type": "RPC",
+      "name": "admin_toggle_active",
+      "callers": [
+        "apps/web/src/api/adminUsers.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-035",
+      "type": "RPC",
+      "name": "admin_update_mentee_status",
+      "callers": [
+        "apps/web/src/services/adminMentorship.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-036",
+      "type": "RPC",
+      "name": "admin_update_mentor_status",
+      "callers": [
+        "apps/web/src/services/adminMentorship.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-037",
+      "type": "RPC",
+      "name": "admin_update_mentor_status_bulk",
+      "callers": [
+        "apps/web/src/services/adminMentorship.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-038",
+      "type": "RPC",
+      "name": "admin_update_profile_approval",
+      "callers": [
+        "apps/web/src/api/admin.js",
+        "apps/web/src/api/adminUsers.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-039",
+      "type": "RPC",
+      "name": "admin_update_support_ticket_status",
+      "callers": [
+        "apps/web/src/api/support.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-040",
+      "type": "RPC",
+      "name": "admin_warn_user",
+      "callers": [
+        "apps/web/src/api/warnings.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-041",
+      "type": "RPC",
+      "name": "advance_recurring_schedule",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-042",
+      "type": "RPC",
+      "name": "approve_super_admin_change",
+      "callers": [
+        "apps/web/src/components/Admin/SuperAdminPanel.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-043",
+      "type": "RPC",
+      "name": "are_users_connected",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-044",
+      "type": "RPC",
+      "name": "assign_platform_role",
+      "callers": [
+        "apps/web/src/components/Admin/PlatformUserManagement.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-045",
+      "type": "RPC",
+      "name": "assign_tenant_entitlement",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-046",
+      "type": "RPC",
+      "name": "assign_tenant_role",
+      "callers": [
+        "apps/web/src/utils/changeUserRole.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-047",
+      "type": "RPC",
+      "name": "backfill_legacy_event_payments",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-048",
+      "type": "RPC",
+      "name": "backfill_legacy_group_campaigns",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-049",
+      "type": "RPC",
+      "name": "bulk_set_application_status",
+      "callers": [
+        "apps/web/src/components/Jobs/ManageJobApplications.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-050",
+      "type": "RPC",
+      "name": "can_access_feature",
+      "callers": [
+        "apps/web/src/hooks/useFeatureAccess.js",
+        "apps/web/src/hooks/useFeatureFlag.js",
+        "apps/web/src/hooks/useSidebarNavigation.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-051",
+      "type": "RPC",
+      "name": "cancel_mentorship_session",
+      "callers": [
+        "apps/web/src/services/mentorship.ts"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-052",
+      "type": "RPC",
+      "name": "cancel_recurring_schedule",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-053",
+      "type": "RPC",
+      "name": "check_account_lockout",
+      "callers": [
+        "apps/web/src/components/Auth/Login.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-054",
+      "type": "RPC",
+      "name": "check_job_posting_rate_limit",
+      "callers": [
+        "apps/web/src/components/Jobs/PostJob.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-055",
+      "type": "RPC",
+      "name": "check_password_history",
+      "callers": [
+        "apps/web/src/components/Profile/SecurityPasswordForm.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-056",
+      "type": "RPC",
+      "name": "clear_failed_logins",
+      "callers": [
+        "apps/web/src/components/Auth/Login.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-057",
+      "type": "RPC",
+      "name": "confirm_alumni_giving_contribution",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-058",
+      "type": "RPC",
+      "name": "confirm_campaign_contribution",
+      "callers": [
+        "apps/web/src/api/campaigns.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-059",
+      "type": "RPC",
+      "name": "confirm_event_payment",
+      "callers": [
+        "apps/web/src/api/payments.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-060",
+      "type": "RPC",
+      "name": "connection_accept",
+      "callers": [
+        "apps/web/src/hooks/useConnectionsPanel.js",
+        "apps/web/src/utils/connections.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-061",
+      "type": "RPC",
+      "name": "create_alumni_giving_item",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-062",
+      "type": "RPC",
+      "name": "create_institution",
+      "callers": [
+        "apps/web/src/pages/InstitutionSignupPage.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-063",
+      "type": "RPC",
+      "name": "create_job_alert",
+      "callers": [
+        "apps/web/src/services/jobService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-064",
+      "type": "RPC",
+      "name": "create_job_validated",
+      "callers": [
+        "apps/web/src/services/jobService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-065",
+      "type": "RPC",
+      "name": "create_recurring_schedule",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-066",
+      "type": "RPC",
+      "name": "create_report",
+      "callers": [
+        "apps/web/src/api/reports.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-067",
+      "type": "RPC",
+      "name": "create_session_history_from_request",
+      "callers": [
+        "apps/web/src/components/Mentorship/SessionDetails.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-068",
+      "type": "RPC",
+      "name": "create_support_ticket",
+      "callers": [
+        "apps/web/src/api/support.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-069",
+      "type": "RPC",
+      "name": "create_tenant",
+      "callers": [
+        "apps/web/src/components/Founder/TenantManagementPanel.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-070",
+      "type": "RPC",
+      "name": "create_tenant_invitation",
+      "callers": [
+        "apps/web/src/pages/InstitutionSetupPage.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-071",
+      "type": "RPC",
+      "name": "current_tenant_id",
+      "callers": [
+        "apps/web/src/api/apiHelpers.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-072",
+      "type": "RPC",
+      "name": "delete_event_safe",
+      "callers": [
+        "apps/web/src/components/Events/EventDetail.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-073",
+      "type": "RPC",
+      "name": "delete_job_alert",
+      "callers": [
+        "apps/web/src/services/jobService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-074",
+      "type": "RPC",
+      "name": "delete_my_achievement",
+      "callers": [
+        "apps/web/src/hooks/useProfileAchievements.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-075",
+      "type": "RPC",
+      "name": "delete_my_degree",
+      "callers": [
+        "apps/web/src/hooks/useProfileDegrees.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-076",
+      "type": "RPC",
+      "name": "delete_user_avatar",
+      "callers": [
+        "apps/web/src/services/avatar.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-077",
+      "type": "RPC",
+      "name": "disable_job_secure",
+      "callers": [
+        "apps/web/src/services/jobService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-078",
+      "type": "RPC",
+      "name": "dm_export_user_data",
+      "callers": [
+        "apps/web/src/api/dm.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-079",
+      "type": "RPC",
+      "name": "dm_get_or_create_thread",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-080",
+      "type": "RPC",
+      "name": "dm_mark_thread_read",
+      "callers": [
+        "apps/web/src/components/Messages/ChatWindow.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-081",
+      "type": "RPC",
+      "name": "end_impersonation",
+      "callers": [
+        "apps/web/src/components/Layout/Header.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-082",
+      "type": "RPC",
+      "name": "ensure_alumni_giving_item_for_event_payment",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-083",
+      "type": "RPC",
+      "name": "ensure_alumni_giving_item_for_group_campaign",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-084",
+      "type": "RPC",
+      "name": "ensure_dm_thread_with",
+      "callers": [
+        "apps/web/src/api/dm.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-085",
+      "type": "RPC",
+      "name": "ensure_employer_company",
+      "callers": [
+        "apps/web/src/components/Companies/EditCompanyProfile.js",
+        "apps/web/src/components/Companies/EmployerCompanyProfile.jsx",
+        "apps/web/src/components/Jobs/PostJob.js",
+        "apps/web/src/components/Onboarding/OnboardingWizard.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-086",
+      "type": "RPC",
+      "name": "export_admin_metrics",
+      "callers": [
+        "apps/web/src/components/Admin/AdminSettings.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-087",
+      "type": "RPC",
+      "name": "export_alumni_giving_analytics",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-088",
+      "type": "RPC",
+      "name": "export_alumni_giving_audit_events",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-089",
+      "type": "RPC",
+      "name": "export_table_data",
+      "callers": [
+        "apps/web/src/components/Admin/CSVExport.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-090",
+      "type": "RPC",
+      "name": "get_activity_logs",
+      "callers": [
+        "apps/web/src/components/Admin/ActivityLogs.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-091",
+      "type": "RPC",
+      "name": "get_admin_dashboard_metrics",
+      "callers": [
+        "apps/web/src/hooks/useAnalytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-092",
+      "type": "RPC",
+      "name": "get_admin_job_application",
+      "callers": [
+        "apps/web/src/components/Admin/placement/AdminJobApplicationEditPage.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-093",
+      "type": "RPC",
+      "name": "get_admin_recipient_ids",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-094",
+      "type": "RPC",
+      "name": "get_admin_registration_chart",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-095",
+      "type": "RPC",
+      "name": "get_all_profiles_count_by_role_admin",
+      "callers": [
+        "apps/web/src/hooks/useRoleCounts.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-096",
+      "type": "RPC",
+      "name": "get_alumni_approved_count",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-097",
+      "type": "RPC",
+      "name": "get_alumni_engagement_scores",
+      "callers": [
+        "apps/web/src/components/Dashboard/AlumniEngagementScore.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-098",
+      "type": "RPC",
+      "name": "get_alumni_giving_admin_queue",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-099",
+      "type": "RPC",
+      "name": "get_alumni_giving_item_by_id",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-100",
+      "type": "RPC",
+      "name": "get_alumni_giving_item_stats",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-101",
+      "type": "RPC",
+      "name": "get_alumni_giving_items_for_entity",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-102",
+      "type": "RPC",
+      "name": "get_alumni_giving_leaderboard",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-103",
+      "type": "RPC",
+      "name": "get_app_context",
+      "callers": [
+        "apps/web/src/components/Admin/TenantSwitcher.jsx",
+        "apps/web/src/utils/changeUserRole.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-104",
+      "type": "RPC",
+      "name": "get_applicant_profile_for_job",
+      "callers": [
+        "apps/web/src/components/Directory/AlumniProfile.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-105",
+      "type": "RPC",
+      "name": "get_applications_for_job_v2",
+      "callers": [
+        "apps/web/src/components/Jobs/ManageJobApplications.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-106",
+      "type": "RPC",
+      "name": "get_avg_session_rating",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-107",
+      "type": "RPC",
+      "name": "get_avg_time_to_fill",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-108",
+      "type": "RPC",
+      "name": "get_career_trajectory_jobs",
+      "callers": [
+        "apps/web/src/components/Dashboard/CareerTrajectoryJobs.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-109",
+      "type": "RPC",
+      "name": "get_cohort_tracking",
+      "callers": [
+        "apps/web/src/components/Dashboard/CohortTrackingDashboard.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-110",
+      "type": "RPC",
+      "name": "get_company_team_members",
+      "callers": [
+        "apps/web/src/components/Companies/EmployerCompanyProfile.jsx",
+        "apps/web/src/components/Jobs/CompanyTeamManagement.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-111",
+      "type": "RPC",
+      "name": "get_connection_status",
+      "callers": [
+        "apps/web/src/hooks/useConnectionStatus.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-112",
+      "type": "RPC",
+      "name": "get_dashboard_summary_for_user",
+      "callers": [
+        "apps/web/src/components/Dashboard/AdminDashboard-V3.jsx",
+        "apps/web/src/components/Dashboard/AlumniDashboard-V3.jsx",
+        "apps/web/src/components/Dashboard/EmployerDashboard-V3.jsx",
+        "apps/web/src/components/Dashboard/PlacementDashboard-V3.jsx",
+        "apps/web/src/components/Dashboard/StudentDashboard-V3.jsx",
+        "apps/web/src/components/Dashboard/SuperAdminDashboard-V3.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-113",
+      "type": "RPC",
+      "name": "get_data_subject_requests_for_admin",
+      "callers": [
+        "apps/web/src/api/privacy.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-114",
+      "type": "RPC",
+      "name": "get_department_placement_summary",
+      "callers": [
+        "apps/web/src/components/Dashboard/DepartmentPlacementReport.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-115",
+      "type": "RPC",
+      "name": "get_directory_plan_features",
+      "callers": [
+        "apps/web/src/services/directoryApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-116",
+      "type": "RPC",
+      "name": "get_directory_profiles",
+      "callers": [
+        "apps/web/src/hooks/useDirectory.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-117",
+      "type": "RPC",
+      "name": "get_directory_profiles_search",
+      "callers": [
+        "apps/web/src/hooks/useDirectory.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-118",
+      "type": "RPC",
+      "name": "get_directory_profiles_secure",
+      "callers": [
+        "apps/web/src/api/dm.js",
+        "apps/web/src/hooks/useDirectorySecure.js",
+        "apps/web/src/services/directoryApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-119",
+      "type": "RPC",
+      "name": "get_directory_role_counts",
+      "callers": [
+        "apps/web/src/hooks/useRoleCounts.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-120",
+      "type": "RPC",
+      "name": "get_drives_matching_profile",
+      "callers": [
+        "apps/web/src/components/Dashboard/DrivesMatchingProfile.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-121",
+      "type": "RPC",
+      "name": "get_eligible_students_for_drive",
+      "callers": [
+        "apps/web/src/api/placementApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-122",
+      "type": "RPC",
+      "name": "get_entitled_features",
+      "callers": [
+        "apps/web/src/hooks/usePayments.js",
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-123",
+      "type": "RPC",
+      "name": "get_event_attendance_counts",
+      "callers": [
+        "apps/web/src/components/Events/EventsList.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-124",
+      "type": "RPC",
+      "name": "get_event_feedback_details",
+      "callers": [
+        "apps/web/src/hooks/useEventFeedback.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-125",
+      "type": "RPC",
+      "name": "get_event_feedback_summary",
+      "callers": [
+        "apps/web/src/hooks/useEventFeedback.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-126",
+      "type": "RPC",
+      "name": "get_event_payment_info",
+      "callers": [
+        "apps/web/src/api/payments.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-127",
+      "type": "RPC",
+      "name": "get_event_satisfaction",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-128",
+      "type": "RPC",
+      "name": "get_feature_flags",
+      "callers": [
+        "apps/web/src/hooks/usePayments.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-129",
+      "type": "RPC",
+      "name": "get_job_deadline_alerts",
+      "callers": [
+        "apps/web/src/components/Dashboard/JobDeadlineAlerts.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-130",
+      "type": "RPC",
+      "name": "get_job_details",
+      "callers": [
+        "apps/web/src/components/Jobs/ApplyDialog.jsx",
+        "apps/web/src/services/jobService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-131",
+      "type": "RPC",
+      "name": "get_job_for_edit",
+      "callers": [
+        "apps/web/src/services/jobService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-132",
+      "type": "RPC",
+      "name": "get_job_posting_funnel",
+      "callers": [
+        "apps/web/src/components/Dashboard/JobPostingFunnel.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-133",
+      "type": "RPC",
+      "name": "get_job_success_rate",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-134",
+      "type": "RPC",
+      "name": "get_jobs_public_v5",
+      "callers": [
+        "apps/web/src/components/Jobs/JobListingsPage.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-135",
+      "type": "RPC",
+      "name": "get_mentor_contact",
+      "callers": [
+        "apps/web/src/services/directoryApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-136",
+      "type": "RPC",
+      "name": "get_mentors_for_current_mentee",
+      "callers": [
+        "apps/web/src/components/Mentorship/panels/FindMentorsPanel.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-137",
+      "type": "RPC",
+      "name": "get_mentorship_effectiveness_report",
+      "callers": [
+        "apps/web/src/components/Dashboard/MentorshipEffectivenessReport.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-138",
+      "type": "RPC",
+      "name": "get_mentorship_progress",
+      "callers": [
+        "apps/web/src/components/Mentorship/cards/MentorshipRelationshipCard.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-139",
+      "type": "RPC",
+      "name": "get_mentorship_requests_this_month",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-140",
+      "type": "RPC",
+      "name": "get_mentorship_session_history",
+      "callers": [
+        "apps/web/src/components/Mentorship/MentorshipSessionHistory.jsx",
+        "apps/web/src/components/Mentorship/cards/MentorshipRelationshipCard.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-141",
+      "type": "RPC",
+      "name": "get_mentorship_success_rate",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-142",
+      "type": "RPC",
+      "name": "get_my_achievements",
+      "callers": [
+        "apps/web/src/hooks/useProfileAchievements.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-143",
+      "type": "RPC",
+      "name": "get_my_alumni_giving_contributions",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-144",
+      "type": "RPC",
+      "name": "get_my_consent_preferences",
+      "callers": [
+        "apps/web/src/api/privacy.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition added in supabase/main_schema.sql and applied_migrations_log.sql (Layer 2 partial fix)"
+    },
+    {
+      "b2f_id": "B2F-145",
+      "type": "RPC",
+      "name": "get_my_cookie_consent_history",
+      "callers": [
+        "apps/web/src/api/privacy.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-146",
+      "type": "RPC",
+      "name": "get_my_data_subject_requests",
+      "callers": [
+        "apps/web/src/api/privacy.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-147",
+      "type": "RPC",
+      "name": "get_my_degrees",
+      "callers": [
+        "apps/web/src/hooks/useProfileDegrees.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-148",
+      "type": "RPC",
+      "name": "get_my_event_feedback",
+      "callers": [
+        "apps/web/src/hooks/useEventFeedback.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-149",
+      "type": "RPC",
+      "name": "get_my_export_download_url",
+      "callers": [
+        "apps/web/src/api/privacy.js",
+        "apps/web/src/pages/Profile/Security.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-150",
+      "type": "RPC",
+      "name": "get_my_posted_jobs",
+      "callers": [
+        "apps/web/src/components/Jobs/JobListingsPage.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-151",
+      "type": "RPC",
+      "name": "get_my_profile_full",
+      "callers": [
+        "apps/web/src/services/avatar.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-152",
+      "type": "RPC",
+      "name": "get_my_recurring_schedules",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-153",
+      "type": "RPC",
+      "name": "get_my_security_question",
+      "callers": [
+        "apps/web/src/hooks/useSecurityQuestion.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-154",
+      "type": "RPC",
+      "name": "get_naac_alumni_outcome_report",
+      "callers": [
+        "apps/web/src/components/Dashboard/NAACAlumniOutcomeReport.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-155",
+      "type": "RPC",
+      "name": "get_news_admin_stats",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-156",
+      "type": "RPC",
+      "name": "get_news_category_stats",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-157",
+      "type": "RPC",
+      "name": "get_news_views_over_time",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-158",
+      "type": "RPC",
+      "name": "get_nirf_placement_report",
+      "callers": [
+        "apps/web/src/components/Dashboard/NIRFPlacementReport.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-159",
+      "type": "RPC",
+      "name": "get_notification_analytics",
+      "callers": [
+        "apps/web/src/components/Admin/AdminNotificationAnalytics.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-160",
+      "type": "RPC",
+      "name": "get_offer_letter_for_applicant",
+      "callers": [
+        "apps/web/src/components/Jobs/JobApplicationStatus.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-161",
+      "type": "RPC",
+      "name": "get_offer_letter_signed_url",
+      "callers": [
+        "apps/web/src/components/Jobs/OfferLetterView.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-162",
+      "type": "RPC",
+      "name": "get_or_create_dm_thread",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-163",
+      "type": "RPC",
+      "name": "get_org_branding",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-164",
+      "type": "RPC",
+      "name": "get_outcome_leadership_summary",
+      "callers": [
+        "apps/web/src/api/admin.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-165",
+      "type": "RPC",
+      "name": "get_placement_funnel",
+      "callers": [
+        "apps/web/src/components/Dashboard/PlacementFunnelChart.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-166",
+      "type": "RPC",
+      "name": "get_placement_outcome_summary",
+      "callers": [
+        "apps/web/src/api/admin.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-167",
+      "type": "RPC",
+      "name": "get_popular_news",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-168",
+      "type": "RPC",
+      "name": "get_profile_achievements",
+      "callers": [
+        "apps/web/src/hooks/useProfileAchievements.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-169",
+      "type": "RPC",
+      "name": "get_profile_bookmarks",
+      "callers": [
+        "apps/web/src/services/directoryApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-170",
+      "type": "RPC",
+      "name": "get_profile_contact_details",
+      "callers": [
+        "apps/web/src/hooks/useProfileContact.js",
+        "apps/web/src/services/directoryApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-171",
+      "type": "RPC",
+      "name": "get_profile_view_stats",
+      "callers": [
+        "apps/web/src/services/directoryApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-172",
+      "type": "RPC",
+      "name": "get_recent_activity",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js",
+        "apps/web/src/hooks/useRecentActivity.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-173",
+      "type": "RPC",
+      "name": "get_role_counts_for_user",
+      "callers": [
+        "apps/web/src/hooks/useRoleCounts.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-174",
+      "type": "RPC",
+      "name": "get_rsvp_rate",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-175",
+      "type": "RPC",
+      "name": "get_security_question_for_email",
+      "callers": [
+        "apps/web/src/components/Auth/ForgotPassword.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-176",
+      "type": "RPC",
+      "name": "get_signed_avatar_url",
+      "callers": [
+        "apps/web/src/services/avatar.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-177",
+      "type": "RPC",
+      "name": "get_signed_avatar_urls",
+      "callers": [
+        "apps/web/src/services/avatar.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-178",
+      "type": "RPC",
+      "name": "get_support_ticket_detail",
+      "callers": [
+        "apps/web/src/api/support.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-179",
+      "type": "RPC",
+      "name": "get_table_columns",
+      "callers": [
+        "apps/web/src/components/Admin/CSVImportExport.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-180",
+      "type": "RPC",
+      "name": "get_tenant_available_locales",
+      "callers": [
+        "apps/web/src/hooks/useTenantLocales.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-181",
+      "type": "RPC",
+      "name": "get_tenant_language_pack",
+      "callers": [
+        "apps/web/src/hooks/useTenantLocales.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-182",
+      "type": "RPC",
+      "name": "get_user_analytics",
+      "callers": [
+        "apps/web/src/components/Admin/Analytics.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-183",
+      "type": "RPC",
+      "name": "get_user_conversations_v2",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-184",
+      "type": "RPC",
+      "name": "get_user_sessions",
+      "callers": [
+        "apps/web/src/components/Settings/SessionManager.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-185",
+      "type": "RPC",
+      "name": "has_platform_permission",
+      "callers": [
+        "apps/web/src/api/apiHelpers.js",
+        "apps/web/src/api/campaigns.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-186",
+      "type": "RPC",
+      "name": "has_tenant_permission",
+      "callers": [
+        "apps/web/src/api/apiHelpers.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-187",
+      "type": "RPC",
+      "name": "inventory_legacy_alumni_giving_data",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-188",
+      "type": "RPC",
+      "name": "is_profile_bookmarked",
+      "callers": [
+        "apps/web/src/services/directoryApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-189",
+      "type": "RPC",
+      "name": "is_session_revoked",
+      "callers": [
+        "apps/web/src/contexts/AuthContext.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-190",
+      "type": "RPC",
+      "name": "job_apply",
+      "callers": [
+        "apps/web/src/components/Jobs/ApplyDialog.jsx",
+        "apps/web/src/services/jobService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-191",
+      "type": "RPC",
+      "name": "list_active_alumni_giving_items_with_stats",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-192",
+      "type": "RPC",
+      "name": "list_admin_and_po_profiles",
+      "callers": [
+        "apps/web/src/components/Admin/placement/AdminCompaniesPage.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-193",
+      "type": "RPC",
+      "name": "list_all_alumni_giving_items_with_stats",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-194",
+      "type": "RPC",
+      "name": "list_my_support_tickets",
+      "callers": [
+        "apps/web/src/api/support.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-195",
+      "type": "RPC",
+      "name": "log_breach_access",
+      "callers": [
+        "apps/web/src/api/privacy.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-196",
+      "type": "RPC",
+      "name": "log_cookie_consent",
+      "callers": [
+        "apps/web/src/api/privacy.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-197",
+      "type": "RPC",
+      "name": "log_directory_action",
+      "callers": [
+        "apps/web/src/services/directoryApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-198",
+      "type": "RPC",
+      "name": "log_profile_view",
+      "callers": [
+        "apps/web/src/services/directoryApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-199",
+      "type": "RPC",
+      "name": "mark_all_notifications_read",
+      "callers": [
+        "apps/web/src/components/Notifications/NotificationBell.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-200",
+      "type": "RPC",
+      "name": "mark_notification_read",
+      "callers": [
+        "apps/web/src/components/Notifications/NotificationBell.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-201",
+      "type": "RPC",
+      "name": "mentorship_request_cancel",
+      "callers": [
+        "apps/web/src/services/mentorship.ts"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-202",
+      "type": "RPC",
+      "name": "mentorship_request_create",
+      "callers": [
+        "apps/web/src/services/mentorship.ts",
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-203",
+      "type": "RPC",
+      "name": "mentorship_request_respond_v2",
+      "callers": [
+        "apps/web/src/services/mentorship.ts"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-204",
+      "type": "RPC",
+      "name": "mentorship_toggle_availability",
+      "callers": [
+        "apps/web/src/services/mentorship.ts"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-205",
+      "type": "RPC",
+      "name": "notify_user",
+      "callers": [
+        "apps/web/src/services/adminMentorship.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-206",
+      "type": "RPC",
+      "name": "predict_placement_outcome",
+      "callers": [
+        "apps/web/src/components/Dashboard/PlacementOutcomePrediction.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-207",
+      "type": "RPC",
+      "name": "recommend_events_for_user",
+      "callers": [
+        "apps/web/src/components/Dashboard/StudentDashboard-V3.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-208",
+      "type": "RPC",
+      "name": "recommend_jobs_for_user",
+      "callers": [
+        "apps/web/src/components/Dashboard/StudentDashboard-V3.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-209",
+      "type": "RPC",
+      "name": "recommend_mentors_for_user",
+      "callers": [
+        "apps/web/src/components/Dashboard/StudentDashboard-V3.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-210",
+      "type": "RPC",
+      "name": "record_failed_login",
+      "callers": [
+        "apps/web/src/components/Auth/Login.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-211",
+      "type": "RPC",
+      "name": "record_password_history",
+      "callers": [
+        "apps/web/src/components/Profile/SecurityPasswordForm.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-212",
+      "type": "RPC",
+      "name": "record_support_search",
+      "callers": [
+        "apps/web/src/api/support.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-213",
+      "type": "RPC",
+      "name": "register_user_session",
+      "callers": [
+        "apps/web/src/contexts/AuthContext.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-214",
+      "type": "RPC",
+      "name": "registration_check_identity",
+      "callers": [
+        "apps/web/src/components/Auth/EnhancedRegister.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-215",
+      "type": "RPC",
+      "name": "remove_connection",
+      "callers": [
+        "apps/web/src/hooks/useConnections.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-216",
+      "type": "RPC",
+      "name": "remove_package_feature_mapping",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-217",
+      "type": "RPC",
+      "name": "remove_team_member",
+      "callers": [
+        "apps/web/src/components/Jobs/CompanyTeamManagement.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-218",
+      "type": "RPC",
+      "name": "remove_tenant_member",
+      "callers": [
+        "apps/web/src/components/Admin/PlatformUserManagement.jsx",
+        "apps/web/src/components/Founder/TenantManagementPanel.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-219",
+      "type": "RPC",
+      "name": "request_account_deletion",
+      "callers": [
+        "apps/web/src/pages/Profile/Security.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-220",
+      "type": "RPC",
+      "name": "request_connection_for_event",
+      "callers": [
+        "apps/web/src/utils/connections.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition added in supabase/main_schema.sql and applied_migrations_log.sql (Layer 2 partial fix)"
+    },
+    {
+      "b2f_id": "B2F-221",
+      "type": "RPC",
+      "name": "request_connection_for_job",
+      "callers": [
+        "apps/web/src/utils/connections.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-222",
+      "type": "RPC",
+      "name": "request_my_data_export",
+      "callers": [
+        "apps/web/src/api/privacy.js",
+        "apps/web/src/pages/Profile/Security.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-223",
+      "type": "RPC",
+      "name": "request_super_admin_change",
+      "callers": [
+        "apps/web/src/components/Admin/SuperAdminPanel.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-224",
+      "type": "RPC",
+      "name": "resolve_sso_provider",
+      "callers": [
+        "apps/web/src/hooks/useSSOAuth.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-225",
+      "type": "RPC",
+      "name": "respond_to_offer",
+      "callers": [
+        "apps/web/src/components/Jobs/OfferLetterActions.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-226",
+      "type": "RPC",
+      "name": "review_campaign",
+      "callers": [
+        "apps/web/src/api/campaigns.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-227",
+      "type": "RPC",
+      "name": "revoke_my_session",
+      "callers": [
+        "apps/web/src/contexts/AuthContext.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-228",
+      "type": "RPC",
+      "name": "revoke_tenant_entitlement",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-229",
+      "type": "RPC",
+      "name": "revoke_user_session",
+      "callers": [
+        "apps/web/src/components/Settings/SessionManager.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-230",
+      "type": "RPC",
+      "name": "rollback_email_template_version",
+      "callers": [
+        "apps/web/src/api/emailTemplates.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-231",
+      "type": "RPC",
+      "name": "save_mentor_profile",
+      "callers": [
+        "apps/web/src/services/mentors.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-232",
+      "type": "RPC",
+      "name": "schedule_mentorship_video_session",
+      "callers": [
+        "apps/web/src/components/Mentorship/ScheduleVideoSessionModal.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-233",
+      "type": "RPC",
+      "name": "search_jobs_with_education",
+      "callers": [
+        "apps/web/src/components/Jobs/JobListingsPage.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-234",
+      "type": "RPC",
+      "name": "search_support_articles",
+      "callers": [
+        "apps/web/src/api/support.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-235",
+      "type": "RPC",
+      "name": "send_dm_message",
+      "callers": [
+        "apps/web/src/api/dm.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-236",
+      "type": "RPC",
+      "name": "send_offer_letter",
+      "callers": [
+        "apps/web/src/components/Jobs/ManageJobApplications.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-237",
+      "type": "RPC",
+      "name": "set_admin_job_application_status",
+      "callers": [
+        "apps/web/src/components/Admin/placement/AdminJobApplicationEditPage.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-238",
+      "type": "RPC",
+      "name": "set_application_status",
+      "callers": [
+        "apps/web/src/components/Jobs/CandidatePipeline.jsx",
+        "apps/web/src/components/Jobs/ManageJobApplications.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-239",
+      "type": "RPC",
+      "name": "set_current_tenant",
+      "callers": [
+        "apps/web/src/components/Admin/TenantSwitcher.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-240",
+      "type": "RPC",
+      "name": "set_my_security_question",
+      "callers": [
+        "apps/web/src/hooks/useSecurityQuestion.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-241",
+      "type": "RPC",
+      "name": "set_primary_resume",
+      "callers": [
+        "apps/web/src/components/Auth/ProfileResume.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-242",
+      "type": "RPC",
+      "name": "set_tenant_second_locale",
+      "callers": [
+        "apps/web/src/components/Founder/LanguageAdminPanel.jsx",
+        "apps/web/src/hooks/useTenantLocales.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-243",
+      "type": "RPC",
+      "name": "set_user_preferred_locale",
+      "callers": [
+        "apps/web/src/hooks/useTenantLocales.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-244",
+      "type": "RPC",
+      "name": "some_rpc",
+      "callers": [
+        "apps/web/src/utils/circuitBreaker.js"
+      ],
+      "schema_status": "ABSENT",
+      "claim": "PROVEN_ABSENCE",
+      "notes": "Name appears only in a doc-block usage example in apps/web/src/utils/circuitBreaker.js; no actual call"
+    },
+    {
+      "b2f_id": "B2F-245",
+      "type": "RPC",
+      "name": "submit_alumni_giving_contribution",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-246",
+      "type": "RPC",
+      "name": "submit_campaign_contribution",
+      "callers": [
+        "apps/web/src/api/campaigns.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-247",
+      "type": "RPC",
+      "name": "submit_data_subject_request",
+      "callers": [
+        "apps/web/src/api/privacy.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-248",
+      "type": "RPC",
+      "name": "submit_event_feedback",
+      "callers": [
+        "apps/web/src/hooks/useEventFeedback.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-249",
+      "type": "RPC",
+      "name": "submit_event_payment",
+      "callers": [
+        "apps/web/src/api/payments.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-250",
+      "type": "RPC",
+      "name": "submit_mentorship_feedback",
+      "callers": [
+        "apps/web/src/components/Mentorship/cards/MentorshipRelationshipCard.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-251",
+      "type": "RPC",
+      "name": "toggle_goal_achieved",
+      "callers": [
+        "apps/web/src/components/Mentorship/cards/MentorshipRelationshipCard.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-252",
+      "type": "RPC",
+      "name": "toggle_job_bookmark",
+      "callers": [
+        "apps/web/src/utils/bookmarks.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-253",
+      "type": "RPC",
+      "name": "toggle_job_visibility",
+      "callers": [
+        "apps/web/src/services/jobService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-254",
+      "type": "RPC",
+      "name": "toggle_profile_bookmark",
+      "callers": [
+        "apps/web/src/services/directoryApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-255",
+      "type": "RPC",
+      "name": "update_alumni_giving_item_status",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-256",
+      "type": "RPC",
+      "name": "update_data_subject_request",
+      "callers": [
+        "apps/web/src/api/privacy.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-257",
+      "type": "RPC",
+      "name": "update_institution_branding",
+      "callers": [
+        "apps/web/src/pages/InstitutionSetupPage.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-258",
+      "type": "RPC",
+      "name": "update_job_alert",
+      "callers": [
+        "apps/web/src/services/jobService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-259",
+      "type": "RPC",
+      "name": "update_job_validated",
+      "callers": [
+        "apps/web/src/services/jobService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-260",
+      "type": "RPC",
+      "name": "update_mentorship_goals",
+      "callers": [
+        "apps/web/src/components/Mentorship/cards/MentorshipRelationshipCard.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-261",
+      "type": "RPC",
+      "name": "update_my_consent_preference",
+      "callers": [
+        "apps/web/src/api/privacy.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition added in supabase/main_schema.sql and applied_migrations_log.sql (Layer 2 partial fix)"
+    },
+    {
+      "b2f_id": "B2F-262",
+      "type": "RPC",
+      "name": "update_org_branding",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-263",
+      "type": "RPC",
+      "name": "update_package_feature_mapping",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-264",
+      "type": "RPC",
+      "name": "update_session_feedback",
+      "callers": [
+        "apps/web/src/components/Mentorship/SessionDetails.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-265",
+      "type": "RPC",
+      "name": "update_team_member_role",
+      "callers": [
+        "apps/web/src/components/Jobs/CompanyTeamManagement.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-266",
+      "type": "RPC",
+      "name": "update_tenant",
+      "callers": [
+        "apps/web/src/components/Founder/TenantManagementPanel.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-267",
+      "type": "RPC",
+      "name": "update_user_avatar",
+      "callers": [
+        "apps/web/src/services/avatar.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-268",
+      "type": "RPC",
+      "name": "upsert_my_achievement",
+      "callers": [
+        "apps/web/src/hooks/useProfileAchievements.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-269",
+      "type": "RPC",
+      "name": "upsert_my_degree",
+      "callers": [
+        "apps/web/src/hooks/useProfileDegrees.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-270",
+      "type": "RPC",
+      "name": "validate_backfill_status",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-271",
+      "type": "RPC",
+      "name": "validate_invitation_token",
+      "callers": [
+        "apps/web/src/api/admin.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-272",
+      "type": "RPC",
+      "name": "verify_alumni_giving_contribution",
+      "callers": [
+        "apps/web/src/api/alumniGiving.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-273",
+      "type": "RPC",
+      "name": "verify_and_reset_password_combined",
+      "callers": [
+        "apps/web/src/components/Auth/ForgotPassword.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-274",
+      "type": "RPC",
+      "name": "verify_campaign_contribution",
+      "callers": [
+        "apps/web/src/api/campaigns.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-275",
+      "type": "RPC",
+      "name": "verify_event_payment",
+      "callers": [
+        "apps/web/src/api/payments.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-276",
+      "type": "RPC",
+      "name": "verify_my_security_answer",
+      "callers": [
+        "apps/web/src/hooks/useSecurityQuestion.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-277",
+      "type": "RPC",
+      "name": "withdraw_application",
+      "callers": [
+        "apps/web/src/components/Jobs/ApplicationWithdraw.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Function definition found in SQL sources"
+    },
+    {
+      "b2f_id": "B2F-278",
+      "type": "TABLE",
+      "name": "admin_analytics_audit_log",
+      "callers": [
+        "apps/web/src/api/news.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-279",
+      "type": "TABLE",
+      "name": "admin_impersonation_sessions",
+      "callers": [
+        "apps/web/src/contexts/ViewAsRoleContext.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-280",
+      "type": "VIEW",
+      "name": "alumni_directory_public",
+      "callers": [
+        "apps/web/src/components/Admin/SecurityCheck.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-281",
+      "type": "TABLE",
+      "name": "companies",
+      "callers": [
+        "apps/web/src/components/Admin/DataVerificationDashboard.jsx",
+        "apps/web/src/components/Placement/GlobalSearch.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-282",
+      "type": "TABLE",
+      "name": "connections",
+      "callers": [
+        "apps/web/src/components/Notifications/NotificationsPage.js",
+        "apps/web/src/hooks/useConnections.js",
+        "apps/web/src/hooks/useConnectionsPanel.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-283",
+      "type": "TABLE",
+      "name": "contact_submissions",
+      "callers": [
+        "apps/web/src/pages/ContactUs.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-284",
+      "type": "TABLE",
+      "name": "content_approvals",
+      "callers": [
+        "apps/web/src/components/Admin/ContentApproval.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-285",
+      "type": "TABLE",
+      "name": "conversation_participants",
+      "callers": [
+        "apps/web/src/api/dm.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-286",
+      "type": "TABLE",
+      "name": "conversations",
+      "callers": [
+        "apps/web/src/api/dm.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-287",
+      "type": "VIEW",
+      "name": "directory_profiles_public",
+      "callers": [
+        "apps/web/src/services/directoryApi.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-288",
+      "type": "TABLE",
+      "name": "email_templates",
+      "callers": [
+        "apps/web/src/api/emailTemplates.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-289",
+      "type": "TABLE",
+      "name": "events",
+      "callers": [
+        "apps/web/src/components/Admin/AdminNarrativeCard.jsx",
+        "apps/web/src/components/Admin/ContentApproval.js",
+        "apps/web/src/pages/AdminAlumniGivingPage.js",
+        "apps/web/src/pages/AdminWorklistPage.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-290",
+      "type": "TABLE",
+      "name": "job_applications",
+      "callers": [
+        "apps/web/src/components/Admin/DataVerificationDashboard.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-291",
+      "type": "TABLE",
+      "name": "jobs",
+      "callers": [
+        "apps/web/src/components/Admin/AdminNarrativeCard.jsx",
+        "apps/web/src/components/Admin/ContentApproval.js",
+        "apps/web/src/components/Admin/DataVerificationDashboard.jsx",
+        "apps/web/src/pages/AdminWorklistPage.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-292",
+      "type": "TABLE",
+      "name": "mentors",
+      "callers": [
+        "apps/web/src/pages/AdminWorklistPage.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-293",
+      "type": "TABLE",
+      "name": "news_comments",
+      "callers": [
+        "apps/web/src/pages/AdminNewsPage.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-294",
+      "type": "TABLE",
+      "name": "notifications",
+      "callers": [
+        "apps/web/src/api/mentorshipApi.js",
+        "apps/web/src/components/shared/ConnectionCTA.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-295",
+      "type": "TABLE",
+      "name": "package_features",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-296",
+      "type": "TABLE",
+      "name": "placement_drives",
+      "callers": [
+        "apps/web/src/components/Placement/GlobalSearch.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-297",
+      "type": "TABLE",
+      "name": "profiles",
+      "callers": [
+        "apps/web/src/components/Admin/AdminNarrativeCard.jsx",
+        "apps/web/src/hooks/useHealthCheck.js",
+        "apps/web/src/pages/AdminWorklistPage.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-298",
+      "type": "VIEW",
+      "name": "profiles_with_roles",
+      "callers": [
+        "apps/web/src/components/Admin/AdminNarrativeCard.jsx",
+        "apps/web/src/components/Placement/GlobalSearch.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema (supabase/main_schema.sql, supabase/applied_migrations_log.sql)"
+    },
+    {
+      "b2f_id": "B2F-299",
+      "type": "TABLE",
+      "name": "security_events",
+      "callers": [
+        "apps/web/src/components/Auth/Login.js",
+        "apps/web/src/components/Profile/ChangeEmailForm.jsx",
+        "apps/web/src/components/Profile/SecurityPasswordForm.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-300",
+      "type": "TABLE",
+      "name": "tenant_entitlements",
+      "callers": [
+        "apps/web/src/components/Founder/TenantManagementPanel.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-301",
+      "type": "TABLE",
+      "name": "tenant_memberships",
+      "callers": [
+        "apps/web/src/components/Founder/TenantManagementPanel.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-302",
+      "type": "TABLE",
+      "name": "tenants",
+      "callers": [
+        "apps/web/src/components/Admin/PlatformUserManagement.jsx",
+        "apps/web/src/components/Founder/TenantManagementPanel.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-303",
+      "type": "TABLE",
+      "name": "user_activity_logs",
+      "callers": [
+        "apps/web/src/utils/activityLogger.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-304",
+      "type": "VIEW",
+      "name": "v_degree_department_groups",
+      "callers": [
+        "apps/web/src/hooks/useAcademicsCatalog.ts"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-305",
+      "type": "VIEW",
+      "name": "v_degrees",
+      "callers": [
+        "apps/web/src/hooks/useAcademicsCatalog.ts"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Object found in schema"
+    },
+    {
+      "b2f_id": "B2F-306",
+      "type": "EDGE_FUNCTION",
+      "name": "admin-narrative",
+      "callers": [
+        "apps/web/src/components/Admin/AdminNarrativeCard.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Source at supabase/functions/admin-narrative/index.ts"
+    },
+    {
+      "b2f_id": "B2F-307",
+      "type": "EDGE_FUNCTION",
+      "name": "check-job-fit",
+      "callers": [
+        "apps/web/src/components/Jobs/FitScoreCard.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Source at supabase/functions/check-job-fit/index.ts"
+    },
+    {
+      "b2f_id": "B2F-308",
+      "type": "EDGE_FUNCTION",
+      "name": "find-mentor-match",
+      "callers": [
+        "apps/web/src/components/Mentorship/MentorMatchCard.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Source at supabase/functions/find-mentor-match/index.ts"
+    },
+    {
+      "b2f_id": "B2F-309",
+      "type": "EDGE_FUNCTION",
+      "name": "founder-roleplay-swap",
+      "callers": [
+        "apps/web/src/contexts/RoleplayContext.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Source at supabase/functions/founder-roleplay-swap/index.ts"
+    },
+    {
+      "b2f_id": "B2F-310",
+      "type": "EDGE_FUNCTION",
+      "name": "generate-profile",
+      "callers": [
+        "apps/web/src/components/Auth/ProfileGenieStep.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Source at supabase/functions/generate-profile/index.ts"
+    },
+    {
+      "b2f_id": "B2F-311",
+      "type": "EDGE_FUNCTION",
+      "name": "import-processor",
+      "callers": [
+        "apps/web/src/components/Admin/CSVImportExport.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Source at supabase/functions/import-processor/index.ts"
+    },
+    {
+      "b2f_id": "B2F-312",
+      "type": "EDGE_FUNCTION",
+      "name": "send-event-broadcast",
+      "callers": [
+        "apps/web/src/utils/emailService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Source at supabase/functions/send-event-broadcast/index.ts"
+    },
+    {
+      "b2f_id": "B2F-313",
+      "type": "EDGE_FUNCTION",
+      "name": "send-job-notification",
+      "callers": [
+        "apps/web/src/utils/emailService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Source at supabase/functions/send-job-notification/index.ts"
+    },
+    {
+      "b2f_id": "B2F-314",
+      "type": "EDGE_FUNCTION",
+      "name": "send-mentorship-notification",
+      "callers": [
+        "apps/web/src/utils/emailService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Source at supabase/functions/send-mentorship-notification/index.ts"
+    },
+    {
+      "b2f_id": "B2F-315",
+      "type": "EDGE_FUNCTION",
+      "name": "send-templated-email",
+      "callers": [
+        "apps/web/src/api/emailTemplates.js",
+        "apps/web/src/utils/emailService.js"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Source at supabase/functions/send-templated-email/index.ts"
+    },
+    {
+      "b2f_id": "B2F-316",
+      "type": "EDGE_FUNCTION",
+      "name": "tone-rewrite",
+      "callers": [
+        "apps/web/src/components/common/ToneAssistant.jsx"
+      ],
+      "schema_status": "mapped",
+      "claim": "PROVEN",
+      "notes": "Source at supabase/functions/tone-rewrite/index.ts"
+    },
+    {
+      "b2f_id": "B2F-317",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Admin/SecurityCheck.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-318",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Auth/AuthCallback.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-319",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Auth/EmployerGuard.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-320",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Auth/EnhancedRegister.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-321",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Auth/RejectionPage.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-322",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Auth/SessionExpiryWatcher.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-323",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Auth/UpdatePassword.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-324",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Auth/VerifyEmailPage.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-325",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Directory/AlumniProfile.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-326",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Jobs/EditJob.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-327",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Jobs/ManageJobApplications.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-328",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Jobs/PostJob.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-329",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Mentorship/MenteeRegistrationForm.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-330",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Messages/MessagingSystem.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-331",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/components/Onboarding/OnboardingWizard.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-332",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/contexts/AuthContext.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-333",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/contexts/RoleplayContext.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-334",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/services/groqService.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-335",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/utils/activityLogger.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-336",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/utils/connections.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-337",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/utils/sessionSecurity.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-338",
+      "type": "AUTH",
+      "name": "getSession",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-339",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/api/apiHelpers.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-340",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/api/campaigns.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-341",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/api/comments.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-342",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/api/dm.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-343",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/api/events.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-344",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/api/groups.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-345",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/api/jobs.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-346",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/api/news.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-347",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/api/notifications.ts"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-348",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/api/privacy.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-349",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/components/Auth/ApprovalPendingScreen.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-350",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/components/Auth/EnhancedRegister.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-351",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/components/Companies/EditCompanyProfile.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-352",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/components/Directory/DirectoryPage.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-353",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/components/Events/EventDetail.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-354",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/components/Mentorship/MentorRegistrationForm.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-355",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/components/Onboarding/OnboardingWizard.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-356",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/components/Profile/ChangeEmailForm.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-357",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/components/User/ClarificationModal.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-358",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/contexts/AuthContext.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-359",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/lib/membership.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-360",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/routes/RequireGroupAdmin.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-361",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/services/avatar.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-362",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/services/mentors.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-363",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/services/profile.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-364",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/shared/utils/saveEventImage.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-365",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/utils/jobApplications.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-366",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/utils/memberships.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-367",
+      "type": "AUTH",
+      "name": "getUser",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-368",
+      "type": "AUTH",
+      "name": "onAuthStateChange",
+      "callers": [
+        "apps/web/src/components/Auth/AuthListener.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-369",
+      "type": "AUTH",
+      "name": "onAuthStateChange",
+      "callers": [
+        "apps/web/src/contexts/AuthContext.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-370",
+      "type": "AUTH",
+      "name": "refreshSession",
+      "callers": [
+        "apps/web/src/components/Auth/AuthCallback.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-371",
+      "type": "AUTH",
+      "name": "refreshSession",
+      "callers": [
+        "apps/web/src/components/Auth/EnhancedRegister.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-372",
+      "type": "AUTH",
+      "name": "refreshSession",
+      "callers": [
+        "apps/web/src/components/Auth/SessionExpiryWatcher.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-373",
+      "type": "AUTH",
+      "name": "refreshSession",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-374",
+      "type": "AUTH",
+      "name": "resend",
+      "callers": [
+        "apps/web/src/components/Auth/VerifyEmailPage.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-375",
+      "type": "AUTH",
+      "name": "resetPasswordForEmail",
+      "callers": [
+        "apps/web/src/components/Auth/ForgotPassword.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-376",
+      "type": "AUTH",
+      "name": "setSession",
+      "callers": [
+        "apps/web/src/contexts/RoleplayContext.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-377",
+      "type": "AUTH",
+      "name": "signInWithOAuth",
+      "callers": [
+        "apps/web/src/hooks/useSSOAuth.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-378",
+      "type": "AUTH",
+      "name": "signInWithOAuth",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-379",
+      "type": "AUTH",
+      "name": "signInWithPassword",
+      "callers": [
+        "apps/web/src/components/Auth/TwoFactorAuth.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-380",
+      "type": "AUTH",
+      "name": "signInWithPassword",
+      "callers": [
+        "apps/web/src/components/Founder/personas.config.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-381",
+      "type": "AUTH",
+      "name": "signInWithPassword",
+      "callers": [
+        "apps/web/src/components/Profile/ChangeEmailForm.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-382",
+      "type": "AUTH",
+      "name": "signInWithPassword",
+      "callers": [
+        "apps/web/src/components/Profile/SecurityPasswordForm.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-383",
+      "type": "AUTH",
+      "name": "signInWithPassword",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-384",
+      "type": "AUTH",
+      "name": "signInWithSSO",
+      "callers": [
+        "apps/web/src/hooks/useSSOAuth.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-385",
+      "type": "AUTH",
+      "name": "signOut",
+      "callers": [
+        "apps/web/src/components/Auth/ApprovalPendingScreen.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-386",
+      "type": "AUTH",
+      "name": "signOut",
+      "callers": [
+        "apps/web/src/components/Auth/EnhancedRegister.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-387",
+      "type": "AUTH",
+      "name": "signOut",
+      "callers": [
+        "apps/web/src/components/Auth/RejectionPage.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-388",
+      "type": "AUTH",
+      "name": "signOut",
+      "callers": [
+        "apps/web/src/components/Auth/SessionExpiryWatcher.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-389",
+      "type": "AUTH",
+      "name": "signOut",
+      "callers": [
+        "apps/web/src/components/Auth/TwoFactorAuth.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-390",
+      "type": "AUTH",
+      "name": "signOut",
+      "callers": [
+        "apps/web/src/components/Auth/UpdatePassword.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-391",
+      "type": "AUTH",
+      "name": "signOut",
+      "callers": [
+        "apps/web/src/components/Profile/ChangeEmailForm.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-392",
+      "type": "AUTH",
+      "name": "signOut",
+      "callers": [
+        "apps/web/src/components/Profile/SecurityPasswordForm.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-393",
+      "type": "AUTH",
+      "name": "signOut",
+      "callers": [
+        "apps/web/src/contexts/AuthContext.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-394",
+      "type": "AUTH",
+      "name": "signOut",
+      "callers": [
+        "apps/web/src/utils/sessionSecurity.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-395",
+      "type": "AUTH",
+      "name": "signOut",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-396",
+      "type": "AUTH",
+      "name": "signUp",
+      "callers": [
+        "apps/web/src/components/Auth/AcceptInvitePageNew.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-397",
+      "type": "AUTH",
+      "name": "signUp",
+      "callers": [
+        "apps/web/src/components/Auth/EnhancedRegister.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-398",
+      "type": "AUTH",
+      "name": "signUp",
+      "callers": [
+        "apps/web/src/utils/supabase.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-399",
+      "type": "AUTH",
+      "name": "updateUser",
+      "callers": [
+        "apps/web/src/components/Auth/UpdatePassword.js"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-400",
+      "type": "AUTH",
+      "name": "updateUser",
+      "callers": [
+        "apps/web/src/components/Profile/ChangeEmailForm.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-401",
+      "type": "AUTH",
+      "name": "updateUser",
+      "callers": [
+        "apps/web/src/components/Profile/SecurityPasswordForm.jsx"
+      ],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Supabase Auth SDK method"
+    },
+    {
+      "b2f_id": "B2F-402",
+      "type": "STORAGE_BUCKET",
+      "name": "avatars",
+      "callers": [],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Storage bucket reference"
+    },
+    {
+      "b2f_id": "B2F-403",
+      "type": "STORAGE_BUCKET",
+      "name": "event-images",
+      "callers": [],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Storage bucket reference"
+    },
+    {
+      "b2f_id": "B2F-404",
+      "type": "STORAGE_BUCKET",
+      "name": "group-avatars",
+      "callers": [],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Storage bucket reference"
+    },
+    {
+      "b2f_id": "B2F-405",
+      "type": "STORAGE_BUCKET",
+      "name": "offer-letters",
+      "callers": [],
+      "schema_status": "n/a",
+      "claim": "PROVEN",
+      "notes": "Storage bucket reference"
+    }
+  ],
+  "route_surface": [
+    {
+      "path": "*",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "*",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "*",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/ActivityLogs",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/AdminBreachWorkflow",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/AdminNarrativeCard",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/AdminNotificationAnalytics",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/AdminSettings",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/Analytics",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/CSVImportExport",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/CampaignReviewQueue.jsx",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/DataTools.jsx",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/DataVerificationDashboard.jsx",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/EventFeedbackReport",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/FeatureCoverageConsole",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/InviteUsersPageNew",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/OutcomeEvidenceCenterPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/PackageBuilder",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/PackageManagementConsole",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/PaymentVerificationQueue.jsx",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/PlatformUserManagement",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/ProfileTemplatePreview",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/SuperAdminPanel",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/email/EmailTemplateEditor",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/email/EmailTemplateManager",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminCompaniesPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminCompanyCreatePage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminCompanyDetailPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminCompanyEditPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminJobApplicationEditPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminPlacementAuditTrailPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminPlacementDriveCreateJobPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminPlacementDriveCreatePage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminPlacementDriveDetailPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminPlacementDriveEditPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminPlacementDriveLinkJobsPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminPlacementDrivesPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminPlacementReportsPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/placement/AdminReferralImpactPage",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Admin/users/AdminUsersPage",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Auth/AcceptInvitePageNew",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Auth/AuthCallback",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Auth/EnhancedRegister",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Auth/ForgotPassword",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Auth/LoggedOut",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Auth/Login",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Auth/Profile",
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Auth/ProfileCompletion",
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Auth/UpdatePassword",
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Auth/UpdatePassword",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Auth/VerifyEmailPage",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Companies/EditCompanyProfile",
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Companies/EmployerCompanyProfile",
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Companies/PublicCompanyProfile",
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Dashboard/AdminDashboard-V3",
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Dashboard/AlumniDashboard-V3",
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Dashboard/EmployerDashboard-V3",
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Dashboard/PlacementDashboard-V3",
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Dashboard/StudentDashboard-V3",
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Dashboard/SuperAdminDashboard-V3",
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Directory/AlumniProfile",
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Directory/AlumniProfile",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Directory/AlumniProfile",
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Directory/DirectoryPage",
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Events/CreateEvent",
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Events/EmployerHostedEvents",
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Events/EventModerationPanel",
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Events/MyRegistrationsList",
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Founder/FounderCockpit",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/CandidatePipeline",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/EditJob",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/JobAlerts",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/JobApplicationStatus",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/JobDetails",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/JobListingsPage",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/JobPortalErrorBoundary",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/ManageJobApplications",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/MyJobPostings",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/PostJob",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/PostJobSelection",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/PostJobWithLink",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Jobs/SavedJobsPage",
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Landing/LandingPage",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Mentorship/AdminMentorApprovals.js",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Mentorship/MentorProfile",
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Mentorship/MentorshipLayout",
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Messages/Messages",
+      "file": "apps/web/src/routes/MessagingRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Notifications/NotificationsPage",
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Placement/StudentPlacementDriveDetail",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Placement/StudentPlacementDrivesSection",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Placement/StudentPlacementProfileSection",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/Placement/StudentPlacementStatusSection",
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../components/support/SupportTicketForm",
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/AboutPage",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/AdminAlumniGivingPage",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/AdminGroupsPage",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/AdminNewsPage",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/AdminWorklistPage",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/AlumniGivingItemDetailPage",
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/AlumniGivingPage",
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/ContactUs",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/EventsPage",
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/GivingLeaderboardPage",
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/GroupManage",
+      "file": "apps/web/src/routes/GroupsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/GroupsPage",
+      "file": "apps/web/src/routes/GroupsRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/HelpCenter",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/InstitutionSignupPage",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/MentorshipInfo",
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/MyContributionsPage",
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/NewsDetailPage",
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/NewsPage",
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/PlanUpgradePage",
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/PricingPage",
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/PrivacyCenter",
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/PrivacyCenter",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/PrivacyPolicy",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/Profile/ResumeProfileSettings",
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/Profile/Security",
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/RecurringSchedulesPage",
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/Settings/NotificationSettings",
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/SupportReportsDashboard",
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "../pages/TermsOfService",
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": null,
+      "lazy": "./EventCalendar",
+      "file": "apps/web/src/components/Events/EventsList.js"
+    },
+    {
+      "path": null,
+      "lazy": "./components/Auth/AccessDenied",
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": null,
+      "lazy": "./components/Auth/ApprovalPendingScreen",
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": null,
+      "lazy": "./components/Auth/RejectionPage",
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": null,
+      "lazy": "./components/Onboarding/OnboardingWizard",
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": null,
+      "lazy": "./pages/ContactUs",
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": null,
+      "lazy": "./pages/HelpCenter",
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": null,
+      "lazy": "./pages/InstitutionAdminPage",
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": null,
+      "lazy": "./pages/InstitutionSetupPage",
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": null,
+      "lazy": "./pages/InstitutionSignupPage",
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": null,
+      "lazy": "./pages/PrivacyPolicy",
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": null,
+      "lazy": "./pages/TermsOfService",
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/",
+      "lazy": null,
+      "file": "apps/web/src/pages/EventsPage.js"
+    },
+    {
+      "path": "/",
+      "lazy": null,
+      "file": "apps/web/src/pages/GroupsPage.js"
+    },
+    {
+      "path": "/",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/about",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/accept-invite",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/access-denied",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/admin-dashboard",
+      "lazy": null,
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": "/admin/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/admin/activity-logs",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/alumni-giving",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/alumni-giving/verification",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/analytics",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/breach",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/campaigns",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/companies",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/companies/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/companies/:id/edit",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/companies/new",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/csv",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/data-tools",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/email-templates",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/email-templates/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/email-templates/new",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/events/:id/feedback",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/events/moderation",
+      "lazy": null,
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": "/admin/feature-coverage",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/feedback",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/feedback",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/groups",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/insights",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/institution",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/admin/invites",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/jobs/applications/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/mentor-approvals",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/messaging",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/messaging",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/news",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/notifications",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/outcomes",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/package-builder",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/packages",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/payments",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-audit-trail",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-drives",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-drives/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-drives/:id/applicants",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-drives/:id/edit",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-drives/:id/eligibility",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-drives/:id/interviews",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-drives/:id/jobs/new",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-drives/:id/link-jobs",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-drives/:id/offers",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-drives/:id/reports",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-drives/new",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-referrals",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/placement-reports/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/admin/platform-users",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/profile-template/:discipline",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/reports",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/reports",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/settings",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/super-admin",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/support",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/support",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/support/:ticketId",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/support/:ticketId",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/users",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/verify",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/admin/worklist",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/alumni-dashboard",
+      "lazy": null,
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": "/alumni-dashboard-v3",
+      "lazy": null,
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": "/alumni-giving",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/alumni-giving/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/alumni-giving/:itemId",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/alumni-giving/leaderboard",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/alumni-giving/my-contributions",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/alumni-giving/recurring",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/approval-pending",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/auth/callback",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/billing",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/companies/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/companies/new",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/company",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/company/edit",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/company/team",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/complete-profile",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/contact",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/contact",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/dashboard",
+      "lazy": null,
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": "/dashboard",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/dashboard/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/directory",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/directory",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/directory-actions",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/directory/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/directory/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/employer-dashboard",
+      "lazy": null,
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": "/events",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/events/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/events/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": "/events/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": "/events/:id/feedback",
+      "lazy": null,
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": "/events/create",
+      "lazy": null,
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": "/events/edit/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": "/events/hosted",
+      "lazy": null,
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": "/events/my-registrations",
+      "lazy": null,
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": "/events/new",
+      "lazy": null,
+      "file": "apps/web/src/routes/EventsRoutes.jsx"
+    },
+    {
+      "path": "/forgot-password",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/founder-cockpit",
+      "lazy": null,
+      "file": "apps/web/src/routes/AdminRoutes.jsx"
+    },
+    {
+      "path": "/groups",
+      "lazy": null,
+      "file": "apps/web/src/routes/GroupsRoutes.jsx"
+    },
+    {
+      "path": "/groups/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/GroupsRoutes.jsx"
+    },
+    {
+      "path": "/groups/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/GroupsRoutes.jsx"
+    },
+    {
+      "path": "/groups/:id/manage",
+      "lazy": null,
+      "file": "apps/web/src/routes/GroupsRoutes.jsx"
+    },
+    {
+      "path": "/help",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/help",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/home",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/institution/setup",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/institution/signup",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/institution/signup",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/jobs",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/jobs/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/jobs/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/:id/applications",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/:id/edit",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/:jobId/applicants/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/:jobId/application-success",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/:jobId/apply",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/:jobId/manage",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/alerts",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/applicants",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/applications",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/applications/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/create",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/drafts",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/edit/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/manage",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/new",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/offers",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/post",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/post/link",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/post/select",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/jobs/saved",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/logged-out",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/login",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/mentorship",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/mentorship",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/become-mentee",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/become-mentor",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/find",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/info",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/me",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/mentor-settings",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/mentor/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/my-mentorships",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/my-requests",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/requests",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/mentorship/requests-to-me",
+      "lazy": null,
+      "file": "apps/web/src/routes/AlumniRoutes.jsx"
+    },
+    {
+      "path": "/messages",
+      "lazy": null,
+      "file": "apps/web/src/routes/MessagingRoutes.jsx"
+    },
+    {
+      "path": "/messages",
+      "lazy": null,
+      "file": "apps/web/src/routes/MessagingRoutes.jsx"
+    },
+    {
+      "path": "/my-applications",
+      "lazy": null,
+      "file": "apps/web/src/routes/JobsRoutes.jsx"
+    },
+    {
+      "path": "/news",
+      "lazy": null,
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": "/news/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": "/news/:slug",
+      "lazy": null,
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": "/notifications",
+      "lazy": null,
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": "/notifications",
+      "lazy": null,
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": "/onboarding",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/pending-approval",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/placement",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/placement-dashboard",
+      "lazy": null,
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": "/placement/*",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/placement/drives",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/placement/drives/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/placement/profile",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/placement/status",
+      "lazy": null,
+      "file": "apps/web/src/routes/PlacementRoutes.jsx"
+    },
+    {
+      "path": "/plan-upgrade",
+      "lazy": null,
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": "/pricing",
+      "lazy": null,
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": "/privacy-center",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/privacy-center",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/privacy-policy",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/privacy-policy",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/profile",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/profile/:id",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/profile/resume",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/profile/security",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/register",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/rejection",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/rejection",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/settings/notifications",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/student-dashboard",
+      "lazy": null,
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": "/super-admin-dashboard",
+      "lazy": null,
+      "file": "apps/web/src/routes/DashboardRoutes.jsx"
+    },
+    {
+      "path": "/support/new",
+      "lazy": null,
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": "/support/new",
+      "lazy": null,
+      "file": "apps/web/src/routes/SupportRoutes.jsx"
+    },
+    {
+      "path": "/terms-of-service",
+      "lazy": null,
+      "file": "apps/web/src/App.js"
+    },
+    {
+      "path": "/terms-of-service",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/update-password",
+      "lazy": null,
+      "file": "apps/web/src/routes/ProfileRoutes.jsx"
+    },
+    {
+      "path": "/update-password",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": "/verify-email",
+      "lazy": null,
+      "file": "apps/web/src/routes/PublicRoutes.jsx"
+    },
+    {
+      "path": ":groupId/campaigns/:campaignId",
+      "lazy": null,
+      "file": "apps/web/src/pages/GroupsPage.js"
+    },
+    {
+      "path": ":id",
+      "lazy": null,
+      "file": "apps/web/src/pages/EventsPage.js"
+    },
+    {
+      "path": ":id",
+      "lazy": null,
+      "file": "apps/web/src/pages/GroupsPage.js"
+    },
+    {
+      "path": ":id/edit",
+      "lazy": null,
+      "file": "apps/web/src/pages/EventsPage.js"
+    },
+    {
+      "path": ":id/feedback-dashboard",
+      "lazy": null,
+      "file": "apps/web/src/pages/EventsPage.js"
+    },
+    {
+      "path": "new",
+      "lazy": null,
+      "file": "apps/web/src/pages/EventsPage.js"
+    },
+    {
+      "path": "new",
+      "lazy": null,
+      "file": "apps/web/src/pages/GroupsPage.js"
+    }
+  ]
+}

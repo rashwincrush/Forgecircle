@@ -19,7 +19,8 @@ import { useFeatureFlags, useEntitledFeatures } from '../../hooks/usePayments';
 import { TIER_GATES } from '../../hooks/useFeatureFlag';
 import { LoadingSpinner } from './ListStates';
 import FeatureUnavailable from './FeatureUnavailable';
-import { PLACEMENT_STAFF_ROLES } from '../../utils/roles';
+import { canManagePlacement } from '../../utils/capabilityAdapter';
+import { getEffectiveRole } from '../../utils/roleRouting';
 
 export default function FeatureGate({
   flag,
@@ -29,9 +30,9 @@ export default function FeatureGate({
   title = 'Feature Unavailable',
   message = 'This feature is currently disabled.',
   showUpgrade = false,
-  tierBypassRoles = PLACEMENT_STAFF_ROLES,
+  tierBypassRoles,
 }) {
-  const { loading: authLoading, user, profile, userRole } = useAuth();
+  const { loading: authLoading, user, profile, userRole, permissions } = useAuth();
   const { data: featureFlags, isLoading: flagsLoading, error: flagsError } = useFeatureFlags();
   const { data: entitledFeatures, isLoading: entLoading, error: entError } = useEntitledFeatures();
 
@@ -59,9 +60,13 @@ export default function FeatureGate({
   } else {
     flagEnabled = featureFlags?.[flag] === true;
   }
-  const role = userRole || '';
   const plan = profile?.plan || 'starter';
-  const isTierBypass = tierBypassRoles.map((r) => r.toLowerCase()).includes(role.toLowerCase());
+  // Use canonical permission check for tier bypass (placement staff bypasses tier gates)
+  // Falls back to explicit tierBypassRoles prop if provided by caller
+  const effectiveUserRole = getEffectiveRole(userRole) || userRole || '';
+  const isTierBypass = tierBypassRoles
+    ? tierBypassRoles.map((r) => (getEffectiveRole(r) || r).toLowerCase()).includes(effectiveUserRole.toLowerCase())
+    : canManagePlacement(permissions);
   const requiredTiers = TIER_GATES[flag];
   const tierAllowed = !requiredTiers || isTierBypass || requiredTiers.includes(plan);
   const isEnabled = flagEnabled && tierAllowed;

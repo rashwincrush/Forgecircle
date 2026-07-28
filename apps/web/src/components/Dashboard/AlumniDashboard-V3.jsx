@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMentorshipSummary } from '../../hooks/useMentorshipSummary';
-import { supabase } from '../../utils/supabase';
+import { getDashboardSummaryForUser } from '../../api/dashboard';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
 import {
@@ -33,7 +33,7 @@ import '../Layout/v3-unified-components.css';
  * - User-selectable accent colors (Pure Black / Linear Blue / Corporate Navy)
  *
  * Data sources:
- * - Stats: supabase.rpc('get_dashboard_summary_for_user')
+ * - Stats: getDashboardSummaryForUser
  * - Mentorship requests: useMentorshipSummary hook
  */
 
@@ -86,15 +86,12 @@ export default function AlumniDashboardV3() {
       setSummaryLoading(true);
       setSummaryError(null);
       try {
-        const rpcPromise = supabase.rpc('get_dashboard_summary_for_user', {
-          p_user_id: user.id,
-        });
+        const rpcPromise = getDashboardSummaryForUser(user.id);
         const timeoutPromise = new Promise((_, reject) =>
           setTimeout(() => reject(new Error('timeout')), 8000)
         );
-        const { data, error } = await Promise.race([rpcPromise, timeoutPromise]);
+        const data = await Promise.race([rpcPromise, timeoutPromise]);
         if (!isMounted) return;
-        if (error) throw error;
         setSummary(data || {});
       } catch (err) {
         if (!isMounted) return;

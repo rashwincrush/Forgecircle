@@ -24,9 +24,8 @@ const StatusBadge = ({ status }) => {
 };
 
 export default function EventModerationPanel() {
-  const { user, isAdmin, getUserRole } = useAuth();
-  const userRole = typeof getUserRole === 'function' ? getUserRole() : null;
-  const canAccess = isAdmin || userRole === 'admin' || userRole === 'super_admin';
+  const { isAdmin, user } = useAuth();
+  const canAccess = isAdmin;
 
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);

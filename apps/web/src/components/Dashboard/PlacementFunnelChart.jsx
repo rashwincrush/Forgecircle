@@ -4,7 +4,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   Cell, LabelList,
 } from 'recharts';
-import { supabase } from '../../utils/supabase';
+import { getPlacementFunnel } from '../../api/dashboard';
 import logger from '../../utils/logger';
 
 /**
@@ -38,11 +38,7 @@ export default function PlacementFunnelChart({ academicYear, driveId }) {
   const fetchFunnel = useCallback(async () => {
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc('get_placement_funnel', {
-        p_academic_year: academicYear || null,
-        p_drive_id: driveId || null,
-      });
-      if (error) throw error;
+      const result = await getPlacementFunnel(academicYear, driveId);
       setData(result);
     } catch (err) {
       logger.error('[PlacementFunnelChart] Error:', err);

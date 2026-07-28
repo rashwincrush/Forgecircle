@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { supabase } from '../../utils/supabase';
+import { getMentorshipSessionHistoryForRelationship } from '../../api/mentorship';
 import logger from '../../utils/logger';
 import {
   CalendarDaysIcon,
@@ -29,41 +29,7 @@ const MentorshipSessionHistory = ({ relationshipId }) => {
     const fetchSessions = async () => {
       try {
         setLoading(true);
-        let data = null;
-        let rpcError = null;
-        try {
-          const result = await supabase.rpc('get_mentorship_session_history', {
-            p_relationship_id: relationshipId
-          });
-          data = result.data;
-          rpcError = result.error;
-        } catch (e) {
-          rpcError = e;
-        }
-
-        if (rpcError || !data) {
-          // Fallback: query existing mentorship_sessions table directly
-          const fallback = await supabase
-            .from('mentorship_sessions')
-            .select('id, mentorship_request_id, scheduled_time, duration_minutes, status, notes, created_at')
-            .eq('mentorship_request_id', relationshipId)
-            .order('scheduled_time', { ascending: false });
-          if (fallback.error) throw fallback.error;
-          data = (fallback.data || []).map((s) => ({
-            session_id: s.id,
-            scheduled_at: s.scheduled_time,
-            started_at: s.start_time,
-            ended_at: s.end_time,
-            status: s.status,
-            mentor_notes: s.mentor_notes,
-            goals: s.goals,
-            duration_minutes: s.start_time && s.end_time
-              ? Math.round((new Date(s.end_time) - new Date(s.start_time)) / 60000)
-              : null,
-            rating: null,
-            feedback_text: null,
-          }));
-        }
+        const data = await getMentorshipSessionHistoryForRelationship(relationshipId);
 
         if (!mounted) return;
         setSessions(data || []);

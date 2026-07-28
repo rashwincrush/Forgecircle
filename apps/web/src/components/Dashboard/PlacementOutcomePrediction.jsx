@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { predictPlacementOutcome } from '../../api/dashboard';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 
@@ -43,10 +43,7 @@ export default function PlacementOutcomePrediction() {
     if (!user?.id) return;
     setLoading(true);
     try {
-      const { data: result, error } = await supabase.rpc('predict_placement_outcome', {
-        p_user_id: user.id,
-      });
-      if (error) throw error;
+      const result = await predictPlacementOutcome(user.id);
       setData(result);
     } catch (err) {
       logger.error('[PlacementOutcomePrediction] Error:', err);

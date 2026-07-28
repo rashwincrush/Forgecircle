@@ -3,26 +3,19 @@ import PropTypes from 'prop-types';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon, CheckCircleIcon, XCircleIcon, TrashIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { getAccountStatus } from '../../../utils/accountStatus';
+import { getEffectiveRole } from '../../../utils/roleRouting';
+import { ROLE_LABELS as CANONICAL_ROLE_LABELS } from '../../../utils/roleLabels';
+import { isAdmin } from '../../../utils/roleIdentity';
 import './admin-users-v3.css';
 
-const ROLE_LABELS = {
-  alumni: 'alumni',
-  mentor: 'mentor',
-  employer: 'employer',
-  mentee_student: 'mentee student',
-  student: 'student',
-  admin: 'admin',
-  super_admin: 'super admin',
-  placement: 'placement',
-};
-
 function getRoleBadgeClass(role) {
-  if (role === 'super_admin') return 'au-role-badge super_admin';
-  if (role === 'admin') return 'au-role-badge admin';
-  if (role === 'mentor') return 'au-role-badge mentor';
-  if (role === 'employer') return 'au-role-badge employer';
-  if (role === 'alumni') return 'au-role-badge alumni';
-  if (role === 'placement') return 'au-role-badge placement';
+  const effective = getEffectiveRole(role) || role;
+  if (effective === 'super_admin') return 'au-role-badge super_admin';
+  if (effective === 'admin') return 'au-role-badge admin';
+  if (effective === 'mentor') return 'au-role-badge mentor';
+  if (effective === 'employer' || effective === 'recruiter') return 'au-role-badge employer';
+  if (effective === 'alumni') return 'au-role-badge alumni';
+  if (effective === 'placement_officer' || effective === 'placement') return 'au-role-badge placement';
   return 'au-role-badge student';
 }
 
@@ -37,17 +30,17 @@ function getStatusBadgeClass(statusCode) {
 }
 
 function getAvatarColorClass(role) {
-  switch (role) {
-    case 'admin':
-    case 'super_admin':
-      return 'teal';
+  if (isAdmin(role)) return 'teal';
+  switch (getEffectiveRole(role) || role) {
     case 'mentor':
       return 'blue';
     case 'employer':
+    case 'recruiter':
       return 'amber';
     case 'alumni':
       return 'purple';
     case 'placement':
+    case 'placement_officer':
       return 'green';
     default:
       return 'blue';
@@ -175,7 +168,7 @@ export default function UserDetailDrawer({
                         <div className="au-drawer-field-label">Role</div>
                         <div className="au-drawer-field-value">
                           <span className={getRoleBadgeClass(user.role)}>
-                            {ROLE_LABELS[user.role] || 'unknown'}
+                            {CANONICAL_ROLE_LABELS[getEffectiveRole(user.role) || user.role] || 'Unknown'}
                           </span>
                         </div>
                       </div>

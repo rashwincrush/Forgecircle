@@ -25,7 +25,7 @@ import { validateImageFile } from '../../utils/fileValidation';
 
 const CreateEvent = () => {
   const navigate = useNavigate();
-  const { user, userRole, profile, hasPermission } = useAuth();
+  const { user, userRole, profile, hasPermission, isAdminLike } = useAuth();
   const eventPaymentsEnabled = useFeatureFlag('event_payments_enabled');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isMountedRef = useRef(true);
@@ -278,7 +278,7 @@ const CreateEvent = () => {
         amenities: formData.amenities.filter(a => a.trim()),
         is_published: true,
         is_public: true,
-        approval_status: userRole === 'admin' || userRole === 'super_admin' ? 'approved' : 'pending',
+        approval_status: isAdminLike ? 'approved' : 'pending',
         // Organizer identity + display fields
         organizer_id: user.id,
         creator_id: user.id,

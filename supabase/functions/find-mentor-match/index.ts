@@ -5,7 +5,8 @@
 // Status: proposal/deploy-ready — not production-claimed until smoke test passes on deployed function.
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.1";
-import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
+import { callLLM, LLMMessage, logAIUsage } from "../_shared/llmProxy.ts";
+import { validateApiVersion } from "../_shared/apiVersion.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { validateRequest } from "../_shared/requestValidation.ts";
 import { validateRequiredFields } from "../_shared/responseHelpers.ts";
@@ -33,6 +34,10 @@ serve(async (req) => {
   // P1-SEC: Validate Content-Type and body size
   const validationError = validateRequest(req);
   if (validationError) return validationError;
+
+  // P2-CONTRACT: Validate X-API-Version header against api_versions.
+  const versionError = await validateApiVersion(req);
+  if (versionError) return versionError;
 
   // FIX: Save userId before try block so the fallback catch block can use it
   // without re-reading the consumed request body (Fetch API spec: body can only be read once)
@@ -78,11 +83,12 @@ serve(async (req) => {
       .select('id, first_name, last_name, bio, mentorship_topics, graduation_year, current_job_title, company_name, location, departments!left(name)')
       .eq('id', userId).single();
     if (menteeErr || !rawMentee) throw new Error('Profile not found');
+    const rawDepartments = (rawMentee as any).departments;
     const mentee = {
       ...rawMentee,
       skills: rawMentee.mentorship_topics || [],
       interests: rawMentee.mentorship_topics || [],
-      department: rawMentee.departments?.name || null,
+      department: Array.isArray(rawDepartments) ? rawDepartments[0]?.name : rawDepartments?.name || null,
     };
     delete (mentee as any).departments;
     delete (mentee as any).mentorship_topics;
@@ -96,6 +102,18 @@ serve(async (req) => {
     if (rpcErr) throw rpcErr;
     const rankedMentors: any[] = (rpcData && Array.isArray(rpcData.items)) ? rpcData.items : [];
     if (rankedMentors.length === 0) {
+      // P2-AI: Log the noMatch output for provenance.
+      await logAIUsage({
+        userId,
+        feature: 'find-mentor-match',
+        provider: 'deterministic',
+        model: 'hybrid-v2',
+        status: 'success',
+        fallbackUsed: false,
+        action: 'ai_output',
+        outputSummary: 'No approved mentors available yet. Check back soon.',
+        extraMetadata: { source: 'no-match', mentorCount: 0 },
+      });
       return new Response(JSON.stringify({ noMatch: true, message: 'No approved mentors available yet. Check back soon.' }), {
         status: 200, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
       });
@@ -197,6 +215,19 @@ Top 3 Pre-Ranked Mentors: ${JSON.stringify(redactedMentors)}`,
       },
     };
 
+    // P2-AI: Log the AI-generated match output for provenance.
+    await logAIUsage({
+      userId,
+      feature: 'find-mentor-match',
+      provider: result.provider,
+      model: result.model,
+      status: 'success',
+      fallbackUsed: result.fallbackUsed,
+      action: 'ai_output',
+      outputSummary: output.matchReason,
+      extraMetadata: { source: output._meta.source, mentorId: output.mentorId, compatibilityScore: output.compatibilityScore },
+    });
+
     return new Response(JSON.stringify(output), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error) {
     console.error('find-mentor-match error:', error);
@@ -217,12 +248,27 @@ Top 3 Pre-Ranked Mentors: ${JSON.stringify(redactedMentors)}`,
       if (retryRanked.length > 0) {
         const top = retryRanked[0];
         const fullName = `${top.first_name || ''} ${top.last_name || ''}`.trim() || top.full_name || 'Mentor';
+        const matchReason = Array.isArray(top.match_reasons) ? top.match_reasons.map((r: any) => r.label || r).join(', ') : 'Matched based on your profile';
+        const compatibilityScore = Math.min(100, Math.round((top.match_score || 0) * 10));
+        if (requestUserId) {
+          await logAIUsage({
+            userId: requestUserId,
+            feature: 'find-mentor-match',
+            provider: 'deterministic',
+            model: 'hybrid-v2',
+            status: 'success',
+            fallbackUsed: true,
+            action: 'ai_output',
+            outputSummary: matchReason,
+            extraMetadata: { source: 'deterministic-fallback', mentorId: top.user_id, compatibilityScore },
+          });
+        }
         return new Response(JSON.stringify({
           mentorId: top.user_id,
           mentorName: fullName,
           mentorHeadline: top.headline || `${top.current_job_title || 'Professional'}${top.company_name ? ' at ' + top.company_name : ''}`,
-          compatibilityScore: Math.min(100, Math.round((top.match_score || 0) * 10)),
-          matchReason: Array.isArray(top.match_reasons) ? top.match_reasons.map((r: any) => r.label || r).join(', ') : 'Matched based on your profile',
+          compatibilityScore,
+          matchReason,
           twelveWeekPlan: Array.from({ length: 12 }, (_, i) => ({
             week: i + 1,
             topic: i < 4 ? 'Foundation' : i < 8 ? 'Growth' : 'Achievement',
@@ -235,7 +281,6 @@ Top 3 Pre-Ranked Mentors: ${JSON.stringify(redactedMentors)}`,
           ],
             _meta: { source: 'deterministic-fallback', note: 'AI narrative unavailable, showing deterministic match' },
           }), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
-        }
       }
     } catch (fallbackErr) {
       console.error('find-mentor-match fallback error:', fallbackErr);

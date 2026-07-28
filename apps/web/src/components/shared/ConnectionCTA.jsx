@@ -6,20 +6,20 @@ import { MessageButton, RemoveButton, primaryButtonClasses } from './Buttons';
 import { Loader2 } from 'lucide-react';
 import logger from '../../utils/logger';
 import { useAuth } from '../../contexts/AuthContext';
-import { supabase } from '../../utils/supabase';
+import { insertNotification } from '../../api/notifications';
 import toast from 'react-hot-toast';
 
 // NET-07: Notify the requester when their connection request is accepted
 async function notifyConnectionAccepted(recipientId, requesterId) {
   try {
-    const { error } = await supabase.from('notifications').insert({
+    await insertNotification({
       recipient_id: requesterId,
       type: 'connection_accepted',
       title: 'Connection Accepted',
       message: 'Your connection request has been accepted. You can now send messages.',
       metadata: { entity_type: 'connection', accepted_by: recipientId },
     });
-    return { error };
+    return { error: null };
   } catch (e) {
     return { error: e };
   }
@@ -83,7 +83,7 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
       //  but we store it as metadata for the notification)
       if (contextMessage.trim()) {
         try {
-          await supabase.from('notifications').insert({
+          await insertNotification({
             recipient_id: peerId,
             type: 'connection_request',
             title: 'New Connection Request',

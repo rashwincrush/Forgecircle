@@ -33,9 +33,8 @@ const decisionButtons = [
 const decisionsRequiringNotes = ['reject', 'pause', 'cancel'];
 
 export default function CampaignReviewQueue() {
-  const { isAdmin, getUserRole } = useAuth();
-  const userRole = typeof getUserRole === 'function' ? getUserRole() : null;
-  const canAccess = isAdmin || userRole === 'admin' || userRole === 'super_admin';
+  const { isAdmin } = useAuth();
+  const canAccess = isAdmin;
   const navigate = useNavigate();
 
   const [statusFilter, setStatusFilter] = useState('');

@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
-import { supabase } from '../../utils/supabase';
+import {
+  signInWithPassword,
+  updateUserEmail,
+  getCurrentUser,
+  logSecurityEvent,
+  signOutGlobal,
+} from '../../api/auth';
 import { profileAnalytics } from '../../utils/profileAnalytics';
 
 export default function ChangeEmailForm({ currentEmail }) {
@@ -28,23 +34,14 @@ export default function ChangeEmailForm({ currentEmail }) {
     setLoading(true);
     try {
       // Re-verify password before allowing email change (security: prevents session hijack → email change)
-      const { error: pwError } = await supabase.auth.signInWithPassword({
-        email: currentEmail,
-        password: currentPassword,
-      });
-      if (pwError) {
-        setError('Password verification failed. Please re-enter your current password.');
-        setLoading(false);
-        return;
-      }
+      await signInWithPassword(currentEmail, currentPassword);
 
-      const { error: updateError } = await supabase.auth.updateUser({ email: trimmed });
-      if (updateError) throw updateError;
+      await updateUserEmail(trimmed);
 
       // Log to security_events for audit trail
-      const { data: { user } = {} } = await supabase.auth.getUser();
+      const user = await getCurrentUser();
       if (user) {
-        await supabase.from('security_events').insert({
+        logSecurityEvent({
           event_type: 'email_change_requested',
           severity: 'high',
           user_id: user.id,
@@ -59,7 +56,7 @@ export default function ChangeEmailForm({ currentEmail }) {
       profileAnalytics.emailChanged();
       // Immediate global signout for security (no delay — prevents session hijack window)
       try {
-        await supabase.auth.signOut({ scope: 'global' });
+        await signOutGlobal();
       } catch {
         // Silent fail — Supabase will handle session invalidation server-side
       }

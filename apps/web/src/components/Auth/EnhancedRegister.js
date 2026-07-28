@@ -3,13 +3,22 @@ import React, { useState, useEffect } from 'react';
 import Logo from '../common/Logo';
 import { Link, useNavigate } from 'react-router-dom';
 import { EyeIcon, EyeSlashIcon, CheckIcon } from '@heroicons/react/24/outline';
-import { supabase } from '../../utils/supabase';
+import {
+  checkRegistrationIdentity,
+  signUpUser,
+  getCurrentUser,
+  getAuthSession,
+  refreshAuthSession,
+  signOutAuth,
+  getProfileById,
+  upsertProfile,
+} from '../../api/auth';
 import { saveProfileSocialLinks } from '../../services/socialLinks';
 import { sendWelcomeEmail } from '../../utils/emailService';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import { getFriendlyErrorMessage } from '../../utils/errors';
-import { isRole } from '../../utils/roles';
+import { isRole } from '../../utils/roleIdentity';
 import { COUNTRY_CODE_OPTIONS, getCountryByCode } from '../../constants/countryCodes';
 import { validatePassword, checkPasswordBreach } from '../../utils/passwordPolicy';
 import AuthLayout from './AuthLayout';
@@ -66,6 +75,11 @@ const EnhancedRegister = () => {
     agreeToTerms: false,
     confirmAge: false, // Age verification — must be 18+
     agreeToMentorship: false, // Specific to mentorship section
+    // P0-6: Parental consent for minors (DPDP Act Section 9)
+    parentName: '',
+    parentEmail: '',
+    parentPhone: '',
+    parentConsent: false,
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -608,10 +622,34 @@ const EnhancedRegister = () => {
         } else if (dob.getFullYear() < 1900) {
           newErrors.dateOfBirth = 'Please enter a valid date of birth';
         } else if (actualAge < 18) {
-          errors.dateOfBirth = 'You must be at least 18 years old to register. Parental consent is required for minors.';
+          // P0-6: Do not block minors — require parental consent fields (DPDP Act Section 9)
+          if (!formData.parentName || !formData.parentName.trim()) {
+            newErrors.parentName = 'Parent/guardian full name is required for minors.';
+          }
+          if (!formData.parentEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.parentEmail.trim())) {
+            newErrors.parentEmail = 'A valid parent/guardian email is required for minors.';
+          }
+          if (!formData.parentPhone || formData.parentPhone.replace(/[^0-9]/g, '').length < 7) {
+            newErrors.parentPhone = 'Parent/guardian phone number is required for minors.';
+          }
+          if (!formData.parentConsent) {
+            newErrors.parentConsent = 'Parental consent is required to register as a minor.';
+          }
         }
       }
-      if (!formData.confirmAge) newErrors.confirmAge = 'You must confirm that you are at least 18 years old';
+      // P0-6: confirmAge only required for adults (18+); minors use parental consent instead
+      if (formData.dateOfBirth) {
+        const dobCA = new Date(formData.dateOfBirth);
+        const todayCA = new Date();
+        const ageCA = todayCA.getFullYear() - dobCA.getFullYear();
+        const mDiffCA = todayCA.getMonth() - dobCA.getMonth();
+        const actualAgeCA = mDiffCA < 0 || (mDiffCA === 0 && todayCA.getDate() < dobCA.getDate()) ? ageCA - 1 : ageCA;
+        if (actualAgeCA >= 18 && !formData.confirmAge) {
+          newErrors.confirmAge = 'You must confirm that you are at least 18 years old';
+        }
+      } else if (!formData.confirmAge) {
+        newErrors.confirmAge = 'You must confirm that you are at least 18 years old';
+      }
     }
 
     setErrors(newErrors);
@@ -639,10 +677,7 @@ const EnhancedRegister = () => {
       const normalizedPhone = normalizePhoneForDb(formData.phone);
 
       try {
-        const { data, error } = await supabase.rpc('registration_check_identity', {
-          p_email: email || null,
-          p_phone: normalizedPhone || null,
-        });
+        const data = await checkRegistrationIdentity(email, normalizedPhone);
 
         if (error) {
           logger.error('registration_check_identity RPC error:', error.message || error);
@@ -773,22 +808,33 @@ const EnhancedRegister = () => {
       stage2.facebook_id = formData.facebookId?.trim() || null;
       stage2.website = formData.websiteUrl?.trim() || null;
 
+      // P0-6: Parental consent for minors (DPDP Act Section 9) — stored in user_metadata
+      if (formData.dateOfBirth) {
+        const dob = new Date(formData.dateOfBirth);
+        const today = new Date();
+        const age = today.getFullYear() - dob.getFullYear();
+        const monthDiff = today.getMonth() - dob.getMonth();
+        const actualAge = monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate()) ? age - 1 : age;
+        if (actualAge < 18 && formData.parentConsent && formData.parentName && formData.parentEmail) {
+          stage2.parental_consent = {
+            parent_name: formData.parentName.trim(),
+            parent_email: formData.parentEmail.trim().toLowerCase(),
+            parent_phone: normalizePhoneForDb(formData.parentPhone) || formData.parentPhone.trim(),
+            consented_at: new Date().toISOString(),
+            consent_given: true,
+          };
+        }
+      }
+
       logger.log('[Register] Starting signup process');
-      const { data: signUpData, error } = await supabase.auth.signUp({
-        email: formData.email.trim().toLowerCase(),
-        password: formData.password,
-        options: {
+      const signUpData = await signUpUser(
+        formData.email.trim().toLowerCase(),
+        formData.password,
+        {
           data: stage2,
           emailRedirectTo: `${window.location.origin}/auth/callback`,
-        },
-      });
-
-      if (error) {
-        logger.error('Supabase signup error:', error.message);
-        throw new Error(error.message.includes('User already registered')
-          ? 'A user with this email already exists. Please try logging in.'
-          : 'Registration failed. If this keeps happening, try again later or contact support.');
-      }
+        }
+      );
 
       didSignUp = true;
 
@@ -799,7 +845,7 @@ const EnhancedRegister = () => {
       const userId = signupUser.id;
 
       // Try to hydrate the session/user; if confirmation required, user may be null
-      const { data: { user: hydratedUser } } = await supabase.auth.getUser();
+      const hydratedUser = await getCurrentUser();
 
       try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
 
@@ -820,46 +866,35 @@ const EnhancedRegister = () => {
         // missing or errored), upsert a minimal profile row from the client.
         // RLS allows a user to insert their own profile row.
         try {
-          const { data: existingProfile } = await supabase
-            .from('profiles')
-            .select('id')
-            .eq('id', userId)
-            .maybeSingle();
+          const existingProfile = await getProfileById(userId);
 
           if (!existingProfile) {
             logger.warn('[Register] Profile row missing after signup — upserting from client as fallback');
             const yearFields = getProfileYearWriteFields(selectedRole, formData.graduationYear || formData.expectedGraduationYear);
-            const { error: upsertErr } = await supabase
-              .from('profiles')
-              .upsert({
-                id: userId,
-                email: formData.email.trim().toLowerCase(),
-                first_name: formData.firstName.trim(),
-                last_name: formData.lastName.trim(),
-                phone: normalizePhoneForDb(formData.phone),
-                role: selectedRole,
-                // P1-SEC: Pass DOB for age verification (GDPR Art. 8 / DPDP Sec. 9)
-                date_of_birth: formData.dateOfBirth || null,
-                ...yearFields,
-                degree_code: (selectedRole === 'alumni' || selectedRole === 'student') ? (formData.degree_code || null) : null,
-                department_id: (selectedRole === 'alumni' || selectedRole === 'student') ? (formData.department_id || null) : null,
-                company_name: formData.companyName?.trim() || null,
-                current_job_title: formData.jobTitle?.trim() || null,
-                location: formData.currentLocation?.trim() || null,
-                ...(selectedRole === 'student' ? { student_id: formData.studentId?.trim() || null } : {}),
-                ...(selectedRole === 'employer' ? {
-                  industry: formData.industry?.trim() || null,
-                  company_size: formData.companySize || null,
-                  company_website: formData.companyWebsite?.trim() || null,
-                } : {}),
-              }, { onConflict: 'id' });
-
-            if (upsertErr) {
-              logger.warn('[Register] Client profile upsert fallback failed:', upsertErr);
-            } else {
-              logger.log('[Register] Client profile upsert fallback succeeded');
-              await refreshProfile(userId).catch(() => undefined);
-            }
+            await upsertProfile({
+              id: userId,
+              email: formData.email.trim().toLowerCase(),
+              first_name: formData.firstName.trim(),
+              last_name: formData.lastName.trim(),
+              phone: normalizePhoneForDb(formData.phone),
+              role: selectedRole,
+              // P1-SEC: Pass DOB for age verification (GDPR Art. 8 / DPDP Sec. 9)
+              date_of_birth: formData.dateOfBirth || null,
+              ...yearFields,
+              degree_code: (selectedRole === 'alumni' || selectedRole === 'student') ? (formData.degree_code || null) : null,
+              department_id: (selectedRole === 'alumni' || selectedRole === 'student') ? (formData.department_id || null) : null,
+              company_name: formData.companyName?.trim() || null,
+              current_job_title: formData.jobTitle?.trim() || null,
+              location: formData.currentLocation?.trim() || null,
+              ...(selectedRole === 'student' ? { student_id: formData.studentId?.trim() || null } : {}),
+              ...(selectedRole === 'employer' ? {
+                industry: formData.industry?.trim() || null,
+                company_size: formData.companySize || null,
+                company_website: formData.companyWebsite?.trim() || null,
+              } : {}),
+            });
+            logger.log('[Register] Client profile upsert fallback succeeded');
+            await refreshProfile(userId).catch(() => undefined);
           }
         } catch (profileCheckErr) {
           logger.warn('[Register] Profile existence check failed:', profileCheckErr);
@@ -897,17 +932,17 @@ const EnhancedRegister = () => {
           const endpoint = process.env.REACT_APP_SUPABASE_URL
             ? `${process.env.REACT_APP_SUPABASE_URL}/functions/v1/set-role`
             : '/functions/v1/set-role';
-          const { data: sess } = await supabase.auth.getSession();
+          const { session } = await getAuthSession();
           await fetch(endpoint, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              ...(sess?.session?.access_token ? { 'Authorization': `Bearer ${sess.session.access_token}` } : {}),
+              ...(session?.access_token ? { 'Authorization': `Bearer ${session.access_token}` } : {}),
               ...(process.env.REACT_APP_SUPABASE_KEY ? { 'apikey': process.env.REACT_APP_SUPABASE_KEY } : {}),
             },
             body: JSON.stringify({ role: selectedRole }),
           }).catch(() => undefined);
-          await supabase.auth.refreshSession().catch(() => undefined);
+          await refreshAuthSession().catch(() => undefined);
         } catch (_) { /* ignore */ }
 
         setShowCompletionBanner(true);
@@ -938,7 +973,7 @@ const EnhancedRegister = () => {
       // are not left in a partially-initialized state.
       if (didSignUp) {
         try {
-          await supabase.auth.signOut();
+          await signOutAuth();
         } catch (signOutErr) {
           logger.warn('Sign-out after failed registration also failed:', signOutErr);
         }
@@ -1376,6 +1411,83 @@ const EnhancedRegister = () => {
           {errors.dateOfBirth && <p className={commonErrorClass}>{errors.dateOfBirth}</p>}
           <p className="text-xs text-gray-500 mt-1">Used only for age verification. Not displayed publicly.</p>
         </div>
+
+        {/* P0-6: Parental Consent Required for minors (DPDP Act Section 9) */}
+        {(() => {
+          if (!formData.dateOfBirth) return null;
+          const dob = new Date(formData.dateOfBirth);
+          const today = new Date();
+          const age = today.getFullYear() - dob.getFullYear();
+          const monthDiff = today.getMonth() - dob.getMonth();
+          const actualAge = monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate()) ? age - 1 : age;
+          if (actualAge >= 18) return null;
+          return (
+            <div className="mt-6 p-4 bg-amber-50 border-2 border-amber-300 rounded-lg">
+              <h4 className="text-sm font-semibold text-amber-800 mb-1">Parental Consent Required</h4>
+              <p className="text-xs text-amber-700 mb-4">
+                You are under 18. A parent or legal guardian must provide consent to complete registration.
+              </p>
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="parentName" className={commonLabelClass}>Parent/Guardian Full Name *</label>
+                  <input
+                    id="parentName"
+                    name="parentName"
+                    type="text"
+                    value={formData.parentName}
+                    onChange={handleChange}
+                    placeholder="e.g., Rajesh Kumar"
+                    className={commonInputClass(errors.parentName)}
+                    autoComplete="name"
+                  />
+                  {errors.parentName && <p className={commonErrorClass}>{errors.parentName}</p>}
+                </div>
+                <div>
+                  <label htmlFor="parentEmail" className={commonLabelClass}>Parent/Guardian Email *</label>
+                  <input
+                    id="parentEmail"
+                    name="parentEmail"
+                    type="email"
+                    value={formData.parentEmail}
+                    onChange={handleChange}
+                    placeholder="parent@example.com"
+                    className={commonInputClass(errors.parentEmail)}
+                    autoComplete="email"
+                  />
+                  {errors.parentEmail && <p className={commonErrorClass}>{errors.parentEmail}</p>}
+                </div>
+                <div>
+                  <label htmlFor="parentPhone" className={commonLabelClass}>Parent/Guardian Phone *</label>
+                  <input
+                    id="parentPhone"
+                    name="parentPhone"
+                    type="tel"
+                    value={formData.parentPhone}
+                    onChange={handleChange}
+                    placeholder="+91 9876543210"
+                    className={commonInputClass(errors.parentPhone)}
+                    autoComplete="tel"
+                  />
+                  {errors.parentPhone && <p className={commonErrorClass}>{errors.parentPhone}</p>}
+                </div>
+                <div className="flex items-start">
+                  <input
+                    id="parentConsent"
+                    name="parentConsent"
+                    type="checkbox"
+                    checked={!!formData.parentConsent}
+                    onChange={handleChange}
+                    className="mt-1 h-4 w-4 text-ocean-600 border-gray-300 rounded focus-visible:ring-2 focus-visible:ring-ocean-500"
+                  />
+                  <label htmlFor="parentConsent" className="ml-2 text-sm text-gray-700">
+                    By providing this information, you (the parent/guardian) consent to the processing of your child's data in accordance with the DPDP Act 2023.
+                  </label>
+                </div>
+                {errors.parentConsent && <p className={commonErrorClass}>{errors.parentConsent}</p>}
+              </div>
+            </div>
+          );
+        })()}
         <div className="flex items-start mt-4">
           <input
             id="confirmAge"
@@ -1435,6 +1547,7 @@ const EnhancedRegister = () => {
                 companyWebsite: '', interestedInMentorship: false, mentorshipRole: '', experienceYears: '',
                 skills: [], interests: [], mentorshipGoals: '', currentLocation: '', bio: '',
                 agreeToTerms: false, confirmAge: false, agreeToMentorship: false, dateOfBirth: '',
+                parentName: '', parentEmail: '', parentPhone: '', parentConsent: false,
               });
               setErrors({ emailTouched: false });
               setError('');

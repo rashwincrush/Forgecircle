@@ -42,7 +42,7 @@ const JobDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [, setIsBookmarked] = useState(false);
-  const { user, getUserRole, isBlocked, isAdminLike } = useAuth();
+  const { user, isBlocked, isAdminLike } = useAuth();
   const [, setBookmarking] = useState(false); // For loading state of bookmark action
   const [, setSharing] = useState(false); // For loading state of share action
   const isMountedRef = useRef(true);
@@ -314,14 +314,13 @@ const JobDetails = () => {
   }
 
   // Compute props and delegate to minimal views
-  const userRole = getUserRole();
   const isOwner = !!(
     user?.id &&
     [job?.posted_by, job?.user_id, job?.created_by, job?.employer_id]
       .filter(Boolean)
       .some((ownerId) => ownerId === user.id)
   );
-  const isAdminFlag = userRole === 'admin' || userRole === 'super_admin';
+  const isAdminFlag = isAdminLike;
   const companyName = getJobCompanyName(job);
   const companyLogo = getJobLogoUrl(job);
 

@@ -15,7 +15,10 @@ import {
   RocketLaunchIcon
 } from '@heroicons/react/24/outline';
 import { useMobileNav } from './MobileNavContext';
-import { supabase } from '../../utils/supabase';
+import { getEffectiveRole } from '../../utils/roleRouting';
+import { isEmployer } from '../../utils/roleIdentity';
+import { getMfaAal } from '../../api/auth';
+import { endImpersonation } from '../../api/admin';
 import { toast } from 'react-hot-toast';
 import '../Auth/authV2.css';
 
@@ -77,7 +80,7 @@ const RoleQuickAction = ({ userRole }) => {
     }
   };
 
-  const action = quickActions[userRole];
+  const action = quickActions[getEffectiveRole(userRole) || userRole];
 
   // Don't render if no action defined or explicitly hidden
   if (!action || !action.show) return null;
@@ -105,7 +108,7 @@ const TwoFactorIndicator = ({ user }) => {
     // Check auth assurance level (aal2 = MFA enabled)
     const checkMfa = async () => {
       try {
-        const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        const data = await getMfaAal();
         if (data && data.currentLevel === 'aal2') setHasMfa(true);
       } catch { /* ignore — fail silently */ }
     };
@@ -212,21 +215,16 @@ const Header = ({ user }) => {
     }
   }, [signOut, navigate, t]);
 
-  // Resolve a stable role label from the normalized userRole
+  // Resolve a stable role label from the normalized userRole (effective legacy label)
   const resolvedRoleLabel =
-    userRole === 'super_admin'
-      ? t('roles.superAdmin')
-      : userRole === 'admin'
-      ? t('roles.admin')
-      : userRole === 'employer'
-      ? t('roles.employer')
-      : userRole === 'student'
-      ? t('roles.student')
-      : userRole === 'alumni'
-      ? t('roles.alumni')
-      : userRole === 'placement_officer'
-      ? t('roles.placementOfficer')
-      : '\u00A0'; // Non-breaking space to prevent layout collapse
+    {
+      super_admin: t('roles.superAdmin'),
+      admin: t('roles.admin'),
+      employer: t('roles.employer'),
+      student: t('roles.student'),
+      alumni: t('roles.alumni'),
+      placement_officer: t('roles.placementOfficer'),
+    }[getEffectiveRole(userRole) || userRole] || '\u00A0'; // Non-breaking space to prevent layout collapse
 
   return (
     <>
@@ -332,7 +330,7 @@ const Header = ({ user }) => {
                     >
                       {t('header.yourProfile')}
                     </Link>
-                    {userRole === 'employer' && (
+                    {isEmployer(userRole) && (
                       <Link
                         to="/company"
                         className="block w-full text-left px-4 py-2 text-sm min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--fc-primary)]"
@@ -450,11 +448,7 @@ const ImpersonationBanner = () => {
 
     try {
       // Call end_impersonation RPC
-      const { error } = await supabase.rpc('end_impersonation', {
-        p_session_token: impersonationData.sessionToken
-      });
-
-      if (error) throw error;
+      await endImpersonation(impersonationData.sessionToken);
 
       // Clear impersonation data
       sessionStorage.removeItem('impersonation_data');

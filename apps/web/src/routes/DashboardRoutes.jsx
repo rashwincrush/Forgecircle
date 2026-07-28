@@ -1,7 +1,7 @@
 import React, { lazy } from 'react';
 import { Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { getRoleHomePath } from '../utils/roles';
+import { getRoleHomePath } from '../utils/roleRouting';
 import ProtectedRoute from '../components/Auth/ProtectedRoute';
 
 // Dashboard Components

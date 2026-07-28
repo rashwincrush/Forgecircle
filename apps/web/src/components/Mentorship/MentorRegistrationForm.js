@@ -1,7 +1,7 @@
 // frontend/src/components/Mentorship/MentorRegistrationForm.js
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
+import { getCurrentUser } from '../../api/auth';
 import { getMyMentorProfile, upsertMentor, updateMentorProfile } from '../../services/mentors';
 import logger from '../../utils/logger';
 import { useNotification } from '../common/NotificationCenter';
@@ -51,11 +51,7 @@ const MentorRegistrationForm = () => {
   useEffect(() => {
     const fetchUserAndProfile = async () => {
       try {
-        const {
-          data: { user: authUser },
-          error: userError,
-        } = await supabase.auth.getUser();
-        if (userError) throw userError;
+        const authUser = await getCurrentUser();
 
         if (!authUser) {
           notification.showError('You must be logged in to register as a mentor.');

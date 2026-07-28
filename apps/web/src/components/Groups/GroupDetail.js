@@ -1,11 +1,17 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import { validateImageFile } from '../../utils/fileValidation';
-import { buildGroupAvatarPath } from '../../utils/storagePath';
+import ReportModal from '../common/ReportModal';
 import {
+  countGroupMembers,
+  countGroupAdminsExcluding,
+  getMyGroupMembership,
+  uploadGroupAvatar,
+  saveReaction,
+  deleteReaction,
+  fetchReactions,
   fetchGroupDetails,
   fetchGroupPosts,
   createGroupPost,
@@ -18,10 +24,17 @@ import {
   fetchGroupMembers,
   acceptGroupInvitation,
   rejectGroupInvitation,
-} from '../../utils/supabase';
-import ReportModal from '../common/ReportModal';
-import { saveReaction, deleteReaction, fetchReactions } from '../../api/groups';
+  joinGroupRpc,
+  withdrawJoinRequest,
+  leaveGroupRpc,
+  deleteGroupRpc,
+  updateGroupAvatarRpc,
+  listPendingMembers,
+  approveGroupMember,
+  rejectGroupMember,
+} from '../../api/groups';
 import { useAuth } from '../../contexts/AuthContext';
+import { canAccessAdminConsole, canPerformSuperAdminActions } from '../../utils/capabilityAdapter';
 import { useApproval } from '../../hooks/useApproval';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import {
@@ -59,30 +72,11 @@ import GroupCampaignsTab from './GroupCampaignsTab';
 import GroupAnnouncementsTab from './GroupAnnouncementsTab';
 import GroupModerationPanel from './GroupModerationPanel';
 import GroupRateLimitSettings from './GroupRateLimitSettings';
-import { joinGroupRpc, withdrawJoinRequest, leaveGroupRpc, deleteGroupRpc, updateGroupAvatarRpc, listPendingMembers, approveGroupMember, rejectGroupMember } from '../../api/groups';
-import { ROLE_LABELS } from '../../utils/roles';
-import { canPostToGroup, canJoinGroup } from '../../utils/acl';
+import { ROLE_LABELS } from '../../utils/roleLabels';
+import { isAlumni } from '../../utils/roleIdentity';
+import { canPostToGroup, canJoinGroup, isGroupAdmin } from '../../utils/acl';
 import { getFriendlyErrorMessage } from '../../utils/errors';
-import { isMember as checkMemberPresence } from '../../utils/membershipPresence';
 import { trapFocus } from '../../utils/a11y';
-
-// Removed local roleLabel; use ROLE_LABELS for consistency
-
-// Local helper to avoid importing from ignored lib/membership in Vercel builds
-async function getMyMembership(supabaseClient, groupId) {
-  const { data: authData, error: authErr } = await supabaseClient.auth.getUser();
-  if (authErr || !authData?.user) return null;
-  const userId = authData.user.id;
-  const { data, error } = await supabaseClient
-    .schema('public')
-    .from('group_members')
-    .select('role')
-    .eq('group_id', groupId)
-    .eq('user_id', userId)
-    .maybeSingle();
-  if (error && error.code !== 'PGRST116') throw error;
-  return data;
-}
 
 // P3 fix (FE-008): UUID validation helper to guard against invalid route params
 const isValidUUID = (id) => {
@@ -96,7 +90,9 @@ const GroupDetail = () => {
   if (!isValidUUID(id)) {
     logger.warn('GroupDetail: invalid or missing group id param', { id });
   }
-  const { user, userRole, isAdminLike } = useAuth();
+  const { user, userRole, permissions } = useAuth();
+  const isAdminLike = canAccessAdminConsole(permissions);
+  const isSuperAdmin = canPerformSuperAdminActions(permissions);
   const { isApproved: isUserApproved } = useApproval();
   const contentReportsEnabled = useFeatureFlag('content_reports_enabled');
   const [group, setGroup] = useState(null);
@@ -215,29 +211,12 @@ const GroupDetail = () => {
       // Build parallel promises array
       const parallelPromises = [
         // 1. Member count (lightweight head-only query)
-        supabase
-          .schema('public')
-          .from('group_members')
-          .select('user_id', { count: 'exact', head: true })
-          .eq('group_id', id),
+        countGroupMembers(id),
       ];
 
       if (userId) {
-        // 2. Check membership presence
-        parallelPromises.push(checkMemberPresence(supabase, id, userId));
-        // 3. Get my membership role
-        parallelPromises.push(getMyMembership(supabase, id));
-        // 4. Check pending join request via canonical group_members table
-        parallelPromises.push(
-          supabase
-            .schema('public')
-            .from('group_members')
-            .select('status')
-            .eq('group_id', id)
-            .eq('user_id', userId)
-            .eq('status', 'pending')
-            .maybeSingle()
-        );
+        // 2. Current user's membership role + status
+        parallelPromises.push(getMyGroupMembership(id, userId));
       }
 
       const results = await Promise.all(parallelPromises);
@@ -251,10 +230,12 @@ const GroupDetail = () => {
       let memberCheck = false;
       let adminCheck = isSiteAdmin; // Site admin is always admin
       let pendingCheck = false;
+      let membership = null;
 
       if (userId) {
-        // Membership presence (result[1])
-        memberCheck = !!results[1];
+        membership = results[1]?.data || null;
+        // Membership presence
+        memberCheck = !!membership;
 
         // Fetch members if group loaded successfully
         if (groupData?.id) {
@@ -265,25 +246,21 @@ const GroupDetail = () => {
           }
         }
 
-        if (['admin', 'owner'].includes(results[2]?.role)) adminCheck = true;
-        const isModeratorRole = results[2]?.role === 'moderator';
+        if (['admin', 'owner'].includes(membership?.role)) adminCheck = true;
 
         // Fetch pending members for admins and moderators
-        if (isModeratorRole) {
+        if (membership?.role === 'moderator') {
           fetchPendingMembers(id);
         }
 
-        // Pending check (result[3]) — maybeSingle returns object|null
-        const pendingResult = results[3];
-        if (!pendingResult?.error && pendingResult?.data?.status === 'pending') {
-          pendingCheck = true;
-        }
+        // Pending check via canonical group_members table
+        pendingCheck = membership?.status === 'pending';
       }
 
       if (isMountedRef.current) {
         setIsMember(memberCheck);
         setIsAdmin(adminCheck);
-        setIsModerator(results[2]?.role === 'moderator');
+        setIsModerator(membership?.role === 'moderator');
         setJoinPending(pendingCheck);
         // Group and membership are ready; we can render the shell.
         setLoading(false);
@@ -343,6 +320,7 @@ const GroupDetail = () => {
         setLoading(false);
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, user?.id, isAdminLike]);
 
   // Fetch members list (used after approvals and on initial load)
@@ -473,13 +451,7 @@ const GroupDetail = () => {
       const showLeave = isMember && !isAdmin; // Admins have separate leave logic; moderators can leave freely
       // Last-admin guard: if current user is an admin trying to leave, ensure another admin exists
       if (isMember && isAdmin) {
-        const { count, error } = await supabase
-          .schema('public')
-          .from('group_members')
-          .select('role', { count: 'exact', head: true })
-          .eq('group_id', id)
-          .eq('role', 'admin')
-          .neq('user_id', user.id);
+        const { count, error } = await countGroupAdminsExcluding(id, user.id);
         if (!error && ((count ?? 0) === 0)) {
           setError('Every group needs at least one admin. Transfer admin role before leaving.');
           return;
@@ -881,15 +853,9 @@ const GroupDetail = () => {
     try {
       const tenantId = group?.tenant_id;
       if (!tenantId) throw new Error('Tenant not resolved for group avatar upload');
-      const path = buildGroupAvatarPath(tenantId, id, 'avatar.jpg');
-      const { error: uploadError } = await supabase.storage
-        .from('group-avatars')
-        .upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg', cacheControl: '3600' });
-      if (uploadError) throw uploadError;
+      const { publicUrl } = await uploadGroupAvatar(file, tenantId, id);
 
       // Persist URL on the group via RPC so RLS and helper enforce permissions
-      const { data: pub } = supabase.storage.from('group-avatars').getPublicUrl(path);
-      const publicUrl = pub?.publicUrl || '';
       try {
         await updateGroupAvatarRpc(id, publicUrl || null);
       } catch (updErr) {
@@ -1164,7 +1130,7 @@ const GroupDetail = () => {
   // Header CTA state: join/leave/manage/invite-only
   const headerIsApproved = group.is_approved === true;
   const headerIsPrivate = group.is_private === true;
-  const headerShowManage = (isAdmin || isModerator) && !group.is_archived && ['alumni', 'admin', 'super_admin'].includes(userRole);
+  const headerShowManage = (isAdmin || isModerator) && !group.is_archived && (isAlumni(userRole) || isAdminLike);
   // FC-UI-12R: Employers can now join/request groups
   const headerShowJoin = !group.is_archived && !isMember && headerIsApproved && !headerIsPrivate;
   const headerShowLeave = !group.is_archived && isMember && !isAdmin;
@@ -1538,8 +1504,8 @@ const GroupDetail = () => {
                   >
                     Manage Group
                   </Link>
-                  {/* Delete button: super_admin only */}
-                  {userRole === 'super_admin' && (
+                  {/* Delete button: platform/super admin only */}
+                  {isSuperAdmin && (
                     <button
                       onClick={() => showConfirm('deleteGroup')}
                       className="px-5 py-2.5 rounded-lg border-2 border-red-600 text-red-600 text-sm font-semibold hover:bg-red-50 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 min-h-[44px]"
@@ -1955,8 +1921,8 @@ const GroupDetail = () => {
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                   {members.map(member => (
                     <article key={member.user.id} className="bg-white p-4 rounded-lg shadow relative" aria-label={`Member: ${member.user.full_name}`}>
-                      {/* Admin badge */}
-                      {member.role === 'admin' && (
+                      {/* Admin/owner badge */}
+                      {isGroupAdmin(member) && (
                         <span className="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full flex items-center font-medium">
                           <Shield size={12} className="mr-1" aria-hidden="true" /> Admin
                         </span>
@@ -1976,7 +1942,7 @@ const GroupDetail = () => {
                         <p className="text-sm text-gray-600">
                           {(ROLE_LABELS[member?.user?.role] || 'Alumni')}
                           {" • "}
-                          {member.role === 'admin' ? 'Group Admin' : 'Member'}
+                          {isGroupAdmin(member) ? 'Group Admin' : 'Member'}
                         </p>
                       </div>
 
@@ -1984,7 +1950,7 @@ const GroupDetail = () => {
                       {(isAdmin || isModerator) && member.user.id !== user.id && (
                         <div className="mt-3 text-center space-y-2">
                           {/* Role changes: admin only */}
-                          {isAdmin && member.role !== 'admin' && (
+                          {isAdmin && !isGroupAdmin(member) && (
                             <button
                               onClick={async () => {
                                 try {
@@ -2022,8 +1988,8 @@ const GroupDetail = () => {
                               Demote to Member
                             </button>
                           )}
-                          {/* Remove: admins can remove anyone except other admins; moderators can remove non-admins */}
-                          {member.role !== 'admin' && (
+                          {/* Remove: admins can remove anyone except other admins/owners; moderators can remove non-admins */}
+                          {!isGroupAdmin(member) && (
                             <button
                               onClick={() => showConfirm('removeMember', member.user.id)}
                               className="text-red-500 hover:text-red-700 text-sm flex items-center justify-center mx-auto px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500"

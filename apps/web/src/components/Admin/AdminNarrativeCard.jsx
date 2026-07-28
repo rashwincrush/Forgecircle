@@ -8,8 +8,8 @@ import {
   CalendarDays,
   TrendingUp,
 } from 'lucide-react';
-import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { adminTableCount, adminInvokeFunction } from '../../api/admin';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import logger from '../../utils/logger';
 
@@ -105,19 +105,36 @@ export default function AdminNarrativeCard() {
       const monthAhead = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
       const [
-        { count: alumniCount },
-        { count: studentCount },
-        { count: pendingUsers },
-        { count: pendingJobs },
-        { count: eventsThisMonth },
-        { count: newThisWeek },
+        alumniCount,
+        studentCount,
+        pendingUsers,
+        pendingJobs,
+        eventsThisMonth,
+        newThisWeek,
       ] = await Promise.all([
-        supabase.from('profiles_with_roles').select('*', { count: 'exact', head: true }).eq('effective_role', 'alumni').eq('is_deleted', false),
-        supabase.from('profiles_with_roles').select('*', { count: 'exact', head: true }).eq('effective_role', 'student').eq('is_deleted', false),
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('approval_status', 'pending').is('is_deleted', false),
-        supabase.from('jobs').select('*', { count: 'exact', head: true }).eq('approval_status', 'pending'),
-        supabase.from('events').select('*', { count: 'exact', head: true }).gte('start_at', now).lt('start_at', monthAhead),
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).gte('created_at', weekAgo).eq('is_deleted', false),
+        adminTableCount('profiles_with_roles', [
+          { column: 'effective_role', op: 'eq', value: 'alumni' },
+          { column: 'is_deleted', op: 'eq', value: false },
+        ]),
+        adminTableCount('profiles_with_roles', [
+          { column: 'effective_role', op: 'eq', value: 'student' },
+          { column: 'is_deleted', op: 'eq', value: false },
+        ]),
+        adminTableCount('profiles', [
+          { column: 'approval_status', op: 'eq', value: 'pending' },
+          { column: 'is_deleted', op: 'eq', value: false },
+        ]),
+        adminTableCount('jobs', [
+          { column: 'approval_status', op: 'eq', value: 'pending' },
+        ]),
+        adminTableCount('events', [
+          { column: 'start_at', op: 'gte', value: now },
+          { column: 'start_at', op: 'lt', value: monthAhead },
+        ]),
+        adminTableCount('profiles', [
+          { column: 'created_at', op: 'gte', value: weekAgo },
+          { column: 'is_deleted', op: 'eq', value: false },
+        ]),
       ]);
 
       setStats({
@@ -139,10 +156,7 @@ export default function AdminNarrativeCard() {
   const fetchNarrative = async () => {
     setNarrativeState('loading');
     try {
-      const { data, error } = await supabase.functions.invoke('admin-narrative', {
-        body: { adminId: user.id },
-      });
-      if (error) throw error;
+      const data = await adminInvokeFunction('admin-narrative', { adminId: user.id });
       if (data?.fallback || data?.error) {
         // Graceful fallback: keep the default greeting and stat cards
         logger.log('Admin narrative fallback:', data.message || 'Narrative unavailable');

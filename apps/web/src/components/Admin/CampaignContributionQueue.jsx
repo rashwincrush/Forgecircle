@@ -5,9 +5,8 @@ import {
 } from '@heroicons/react/24/outline';
 
 export default function CampaignContributionQueue() {
-  const { isAdmin, getUserRole } = useAuth();
-  const userRole = typeof getUserRole === 'function' ? getUserRole() : null;
-  const canAccess = isAdmin || userRole === 'admin' || userRole === 'super_admin';
+  const { isAdmin } = useAuth();
+  const canAccess = isAdmin;
 
   // Fetch all campaigns for dropdown (simplified: we could fetch from a list)
   // For now, assume the admin has the campaignId from params or context.

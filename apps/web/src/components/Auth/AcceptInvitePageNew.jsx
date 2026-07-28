@@ -6,7 +6,7 @@ import {
   ExclamationCircleIcon,
   ArrowPathIcon,
 } from '@heroicons/react/24/outline';
-import { supabase } from '../../utils/supabase';
+import { signUpUser } from '../../api/auth';
 import { validateInvitationToken } from '../../api/admin';
 import { validatePassword } from '../../utils/passwordPolicy';
 import { sendWelcomeEmail } from '../../utils/emailService';
@@ -81,25 +81,17 @@ const AcceptInvitePage = () => {
     try {
       // Sign up with the invitation token in metadata
       // The handle_new_user trigger will read the token and assign the correct role
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email: invitation.email,
-        password: formData.password,
-        options: {
-          data: {
-            first_name: invitation.first_name || '',
-            last_name: invitation.last_name || '',
-            phone: formData.phone || '',
-            invitation_token: token,
-            user_type: invitation.role,
-            role: invitation.role,
-          },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+      const data = await signUpUser(invitation.email, formData.password, {
+        data: {
+          first_name: invitation.first_name || '',
+          last_name: invitation.last_name || '',
+          phone: formData.phone || '',
+          invitation_token: token,
+          user_type: invitation.role,
+          role: invitation.role,
         },
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
       });
-
-      if (signUpError) {
-        throw signUpError;
-      }
 
       // Try to send welcome email (non-blocking)
       try {

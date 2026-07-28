@@ -1,9 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { getMfaAal } from '../../api/auth';
+import {
+  getAdminUsers,
+  getAdminUserByEmail,
+  getPendingSuperAdminRequests,
+  requestSuperAdminChange,
+  approveSuperAdminChange,
+} from '../../api/admin';
 import toast from 'react-hot-toast';
 import { toFriendlyToast } from '../../utils/errors';
 import logger from '../../utils/logger';
+import { isSuperAdmin as isSuperAdminRole, isAdmin as isAdminRole } from '../../utils/roleIdentity';
+import { ROLE_LABELS } from '../../utils/roleLabels';
 import {
   ShieldCheckIcon,
   KeyIcon,
@@ -30,8 +39,8 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
   // P1-SEC: Require MFA (AAL2) for super_admin role changes
   const checkMfaStatus = async () => {
     try {
-      const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (!error && data?.currentLevel === 'aal2') {
+      const data = await getMfaAal();
+      if (data?.currentLevel === 'aal2') {
         setMfaVerified(true);
       }
     } catch (err) {
@@ -42,12 +51,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
   const fetchAdminUsers = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('profiles_with_roles')
-        .select('id, first_name, last_name, email, effective_role as role')
-        .or('effective_role.eq.admin,effective_role.eq.super_admin')
-        .order('updated_at', { ascending: false });
-      if (error) throw error;
+      const data = await getAdminUsers();
       setAdminUsers(data || []);
     } catch (err) {
       logger.error('Error fetching admin users:', err);
@@ -73,13 +77,11 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
       const newRole = makeSuperAdmin ? 'super_admin' : 'admin';
 
       // P0-SEC: Use two-person approval workflow via request_super_admin_change RPC
-      const { error: reqError } = await supabase.rpc('request_super_admin_change', {
-        p_target_user_id: userIdToUpdate,
-        p_old_role: oldRole,
-        p_new_role: newRole,
+      await requestSuperAdminChange({
+        targetUserId: userIdToUpdate,
+        oldRole,
+        newRole,
       });
-
-      if (reqError) throw reqError;
 
       toast.success(
         `Role change request created. Another super admin must approve this change before it takes effect.`,
@@ -103,17 +105,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
 
   const fetchPendingRequests = async () => {
     try {
-      const { data, error } = await supabase
-        .from('super_admin_role_changes')
-        .select(`
-          id, target_user_id, requested_by, old_role, new_role, status, reason,
-          created_at, expires_at,
-          target:profiles!super_admin_role_changes_target_user_id_fkey(first_name, last_name, email),
-          requester:profiles!super_admin_role_changes_requested_by_fkey(first_name, last_name, email)
-        `)
-        .eq('status', 'pending')
-        .order('created_at', { ascending: false });
-      if (error) throw error;
+      const data = await getPendingSuperAdminRequests('pending');
       setPendingRequests(data || []);
     } catch (err) {
       logger.error('Error fetching pending requests:', err);
@@ -124,11 +116,10 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
   const handleApproveRequest = async (requestId, approve) => {
     setLoading(true);
     try {
-      const { error } = await supabase.rpc('approve_super_admin_change', {
-        p_request_id: requestId,
-        p_rejection_reason: approve ? null : 'Rejected by reviewer',
+      await approveSuperAdminChange({
+        requestId,
+        rejectionReason: approve ? null : 'Rejected by reviewer',
       });
-      if (error) throw error;
 
       toast.success(approve ? 'Role change approved and applied.' : 'Role change rejected.');
       await fetchAdminUsers();
@@ -148,17 +139,11 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
     }
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('profiles_with_roles')
-        .select('id, first_name, last_name, email, effective_role as role')
-        .eq('email', targetEmail.trim().toLowerCase())
-        .limit(1);
-      if (error) throw error;
-      if (!data || data.length === 0) {
+      const foundUser = await getAdminUserByEmail(targetEmail);
+      if (!foundUser) {
         toast.error('No user found with this email.');
         return;
       }
-      const foundUser = data[0];
       if (foundUser.id === user.id) {
         toast.error('You cannot change your own role.');
         return;
@@ -211,14 +196,9 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
                   <div>
                     <div className="flex items-center">
                       <span className="font-medium text-[var(--fc-text-heading)]">{admin.first_name} {admin.last_name}</span>
-                      {admin.role === 'super_admin' && (
+                      {admin.role && (isSuperAdminRole(admin.role) || isAdminRole(admin.role)) && (
                         <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]">
-                          Super Admin
-                        </span>
-                      )}
-                       {admin.role === 'admin' && (
-                        <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]">
-                          Admin
+                          {ROLE_LABELS[admin.role]}
                         </span>
                       )}
                     </div>
@@ -227,7 +207,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
                   {admin.id !== user?.id && (
                     <button
                       onClick={() => {
-                        if (admin.role === 'super_admin' && adminUsers.filter(u => u.role === 'super_admin').length <= 1) {
+                        if (isSuperAdminRole(admin.role) && adminUsers.filter(u => isSuperAdminRole(u.role)).length <= 1) {
                           toast.error('Cannot revoke the last super admin. Promote another user first.');
                           return;
                         }
@@ -235,12 +215,12 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
                         setShowConfirmation(true);
                       }}
                       className={`inline-flex items-center px-3 py-1.5 border text-sm font-medium rounded-md shadow-sm ${
-                        admin.role === 'super_admin'
+                        isSuperAdminRole(admin.role)
                           ? 'border-[var(--fc-error)] text-[var(--fc-error-text)] bg-[var(--fc-surface)] hover:bg-[var(--fc-error-soft)]'
                           : 'border-[var(--fc-primary)] text-[var(--fc-primary-text)] bg-[var(--fc-surface)] hover:bg-[var(--fc-primary-soft)]'
                       }`}
                     >
-                      {admin.role === 'super_admin' ? 'Revoke Super Admin' : 'Make Super Admin'}
+                      {isSuperAdminRole(admin.role) ? 'Revoke Super Admin' : 'Make Super Admin'}
                     </button>
                   )}
                 </div>
@@ -267,7 +247,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
               const targetEmail = req.target?.email || 'Unknown';
               const requesterName = req.requester ? `${req.requester.first_name} ${req.requester.last_name}` : 'Unknown';
               const isOwnRequest = req.requested_by === user?.id;
-              const isPromotion = req.new_role === 'super_admin';
+              const isPromotion = isSuperAdminRole(req.new_role);
               return (
                 <li key={req.id} className="py-4">
                   <div className="flex items-center justify-between">
@@ -328,13 +308,13 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
             </p>
             <p className="text-sm text-[var(--fc-text-muted)] mt-1">
               Are you sure you want to {
-                selectedUserForRoleChange.role === 'super_admin'
+                isSuperAdminRole(selectedUserForRoleChange.role)
                   ? <span className="font-bold text-[var(--fc-error)]">revoke</span>
                   : <span className="font-bold text-[var(--fc-primary)]">grant</span>
               } Super Admin privileges?
             </p>
             <p className="text-xs text-[var(--fc-text-muted)] mt-2">
-              {selectedUserForRoleChange.role !== 'super_admin'
+              {!isSuperAdminRole(selectedUserForRoleChange.role)
                 ? 'Granting Super Admin gives complete control over the system. This change requires approval from a second super admin before it takes effect.'
                 : 'Revoking Super Admin will demote the user to a regular Admin role. This change requires approval from a second super admin before it takes effect.'}
             </p>
@@ -347,11 +327,11 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
               </button>
               <button
                 onClick={() => {
-                  const makeSuperAdmin = selectedUserForRoleChange.role !== 'super_admin';
+                  const makeSuperAdmin = !isSuperAdminRole(selectedUserForRoleChange.role);
                   handleSuperAdminAssignment(selectedUserForRoleChange.id, makeSuperAdmin);
                 }}
                 className={`px-4 py-2 text-sm font-medium text-[var(--fc-text-on-primary)] rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 ${
-                  selectedUserForRoleChange.role === 'super_admin'
+                  isSuperAdminRole(selectedUserForRoleChange.role)
                     ? 'bg-[var(--fc-error)] hover:bg-[var(--fc-error)] focus:ring-[var(--fc-error)]'
                     : 'bg-[var(--fc-primary)] hover:bg-[var(--fc-primary-hover)] focus:ring-[var(--fc-primary)]'
                 }`}
@@ -373,10 +353,9 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
 // The SuperAdminPanel now focuses on its unique purpose: access control.
 
 const SuperAdminPanel = () => {
-  const { getUserRole } = useAuth();
+  const { isSuperAdmin: checkIsSuperAdmin } = useAuth();
   const [activeTab, setActiveTab] = useState('manageSuperAdmins');
-  const currentRole = getUserRole();
-  const isSuperAdmin = currentRole === 'super_admin';
+  const isSuperAdmin = checkIsSuperAdmin();
 
   if (!isSuperAdmin) {
     return (

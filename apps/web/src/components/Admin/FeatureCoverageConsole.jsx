@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getFeatureCatalog } from '../../utils/supabase';
-import { useAuth } from '../../contexts/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import { mockFeatureCatalog } from './previewMockData';
 import FeatureFlagToggle from './FeatureFlagToggle';
 import PermissionMatrixViewer from './PermissionMatrixViewer';
@@ -188,9 +188,8 @@ function FeatureRow({ feature }) {
 // ─── Main component ──────────────────────────────────────────────────────────
 
 const FeatureCoverageConsole = ({ preview = false }) => {
-  const { getUserRole } = useAuth();
-  const currentRole = getUserRole();
-  const isSuperAdmin = preview || currentRole === 'super_admin';
+  const { isSuperAdmin: isSuperAdminUser } = usePermissions();
+  const isSuperAdmin = preview || isSuperAdminUser;
 
   const [features, setFeatures] = useState([]);
   const [loading, setLoading] = useState(true);

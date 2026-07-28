@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../utils/supabase';
+import {
+  getMyJobApplicationStatuses,
+  getSignedResumeUrl,
+  getOfferLetterForApplicant,
+} from '../../api/jobApplications';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import LoadingSpinner from '../common/LoadingSpinner';
@@ -46,33 +50,16 @@ const JobApplicationStatus = () => {
 
       try {
         setLoading(true);
-        const { data, error } = await supabase
-          .from('job_applications')
-          .select(`
-            id,
-            created_at,
-            status,
-            resume_url,
-            rejection_reason,
-            jobs:job_id!inner (id, title, company_name, source_type)
-          `)
-          .eq('applicant_id', user.id)
-          .order('created_at', { ascending: false });
-
-        if (error) throw error;
-        const rows = Array.isArray(data) ? data : [];
+        const rows = await getMyJobApplicationStatuses(user.id);
 
         const enriched = await Promise.all(rows.map(async (row) => {
           const out = { ...row };
           try {
             const path = getResumePathFromValue(row.resume_url || '');
             if (path) {
-              const { data: signed, error: signErr } = await supabase
-                .storage
-                .from('resumes')
-                .createSignedUrl(path, 60 * 60);
-              if (!signErr && signed?.signedUrl) {
-                out._resume_signed_url = signed.signedUrl;
+              const signedUrl = await getSignedResumeUrl(path, 60 * 60);
+              if (signedUrl) {
+                out._resume_signed_url = signedUrl;
               }
             }
           } catch (_) { /* ignore */ }
@@ -102,11 +89,9 @@ const JobApplicationStatus = () => {
     try {
       const offers = {};
       for (const app of offeredApps) {
-        const { data, error } = await supabase.rpc('get_offer_letter_for_applicant', {
-          p_application_id: app.id,
-        });
+        const data = await getOfferLetterForApplicant(app.id);
 
-        if (!error && data?.success) {
+        if (data?.success) {
           offers[app.id] = data.offer;
         }
       }

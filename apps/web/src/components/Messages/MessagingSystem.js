@@ -1,13 +1,12 @@
 import logger from '../../utils/logger';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { supabase } from '../../utils/supabase';
 import { logActivity } from '../../utils/activityLogger';
 import ConversationList from './ConversationList';
 import ChatWindow from './ChatWindow';
 import CreateGroupChat from './CreateGroupChat';
-// eslint-disable-next-line no-unused-vars
-import { createThread } from '../../utils/supabase';
 import { ensureDmThreadWith, fetchMyThreads, findMyThreadById, findMyThreadByOtherUserId } from '../../api/dm';
+import { getAuthSession, getMyProfileFull } from '../../api/auth';
+import { createRealtimeChannel } from '../../api/realtime';
 import { useNotification } from '../../hooks/useNotification';
 import useConnectionsPanel from '../../hooks/useConnectionsPanel';
 import ConnectionsPanel from './ConnectionsPanel';
@@ -69,18 +68,14 @@ const MessagingSystem = () => {
 
     const fetchCurrentUser = async () => {
       try {
-        const { data: { session }, error } = await supabase.auth.getSession();
-        if (error) throw error;
+        const { session } = await getAuthSession();
         const user = session?.user;
         if (user) {
           // Try to fetch profile (non-fatal if fails)
           let profile = null;
           try {
             // P0 CLS fix: fetch self-profile via SECURITY DEFINER RPC
-            const { data: rpcData, error: perr } = await supabase
-              .rpc('get_my_profile_full');
-            if (perr) throw perr;
-            profile = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+            profile = await getMyProfileFull();
           } catch (perr) {
             logger.warn('MessagingSystem: profile fetch failed', perr);
             profile = null;
@@ -176,7 +171,7 @@ const MessagingSystem = () => {
       const batch = threadIds.slice(i, i + batchSize);
       if (batch.length === 0) continue;
       const topic = `dm-inbox:${currentUser.id}:${i / batchSize}:${effectId}`;
-      const ch = supabase.channel(topic);
+      const ch = createRealtimeChannel(topic);
       createdChannels.push(ch);
       const inFilter = `in.(${batch.join(',')})`;
 
@@ -187,7 +182,7 @@ const MessagingSystem = () => {
     }
 
     const partTopic = `dm-participation:${currentUser.id}:${effectId}`;
-    const chPart = supabase.channel(partTopic);
+    const chPart = createRealtimeChannel(partTopic);
     createdChannels.push(chPart);
     chPart.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_participants', filter: `user_id=eq.${currentUser.id}` }, () => debouncedRefresh());
     chPart.subscribe();

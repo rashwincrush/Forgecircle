@@ -4,6 +4,7 @@ import { supabase } from '../utils/supabase';
 import { withRetry } from '../utils/withRetry';
 import { withErrorHandler } from './apiHelpers';
 import logger from '../utils/logger';
+import { API_VERSION } from '../config/apiVersion';
 
 const ADMIN_RETRY_OPTS = { maxRetries: 3, delayMs: 800, timeoutMs: 15000 };
 
@@ -288,4 +289,190 @@ export async function getFeatureFlagDependencies(flagKey) {
 		.eq('depends_on_feature_key', flagKey);
 	if (error) throw error;
 	return data || [];
+}
+
+
+// ============================================================================
+// Generic admin RPC / table-count boundary helpers
+// Used to move direct supabase calls out of components and into the api layer.
+// ============================================================================
+
+/**
+ * Call an admin RPC through the api boundary.
+ * @param {string} name - RPC name
+ * @param {Record<string, any>} [params]
+ * @returns {Promise<any>}
+ */
+export async function adminRpc(name, params = {}) {
+	const { data, error } = await supabase.rpc(name, params);
+	if (error) throw error;
+	return data;
+}
+
+/**
+ * Count rows in a table with optional filters.
+ * @param {string} table
+ * @param {Array<{column: string, op: string, value: any}>} [filters]
+ * @returns {Promise<number>}
+ */
+export async function getAdminUserIds() {
+	const { data, error } = await supabase
+		.from('profiles_with_roles')
+		.select('id')
+		.or('effective_role.eq.admin,effective_role.eq.super_admin');
+	if (error) throw error;
+	return data || [];
+}
+
+export async function getAdminUsers() {
+	const { data, error } = await supabase
+		.from('profiles_with_roles')
+		.select('id, first_name, last_name, email, effective_role as role, is_active, approval_status')
+		.or('effective_role.eq.admin,effective_role.eq.super_admin')
+		.order('updated_at', { ascending: false });
+	if (error) throw error;
+	return data || [];
+}
+
+export async function getAdminUserByEmail(email) {
+	const { data, error } = await supabase
+		.from('profiles_with_roles')
+		.select('id, first_name, last_name, email, effective_role as role')
+		.eq('email', email.trim().toLowerCase())
+		.maybeSingle();
+	if (error) throw error;
+	return data;
+}
+
+export async function searchAdminUserByEmail(email) {
+	const { data, error } = await supabase
+		.from('profiles_with_roles')
+		.select('id, first_name, last_name, email, effective_role as role, is_active')
+		.eq('email', email.trim().toLowerCase())
+		.limit(1)
+		.maybeSingle();
+	if (error) throw error;
+	return data;
+}
+
+export async function getPendingSuperAdminRequests(status = 'pending') {
+	let query = supabase
+		.from('super_admin_role_changes')
+		.select(`
+			id, target_user_id, requested_by, old_role, new_role, status, reason,
+			created_at, updated_at, reviewed_by, reviewed_at, rejection_reason,
+			target:target_user_id ( id, first_name, last_name, email, effective_role as role ),
+			requester:requested_by ( id, first_name, last_name, email, effective_role as role )
+		`);
+	if (status) query = query.eq('status', status);
+	const { data, error } = await query.order('created_at', { ascending: false });
+	if (error) throw error;
+	return data || [];
+}
+
+export async function getDataVerificationSnapshot() {
+	const [jobsResp, appsResp, compsResp] = await Promise.all([
+		supabase.from('jobs').select('id,title,created_by,posted_by,company_id,is_active,is_approved,deadline,application_url,apply_url,external_url,created_at,updated_at').limit(200),
+		supabase.from('job_applications').select('id,job_id,applicant_id,status,resume_url,created_at').limit(200),
+		supabase.from('companies').select('id,name,created_by').limit(200),
+	]);
+	if (jobsResp.error) throw jobsResp.error;
+	if (appsResp.error) throw appsResp.error;
+	if (compsResp.error) throw compsResp.error;
+	return {
+		jobs: jobsResp.data || [],
+		applications: appsResp.data || [],
+		companies: compsResp.data || [],
+	};
+}
+
+export async function listAdminAndPoProfiles() {
+	const { data, error } = await supabase.rpc('list_admin_and_po_profiles');
+	if (error) throw error;
+	return data;
+}
+
+export async function getNotificationAnalytics(days) {
+	const { data, error } = await supabase.rpc('get_notification_analytics', { p_days: parseInt(days, 10) });
+	if (error) throw error;
+	return data;
+}
+
+export async function endImpersonation(sessionToken) {
+	const { error } = await supabase.rpc('end_impersonation', { p_session_token: sessionToken });
+	if (error) throw error;
+}
+
+export async function adminPendingCounts() {
+	const { data, error } = await supabase.rpc('admin_pending_counts');
+	return { data, error };
+}
+
+export async function checkAlumniDirectoryPublic() {
+	const { error } = await supabase.from('alumni_directory_public').select('id, full_name').limit(1);
+	return { error };
+}
+
+export async function adminInvokeFunction(name, body) {
+	const { data, error } = await supabase.functions.invoke(name, {
+		body,
+		headers: { 'x-api-version': API_VERSION },
+	});
+	if (error) throw error;
+	return data;
+}
+
+export async function requestSuperAdminChange({ targetUserId, oldRole, newRole }) {
+	return adminRpc('request_super_admin_change', {
+		p_target_user_id: targetUserId,
+		p_old_role: oldRole,
+		p_new_role: newRole,
+	});
+}
+
+export async function approveSuperAdminChange({ requestId, rejectionReason }) {
+	return adminRpc('approve_super_admin_change', {
+		p_request_id: requestId,
+		p_rejection_reason: rejectionReason,
+	});
+}
+
+export async function adminTableCount(table, filters = []) {
+	let query = supabase.from(table).select('*', { count: 'exact', head: true });
+	for (const f of filters) {
+		if (f.op === 'in' && Array.isArray(f.value)) {
+			query = query.in(f.column, f.value);
+		} else if (f.op === 'eq') {
+			query = query.eq(f.column, f.value);
+		} else if (f.op === 'neq') {
+			query = query.neq(f.column, f.value);
+		} else if (f.op === 'gt') {
+			query = query.gt(f.column, f.value);
+		} else if (f.op === 'gte') {
+			query = query.gte(f.column, f.value);
+		} else if (f.op === 'lt') {
+			query = query.lt(f.column, f.value);
+		} else if (f.op === 'lte') {
+			query = query.lte(f.column, f.value);
+		}
+	}
+	const { count, error } = await query;
+	if (error) throw error;
+	return count ?? 0;
+}
+
+
+/**
+ * Record a CSV export/import action in the audit history table.
+ * @param {Object} record
+ * @returns {Promise<any>}
+ */
+export async function recordCsvImportHistory(record) {
+	const { data, error } = await supabase
+		.from('csv_import_history')
+		.insert(record)
+		.select('id')
+		.single();
+	if (error) throw error;
+	return data;
 }

@@ -5,7 +5,8 @@
 // Status: proposal/deploy-ready — not production-claimed until smoke test passes on deployed function.
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.1";
-import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
+import { callLLM, LLMMessage, logAIUsage } from "../_shared/llmProxy.ts";
+import { validateApiVersion } from "../_shared/apiVersion.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { validateRequest } from "../_shared/requestValidation.ts";
 import { redactObject } from "../_shared/pii.ts";
@@ -80,6 +81,10 @@ serve(async (req) => {
   const validationError = validateRequest(req);
   if (validationError) return validationError;
 
+  // P2-CONTRACT: Validate X-API-Version header against api_versions.
+  const versionError = await validateApiVersion(req);
+  if (versionError) return versionError;
+
   try {
     const { jobId, userId } = await req.json();
     if (!jobId || !userId) {
@@ -123,10 +128,11 @@ serve(async (req) => {
       .select('id, headline, bio, mentorship_topics, graduation_year, current_job_title, company_name, location, departments!left(name)')
       .eq('id', userId).single();
     if (profileErr || !rawProfile) throw new Error('Profile not found');
+    const rawDepartments = (rawProfile as any).departments;
     const profile: any = {
       ...rawProfile,
       skills: rawProfile.mentorship_topics || [],
-      department: rawProfile.departments?.name || null,
+      department: Array.isArray(rawDepartments) ? rawDepartments[0]?.name : rawDepartments?.name || null,
     };
     delete profile.departments;
     delete profile.mentorship_topics;
@@ -220,6 +226,19 @@ Pre-computed data: ${JSON.stringify(llmInput)}`,
         model: llmModel,
       },
     };
+
+    // P2-AI: Log every AI output (including deterministic fallback) for provenance.
+    await logAIUsage({
+      userId,
+      feature: 'check-job-fit',
+      provider: llmProvider,
+      model: llmModel,
+      status: 'success',
+      fallbackUsed: llmSource !== 'hybrid',
+      action: 'ai_output',
+      outputSummary: summary,
+      extraMetadata: { source: llmSource, matchPercentage: deterministicPct, confidence },
+    });
 
     return new Response(JSON.stringify(output), { headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error) {

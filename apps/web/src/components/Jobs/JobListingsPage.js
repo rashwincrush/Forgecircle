@@ -21,8 +21,10 @@ import {
   UserGroupIcon,
   UsersIcon,
 } from '@heroicons/react/24/outline';
-import { supabase } from '../../utils/supabase';
+import { getBookmarkedJobIds, searchJobListings, toggleJobBookmark } from '../../api/jobs';
 import { useAuth } from '../../contexts/AuthContext';
+import { isAdminLevelUser } from '../../utils/capabilityAdapter';
+import { isEmployer, isAlumni, isStudent } from '../../utils/roleIdentity';
 import { coalesceAppUrl, getJobLogoUrl, getJobCompanyName, getSourceType, getOpportunitySourceBadge, computeJobApplyState } from '../../utils/jobs';
 import { toggleJobVisibility } from '../../services/jobService';
 import { sanitizeJobDescription } from '../../utils/sanitize';
@@ -36,7 +38,7 @@ import toast from 'react-hot-toast';
 import { useNotification } from '../common/NotificationCenter';
 import { shareJob } from '../../utils/share';
 import BookmarkButton from './BookmarkButton';
-import { toggleBookmarkRPC } from '../../utils/bookmarks';
+
 import ApplyDialog from './ApplyDialog';
 import { getAppliedJobIdsForCurrentUser } from '../../utils/jobApplications';
 import { buildMessagesPath, buildProfilePath } from '../../utils/canonicalRoutes';
@@ -203,13 +205,14 @@ const StatusBadge = ({ job, isAdmin, isEmployer }) => {
 const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied = false, onApplied, showMatchExplanation = false }) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { user, userRole, isBlocked } = useAuth();
+  const { user, userRole, isBlocked, permissions } = useAuth();
+  const isAdmin = isAdminLevelUser(permissions);
   const employerId = job?.posted_by || job?.user_id || job?.created_by || job?.employer_id;
   const isOwner = !!(user?.id && (
     [job?.created_by, job?.posted_by, job?.user_id, job?.employer_id, job?.__auth_user_id].some(v => v === user.id)
     || job?.is_owner === true
   ));
-  const isApplicantRole = ['alumni', 'student'].includes(userRole);
+  const isApplicantRole = isAlumni(userRole) || isStudent(userRole);
   const [localIsActive, setLocalIsActive] = useState(job?.is_active ?? true);
   useEffect(() => {
     setLocalIsActive(job?.is_active ?? true);
@@ -223,7 +226,7 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
   const sharer = job?.shared_by_profile || job?.sharer || job?.shared_by;
   const sharerName = [sharer?.first_name, sharer?.last_name].filter(Boolean).join(' ') || sharer?.full_name || job?.shared_by_name || t("jobs.alumni");
   const sharerId = job?.shared_by_profile_id || sharer?.id;
-  const ownerOrAdmin = isOwner || ['admin', 'super_admin'].includes(userRole);
+  const ownerOrAdmin = isOwner || isAdmin;
   const pauseJob = async () => {
     if (localIsActive === false) return;
     try {
@@ -356,8 +359,8 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
         <div className="flex flex-col items-end gap-1 flex-shrink-0 ml-2">
           <StatusBadge
             job={job}
-            isAdmin={['admin', 'super_admin'].includes(userRole)}
-            isEmployer={userRole === 'employer'}
+            isAdmin={isAdmin}
+            isEmployer={isEmployer(userRole)}
           />
           <div className="flex items-center gap-1 relative z-10">
             <button onClick={() => shareJob(job)} className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--fc-border-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2" aria-label={t("jobs.shareJob")}>
@@ -494,12 +497,12 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
             ) : (
               <Link to={`/jobs/${job.id}`} className="w-full inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border-2 border-[var(--fc-border)] text-[var(--fc-text-body)] text-sm hover:bg-[var(--fc-surface-soft)]">{t("jobs.viewInstructions")}</Link>
             )
-          ) : (userRole === 'employer' && isOwner) ? (
+          ) : (isEmployer(userRole) && isOwner) ? (
             <Link to={`/jobs/${job.id}/manage`} className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-on-primary)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2">{t("jobs.manageApplications")}{(() => { const count = getApplicantsCount(job); return count !== null && count > 0 ? (
                 <span className="ml-2 rounded-full bg-[var(--fc-surface)] px-2 py-0.5 text-xs text-[var(--fc-text-heading)]">{count}</span>
               ) : null; })()}
             </Link>
-          ) : (userRole === 'employer' && !isOwner) ? (
+          ) : (isEmployer(userRole) && !isOwner) ? (
             !isClosed ? (
               <button
                 type="button"
@@ -582,7 +585,8 @@ const JobCard = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied =
 const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasApplied = false, onApplied, showMatchExplanation = false }) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { user, userRole } = useAuth();
+  const { user, userRole, permissions } = useAuth();
+  const isAdmin = isAdminLevelUser(permissions);
   const employerId = job?.posted_by || job?.user_id || job?.created_by || job?.employer_id;
   const isOwner = !!(user?.id && (
     [job?.created_by, job?.posted_by, job?.user_id, job?.employer_id, job?.__auth_user_id].some(v => v === user.id)
@@ -600,7 +604,7 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
         matchReasons.department || null,
       ].filter(Boolean).join(' · ')
     : '';
-  const ownerOrAdmin = isOwner || ['admin', 'super_admin'].includes(userRole);
+  const ownerOrAdmin = isOwner || isAdmin;
   // eslint-disable-next-line no-unused-vars
   const pauseJob = async () => {
     if (job?.is_active === false) return;
@@ -666,8 +670,8 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
           </div>
           <StatusBadge
             job={job}
-            isAdmin={['admin', 'super_admin'].includes(userRole)}
-            isEmployer={userRole === 'employer'}
+            isAdmin={isAdmin}
+            isEmployer={isEmployer(userRole)}
           />
         </div>
         <div className="flex items-center gap-1 mb-2">
@@ -778,12 +782,12 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
             >{t("jobs.askEmployer")}</button>
           )}
           <Link to={`/jobs/${job.id}`} className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--fc-border-strong)] px-4 py-2 text-sm font-medium text-[var(--fc-text-body)] hover:border-[var(--fc-text-heading)] hover:bg-[var(--fc-border-soft)]">{t("jobs.viewDetails")}</Link>
-          {(isOwner || ['admin', 'super_admin'].includes(userRole)) ? (
+          {(isOwner || isAdmin) ? (
             <Link to={`/jobs/${job.id}/manage`} className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--fc-text-heading)] px-4 text-sm text-[var(--fc-text-on-primary)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-text-heading)] focus-visible:ring-offset-2">{t("jobs.manageApplications")}{(() => { const count = getApplicantsCount(job); return count !== null && count > 0 ? (
                 <span className="ml-2 rounded-full bg-[var(--fc-surface)] px-2 py-0.5 text-xs text-[var(--fc-text-heading)]">{count}</span>
               ) : null; })()}
             </Link>
-          ) : (userRole === 'employer' && !isOwner) ? (
+          ) : (isEmployer(userRole) && !isOwner) ? (
             !isClosed ? (
               <button
                 type="button"
@@ -835,15 +839,13 @@ const JobListItem = ({ job, handleBookmark, isBookmarked, onSkillClick, hasAppli
 };
 
 const JobListingsPage = () => {
-  const { user, loading: authLoading, userRole, profile } = useAuth();
+  const { user, loading: authLoading, userRole, profile, permissions } = useAuth();
+  const isAdminLevel = isAdminLevelUser(permissions);
   const { loading: apprLoading, isApprovedEmployer } = useApproval();
   const { t } = useTranslation();
   const navigateJob = useNavigate();
-  // Whitelist of allowed sort columns to prevent column enumeration
-  const ALLOWED_SORT_COLUMNS = ['created_at', 'title', 'deadline', 'location', 'company_name', 'updated_at', 'salary_min', 'salary_max'];
-  const validateSortColumn = (col) => ALLOWED_SORT_COLUMNS.includes(col) ? col : 'created_at';
   const goPostJob = () => {
-    const isAdminLocal = ['admin', 'super_admin'].includes(userRole);
+    const isAdminLocal = isAdminLevel;
     if (!isApprovedEmployer && !isAdminLocal) {
       toast.error(t("jobs.employerNotApproved"));
       return;
@@ -881,7 +883,7 @@ const JobListingsPage = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [statusFilter, setStatusFilter] = useState(() => {
     const statusParam = (searchParams.get('status') || '').toLowerCase();
-    return ['admin', 'super_admin', 'employer'].includes(userRole) && statusParam ? statusParam : 'all';
+    return (isAdminLevel || isEmployer(userRole)) && statusParam ? statusParam : 'all';
   }); // all | live | paused
   const [approvalFilter, setApprovalFilter] = useState(searchParams.get('approval') || 'all');
   const [matchMyEducation, setMatchMyEducation] = useState(searchParams.get('matchEducation') === 'true');
@@ -900,13 +902,12 @@ const JobListingsPage = () => {
     }
     let cancelled = false;
     (async () => {
-      const { data: ids, error: idsErr } = await supabase
-        .from('job_bookmarks')
-        .select('job_id')
-        .eq('user_id', user.id);
-      if (!cancelled && !idsErr) {
-        setBookmarkedJobs((ids || []).map(r => r.job_id));
-      }
+      try {
+        const ids = await getBookmarkedJobIds(user.id);
+        if (!cancelled) {
+          setBookmarkedJobs(ids);
+        }
+      } catch (_) { /* noop */ }
     })();
     return () => { cancelled = true; };
   }, [user?.id]);
@@ -930,7 +931,7 @@ const JobListingsPage = () => {
     });
   }, []);
 
-  const statusFilterAllowed = useMemo(() => ['employer', 'admin', 'super_admin'].includes(userRole), [userRole]);
+  const statusFilterAllowed = useMemo(() => isAdminLevel || isEmployer(userRole), [isAdminLevel, userRole]);
   const statusFilterOptions = useMemo(() => {
     if (!statusFilterAllowed) {
       return [
@@ -939,7 +940,7 @@ const JobListingsPage = () => {
         { value: 'paused', label: "jobs.statusPaused" },
       ];
     }
-    if (['admin', 'super_admin'].includes(userRole)) {
+    if (isAdminLevel) {
       return [
         { value: 'all', label: "jobs.statusAll" },
         { value: 'live', label: "jobs.statusLive" },
@@ -954,7 +955,7 @@ const JobListingsPage = () => {
       { value: 'live', label: "jobs.statusLive" },
       { value: 'paused', label: "jobs.statusPaused" },
     ];
-  }, [statusFilterAllowed, userRole]);
+  }, [statusFilterAllowed, isAdminLevel]);
 
   useEffect(() => {
     if (!statusFilterAllowed) {
@@ -978,206 +979,31 @@ const JobListingsPage = () => {
       logger.log('Fetching jobs with filters:', { searchQuery, sortBy, currentPage });
     }
 
-    const [sortCol, sortDir] = (sortBy || 'created_at,desc').split(',');
     const isEmployer = userRole === 'employer';
-    const isAdmin = ['admin', 'super_admin'].includes(userRole);
+    const isAdmin = isAdminLevel;
     // eslint-disable-next-line no-unused-vars
     const effectiveStatus = statusFilterAllowed ? statusFilter : 'all';
 
-    let data = null; let error = null;
+    let data = null;
+    let error = null;
 
-    if (isAdmin) {
-      // Admins query the jobs table directly; RLS already grants them full visibility.
-      let q = supabase
-        .from('jobs')
-        .select('*, companies(name, logo_url)', { count: 'exact' });
-
-      if (searchQuery && String(searchQuery).trim()) {
-        const s = String(searchQuery).trim();
-        q = q.or(`title.ilike.%${s}%,location.ilike.%${s}%,company_name.ilike.%${s}%`);
-      }
-
-      // Skills filter: uses GIN index for fast array-contains query
-      if (skillsFilter && String(skillsFilter).trim()) {
-        const skills = String(skillsFilter).trim().split(',').map(s => s.trim()).filter(Boolean);
-        if (skills.length > 0) {
-          q = q.contains('skills', skills);
-        }
-      }
-
-      const ascending = (sortDir || 'desc').toLowerCase() === 'asc';
-      q = q.order(validateSortColumn(sortCol), { ascending });
-      q = q.range((currentPage - 1) * pageSize, currentPage * pageSize - 1);
-
-      const resp = await q;
-      if (resp.error) {
-        error = resp.error;
-      } else {
-        data = { items: resp.data || [], total_count: resp.count || 0 };
-      }
-    } else if (isEmployer) {
-      if (approvalFilter && approvalFilter !== 'all') {
-        // Employer wants specific status: fetch from base table with ownership + approval predicates
-        let q = supabase
-          .from('jobs')
-          .select('*, companies(name, logo_url)', { count: 'exact' })
-          .or(`posted_by.eq.${user?.id},user_id.eq.${user?.id},created_by.eq.${user?.id}`);
-
-        if (approvalFilter === 'approved') {
-          // Explicitly approved and active
-          q = q.eq('is_approved', true).eq('is_active', true).neq('is_rejected', true);
-        }
-        if (approvalFilter === 'pending') {
-          // Not approved, not rejected, and active (awaiting review)
-          q = q
-            .neq('is_approved', true)
-            .or('is_rejected.is.null,is_rejected.eq.false')
-            .eq('is_active', true);
-        }
-        if (approvalFilter === 'disabled') {
-          // Manually disabled by owner/admin (inactive but not rejected)
-          q = q
-            .eq('is_active', false)
-            .or('is_rejected.is.null,is_rejected.eq.false');
-        }
-        if (approvalFilter === 'rejected') {
-          // Explicitly rejected by admin
-          q = q.eq('is_rejected', true);
-        }
-
-        if (filters.jobType && filters.jobType !== 'all') q = q.eq('job_type', filters.jobType);
-        if (filters.experience && filters.experience !== 'all') q = q.eq('experience_level', filters.experience);
-
-        if (filters.salaryRange && filters.salaryRange !== 'all') {
-          const [minStr, maxStr] = String(filters.salaryRange).split('-');
-          const sMin = minStr ? parseInt(minStr, 10) : null;
-          const sMax = maxStr ? (maxStr === '' ? null : parseInt(maxStr, 10)) : null;
-          if (sMin !== null) q = q.gte('salary_max', sMin);
-          if (sMax !== null) q = q.lte('salary_min', sMax);
-        }
-
-        if (filters.postedWithin && filters.postedWithin !== 'all') {
-          const days = parseInt(filters.postedWithin, 10);
-          if (!Number.isNaN(days)) q = q.gte('created_at', new Date(Date.now() - days * 86400000).toISOString());
-        }
-
-        if (searchQuery && String(searchQuery).trim()) {
-          const s = String(searchQuery).trim();
-          q = q.or(`title.ilike.%${s}%,location.ilike.%${s}%`);
-        }
-
-        // Skills filter: uses GIN index for fast array-contains query
-        if (skillsFilter && String(skillsFilter).trim()) {
-          const skills = String(skillsFilter).trim().split(',').map(s => s.trim()).filter(Boolean);
-          if (skills.length > 0) {
-            q = q.contains('skills', skills);
-          }
-        }
-
-        const ascending = (sortDir || 'desc').toLowerCase() === 'asc';
-        q = q.order(validateSortColumn(sortCol), { ascending });
-        q = q.range((currentPage - 1) * pageSize, currentPage * pageSize - 1);
-
-        const resp = await q;
-        if (resp.error) {
-          error = resp.error;
-        } else {
-          data = { items: resp.data || [], total_count: resp.count || 0 };
-        }
-      } else {
-        ({ data, error } = await supabase.rpc('get_my_posted_jobs', {
-          p_search_query: searchQuery || null,
-          p_sort_by: sortCol || 'created_at',
-          p_sort_order: (sortDir || 'desc').toLowerCase(),
-          p_limit: pageSize,
-          p_offset: (currentPage - 1) * pageSize,
-        }));
-        // Backfill description if RPC omits it
-        if (!error && Array.isArray(data) && data.length > 0) {
-          try {
-            const ids = data.map(r => r.id).filter(Boolean);
-            if (ids.length > 0) {
-              const { data: descRows, error: descErr } = await supabase
-                .from('jobs')
-                .select('id, description, skills')
-                .in('id', ids);
-              if (!descErr && Array.isArray(descRows)) {
-                const descMap = new Map(descRows.map(r => [r.id, (r.description ?? null)]));
-                const skillsMap = new Map(descRows.map(r => [r.id, (r.skills ?? null)]));
-                data = data.map(r => ({
-                  ...r,
-                  description: r.description ?? descMap.get(r.id) ?? null,
-                  skills: r.skills ?? skillsMap.get(r.id) ?? null,
-                }));
-              }
-            }
-          } catch (_) { /* noop */ }
-        }
-      }
-    } else {
-      // Public/non-employer: prefer server-side v5 for accurate counts and paging
-      const jobTypeParam = (filters.jobType && filters.jobType !== 'all') ? filters.jobType : null;
-      const expParam = (filters.experience && filters.experience !== 'all') ? filters.experience : null;
-      const industryParam = null;
-      let salaryMin = null, salaryMax = null;
-      if (filters.salaryRange && filters.salaryRange !== 'all') {
-        const [minStr, maxStr] = String(filters.salaryRange).split('-');
-        salaryMin = minStr ? parseInt(minStr, 10) : null;
-        salaryMax = maxStr ? (maxStr === '' ? null : parseInt(maxStr, 10)) : null;
-      }
-      const postedSince = (filters.postedWithin && filters.postedWithin !== 'all') ? parseInt(filters.postedWithin, 10) : null;
-
-      // Use education-matching RPC if matchMyEducation is enabled
-      if (matchMyEducation && ['alumni', 'student'].includes(userRole)) {
-        ({ data, error } = await supabase.rpc('search_jobs_with_education', {
-          p_search_query: searchQuery || null,
-          p_sort_by: sortCol || 'created_at',
-          p_sort_order: (sortDir || 'desc').toLowerCase(),
-          p_limit: pageSize,
-          p_offset: (currentPage - 1) * pageSize,
-          p_job_type: jobTypeParam,
-          p_experience_level: expParam,
-          p_salary_min: salaryMin,
-          p_salary_max: salaryMax,
-          p_posted_since_days: postedSince,
-          p_match_my_education: true,
-          p_source_filter: ['campus', 'employer', 'alumni'].includes(sourceFilter) ? sourceFilter : null,
-        }));
-        // The RPC returns either array or {items,total_count}; normalize
-        if (!error && Array.isArray(data)) {
-          data = { items: data, total_count: data.length };
-        }
-      } else {
-        ({ data, error } = await supabase.rpc('get_jobs_public_v5', {
-          p_search_query: searchQuery || null,
-          p_sort_by: sortCol || 'created_at',
-          p_sort_order: (sortDir || 'desc').toLowerCase(),
-          p_limit: pageSize,
-          p_offset: (currentPage - 1) * pageSize,
-          p_job_type: jobTypeParam,
-          p_experience_level: expParam,
-          p_industry: industryParam,
-          p_salary_min: salaryMin,
-          p_salary_max: salaryMax,
-          p_posted_since_days: postedSince,
-          p_source_filter: ['campus', 'employer', 'alumni'].includes(sourceFilter) ? sourceFilter : null,
-        }));
-      }
-      // Fallback ONLY if RPC errors; allow empty results to reflect strict filters (e.g., Pending/Rejected)
-      if (error) {
-        logger.warn('RPC get_jobs_public_v5 failed, falling back to v_jobs_feed_inr view');
-        const { data: viewData, error: viewError } = await supabase
-          .from('v_jobs_feed_inr')
-          .select('id, title, created_at, updated_at, location, job_type, experience_level, salary_min, salary_max, application_deadline, is_active, is_approved, application_url, company_id, company_name, company_logo_url, applicant_count, salary_range, salary_display, salary_display_inr, description')
-          .order(sortCol, { ascending: sortDir === 'asc' })
-          .range((currentPage - 1) * pageSize, currentPage * pageSize - 1);
-        if (viewError) {
-          error = viewError;
-        } else {
-          data = { items: viewData, total_count: viewData.length };
-          error = null;
-        }
-      }
+    try {
+      ({ data, error } = await searchJobListings({
+        userId: user?.id,
+        userRole,
+        isAdmin,
+        searchQuery,
+        sortBy,
+        currentPage,
+        pageSize,
+        filters,
+        skillsFilter,
+        sourceFilter,
+        approvalFilter,
+        matchMyEducation,
+      }));
+    } catch (err) {
+      error = err;
     }
 
     if (error) {
@@ -1281,7 +1107,7 @@ const JobListingsPage = () => {
         if (!(approved && activeFlag && statusActive)) return false;
       }
       // Hide expired jobs (deadline passed) for alumni/students (non-employer, non-admin)
-      if (!isEmployer && !(['admin', 'super_admin'].includes(userRole))) {
+      if (!isEmployer && !isAdmin) {
         if (j.application_deadline && new Date(j.application_deadline) < new Date()) return false;
       }
 
@@ -1412,7 +1238,7 @@ const JobListingsPage = () => {
     if (matchMyEducation) params.set('matchEducation', 'true'); else params.delete('matchEducation');
     params.set('page', String(currentPage));
     params.set('sort', sortBy);
-    if (['admin', 'super_admin', 'employer'].includes(userRole)) {
+    if ((isAdminLevel || isEmployer(userRole))) {
       if (approvalFilter && approvalFilter !== 'all') params.set('approval', approvalFilter); else params.delete('approval');
     } else {
       params.delete('approval');
@@ -1518,7 +1344,7 @@ const JobListingsPage = () => {
     setBookmarkedJobs(prev => (wasBookmarked ? prev.filter(id => id !== jobId) : [...prev, jobId]));
 
     try {
-      const nowBookmarked = await toggleBookmarkRPC(supabase, jobId);
+      const nowBookmarked = await toggleJobBookmark(jobId);
       // Ensure state matches server outcome
       setBookmarkedJobs(prev => (nowBookmarked ? Array.from(new Set([...prev, jobId])) : prev.filter(id => id !== jobId)));
       toast.success(nowBookmarked ? t("jobs.bookmarkSaved") : t("jobs.bookmarkRemoved"));
@@ -1590,7 +1416,7 @@ const JobListingsPage = () => {
   }, [jobs, statusFilter, statusFilterAllowed, userRole]);
   const displayedJobs = statusFilteredJobs;
 
-  const canPostJob = ['employer', 'alumni', 'admin', 'super_admin'].includes(userRole);
+  const canPostJob = isEmployer(userRole) || isAlumni(userRole) || isAdminLevel;
 
   const handleApplied = useCallback((jobId) => {
     setAppliedJobIds(prev => (prev.includes(jobId) ? prev : [...prev, jobId]));
@@ -1765,7 +1591,7 @@ const JobListingsPage = () => {
             aria-label={t("jobs.filterBySkills")}
           />
         </div>
-        {['admin', 'super_admin', 'employer'].includes(userRole) && (
+        {(isAdminLevel || isEmployer(userRole)) && (
           <div className="col-span-full mt-1 text-xs text-[var(--fc-text-muted)]">
             <span className="font-semibold">{t("jobs.statusLegend")}</span>{' '}
             <span className="font-medium text-[var(--fc-text-heading)]">{t("jobs.statusLive")}</span>{t("jobs.statusLiveDesc")}{' '}

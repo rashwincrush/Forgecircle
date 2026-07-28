@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronDown, Building2, Check } from 'lucide-react';
-import { supabase } from '../../utils/supabase';
+import {
+  getAppContext,
+  getAllTenants,
+  getMyTenantMemberships,
+  setCurrentTenant,
+} from '../../api/tenants';
 import logger from '../../utils/logger';
 
 /* ------------------------------------------------------------------ */
@@ -25,31 +30,18 @@ export default function TenantSwitcher({ onTenantChange }) {
       setLoading(true);
       try {
         // SSOT: authority comes from get_app_context (platform/tenant memberships), not profiles.role
-        const { data: ctx } = await supabase.rpc('get_app_context');
+        const ctx = await getAppContext();
         if (cancelled) return;
         const isPlatformAdmin = ctx?.is_platform_admin === true;
 
         let tenantList = [];
         if (isPlatformAdmin) {
           // Fetch all tenants
-          const { data, error } = await supabase
-            .from('tenants')
-            .select('id, name, status')
-            .order('name');
-          if (!error && data) {
-            tenantList = data;
-          }
+          tenantList = await getAllTenants();
         } else {
           // Fetch tenants the user has active memberships in (canonical tenant_role)
-          const { data, error } = await supabase
-            .from('tenant_memberships')
-            .select(
-              'tenant_id, tenant_role, tenants(id, name, status)'
-            )
-            .eq('is_active', true);
-          if (!error && data) {
-            tenantList = data.map((tm) => tm.tenants).filter(Boolean);
-          }
+          const data = await getMyTenantMemberships();
+          tenantList = (data || []).map((tm) => tm.tenants).filter(Boolean);
         }
 
         if (cancelled) return;
@@ -85,10 +77,9 @@ export default function TenantSwitcher({ onTenantChange }) {
       // The current_tenant_id() function reads from a session setting.
       // We set it via an RPC call that updates the JWT claim or session var.
       // This requires a set_current_tenant() RPC (or similar mechanism).
-      const { error } = await supabase.rpc('set_current_tenant', {
-        p_tenant_id: tenant.id,
-      });
-      if (error) {
+      try {
+        await setCurrentTenant(tenant.id);
+      } catch (error) {
         // Fallback: use local state and reload
         logger.warn('TenantSwitcher: set_current_tenant RPC not available:', error);
       }

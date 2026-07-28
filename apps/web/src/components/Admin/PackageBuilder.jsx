@@ -24,7 +24,7 @@ import {
   ArrowsRightLeftIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
-import { useAuth } from '../../contexts/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import { getFeatureCatalog, createPackageWithFeatures } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import { toFriendlyToast } from '../../utils/errors';
@@ -43,9 +43,8 @@ const EMPTY_FORM = {
 };
 
 export default function PackageBuilder({ preview = false }) {
-  const { getUserRole } = useAuth();
-  const currentRole = getUserRole();
-  const isSuperAdmin = preview || currentRole === 'super_admin';
+  const { isSuperAdmin: isSuperAdminUser } = usePermissions();
+  const isSuperAdmin = preview || isSuperAdminUser;
 
   const [features, setFeatures] = useState([]);
   const [loading, setLoading] = useState(true);

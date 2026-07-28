@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '../../../utils/supabase';
+import { getMentorsForCurrentMentee } from '../../../api/mentorship';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useFeatureFlag } from '../../../hooks/useFeatureFlag';
 import { useOpenMentorshipChat } from '../../../hooks/useOpenMentorshipChat';
@@ -40,12 +40,7 @@ export default function FindMentorsPanel() {
   } = useQuery({
     queryKey: ['find-mentors', user?.id, showAcceptingOnly],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('get_mentors_for_current_mentee', {
-        p_limit: 50,
-        p_offset: 0,
-      });
-
-      if (error) throw error;
+      const data = await getMentorsForCurrentMentee({ limit: 50, offset: 0 });
 
       let filtered = data || [];
 

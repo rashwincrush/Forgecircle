@@ -1,5 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { supabase } from '../../utils/supabase';
+import {
+  getIncomingConnectionRequests,
+  getOutgoingConnectionRequests,
+  getConnectionAsRecipient,
+  getConnectionAsRequester,
+  updateEdge,
+  deleteConnection,
+} from '../../api/connections';
+import { getDigestPreference } from '../../api/profiles';
+import { subscribeToConnections, removeRealtimeChannel } from '../../api/realtime';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
@@ -111,21 +120,12 @@ const NotificationsPage = () => {
     }
     setRequestsLoading(true);
     try {
-      const { data: incoming, error: incomingError } = await supabase
-        .from('connections')
-        .select(`id, status, created_at, requester:profiles!requester_id(id, full_name, avatar_url, job_title, company)`)
-        .eq('recipient_id', currentUser.id)
-        .eq('status', 'pending');
-      if (incomingError) throw incomingError;
-      if (isMountedRef.current) setIncomingRequests(incoming || []);
-
-      const { data: outgoing, error: outgoingError } = await supabase
-        .from('connections')
-        .select(`id, status, created_at, recipient:profiles!recipient_id(id, full_name, avatar_url, job_title, company)`)
-        .eq('requester_id', currentUser.id)
-        .eq('status', 'pending');
-      if (outgoingError) throw outgoingError;
-      if (isMountedRef.current) setOutgoingRequests(outgoing || []);
+      const [incoming, outgoing] = await Promise.all([
+        getIncomingConnectionRequests(currentUser.id),
+        getOutgoingConnectionRequests(currentUser.id),
+      ]);
+      if (isMountedRef.current) setIncomingRequests(incoming);
+      if (isMountedRef.current) setOutgoingRequests(outgoing);
     } catch (error) {
       logger.error('Error fetching connection requests:', error);
       toast.error('Failed to load connection requests.');
@@ -146,12 +146,7 @@ const NotificationsPage = () => {
 
   const fetchDigest = useCallback(async () => {
     if (!currentUser?.id || !isMountedRef.current) return;
-    const { data: profileData } = await supabase
-      .from('profiles')
-      .select('digest_preference')
-      .eq('id', currentUser.id)
-      .single();
-    const preference = profileData?.digest_preference || 'never';
+    const preference = await getDigestPreference(currentUser.id);
     setDigestPreference(preference);
     if (preference !== 'daily') return;
     // Smart digest edge function not yet implemented — skip gracefully.
@@ -189,18 +184,13 @@ const NotificationsPage = () => {
       notifSubRef.current = null;
     }
     if (!isPlacementOfficer) {
-      connSubRef.current = supabase
-        .channel(`connections:${currentUser.id}:${Date.now()}`)
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'connections' },
-          () => handleConnectionsUpdateRef.current()
-        )
-        .subscribe();
+      connSubRef.current = subscribeToConnections(currentUser.id, () => {
+        handleConnectionsUpdateRef.current();
+      });
     }
     return () => {
-      if (notifSubRef.current) supabase.removeChannel(notifSubRef.current).catch(() => {});
-      if (connSubRef.current) supabase.removeChannel(connSubRef.current).catch(() => {});
+      if (notifSubRef.current) removeRealtimeChannel(notifSubRef.current).catch(() => {});
+      if (connSubRef.current) removeRealtimeChannel(connSubRef.current).catch(() => {});
     };
   }, [currentUser?.id, isPlacementOfficer]);
 
@@ -230,18 +220,12 @@ const NotificationsPage = () => {
   const handleConnectionResponse = async (requestId, newStatus) => {
     try {
       // Defense-in-depth: verify current user is the recipient before updating
-      const { data: conn } = await supabase
-        .from('connections')
-        .select('id')
-        .eq('id', requestId)
-        .eq('recipient_id', currentUser.id)
-        .maybeSingle();
+      const conn = await getConnectionAsRecipient(requestId, currentUser.id);
       if (!conn) {
         toast.error('You are not authorized to update this request.');
         return;
       }
-      const { error } = await supabase.from('connections').update({ status: newStatus }).eq('id', requestId);
-      if (error) throw error;
+      await updateEdge(requestId, newStatus);
       toast.success(`Request ${newStatus === 'accepted' ? 'accepted' : 'declined'}.`);
       fetchConnectionRequests();
     } catch (error) {
@@ -256,18 +240,12 @@ const NotificationsPage = () => {
     if (!confirmCancelRequest) return;
     try {
       // Defense-in-depth: verify current user is the requester before deleting
-      const { data: conn } = await supabase
-        .from('connections')
-        .select('id')
-        .eq('id', confirmCancelRequest)
-        .eq('requester_id', currentUser.id)
-        .maybeSingle();
+      const conn = await getConnectionAsRequester(confirmCancelRequest, currentUser.id);
       if (!conn) {
         toast.error('You are not authorized to cancel this request.');
         return;
       }
-      const { error } = await supabase.from('connections').delete().eq('id', confirmCancelRequest);
-      if (error) throw error;
+      await deleteConnection(confirmCancelRequest);
       toast.success('Request cancelled.');
       fetchConnectionRequests();
     } catch (error) {

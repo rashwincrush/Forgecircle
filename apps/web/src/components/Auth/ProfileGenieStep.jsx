@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../utils/supabase';
+import { adminInvokeFunction } from '../../api/admin';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 
 export default function ProfileGenieStep({ userData, onComplete, onSkip }) {
@@ -20,14 +20,12 @@ export default function ProfileGenieStep({ userData, onComplete, onSkip }) {
     const generate = async () => {
       setState('loading');
       try {
-        const { data, error } = await supabase.functions.invoke('generate-profile', {
-          body: {
-            name: userData.name,
-            batchYear: userData.batchYear,
-            department: userData.department,
-          },
+        const data = await adminInvokeFunction('generate-profile', {
+          name: userData.name,
+          batchYear: userData.batchYear,
+          department: userData.department,
         });
-        if (error) throw error;
+        if (data?.fallback) throw new Error(data.message);
         if (data?.fallback) throw new Error(data.message);
         setResult(data);
         setHeadline(data.headline || '');

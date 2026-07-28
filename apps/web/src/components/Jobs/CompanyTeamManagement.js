@@ -1,6 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../../utils/supabase';
+import {
+  getCompanyTeamMembers,
+  addCompanyTeamMember,
+  updateCompanyTeamMemberRole,
+  removeCompanyTeamMember,
+} from '../../api/companies';
 import { useAuth } from '../../contexts/AuthContext';
+import { isAdminLevelUser } from '../../utils/capabilityAdapter';
+import { isEmployer } from '../../utils/roleIdentity';
 import { toast } from 'react-hot-toast';
 import {
   UserPlusIcon,
@@ -50,7 +57,7 @@ const DEFAULT_PERMISSIONS = {
 };
 
 const CompanyTeamManagement = ({ companyId }) => {
-  const { user, userRole } = useAuth();
+  const { user, userRole, permissions } = useAuth();
   const [teamMembers, setTeamMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -76,17 +83,13 @@ const CompanyTeamManagement = ({ companyId }) => {
   // Expanded member details
   const [expandedMemberId, setExpandedMemberId] = useState(null);
 
-  const canManageTeam = userRole === 'employer' || userRole === 'admin' || userRole === 'super_admin';
+  const canManageTeam = isEmployer(userRole) || isAdminLevelUser(permissions);
 
   const fetchTeamMembers = useCallback(async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase.rpc('get_company_team_members', {
-        p_company_id: companyId
-      });
-
-      if (error) throw error;
-      setTeamMembers(data || []);
+      const data = await getCompanyTeamMembers(companyId);
+      setTeamMembers(data);
     } catch (err) {
       setError(err.message);
       toast.error('Failed to load team members');
@@ -108,13 +111,7 @@ const CompanyTeamManagement = ({ companyId }) => {
 
     setAddingMember(true);
     try {
-      const { data, error } = await supabase.rpc('add_company_team_member', {
-        p_company_id: companyId,
-        p_user_email: newMemberEmail.trim(),
-        p_role: newMemberRole
-      });
-
-      if (error) throw error;
+      const data = await addCompanyTeamMember(companyId, newMemberEmail, newMemberRole);
 
       if (data?.success) {
         toast.success('Team member added successfully');
@@ -138,13 +135,7 @@ const CompanyTeamManagement = ({ companyId }) => {
 
     setUpdatingMember(true);
     try {
-      const { data, error } = await supabase.rpc('update_team_member_role', {
-        p_member_id: editingMember.id,
-        p_new_role: editRole,
-        p_new_permissions: editPermissions
-      });
-
-      if (error) throw error;
+      const data = await updateCompanyTeamMemberRole(editingMember.id, editRole, editPermissions);
 
       if (data?.success) {
         toast.success('Team member updated successfully');
@@ -166,11 +157,7 @@ const CompanyTeamManagement = ({ companyId }) => {
 
     setRemovingMember(true);
     try {
-      const { data, error } = await supabase.rpc('remove_team_member', {
-        p_member_id: deletingMember.id
-      });
-
-      if (error) throw error;
+      const data = await removeCompanyTeamMember(deletingMember.id);
 
       if (data?.success) {
         toast.success('Team member removed successfully');

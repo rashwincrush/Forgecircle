@@ -28,7 +28,7 @@ import {
   TrashIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
-import { useAuth } from '../../contexts/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import {
   getPackages,
   getTenantEntitlements,
@@ -66,9 +66,8 @@ function formatPrice(cents, isCustom) {
 }
 
 export default function PackageManagementConsole({ preview = false }) {
-  const { getUserRole } = useAuth();
-  const currentRole = getUserRole();
-  const isSuperAdmin = preview || currentRole === 'super_admin';
+  const { isSuperAdmin: isSuperAdminUser } = usePermissions();
+  const isSuperAdmin = preview || isSuperAdminUser;
 
   const [packages, setPackages] = useState([]);
   const [entitlements, setEntitlements] = useState([]);

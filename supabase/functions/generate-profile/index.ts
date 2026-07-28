@@ -4,6 +4,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.1";
 import { callLLM, LLMMessage } from "../_shared/llmProxy.ts";
+import { validateApiVersion } from "../_shared/apiVersion.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { validateRequest } from "../_shared/requestValidation.ts";
 import { validateRequiredFields } from "../_shared/responseHelpers.ts";
@@ -16,6 +17,10 @@ serve(async (req) => {
   // P1-SEC: Validate Content-Type and body size
   const validationError = validateRequest(req);
   if (validationError) return validationError;
+
+  // P2-CONTRACT: Validate X-API-Version header against api_versions.
+  const versionError = await validateApiVersion(req);
+  if (versionError) return versionError;
 
   try {
     const { name, batchYear, department } = await req.json();

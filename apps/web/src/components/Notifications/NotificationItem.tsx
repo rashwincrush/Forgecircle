@@ -3,7 +3,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
 import { iconForType } from './NotificationIcons';
-import { getNotificationLink, type Notification } from '../../api/notifications';
+import { getNotificationLink, type Notification } from '../../api/notifications.ts';
 
 const labelForType = (type?: string): string => {
   const t = (type || '').toLowerCase();

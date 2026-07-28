@@ -3,18 +3,15 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { useViewAsRole } from '../../contexts/ViewAsRoleContext';
-import { DEV_MOCK_PERMISSIONS } from '../../utils/authUtils';
+import { PREVIEW_MOCK_PERMISSIONS } from '../../utils/authUtils';
 
 // SSOT: route access is controlled by canonical permissions from get_app_context().
-// Legacy role-based props (allowRoles, requireAdmin, isSuperAdminOnly) are no longer used.
 // Only requiredPermission (a canonical permission key or legacy capability string mapped by
 // roles.js hasPermission) is a production access gate. Backend RLS + protected RPCs remain
 // the sole security authority.
 const ProtectedRoute = ({
   children,
   requiredPermission,
-  isSuperAdminOnly,
-  requireAdmin = false,
   requireVerifiedEmail = true,
   skipApprovalCheck = false,
   skipOnboardingCheck = false,
@@ -25,13 +22,13 @@ const ProtectedRoute = ({
 
   // In preview mode, override role and permissions for UI rendering decisions only.
   // Backend RLS still enforces the admin's real permissions.
-  // DEV_MOCK_PERMISSIONS is used here only for the UI preview; it is never a
+  // PREVIEW_MOCK_PERMISSIONS is used here only for the UI preview; it is never a
   // production access-control authority.
   const effectiveRole = isPreviewMode ? previewRole : userRole;
   const effectiveHasPermission = isPreviewMode
     ? (perm) => {
         if (!perm) return true;
-        const previewPerms = DEV_MOCK_PERMISSIONS[previewRole] || [];
+        const previewPerms = PREVIEW_MOCK_PERMISSIONS[previewRole] || [];
         return previewPerms.includes('access:all') || previewPerms.includes(perm);
       }
     : hasPermission;
@@ -76,7 +73,7 @@ const ProtectedRoute = ({
   }
 
   // SSOT: admin-like status is derived from canonical permissions in production.
-  // In preview mode it is derived from DEV_MOCK_PERMISSIONS (dev-only UI preview;
+  // In preview mode it is derived from PREVIEW_MOCK_PERMISSIONS (dev-only UI preview;
   // backend RLS still enforces the admin's real permissions).
   const adminLikePermissions = [
     'admin.console.access',
@@ -84,28 +81,10 @@ const ProtectedRoute = ({
     'tenant.members.assign_admin',
     'tenant.owner.assign',
   ];
-  const previewPerms = isPreviewMode ? (DEV_MOCK_PERMISSIONS[previewRole] || []) : [];
+  const previewPerms = isPreviewMode ? (PREVIEW_MOCK_PERMISSIONS[previewRole] || []) : [];
   const isAdminLikeUser = isPreviewMode
     ? adminLikePermissions.some((p) => previewPerms.includes(p) || previewPerms.includes('access:all'))
     : adminLikePermissions.some((p) => hasAnyPermission([p]));
-
-  // SSOT: super-admin-only routes require a platform-level management permission.
-  // In preview mode, check DEV_MOCK_PERMISSIONS for the same platform permissions.
-  if (isSuperAdminOnly) {
-    const superAdminPermissions = ['platform.tenants.manage', 'platform.users.invite'];
-    const isSuperAdminUser = isPreviewMode
-      ? superAdminPermissions.some((p) => previewPerms.includes(p)) || previewPerms.includes('access:all')
-      : hasAnyPermission(superAdminPermissions);
-    if (!isSuperAdminUser) {
-      queueMicrotask(() => permissionMismatchToast('super-admin'));
-      return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;
-    }
-  }
-
-  // Backward compatibility: requireAdmin is translated to a canonical admin-console permission.
-  if (requireAdmin && !isAdminLikeUser) {
-    return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;
-  }
 
   // Canonical permission gate.
   if (requiredPermission && !effectiveHasPermission(requiredPermission)) {

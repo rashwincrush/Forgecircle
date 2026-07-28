@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { supabase } from '../../utils/supabase';
+import { checkJobFit } from '../../api/jobs';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import { retryWithBackoff } from '../../utils/retryWithBackoff';
@@ -34,9 +34,7 @@ export default function FitScoreCard({ jobId }) {
     setErrorMsg('');
     try {
       const { data, error } = await retryWithBackoff(
-        () => supabase.functions.invoke('check-job-fit', {
-          body: { jobId, userId: user.id },
-        }),
+        () => checkJobFit(jobId, user.id),
         {
           maxRetries: 2,
           baseDelay: 600,
