@@ -1,7 +1,8 @@
 #!/bin/bash
 # Devin Chat Archive Script
-# Moves oversized Devin chat history (.ndjson) files to a backup folder so you can delete them later.
-# Archives chats from yesterday 00:00 until today 09:00, > 20 MB, skipping the active session.
+# Moves Devin chat history (.ndjson) files to a backup folder so you can delete them later.
+# Default mode: archives chats from yesterday 00:00 until today 09:00, > 20 MB.
+# 'small' mode: archives chats from the last 30 days that are < 20 MB.
 # This version does NOT kill Devin, does NOT clear workspace state, and does NOT delete files permanently.
 # Safe to run while Devin is open (it archives already-written chat files).
 
@@ -10,13 +11,18 @@ set -e
 DRY_RUN=0
 THRESHOLD_ARG="20M"
 BEFORE_EPOCH=""
+SMALL_MODE=0
 
 usage() {
-  echo "Usage: $0 [options] [20M|50M]"
+  echo "Usage: $0 [options] [20M|50M|small]"
   echo ""
   echo "Options:"
   echo "  --dry-run       Only track/report matching files; do not move them"
   echo "  --before-epoch  Unix timestamp; only archive files created before this time"
+  echo ""
+  echo "Modes:"
+  echo "  20M|50M         Default: archive files larger than threshold"
+  echo "  small           Archive files smaller than 20 MB from the last 30 days"
   echo ""
   echo "Defaults:"
   echo "  Threshold: 20M"
@@ -31,6 +37,8 @@ parse_args() {
       --dry-run) DRY_RUN=1 ;;
       --before-epoch) shift; BEFORE_EPOCH="$1" ;;
       --help|-h) usage ;;
+      --small) SMALL_MODE=1; THRESHOLD_ARG="20M" ;;
+      small) SMALL_MODE=1; THRESHOLD_ARG="20M" ;;
       50M|50MB|50mb|20M|20MB|20mb) THRESHOLD_ARG="$1" ;;
       *) echo "Unknown option: $1"; usage ;;
     esac
@@ -53,17 +61,28 @@ else
   STAT_BSD=0
 fi
 
-# Time window: yesterday 00:00 - today 09:00
-if [ "$STAT_BSD" -eq 1 ]; then
-  YESTERDAY_MIDNIGHT=$(date -v-1d -v0H -v0M -v0S +%s)
-  TODAY_9AM=$(date -v9H -v0M -v0S +%s)
+if [ "$SMALL_MODE" -eq 1 ]; then
+  # Time window: last 30 days
+  if [ "$STAT_BSD" -eq 1 ]; then
+    START_EPOCH=$(date -v-30d -v0H -v0M -v0S +%s)
+    END_EPOCH=$(date +%s)
+  else
+    START_EPOCH=$(date -d "30 days ago 00:00:00" +%s)
+    END_EPOCH=$(date +%s)
+  fi
 else
-  YESTERDAY_MIDNIGHT=$(date -d "yesterday 00:00:00" +%s)
-  TODAY_9AM=$(date -d "today 09:00:00" +%s)
-fi
+  # Time window: yesterday 00:00 - today 09:00
+  if [ "$STAT_BSD" -eq 1 ]; then
+    YESTERDAY_MIDNIGHT=$(date -v-1d -v0H -v0M -v0S +%s)
+    TODAY_9AM=$(date -v9H -v0M -v0S +%s)
+  else
+    YESTERDAY_MIDNIGHT=$(date -d "yesterday 00:00:00" +%s)
+    TODAY_9AM=$(date -d "today 09:00:00" +%s)
+  fi
 
-START_EPOCH="$YESTERDAY_MIDNIGHT"
-END_EPOCH="$TODAY_9AM"
+  START_EPOCH="$YESTERDAY_MIDNIGHT"
+  END_EPOCH="$TODAY_9AM"
+fi
 
 # Warn if running inside Devin/Windsurf/VSCode
 if [ -n "$DEVIN_SESSION_ID" ] || [ -n "$WINDSURF_SESSION_ID" ] || [ -n "$VSCODE_PID" ]; then
@@ -74,7 +93,11 @@ fi
 
 echo "=== Devin Chat Archive ==="
 [ "$DRY_RUN" -eq 1 ] && echo "MODE: DRY-RUN (no files will be moved)"
-echo "Threshold: $THRESHOLD_ARG ($(($SIZE_THRESHOLD_BYTES / 1024 / 1024)) MB)"
+if [ "$SMALL_MODE" -eq 1 ]; then
+  echo "Mode: small files (< $THRESHOLD_ARG, max $(($SIZE_THRESHOLD_BYTES / 1024 / 1024)) MB)"
+else
+  echo "Threshold: $THRESHOLD_ARG ($(($SIZE_THRESHOLD_BYTES / 1024 / 1024)) MB)"
+fi
 echo "Time window: $(date -r "$START_EPOCH" 2>/dev/null || date -d "@$START_EPOCH") - $(date -r "$END_EPOCH" 2>/dev/null || date -d "@$END_EPOCH")"
 if [ -n "$BEFORE_EPOCH" ]; then
   HUMAN_CUTOFF=$(date -r "$BEFORE_EPOCH" 2>/dev/null || date -d "@$BEFORE_EPOCH" 2>/dev/null || echo "$BEFORE_EPOCH")
@@ -96,7 +119,11 @@ TRACK_START=$(date -r "$START_EPOCH" 2>/dev/null || date -d "@$START_EPOCH")
 TRACK_END=$(date -r "$END_EPOCH" 2>/dev/null || date -d "@$END_EPOCH")
 {
   echo "# Devin chat crash fix run — $(date)"
-  echo "# Threshold: $THRESHOLD_ARG"
+  if [ "$SMALL_MODE" -eq 1 ]; then
+    echo "# Mode: small files (< $THRESHOLD_ARG)"
+  else
+    echo "# Threshold: $THRESHOLD_ARG"
+  fi
   echo "# Time window: $TRACK_START - $TRACK_END"
   echo "# Columns: action | file | size | created | reason"
 } >> "$TrackLog"
@@ -141,9 +168,21 @@ for f in "$AcpEvents"/*.ndjson; do
   basename_f=$(basename "$f")
 
   # Size check
-  if [ "$size" -le "$SIZE_THRESHOLD_BYTES" ]; then
+  SIZE_SKIP=0
+  if [ "$SMALL_MODE" -eq 1 ]; then
+    if [ "$size" -ge "$SIZE_THRESHOLD_BYTES" ]; then
+      SIZE_REASON="larger than"
+      SIZE_SKIP=1
+    fi
+  else
+    if [ "$size" -le "$SIZE_THRESHOLD_BYTES" ]; then
+      SIZE_REASON="smaller than"
+      SIZE_SKIP=1
+    fi
+  fi
+  if [ "$SIZE_SKIP" -eq 1 ]; then
     echo "SKIPPED (size): $basename_f ($human_size)"
-    printf "SKIPPED_SIZE | %s | %s | %s | smaller than %s\n" "$basename_f" "$human_size" "$human_time" "$THRESHOLD_ARG" >> "$TrackLog"
+    printf "SKIPPED_SIZE | %s | %s | %s | %s %s\n" "$basename_f" "$human_size" "$human_time" "$SIZE_REASON" "$THRESHOLD_ARG" >> "$TrackLog"
     SKIPPED=$((SKIPPED + 1))
     continue
   fi
