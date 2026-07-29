@@ -17781,3 +17781,14 @@ COMMIT;
 -- ============================================================================
 
 -- (File prepared only; do not apply without explicit sign-off and a fresh backup.)
+
+-- ============================================================================
+-- Migration: 20260729_170001_remove_unreferenced_dead_surface_v2
+-- Date: 2026-07-29
+-- Status: PREPARED, NOT APPLIED — corrected version after multi-persona deep discovery.
+-- Action: Drop 548 verified-unreferenced public function overloads in legacy_uncalled_surface;
+--         tables are excluded.
+-- File: supabase/migrations_legacy_archived/20260729_170001_remove_unreferenced_dead_surface_v2.sql
+-- Verdict: apps/reports/b2f-dead-surface-persona-verdict-2026-07-29.md
+-- Rollback: There is no rollback; dropping is irreversible. Restore from backup.
+-- ============================================================================

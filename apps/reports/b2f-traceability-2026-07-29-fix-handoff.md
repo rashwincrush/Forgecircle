@@ -118,7 +118,11 @@ This handoff covers the three actionable B2F traceability gaps identified during
 - **Status:** Prepared, **not applied**.
 - **Action:** Dynamically drops public functions/tables in `legacy_uncalled_surface` that have no in-DB references at runtime, then removes them from `feature_catalog.backend_bindings`.
 - **Safety:** Wrapped in exception blocks; skips any object that cannot be dropped cleanly.
-- **Dry-run:** Would drop 760 function overloads and 24 tables.
+- **Dry-run original 170000:** Would drop 760 function overloads and 24 tables.
+- **Deep discovery / persona verdict:**
+  - Original 170000 is **unsafe** (regex bug, hidden storage-policy and function-body refs, edge-function table usage).
+  - Corrected v2 (`170001`): would drop **548 verified-unreferenced public function overloads**, **0 tables**.
+  - Full report: `apps/reports/b2f-dead-surface-persona-verdict-2026-07-29.md`
 - **Note:** Dropping is **irreversible**. Apply only after explicit sign-off and a fresh backup.
 
 ## Dead / Uncalled Backend Surface Inventory
