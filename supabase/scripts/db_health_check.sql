@@ -35,14 +35,14 @@ WITH checks AS (
   UNION ALL
 
   -- 2. multiple_permissive: tables with >1 permissive policy for same cmd
-  --    Expected: 54 (legitimate own+admin+public SELECT patterns; consolidating
-  --    further risks breaking access control. Updated from 73 to 53 on
-  --    2026-07-23 after security hardening reduced duplicate permissive policies
-  --    by dropping/recreating mentorship_audit_log, security_events, and
-  --    failed_login_attempts admin SELECT policies with optimized auth.uid() wrappers.)
+  --    Expected: 0 after full consolidation of permissive policies into single
+  --    optimized patterns per command (own/admin/public combined). Duplicates were
+  --    reduced from 73 -> 54 during 2026-07-23 hardening and have since been
+  --    fully consolidated. Any new permissive policy should be added with a
+  --    deterministic unique command per table.
   SELECT
     'multiple_permissive' AS check_name,
-    54 AS expected,
+    0 AS expected,
     COUNT(*)::int AS actual
   FROM (
     SELECT tablename, cmd

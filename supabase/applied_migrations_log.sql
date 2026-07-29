@@ -17838,3 +17838,18 @@ COMMIT;
 -- Verification: SELECT proname, pg_get_functiondef() confirmed has_platform_permission_for_user check added.
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_150000_create_tenant_invitation_platform_admin.sql
+
+-- =============================================================================
+-- Migration: 20260730_160000_canonicalize_v5_package_feature_matrix
+-- Date: 2026-07-30
+-- Action: Canonicalize v5 base packages and seed package_features per the 16-feature matrix.
+--   - One active non-custom package per key: starter (Alumni Connect), growth (Placements), enterprise (Complete Campus)
+--   - Duplicate active base packages and legacy 'plus' packages marked is_custom=true
+--   - package_features re-seeded: starter/growth/enterprise now have differentiated feature sets
+--   - Language (i18n) and deprecated/legacy features excluded from base packages
+-- Reason: FOR-001 — package/role/feature matrix; makes package gating deterministic.
+-- Verification: SELECT package_key, is_custom, display_name FROM public.packages
+--               SELECT package_key, feature_key, is_included FROM public.package_features
+--               db_health_check.sql 24/24 PASS
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_160000_canonicalize_v5_package_feature_matrix.sql
