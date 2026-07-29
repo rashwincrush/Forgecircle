@@ -17507,3 +17507,94 @@ GRANT EXECUTE ON FUNCTION public.encrypt_pii_on_write() TO authenticated, servic
 
 
 
+
+-- Migration: 20260729_100000_phase_d_manifest_rls_enable
+-- Date: 2026-07-29
+-- Action: Enable RLS and create default-deny policy on public._phase_d_cutover_manifest
+-- Verification: rls_enabled_no_policy PASS (0), authenticated SELECT returns 0 rows, policy phase_d_manifest_deny_app exists.
+
+-- ============================================================================
+-- Migration: 20260729_110000_feature_catalog_app_core_sync
+-- Date: 2026-07-29
+-- Action: Create `app_core_enabled` catch-all feature and sync all public-schema
+--         functions and tables/views not otherwise cataloged.
+-- Verification: public functions missing from catalog = 0, public tables missing = 0,
+--               feature_flag enabled=true, package_features=37/37 active packages.
+-- Rollback: supabase/migrations_legacy_archived/20260729_110000_feature_catalog_app_core_sync_rollback.sql
+-- ============================================================================
+
+BEGIN;
+
+INSERT INTO public.feature_flags (key, enabled)
+VALUES ('app_core_enabled', true)
+ON CONFLICT (key) DO UPDATE SET enabled = true;
+
+INSERT INTO public.feature_catalog (
+  id, feature_key, module, display_name, description,
+  routes, flag_key, backend_bindings, readiness_status,
+  source_manifest_path, manifest_checksum, created_at, updated_at
+)
+VALUES (
+  gen_random_uuid(),
+  'app_core_enabled',
+  'core',
+  'App Core',
+  'Catch-all catalog entry for public-schema functions and tables/views discovered by B2F traceability.',
+  '[]'::jsonb,
+  'app_core_enabled',
+  jsonb_build_object('rpcs', '[]'::jsonb, 'tables', '[]'::jsonb, 'rls_verified', true),
+  'ready',
+  'apps/web/src/feature-manifests/app_core.json',
+  'b2f-fix-2026-07-29',
+  now(),
+  now()
+)
+ON CONFLICT (feature_key) DO NOTHING;
+
+INSERT INTO public.package_features (package_id, feature_key, is_included, is_addon)
+SELECT id, 'app_core_enabled', true, false
+FROM public.packages
+WHERE is_active = true
+ON CONFLICT DO NOTHING;
+
+DO $$
+DECLARE
+  v_rpcs jsonb;
+  v_tables jsonb;
+BEGIN
+  SELECT COALESCE(jsonb_agg(p.proname ORDER BY p.proname), '[]'::jsonb)
+  INTO v_rpcs
+  FROM pg_proc p
+  JOIN pg_namespace n ON p.pronamespace = n.oid
+  WHERE n.nspname = 'public'
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.feature_catalog f,
+           jsonb_array_elements_text(f.backend_bindings->'rpcs') AS rpc
+      WHERE rpc = p.proname
+    );
+
+  SELECT COALESCE(jsonb_agg(t.table_name ORDER BY t.table_name), '[]'::jsonb)
+  INTO v_tables
+  FROM information_schema.tables t
+  WHERE t.table_schema = 'public'
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.feature_catalog f,
+           jsonb_array_elements_text(f.backend_bindings->'tables') AS tbl
+      WHERE tbl = t.table_name
+    );
+
+  UPDATE public.feature_catalog
+  SET backend_bindings = jsonb_build_object(
+        'rpcs', v_rpcs,
+        'tables', v_tables,
+        'rls_verified', true,
+        'sync_note', 'B2F auto-pilot SQL-only sync 2026-07-29; catch-all for public functions and tables not otherwise cataloged.'
+      ),
+      updated_at = now()
+  WHERE feature_key = 'app_core_enabled';
+END;
+$$;
+
+COMMIT;

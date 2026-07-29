@@ -31,6 +31,25 @@ if (!supabaseUrl || !supabaseKey) {
 const DEFAULT_TIMEOUT_MS = 30_000;
 const UPLOAD_TIMEOUT_MS = 60_000;
 
+// --- P4: W3C Trace Context propagation ---
+// Generate a fresh traceparent header for each request so the backend can
+// correlate logs/traces across the frontend -> PostgREST -> Postgres path.
+const TRACE_VERSION = '00';
+const TRACE_FLAGS = '00';
+
+function bytesToHex(bytes) {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function generateTraceparent() {
+  const crypto = window.crypto;
+  const traceId = bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
+  const parentId = bytesToHex(crypto.getRandomValues(new Uint8Array(8)));
+  return `${TRACE_VERSION}-${traceId}-${parentId}-${TRACE_FLAGS}`;
+}
+
 function fetchWithTimeout(originalFetch = window.fetch) {
   return async (url, options = {}) => {
     // Use longer timeout for storage uploads (PUT/POST with body)
@@ -40,9 +59,20 @@ function fetchWithTimeout(originalFetch = window.fetch) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
+    const headers = options?.headers ? { ...options.headers } : {};
+    if (!headers.traceparent) {
+      try {
+        headers.traceparent = generateTraceparent();
+      } catch (err) {
+        // crypto.getRandomValues may fail in non-secure contexts; trace without it.
+        logger.warn('Failed to generate traceparent:', err);
+      }
+    }
+
     try {
       const response = await originalFetch(url, {
         ...options,
+        headers,
         signal: controller.signal,
       });
       return response;

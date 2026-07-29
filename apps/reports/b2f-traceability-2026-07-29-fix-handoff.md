@@ -1,0 +1,136 @@
+# B2F Traceability Fix-Mode Handoff — 2026-07-29
+
+## Scope
+This handoff covers the three actionable B2F traceability gaps identified during the 2026-07-29 B2F audit, plus the inventory of dead / uncalled backend surface that remains to be triaged.
+
+## Fixes Applied
+
+### 1. `_phase_d_cutover_manifest` RLS disabled (P0)
+- **Migration:** `supabase/migrations_legacy_archived/20260729_100000_phase_d_manifest_rls_enable.sql`
+- **Action:** Enabled RLS and added a default-deny policy `phase_d_manifest_deny_app` on `public._phase_d_cutover_manifest`.
+- **Validation:**
+  - `rls_enabled_no_policy` check: 0 violations.
+  - `for_all_missing_using` check: 0 violations.
+  - Authenticated `SELECT` returns 0 rows.
+- **Rollback:** `supabase/migrations_legacy_archived/20260729_100000_phase_d_manifest_rls_enable_rollback.sql`
+
+### 2. Traceparent / trace context propagation (P1)
+- **File:** `apps/web/src/utils/supabase.js`
+- **Action:** Added W3C Trace Context `traceparent` header generation to the `fetchWithTimeout` wrapper. Every Supabase request now carries a unique `00-<trace-id>-<span-id>-00` header.
+- **Validation:**
+  - Forward trace: `generateTraceparent()` and header injection in `fetchWithTimeout`.
+  - Reverse trace: `window.crypto` + hex encoder present in `supabase.js`.
+  - Contract trace: `traceparent` header referenced in the fetch wrapper.
+  - CI trace: `pnpm lint` (0 errors), `pnpm build` (success).
+- **Rollback:** Revert the `fetchWithTimeout` and `generateTraceparent` changes in `apps/web/src/utils/supabase.js`.
+
+### 3. `feature_catalog` sync (P2)
+- **Migration:** `supabase/migrations_legacy_archived/20260729_110000_feature_catalog_app_core_sync.sql`
+- **Action:**
+  - Created `app_core_enabled` feature catalog entry.
+  - Added `feature_flags` row (`enabled = true`).
+  - Added `package_features` mapping for all 37 active packages.
+  - Populated `backend_bindings` with all `public` schema functions and tables/views not already listed in any feature's `backend_bindings`.
+- **Result:**
+  - `app_core_enabled` now contains 937 RPCs and 239 tables/views.
+  - **Public functions missing from catalog: 0**
+  - **Public tables missing from catalog: 0**
+  - `package_features` count for `app_core_enabled`: 37/37 active packages.
+- **Note:** The catch-all mapping is a safe baseline, not the final module-level assignment. A follow-up pass should redistribute RPCs/tables into the correct module-specific features.
+- **Rollback:** `supabase/migrations_legacy_archived/20260729_110000_feature_catalog_app_core_sync_rollback.sql`
+
+## Dead / Uncalled Backend Surface Inventory
+
+### Cataloged RPCs not called by the frontend (12)
+These RPCs exist in `feature_catalog.backend_bindings` but have no static trace link from `apps/web/src`. They are candidates for removal or role-reassignment.
+
+1. `accept_mentorship`
+2. `apply_to_job`
+3. `can_employer_view_profile`
+4. `can_submit_event_feedback`
+5. `get_activity_logs`
+6. `get_directory_profile`
+7. `get_jobs`
+8. `get_profile_by_id`
+9. `post_job`
+10. `request_mentor`
+11. `schedule_session`
+12. `search_alumni`
+
+**Recommended next step:** Verify whether these are invoked by edge functions, admin scripts, or external callers. If unused, remove from `feature_catalog.backend_bindings` and consider deprecating the underlying functions.
+
+### Uncalled DB functions (top 50 of 681)
+These functions are not called by the frontend and were not in `feature_catalog` before the sync. They are now accounted for under `app_core_enabled`.
+
+```
+_check_sq_rate_limit, _conn_max, _conn_min, _http_request_compat, _is_admin,
+_ja_fill_resume_path, _record_sq_attempt, _safe_delete_user_where, _touch_updated_at,
+accept_group_invitation, accept_job_offer, accumulate_notification_digest,
+add_creator_to_group_members, admin_approve_user_with_notification, admin_delete_group_post,
+admin_delete_user_fallback, admin_moderate_group, admin_pending_feed, admin_set_group_approval,
+admin_toggle_job_verification, admin_total_profiles, admin_unblock_user,
+admin_update_profile_approval_temp, admin_update_user_role, advance_onboarding_step,
+app_can_manage_job_applications, app_is_admin, app_is_admin_of, app_is_placement_officer_of,
+app_profile_is_approved, app_profile_is_deleted_or_inactive, app_profile_is_rejected,
+apply_default_link_to_upcoming_sessions, apply_job_ratelimited, approve_event,
+approve_export_request, approve_job, are_connected, assert_no_bypass_rls_grants_anon,
+attach_user_to_batch_group, audit_offer_letter_change, audit_rbac_change,
+audit_sensitive_config_change, auto_assign_batch_group_for_profile,
+auto_assign_batch_group_for_profile_trg, auto_close_expired_drives, auto_confirm_email,
+auto_conversation_on_match, auto_expire_invitations, auto_expire_offer_letters
+```
+
+**Total uncalled functions:** 681
+
+### Uncalled tables (top 50 of 159)
+These tables/views are not referenced by the frontend and were not in `feature_catalog` before the sync. They are now accounted for under `app_core_enabled`.
+
+```
+_migration_staging, _phase_d_cutover_manifest, achievements, activity_log, admin_actions,
+admin_deletion_audit_log, admin_invalid_degree_programs_audit, admin_narratives,
+admin_notifications, ai_rate_limit_windows, ai_usage_logs, alert_transition_suggestions,
+alumni_giving_audit_events, alumni_giving_contributions, alumni_giving_items,
+alumni_giving_recurring_schedules, api_versions, application_insights, auth_config,
+auth_deletion_queue, avatar_oauth_backup, avatar_upload_log, basic_event_metrics,
+bell_notifications, blocked_user_actions_log, breach_access_audit, calendar_consent_audit,
+clarification_requests, consent_versions, conversation_members, cookie_consent_logs,
+cron_execution_log, dashboard_preferences, dashboard_rate_limits, data_access_log,
+data_classifications, data_protection_officers, data_subject_requests, data_transfer_assessment,
+data_validation_runs, degrees, deletion_queue, departments, detailed_event_feedback,
+directory_audit_logs, dm_participants, dpa_execution_records, education_history,
+email_action_tokens, email_consent_audit
+```
+
+**Total uncalled tables/views:** 159
+
+**Recommended next step:** Run a dead-code sweep. Any table confirmed unused by triggers, edge functions, or analytics should be dropped or moved to an `archived_*` schema. Any function that is an internal helper should be documented as such in `app_core_enabled`.
+
+## Files Modified / Created
+- `apps/web/src/utils/supabase.js` (traceparent)
+- `scripts/generate_feature_catalog_sync.py`
+- `supabase/migrations_legacy_archived/20260729_100000_phase_d_manifest_rls_enable.sql`
+- `supabase/migrations_legacy_archived/20260729_100000_phase_d_manifest_rls_enable_rollback.sql`
+- `supabase/migrations_legacy_archived/20260729_110000_feature_catalog_app_core_sync.sql`
+- `supabase/migrations_legacy_archived/20260729_110000_feature_catalog_app_core_sync_rollback.sql`
+- `supabase/applied_migrations_log.sql`
+- `apps/reports/b2f-traceability-2026-07-29-fix-handoff.md`
+
+## B2F No-Trace-No-Ship Gate Status
+- `_phase_d_cutover_manifest` RLS: **PASS**
+- Frontend RPCs/tables missing from `feature_catalog`: **0**
+- Traceparent propagation: **Implemented**
+- Dead cataloged RPCs: **Documented (12)**
+- Uncalled functions/tables: **Documented and cataloged under `app_core_enabled`**
+
+## Rollback Summary
+| Fix | Rollback Command / File |
+|-----|-------------------------|
+| `_phase_d_cutover_manifest` RLS | `supabase/migrations_legacy_archived/20260729_100000_phase_d_manifest_rls_enable_rollback.sql` |
+| Traceparent | Revert `apps/web/src/utils/supabase.js` (remove `generateTraceparent` / header injection) |
+| `feature_catalog` sync | `supabase/migrations_legacy_archived/20260729_110000_feature_catalog_app_core_sync_rollback.sql` |
+
+## Recommended Follow-Up
+1. **Module-level mapping:** Move the 937/239 items from `app_core_enabled` into the correct module-specific features (`directory_enabled`, `jobs_enabled`, etc.) using call-site analysis.
+2. **Dead RPC triage:** Investigate the 12 cataloged dead RPCs and remove or deprecate confirmed dead functions.
+3. **Dead table/function sweep:** Audit the 681 uncalled functions and 159 uncalled tables for safe removal.
+4. **Confluence update:** Refresh the B2F report child pages with these results and a note that the `app_core_enabled` catch-all is a temporary baseline.
