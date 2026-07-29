@@ -104,6 +104,15 @@ This handoff covers the three actionable B2F traceability gaps identified during
   - Missing public functions from catalog = 0.
 - **Rollback:** `supabase/migrations_legacy_archived/20260729_120000_dead_rpc_deprecation_rollback.sql`
 
+### 8. DB health — nullable `tenant_id` on tenant-scoped tables (P1)
+- **Migration:** `supabase/migrations_legacy_archived/20260729_160000_tenant_id_not_null.sql`
+- **Action:**
+  - Set `tenant_id` to `NOT NULL` on 9 tenant-scoped root tables where it was nullable with no data rows requiring NULL.
+  - Tables: `role_assignment_log`, `data_protection_officers`, `failed_login_attempts`, `import_batch_rows`, `onboarding_sessions`, `parental_consents`, `platform_permission_bundles`, `security_events`, `super_admin_role_changes`.
+- **Validation:**
+  - `tenant_root_nullable_tenant_id` check in `db_health_check.sql` now PASS.
+- **Rollback:** `supabase/migrations_legacy_archived/20260729_160000_tenant_id_not_null_rollback.sql`
+
 ## Dead / Uncalled Backend Surface Inventory
 
 ### Cataloged RPCs not called by the frontend (12)
@@ -191,23 +200,37 @@ email_action_tokens, email_consent_audit
 - `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements_rollback.sql`
 - `supabase/migrations_legacy_archived/20260729_150000_module_level_mapping.sql`
 - `supabase/migrations_legacy_archived/20260729_150000_module_level_mapping_rollback.sql`
+- `supabase/migrations_legacy_archived/20260729_160000_tenant_id_not_null.sql`
+- `supabase/migrations_legacy_archived/20260729_160000_tenant_id_not_null_rollback.sql`
 - `supabase/applied_migrations_log.sql`
 - `apps/reports/b2f-traceability-2026-07-29-fix-handoff.md`
 
-## DB Health Check (Targeted) — 2026-07-29
+## DB Health Check — 2026-07-29
 | Check | Expected | Actual | Status |
 |-------|----------|--------|--------|
+| `auth_rls_initplan` | 0 | 0 | PASS |
+| `multiple_permissive` | ≤54 | 0 | PASS |
+| `no_primary_key` | 0 | 0 | PASS |
+| `unindexed_fk` | 0 | 0 | PASS |
+| `duplicate_index` | 0 | 0 | PASS |
+| `anon_executable_sd` | 0 | 0 | PASS |
+| `anon_executable_non_sd` | 0 | 0 | PASS |
 | `rls_enabled_no_policy` | 0 | 0 | PASS |
 | `for_all_missing_using` | 0 | 0 | PASS |
-| `anon_executable_non_sd` | 0 | 0 | PASS |
-| `anon_executable_sd` | 0 | 0 | PASS |
-| `no_primary_key` | 0 | 0 | PASS |
+| `is_admin_like_uses_canonical_perms` | 1 | 1 | PASS |
+| `legacy_profile_authz_columns` | 0 | 0 | PASS |
+| `generic_membership_role_column` | 0 | 0 | PASS |
+| `rls_with_legacy_role_read` | 0 | 0 | PASS |
+| `storage_policy_with_legacy_role_read` | 0 | 0 | PASS |
 | `security_definer_unsafe_search_path` | 0 | 0 | PASS |
-| `public_legacy_inaccessible` | 0 | 0 | PASS |
+| `tenant_root_nullable_tenant_id` | 0 | 0 | PASS |
+| `public_legacy_app_accessible` | 0 | 0 | PASS |
 | `get_app_context_uses_entitlements` | 1 | 1 | PASS |
 | `can_access_feature_uses_canonical` | 1 | 1 | PASS |
+| `legacy_role_functions_exist` | 0 | 0 | PASS |
+| `feature_role_permissions_in_rls` | 0 | 0 | PASS |
 
-*Note:* Full `supabase/scripts/db_health_check.sql` (21 checks) should be run in CI; targeted sample of P0/P1 checks passes.
+*Note:* `tenant_root_nullable_tenant_id` was FAIL (9 tables) and fixed via `20260729_160000_tenant_id_not_null`.
 
 ## B2F No-Trace-No-Ship Gate Status
 - `_phase_d_cutover_manifest` RLS: **PASS**
@@ -226,6 +249,7 @@ email_action_tokens, email_consent_audit
 | `app_core_enabled` split | `supabase/migrations_legacy_archived/20260729_130000_app_core_split_rollback.sql` |
 | Module feature entitlements | `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements_rollback.sql` |
 | Module-level mapping | `supabase/migrations_legacy_archived/20260729_150000_module_level_mapping_rollback.sql` |
+| Nullable `tenant_id` fix | `supabase/migrations_legacy_archived/20260729_160000_tenant_id_not_null_rollback.sql` |
 
 ## Final Summary
 The 2026-07-29 B2F traceability fix-mode closed the following gaps:
