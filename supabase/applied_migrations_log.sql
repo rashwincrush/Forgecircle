@@ -17934,3 +17934,27 @@ COMMIT;
 --               pnpm lint 0 errors; pnpm build OK; pnpm test 480/480 PASS.
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_200000_v5_group_member_status_approved.sql
+
+
+-- ============================================================================
+-- Migration: v5_packages_addons_canonicalization
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Align packages table with the 3 v5 base packages (Alumni Connect,
+--   Placements, Complete Campus) and 3 v5 add-ons (Alumni Giving, Accreditation,
+--   Languages). Add package_type column, inactivate legacy regional/individual
+--   packages, create missing add-on packages, seed feature_catalog/feature_flags
+--   and package_features, collapse language add-on entitlements, keep one active
+--   base entitlement per tenant, and update get_tenant_billing_package().
+-- Verification:
+--   - SELECT package_key, display_name, package_type, is_active FROM packages
+--     returns 3 base + 3 addon rows active, legacy packages inactive.
+--   - SELECT package_id, status, is_addon FROM tenant_entitlements returns one
+--     base entitlement per tenant and one Languages add-on for tenant 1.
+--   - public.get_tenant_billing_package(tenant1)=Complete Campus,
+--     public.get_tenant_billing_package(tenant2)=Alumni Connect.
+--   - db_health_check: 20/21 PASS; public_legacy_app_accessible pre-existing FAIL.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_210000_v5_packages_addons_canonicalization.sql
+-- ============================================================================
