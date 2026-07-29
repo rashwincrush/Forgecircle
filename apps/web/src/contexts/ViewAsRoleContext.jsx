@@ -35,7 +35,7 @@ export const useViewAsRole = () => {
 };
 
 export const PREVIEW_ROLES = [
-  { key: 'admin', label: 'Admin', description: 'Admin dashboard, user management, no super-admin panel' },
+  { key: 'admin', label: 'Program Admin', description: 'Program admin dashboard, user management, no super-admin panel' },
   { key: 'super_admin', label: 'Super Admin', description: 'Everything (same as your real view)' },
   { key: 'alumni', label: 'Alumni', description: 'Alumni dashboard, directory with contacts, job apply, mentorship, alumni giving' },
   { key: 'student', label: 'Student', description: 'Student dashboard, directory (limited), job apply, mentorship, placement portal' },

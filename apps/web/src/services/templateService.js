@@ -132,18 +132,24 @@ export async function getTemplatePackItems(packId) {
 /**
  * Fetch published profile field templates for a discipline, ordered by display_order.
  */
-export async function getProfileFieldTemplates() {
+export async function getProfileFieldTemplates(discipline = null) {
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from('profile_field_templates')
       .select('*')
       .eq('is_active', true)
-      .order('sort_order', { ascending: true });
+      .order('display_order', { ascending: true });
+
+    if (discipline) {
+      query = query.eq('discipline', discipline);
+    }
+
+    const { data, error } = await query;
 
     if (error) throw error;
     return data || [];
   } catch (err) {
-    logger.error('Failed to fetch profile field templates', { err });
+    logger.error('Failed to fetch profile field templates', { discipline, err });
     return [];
   }
 }

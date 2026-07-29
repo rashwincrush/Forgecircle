@@ -17,7 +17,7 @@ import logger from '../../utils/logger';
 
 const TABS = [
   { key: 'alumni', label: 'Alumni', icon: GraduationCap },
-  { key: 'admin', label: 'Admin', icon: ShieldCheck },
+  { key: 'admin', label: ROLE_LABELS.admin, icon: ShieldCheck },
 ];
 
 const SORT_OPTIONS = [

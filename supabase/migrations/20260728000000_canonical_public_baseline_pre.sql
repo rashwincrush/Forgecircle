@@ -9907,7 +9907,7 @@ CREATE TABLE public.role_catalog (
 -- Name: TABLE role_catalog; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON TABLE public.role_catalog IS 'Canonical role catalog. 3 platform roles + 13 tenant roles. super_admin is RETIRED — replaced by tenant_admin per ADR Option 2 (institute_owner > tenant_admin > admin).';
+COMMENT ON TABLE public.role_catalog IS 'Canonical role catalog. 3 platform roles + 7 active tenant roles (institute_owner, institute_admin, program_admin, placement_officer, student, alumni, employer) + 6 retired legacy roles. super_admin is RETIRED — replaced by institute_admin per ADR Option 2 (institute_owner > institute_admin > program_admin).';
 
 
 --

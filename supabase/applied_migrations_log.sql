@@ -17794,3 +17794,47 @@ COMMIT;
 -- Follow-up: 20260729_170002_fix_encrypt_pii_search_path set search_path to 'public', 'pg_temp'.
 -- Rollback: There is no rollback; dropping is irreversible. Restore from backup.
 -- ============================================================================
+
+-- =============================================================================
+-- Migration: 20260730_120000_update_role_display_names
+-- Date: 2026-07-30
+-- Action: UPDATE public.role_catalog display_name
+--   tenant_admin -> 'Institute Admin'
+--   admin -> 'Program Admin'
+-- Reason: Final v5 tenant role naming approved by Ashwin on 2026-07-30.
+-- Verification: SELECT name, display_name, description FROM public.role_catalog
+--   WHERE name IN ('tenant_admin', 'admin'); returned updated labels.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_120000_update_role_display_names.sql
+
+-- =============================================================================
+-- Migration: 20260730_130000_fix_create_institution_tenant_role_columns
+-- Date: 2026-07-30
+-- Action: CREATE OR REPLACE FUNCTION for create_institution, create_tenant, create_tenant_invitation
+--   - create_institution: tenant_memberships.tenant_role = 'institute_owner'
+--   - create_tenant: use has_platform_permission_for_user(auth.uid(), 'platform.tenants.manage')
+--   - create_tenant_invitation: tenant_memberships.tenant_role IN ('institute_owner','tenant_admin','admin')
+-- Reason: CIRCLE-1034 P0 fix for RPCs referencing non-existent profiles.role / tenant_memberships.role.
+-- Verification: SELECT proname, pg_get_functiondef(p.oid) confirmed new function bodies in live DB.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_130000_fix_create_institution_tenant_role_columns.sql
+
+-- =============================================================================
+-- Migration: 20260730_140000_seed_tenant_entitlements_on_creation
+-- Date: 2026-07-30
+-- Action: CREATE OR REPLACE FUNCTION for create_tenant and create_institution to seed tenant_entitlements
+--   - create_tenant: looks up package by p_plan and inserts active entitlement
+--   - create_institution: looks up starter package and inserts active entitlement
+-- Reason: CIRCLE-1036 P0 fix so package gating works immediately after tenant creation.
+-- Verification: SELECT proname, pg_get_functiondef() confirmed tenant_entitlements logic in both functions.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_140000_seed_tenant_entitlements_on_creation.sql
+
+-- =============================================================================
+-- Migration: 20260730_150000_create_tenant_invitation_platform_admin
+-- Date: 2026-07-30
+-- Action: CREATE OR REPLACE FUNCTION public.create_tenant_invitation to allow platform admins
+-- Reason: CIRCLE-1037 — platform admin creating a tenant must be able to invite the first owner.
+-- Verification: SELECT proname, pg_get_functiondef() confirmed has_platform_permission_for_user check added.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_150000_create_tenant_invitation_platform_admin.sql

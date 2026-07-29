@@ -24,7 +24,7 @@ import logger from '../../utils/logger';
 
 const INVITE_ROLES = [
   { value: 'placement_officer', label: 'Placement Officer' },
-  { value: 'admin', label: 'Admin' },
+  { value: 'admin', label: 'Program Admin' },
   { value: 'super_admin', label: 'Super Admin' },
 ];
 

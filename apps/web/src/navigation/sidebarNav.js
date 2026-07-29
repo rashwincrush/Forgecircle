@@ -40,6 +40,7 @@ import {
   RocketLaunchIcon,
   BuildingOffice2Icon,
   UserPlusIcon,
+  PlusIcon,
   BellIcon,
   DocumentTextIcon,
   EnvelopeIcon,
@@ -309,6 +310,8 @@ export const NAV_GROUPS = [
     adminOnly: true,
     superAdminOnly: true,
     items: [
+      { path: '/admin/tenants', label: 'Tenants', icon: BuildingOffice2Icon, permission: 'platform.tenants.manage', testId: 'nav-admin-tenants', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
+      { path: '/admin/tenants/new', label: 'Create Tenant', icon: PlusIcon, permission: 'platform.tenants.manage', testId: 'nav-admin-tenants-new', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
       { path: '/admin/super-admin', label: 'Access Control', icon: KeyIcon, permission: 'manage_settings', testId: 'nav-admin-super-admin', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true, danger: true },
       { path: '/admin/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'manage_settings', testId: 'nav-admin-feature-coverage', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
       { path: '/admin/packages', label: 'Packages', icon: CubeIcon, permission: 'manage_settings', testId: 'nav-admin-packages', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true, danger: true },

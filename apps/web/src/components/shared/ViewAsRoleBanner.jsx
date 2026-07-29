@@ -10,7 +10,7 @@ import { EyeIcon, XMarkIcon, ClockIcon } from '@heroicons/react/24/outline';
 import { useViewAsRole } from '../../contexts/ViewAsRoleContext';
 
 const ROLE_LABELS = {
-  admin: 'Admin',
+  admin: 'Program Admin',
   super_admin: 'Super Admin',
   alumni: 'Alumni',
   student: 'Student',

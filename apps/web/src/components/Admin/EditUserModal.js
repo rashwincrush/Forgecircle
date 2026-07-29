@@ -10,7 +10,7 @@ const EditUserModal = ({ user, isOpen, onClose, onSave, isSuperAdminActor = fals
     { name: 'alumni', description: 'Alumni' },
     { name: 'employer', description: 'Employer' },
     { name: 'student', description: 'Mentee/Student' },
-    { name: 'admin', description: 'Admin' },
+    { name: 'admin', description: 'Program Admin' },
   ];
   const ALL_ROLES = isSuperAdminActor
     ? [...BASE_ROLES, { name: 'super_admin', description: 'Super Admin' }]

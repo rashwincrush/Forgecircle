@@ -22,7 +22,7 @@ const PLATFORM_ROLES = [
 ];
 
 const TENANT_ROLES = [
-  { value: 'admin', label: 'Tenant Admin' },
+  { value: 'admin', label: 'Program Admin' },
   { value: 'coordinator', label: 'Coordinator' },
   { value: 'viewer', label: 'Viewer' },
   { value: 'member', label: 'Member' },
