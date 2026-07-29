@@ -17702,3 +17702,36 @@ COMMIT;
 -- (Full SQL archived in supabase/migrations_legacy_archived/20260729_130000_app_core_split.sql)
 -- Create staging table _b2f_called, insert called missing RPCs/tables from frontend-calls,
 -- create legacy_uncalled_surface feature, split backend_bindings, then drop staging table.
+
+-- ============================================================================
+-- Migration: 20260729_140000_module_feature_entitlements
+-- Date: 2026-07-29
+-- Action: Ensure every ready non-core/deprecated/i18n feature has a feature_flag
+--         and is entitled to every active package.
+-- Verification: 16 module features: has_flag=true, package_features=37/37 each.
+-- Rollback: supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements_rollback.sql
+-- ============================================================================
+
+BEGIN;
+
+INSERT INTO public.feature_flags (key, enabled)
+SELECT feature_key, true
+FROM public.feature_catalog
+WHERE feature_key NOT IN (SELECT key FROM public.feature_flags)
+  AND readiness_status = 'ready'
+ON CONFLICT (key) DO UPDATE SET enabled = true;
+
+INSERT INTO public.package_features (package_id, feature_key, is_included, is_addon)
+SELECT p.id, f.feature_key, true, false
+FROM public.packages p
+CROSS JOIN public.feature_catalog f
+WHERE p.is_active = true
+  AND f.readiness_status = 'ready'
+  AND f.module NOT IN ('deprecated', 'legacy', 'core', 'i18n')
+  AND NOT EXISTS (
+    SELECT 1 FROM public.package_features pf
+    WHERE pf.package_id = p.id AND pf.feature_key = f.feature_key
+  )
+ON CONFLICT DO NOTHING;
+
+COMMIT;

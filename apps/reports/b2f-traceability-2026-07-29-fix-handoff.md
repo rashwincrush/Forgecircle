@@ -54,7 +54,17 @@ This handoff covers the three actionable B2F traceability gaps identified during
   - `feature_flags.enabled = true` and `package_features = 37/37` active packages.
 - **Rollback:** `supabase/migrations_legacy_archived/20260729_130000_app_core_split_rollback.sql`
 
-### 5. Dead cataloged RPCs deprecated (P2)
+### 5. Module feature entitlement fix (P1)
+- **Migration:** `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements.sql`
+- **Action:**
+  - Created missing `feature_flags` rows for any ready module feature without a flag.
+  - Added `package_features` mapping to every active package for all 16 ready module features.
+- **Validation:**
+  - 16 module features have `feature_flags.enabled = true`.
+  - 16 module features have `package_features` = 37/37 active packages.
+- **Rollback:** `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements_rollback.sql`
+
+### 6. Dead cataloged RPCs deprecated (P2)
 - **Migration:** `supabase/migrations_legacy_archived/20260729_120000_dead_rpc_deprecation.sql`
 - **Action:**
   - Created `deprecated_dead_endpoints` catalog feature with `readiness_status = 'deprecated'`.
@@ -144,6 +154,8 @@ email_action_tokens, email_consent_audit
 - `supabase/migrations_legacy_archived/20260729_120000_dead_rpc_deprecation_rollback.sql`
 - `supabase/migrations_legacy_archived/20260729_130000_app_core_split.sql`
 - `supabase/migrations_legacy_archived/20260729_130000_app_core_split_rollback.sql`
+- `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements.sql`
+- `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements_rollback.sql`
 - `supabase/applied_migrations_log.sql`
 - `apps/reports/b2f-traceability-2026-07-29-fix-handoff.md`
 
@@ -162,6 +174,7 @@ email_action_tokens, email_consent_audit
 | `feature_catalog` sync | `supabase/migrations_legacy_archived/20260729_110000_feature_catalog_app_core_sync_rollback.sql` |
 | Dead RPC quarantine | `supabase/migrations_legacy_archived/20260729_120000_dead_rpc_deprecation_rollback.sql` |
 | `app_core_enabled` split | `supabase/migrations_legacy_archived/20260729_130000_app_core_split_rollback.sql` |
+| Module feature entitlements | `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements_rollback.sql` |
 
 ## Recommended Follow-Up
 1. **Module-level mapping:** Move the 235/62 items from `app_core_enabled` into the correct module-specific features (`directory_enabled`, `jobs_enabled`, etc.) using call-site analysis.
