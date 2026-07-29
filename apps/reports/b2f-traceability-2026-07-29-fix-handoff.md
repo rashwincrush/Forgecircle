@@ -113,6 +113,13 @@ This handoff covers the three actionable B2F traceability gaps identified during
   - `tenant_root_nullable_tenant_id` check in `db_health_check.sql` now PASS.
 - **Rollback:** `supabase/migrations_legacy_archived/20260729_160000_tenant_id_not_null_rollback.sql`
 
+### 9. Prepared: remove unreferenced dead surface (PENDING APPROVAL)
+- **Migration:** `supabase/migrations_legacy_archived/20260729_170000_remove_unreferenced_dead_surface.sql`
+- **Status:** Prepared, **not applied**.
+- **Action:** Dynamically drops public functions/tables in `legacy_uncalled_surface` that have no in-DB references at runtime, then removes them from `feature_catalog.backend_bindings`.
+- **Safety:** Wrapped in exception blocks; skips any object that cannot be dropped cleanly.
+- **Note:** Dropping is **irreversible**. Apply only after explicit sign-off and a fresh backup.
+
 ## Dead / Uncalled Backend Surface Inventory
 
 ### Cataloged RPCs not called by the frontend (12)

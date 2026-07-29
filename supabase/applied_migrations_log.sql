@@ -17769,3 +17769,15 @@ ALTER TABLE public.security_events ALTER COLUMN tenant_id SET NOT NULL;
 ALTER TABLE public.super_admin_role_changes ALTER COLUMN tenant_id SET NOT NULL;
 
 COMMIT;
+
+-- ============================================================================
+-- Migration: 20260729_170000_remove_unreferenced_dead_surface
+-- Date: 2026-07-29
+-- Status: PREPARED, NOT APPLIED — requires explicit approval before running.
+-- Action: Drop public functions/tables listed in legacy_uncalled_surface that
+--         have no in-DB references (other functions, triggers, views, matviews, FKs).
+-- File: supabase/migrations_legacy_archived/20260729_170000_remove_unreferenced_dead_surface.sql
+-- Rollback: There is no rollback; dropping is irreversible. Restore from backup.
+-- ============================================================================
+
+-- (File prepared only; do not apply without explicit sign-off and a fresh backup.)
