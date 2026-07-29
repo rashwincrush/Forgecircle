@@ -232,6 +232,12 @@ email_action_tokens, email_consent_audit
 
 *Note:* `tenant_root_nullable_tenant_id` was FAIL (9 tables) and fixed via `20260729_160000_tenant_id_not_null`.
 
+## Frontend Validation — 2026-07-29
+| Command | Result |
+|---------|--------|
+| `pnpm lint` (apps/web) | 0 errors, 33 warnings |
+| `pnpm build` (apps/web) | PASS (✓ built in 20.02s) |
+
 ## B2F No-Trace-No-Ship Gate Status
 - `_phase_d_cutover_manifest` RLS: **PASS**
 - Frontend RPCs/tables missing from `feature_catalog`: **0**
