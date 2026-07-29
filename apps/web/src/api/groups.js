@@ -216,7 +216,7 @@ export const joinGroup = withErrorHandler(async (groupId) => {
     });
   }
 
-  return data; // expected to be 'active' or 'pending'
+  return data; // expected to be 'joined' or 'pending'
 });
 
 // Alias matching the TypeScript helper name
@@ -603,7 +603,7 @@ export async function getGroupRateLimits(groupId) {
     .from('group_members')
     .select('user_id, profiles ( id, first_name, last_name, full_name )')
     .eq('group_id', groupId)
-    .eq('status', 'active');
+    .eq('status', 'approved');
   if (memberErr) throw memberErr;
 
   const userIds = (members || []).map((m) => m.user_id);
@@ -724,7 +724,7 @@ async function fetchGroupAdminIds(groupId) {
       .select('user_id')
       .eq('group_id', groupId)
       .eq('role', 'admin')
-      .eq('status', 'active');
+      .eq('status', 'approved');
     if (error || !data) return [];
     return data.map((m) => m.user_id).filter(Boolean);
   } catch {
@@ -748,7 +748,7 @@ async function fetchGroupMemberIds(groupId, excludeUserId, cap = 50) {
       .from('group_members')
       .select('user_id')
       .eq('group_id', groupId)
-      .eq('status', 'active')
+      .eq('status', 'approved')
       .limit(cap);
     if (error || !data) return [];
     let ids = data.map((m) => m.user_id).filter(Boolean);
@@ -958,7 +958,7 @@ export async function createGroupResource({ groupId, userId, title, description 
 
 // ─── Group Detail Helpers (moved/refactored from GroupDetail.js) ───────────────
 
-export async function countGroupMembers(groupId, { status } = {}) {
+export async function countGroupMembers(groupId, { status = 'approved' } = {}) {
   let q = supabase
     .schema('public')
     .from('group_members')
@@ -976,6 +976,7 @@ export async function countGroupAdminsExcluding(groupId, userId) {
     .select('role', { count: 'exact', head: true })
     .eq('group_id', groupId)
     .eq('role', 'admin')
+    .eq('status', 'approved')
     .neq('user_id', userId);
   return { count: count ?? 0, error };
 }
@@ -1065,7 +1066,7 @@ export async function fetchGroupMembers(groupId, limit = 50, offset = 0) {
       profiles!group_members_user_id_fkey ( id, full_name, avatar_url, headline )
     `)
     .eq('group_id', groupId)
-    .eq('status', 'active')
+    .eq('status', 'approved')
     .order('joined_at', { ascending: false })
     .range(offset, offset + limit - 1);
 

@@ -120,10 +120,10 @@ export const canCreateGroup = (roleOrPermissions?: RoleOrPermissions) => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const isGroupAdmin = (m?: { status?: string; role?: 'admin' | 'owner' | 'member' | 'moderator' }) =>
-  !!m && (m.status === 'active' || m.status === undefined) && (m.role === 'admin' || m.role === 'owner');
+  !!m && (m.status === 'approved' || m.status === undefined) && (m.role === 'admin' || m.role === 'owner');
 
 export const isGroupModerator = (m?: { status?: string; role?: 'admin' | 'owner' | 'member' | 'moderator' }) =>
-  !!m && (m.status === 'active' || m.status === undefined) && m.role === 'moderator';
+  !!m && (m.status === 'approved' || m.status === undefined) && m.role === 'moderator';
 
 export const canManageGroupLegacy = (
   me: { id?: string; role?: AppRole },

@@ -17910,3 +17910,27 @@ COMMIT;
 --               pnpm lint 0 errors; pnpm build OK; roles.test.js 30/30 PASS
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_190000_v5_billing_rules_seat_pool.sql
+
+-- =============================================================================
+-- Migration: 20260730_200000_v5_group_member_status_approved
+-- Date: 2026-07-30
+-- Action: Canonicalize group_members.status values and function logic.
+--   - Dropped legacy group_members_status_check, set default 'approved'.
+--   - Migrated existing 'active'/NULL -> 'approved'; 'left'/'removed' -> 'rejected'.
+--   - Added new CHECK (pending, approved, rejected).
+--   - Recreated all public functions touching group_members to use 'approved'.
+--   - Added explicit status column to group_members INSERTS in create_group_and_add_admin,
+--     accept_group_invite, and join_group.
+--   - list_groups_for_current_user* now only treats approved members as members.
+--   - Tightened invite/cancel helpers to require approved membership.
+--   - Revoked anon/PUBLIC EXECUTE on all affected SECURITY DEFINER functions.
+--   - Frontend: isGroupAdmin/isGroupModerator use 'approved'; group member counts,
+--     fetchMyGroupsSummary, fetchGroupMembers, and join flow use 'approved'/'joined'.
+-- Reason: FOR-005 — group status alignment (active -> approved).
+-- Verification: SELECT conname, pg_get_constraintdef() confirmed group_members_status_check;
+--               SELECT status, count(*) FROM group_members GROUP BY status -> 243 approved;
+--               pg_get_functiondef() confirmed is_group_admin, is_member_of_group,
+--               join_group, create_group_and_add_admin, accept_group_invite, list_groups_for_current_user;
+--               pnpm lint 0 errors; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_200000_v5_group_member_status_approved.sql

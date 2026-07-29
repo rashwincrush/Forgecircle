@@ -13,7 +13,7 @@ export async function fetchMembershipMap(supabase, groupIds) {
     .select('group_id, role')
     .in('group_id', groupIds)
     .eq('user_id', userId)
-    .eq('status', 'active');
+    .eq('status', 'approved');
 
   if (activeErr) throw activeErr;
 

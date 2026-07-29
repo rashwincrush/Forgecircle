@@ -467,7 +467,7 @@ const GroupDetail = () => {
         }
 
         const status = await joinGroupRpc(id);
-        if (status === 'active') {
+        if (status === 'joined') {
           toast.success('Joined group');
           setJoinPending(false);
           await loadGroupData();
@@ -897,7 +897,7 @@ const GroupDetail = () => {
     // Respect posting policy: archived or admin-only
     // UX-ONLY: client-side admin check; RLS enforces admin access server-side.
     const isSiteAdmin = isAdminLike;
-    const me = isAdmin ? { role: 'admin', status: 'active' } : (isMember ? { role: 'member', status: 'active' } : null);
+    const me = isAdmin ? { role: 'admin', status: 'approved' } : (isMember ? { role: 'member', status: 'approved' } : null);
     if (!canPostToGroup(group || {}, !!isSiteAdmin, me || undefined)) {
       setError('You don’t have permission for that.');
       return;
@@ -958,7 +958,7 @@ const GroupDetail = () => {
       }
 
       const status = await joinGroupRpc(id);
-      if (status === 'active') {
+      if (status === 'joined') {
         toast.success('Joined group');
         setJoinPending(false);
         await loadGroupData();

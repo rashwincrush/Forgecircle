@@ -100,7 +100,7 @@ const RoleBadge = ({ role }) => {
       </span>
     );
   }
-  if (isGroupAdmin({ role, status: 'active' })) {
+  if (isGroupAdmin({ role, status: 'approved' })) {
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full border border-blue-100">
         <Shield className="w-3 h-3" />
@@ -108,7 +108,7 @@ const RoleBadge = ({ role }) => {
       </span>
     );
   }
-  if (isGroupModerator({ role, status: 'active' })) {
+  if (isGroupModerator({ role, status: 'approved' })) {
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-purple-50 text-purple-700 text-xs font-semibold rounded-full border border-purple-100">
         <ShieldCheck className="w-3 h-3" />
@@ -442,7 +442,7 @@ function MemberTableRow({
 }) {
   const { user, role } = member;
   const status = actionStatus;
-  const isAdmin = isGroupAdmin({ role, status: 'active' });
+  const isAdmin = isGroupAdmin({ role, status: 'approved' });
 
   return (
     <div className="px-6 py-4 flex items-center gap-4 hover:bg-gray-50/50 transition-colors">

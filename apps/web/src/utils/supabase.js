@@ -1256,7 +1256,7 @@ export const fetchGroupMemberCount = async (groupId) => {
     .from('group_members')
     .select('*', { count: 'exact', head: true })
     .eq('group_id', groupId)
-    .eq('status', 'active');
+    .eq('status', 'approved');
   return { count: count ?? 0, error };
 };
 
@@ -1453,7 +1453,7 @@ export async function fetchMyGroupsSummary(limit = 3, userId) {
       .schema('public').from('group_members')
       .select('group_id, joined_at, created_at')
       .eq('user_id', userId)
-      .eq('status', 'active')
+      .eq('status', 'approved')
       .order('joined_at', { ascending: false })
       .limit(max * 2),
     supabase

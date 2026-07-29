@@ -401,7 +401,7 @@ async function notifyGroupMembersAnnouncement(groupId) {
       .from('group_members')
       .select('user_id')
       .eq('group_id', groupId)
-      .eq('status', 'active')
+      .eq('status', 'approved')
       .limit(50);
     if (membersErr || !members || members.length === 0) return;
 
