@@ -9,15 +9,9 @@
 
 /** Canonical tenant_role_enum values in ascending order of privilege (least → most). */
 export const TENANT_ROLES = [
-  'viewer',
   'student',
   'alumni',
   'employer',
-  'recruiter',
-  'mentor',
-  'faculty',
-  'staff',
-  'moderator',
   'placement_officer',
   'admin',
   'tenant_admin',
@@ -32,15 +26,9 @@ export const ALL_ROLES = [...PLATFORM_ROLES, ...TENANT_ROLES];
 
 /** UI labels for canonical roles. */
 export const ROLE_LABELS = {
-  viewer: 'Viewer',
   student: 'Student',
   alumni: 'Alumni',
   employer: 'Employer',
-  recruiter: 'Recruiter',
-  mentor: 'Mentor',
-  faculty: 'Faculty',
-  staff: 'Staff',
-  moderator: 'Moderator',
   placement_officer: 'Placement Officer',
   admin: 'Program Admin',
   super_admin: 'Super Admin',

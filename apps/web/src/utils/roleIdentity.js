@@ -73,7 +73,7 @@ const toEffectiveRole = (input) => {
  */
 export const isEmployer = (roleOrContext) => {
   const role = toRole(roleOrContext);
-  return role === 'employer' || role === 'recruiter';
+  return role === 'employer';
 };
 
 /**

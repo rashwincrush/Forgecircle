@@ -17853,3 +17853,20 @@ COMMIT;
 --               db_health_check.sql 24/24 PASS
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_160000_canonicalize_v5_package_feature_matrix.sql
+
+-- =============================================================================
+-- Migration: 20260730_170000_eliminate_v5_legacy_tenant_roles
+-- Date: 2026-07-30
+-- Action: Eliminate the six legacy tenant roles per the v5 B2F plan.
+--   - role_catalog: moderator, staff, faculty, recruiter, mentor, viewer
+--     marked is_tenant_role=false (kept as is_persona=true for constraint)
+--   - tenant_memberships: 18 active 'viewer' records re-mapped to canonical
+--     student/alumni/employer based on profile flags (graduation_year,
+--     is_mentor, is_employer)
+-- Reason: FOR-002 — role simplification; only 7 tenant roles remain selectable.
+-- Verification: SELECT tenant_role, COUNT(*) FROM public.tenant_memberships
+--                 WHERE is_active=true GROUP BY tenant_role;
+--               db_health_check.sql 24/24 PASS
+--               pnpm lint / build / roles.test.js 30/30 PASS
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_170000_eliminate_v5_legacy_tenant_roles.sql

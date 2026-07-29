@@ -98,7 +98,6 @@ export const getRoleHomePath = (role) => {
     case 'placement_officer':
       return '/placement-dashboard';
     case 'employer':
-    case 'recruiter':
       return '/employer-dashboard';
     case 'student':
       return '/student-dashboard';

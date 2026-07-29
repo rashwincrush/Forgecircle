@@ -4,7 +4,6 @@ export type AppRole =
   | 'alumni'
   | 'student'
   | 'employer'
-  | 'recruiter'
   | 'admin'
   | 'super_admin'
   | 'placement_officer'
@@ -12,12 +11,7 @@ export type AppRole =
   | 'institute_owner'
   | 'platform_owner'
   | 'platform_admin'
-  | 'implementation_officer'
-  | 'viewer'
-  | 'mentor'
-  | 'faculty'
-  | 'staff'
-  | 'moderator';
+  | 'implementation_officer';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Permission-based checks (canonical — P0-4 fix 2026-07-28)
@@ -96,7 +90,7 @@ export const isPlacementStaff = (roleOrPermissions?: RoleOrPermissions) => {
 export const isEmployer = (roleOrPermissions?: RoleOrPermissions) => {
   const role = asLegacyRole(roleOrPermissions);
   if (!role) return false;
-  return role === 'employer' || role === 'recruiter';
+  return role === 'employer';
 };
 
 export const isStudent = (roleOrPermissions?: RoleOrPermissions) => {

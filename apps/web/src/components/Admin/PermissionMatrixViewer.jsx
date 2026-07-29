@@ -13,19 +13,13 @@ import logger from '../../utils/logger';
 /* ------------------------------------------------------------------ */
 
 const FALLBACK_ROLES = [
-  'alumni',
   'student',
+  'alumni',
   'employer',
-  'recruiter',
   'placement_officer',
-  'faculty',
-  'staff',
-  'mentor',
   'admin',
   'tenant_admin',
   'institute_owner',
-  'platform_admin',
-  'platform_owner',
 ];
 
 export default function PermissionMatrixViewer() {

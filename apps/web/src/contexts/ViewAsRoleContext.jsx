@@ -41,7 +41,6 @@ export const PREVIEW_ROLES = [
   { key: 'student', label: 'Student', description: 'Student dashboard, directory (limited), job apply, mentorship, placement portal' },
   { key: 'employer', label: 'Employer', description: 'Employer dashboard, job posting, applicant management, no mentorship, no alumni giving' },
   { key: 'placement_officer', label: 'Placement Officer', description: 'Placement drives, company CRM, referral impact, no super-admin tools' },
-  { key: 'mentor', label: 'Mentor', description: 'Mentorship requests, accept/decline sessions, no job posting' },
 ];
 
 export function ViewAsRoleProvider({ children }) {

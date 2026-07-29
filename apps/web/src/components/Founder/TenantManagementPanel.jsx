@@ -239,7 +239,7 @@ const TenantModal = ({ tenant, onSave, onClose, saving: parentSaving = false }) 
 // ─── Add Member Modal ──────────────────────────────────────────────────
 const AddMemberModal = ({ tenant, onAdd, onClose, saving: parentSaving = false }) => {
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState('viewer');
+  const [role, setRole] = useState('student');
   const [searchedUser, setSearchedUser] = useState(null);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState(null);
