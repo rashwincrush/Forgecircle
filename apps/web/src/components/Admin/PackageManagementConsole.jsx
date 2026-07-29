@@ -32,6 +32,7 @@ import { usePermissions } from '../../hooks/usePermissions';
 import {
   getPackages,
   getTenantEntitlements,
+  getTenantSeatPools,
   getEntitledFeatures,
   assignTenantEntitlement,
   revokeTenantEntitlement,
@@ -71,6 +72,7 @@ export default function PackageManagementConsole({ preview = false }) {
 
   const [packages, setPackages] = useState([]);
   const [entitlements, setEntitlements] = useState([]);
+  const [seatPools, setSeatPools] = useState([]);
   const [entitledFeatures, setEntitledFeatures] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -91,16 +93,19 @@ export default function PackageManagementConsole({ preview = false }) {
         setEntitledFeatures(mockEntitledFeatures);
         return;
       }
-      const [pkgResult, entResult, featResult] = await Promise.all([
+      const [pkgResult, entResult, poolResult, featResult] = await Promise.all([
         getPackages(),
         getTenantEntitlements(),
+        getTenantSeatPools(),
         getEntitledFeatures(),
       ]);
       if (pkgResult.error) throw pkgResult.error;
       if (entResult.error) throw entResult.error;
+      if (poolResult.error) throw poolResult.error;
       if (featResult.error) throw featResult.error;
       setPackages(pkgResult.data || []);
       setEntitlements(entResult.data || []);
+      setSeatPools(poolResult.data || []);
       setEntitledFeatures(featResult.data || {});
     } catch (err) {
       logger.error('Error fetching package data:', err);
@@ -284,6 +289,16 @@ export default function PackageManagementConsole({ preview = false }) {
               }`}
             >
               Effective Features ({entitledFeatures ? Object.keys(entitledFeatures).length : 0})
+            </button>
+            <button
+              onClick={() => setActiveTab('seats')}
+              className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'seats'
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              }`}
+            >
+              Seat Usage ({seatPools.length})
             </button>
           </nav>
         </div>
@@ -546,6 +561,60 @@ export default function PackageManagementConsole({ preview = false }) {
               <div className="text-center py-12 bg-gray-50 rounded-lg">
                 <SparklesIcon className="h-12 w-12 text-gray-400 mx-auto" />
                 <p className="mt-2 text-gray-500">No entitled features found for current tenant.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Seat Usage Tab */}
+        {activeTab === 'seats' && (
+          <div className="space-y-4">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-start gap-3">
+                <TicketIcon className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="text-sm font-semibold text-blue-900">Billable Seat Usage</h3>
+                  <p className="text-xs text-blue-700 mt-1">
+                    Seats are calculated from approved alumni and student members only.
+                    Governance roles, employers, and pending users are not counted.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {seatPools.length === 0 ? (
+              <div className="text-center py-12 bg-gray-50 rounded-lg">
+                <TicketIcon className="h-12 w-12 text-gray-400 mx-auto" />
+                <p className="mt-2 text-gray-500">No seat-pool data found.</p>
+              </div>
+            ) : (
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tenant</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Package</th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Seats Used</th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Limit</th>
+                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {seatPools.map((pool) => (
+                      <tr key={pool.id}>
+                        <td className="px-4 py-3 text-sm text-gray-900">{pool.tenants?.name || pool.tenant_id}</td>
+                        <td className="px-4 py-3 text-sm text-gray-700">{pool.packages?.display_name || pool.package_id}</td>
+                        <td className="px-4 py-3 text-sm text-right font-medium text-gray-900">{pool.seats_used}</td>
+                        <td className="px-4 py-3 text-sm text-right text-gray-600">{pool.seats_limit}</td>
+                        <td className="px-4 py-3 text-center text-xs">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-medium ${STATUS_COLORS[pool.status] || 'bg-gray-100 text-gray-800'}`}>
+                            {pool.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>

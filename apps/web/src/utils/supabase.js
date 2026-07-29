@@ -230,6 +230,29 @@ export async function getTenantEntitlements() {
 }
 
 /**
+ * Fetch all tenant seat pools with package and tenant details.
+ * @returns {Promise<{ data: Array|null, error: object|null }>}
+ */
+export async function getTenantSeatPools() {
+  const { data, error } = await supabase
+    .from('tenant_seat_pools')
+    .select(`
+      *,
+      packages (
+        package_key,
+        display_name
+      ),
+      tenants (
+        id,
+        name
+      )
+    `)
+    .order('updated_at', { ascending: false });
+
+  return { data, error };
+}
+
+/**
  * Fetch the effective entitled features for the current tenant via RPC.
  * Returns a JSONB map: { "feature_key": true/false, ... }
  * @returns {Promise<{ data: object|null, error: object|null }>}

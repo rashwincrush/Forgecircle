@@ -17887,3 +17887,26 @@ COMMIT;
 --               pnpm lint 0 errors; pnpm build OK; roles.test.js 30/30 PASS
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_180000_v5_group_owner_role.sql
+
+-- =============================================================================
+-- Migration: 20260730_190000_v5_billing_rules_seat_pool
+-- Date: 2026-07-30
+-- Action: Implement v5 billing rules / staffing — billable seats.
+--   - Added get_tenant_billing_package(tenant_id) picking the active base
+--     package, preferring enterprise > growth > starter.
+--   - Added compute_tenant_billable_seats(tenant_id): counts approved alumni
+--     and student members; governance roles, employers, and pending users are
+--     excluded.
+--   - Added refresh_tenant_seat_pool(tenant_id) to upsert public.tenant_seat_pools.
+--   - Added triggers on tenant_memberships and profiles (approval_status,
+--     is_deleted) to keep seat counts in sync automatically.
+--   - Backfilled tenant_seat_pools for all existing tenants.
+--   - Revoked anon/PUBLIC EXECUTE on billing helpers.
+--   - Frontend: PackageManagementConsole gained a "Seat Usage" tab showing
+--     tenant/package, seats used, limit, and status.
+-- Reason: FOR-004 — billing rules; only approved alumni/students are billable.
+-- Verification: SELECT * FROM public.tenant_seat_pools ORDER BY seats_used DESC;
+--               db_health_check.sql 24/24 PASS
+--               pnpm lint 0 errors; pnpm build OK; roles.test.js 30/30 PASS
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_190000_v5_billing_rules_seat_pool.sql
