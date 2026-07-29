@@ -54,7 +54,34 @@ This handoff covers the three actionable B2F traceability gaps identified during
   - `feature_flags.enabled = true` and `package_features = 37/37` active packages.
 - **Rollback:** `supabase/migrations_legacy_archived/20260729_130000_app_core_split_rollback.sql`
 
-### 5. Module feature entitlement fix (P1)
+### 5. Keyword-based module-level mapping (P2)
+- **Migration:** `supabase/migrations_legacy_archived/20260729_150000_module_level_mapping.sql`
+- **Action:**
+  - Keyword-mapped 142 RPCs and 35 tables out of `app_core_enabled` into module-specific features.
+  - Left 93 core cross-cutting RPCs and 27 tables in `app_core_enabled`.
+- **Resulting feature counts (RPCs / tables):**
+  - `jobs_enabled`: 24 / 5
+  - `mentorship_enabled`: 16 / 11
+  - `placements_enabled`: 20 / 8
+  - `directory_enabled`: 5 / 6
+  - `events_enabled`: 20 / 12
+  - `groups_enabled`: 24 / 16
+  - `alumni_giving_enabled`: 19 / 7
+  - `news_enabled`: 7 / 4
+  - `notifications_enabled`: 8 / 7
+  - `messaging_enabled`: 8 / 9
+  - `companies_enabled`: 5 / 1
+  - `profiles_enabled`: 25 / 14
+  - `admin_console_enabled`: 26 / 10
+  - `support_assistant_enabled`: 9 / 6
+  - `privacy_center_enabled`: 8 / 11
+  - `outcome_evidence_center_enabled`: 3 / 8
+- **Validation:**
+  - Missing public functions from catalog: 0.
+  - Missing public tables from catalog: 0.
+- **Rollback:** `supabase/migrations_legacy_archived/20260729_150000_module_level_mapping_rollback.sql`
+
+### 6. Module feature entitlement fix (P1)
 - **Migration:** `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements.sql`
 - **Action:**
   - Created missing `feature_flags` rows for any ready module feature without a flag.
@@ -64,7 +91,7 @@ This handoff covers the three actionable B2F traceability gaps identified during
   - 16 module features have `package_features` = 37/37 active packages.
 - **Rollback:** `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements_rollback.sql`
 
-### 6. Dead cataloged RPCs deprecated (P2)
+### 7. Dead cataloged RPCs deprecated (P2)
 - **Migration:** `supabase/migrations_legacy_archived/20260729_120000_dead_rpc_deprecation.sql`
 - **Action:**
   - Created `deprecated_dead_endpoints` catalog feature with `readiness_status = 'deprecated'`.
@@ -156,6 +183,8 @@ email_action_tokens, email_consent_audit
 - `supabase/migrations_legacy_archived/20260729_130000_app_core_split_rollback.sql`
 - `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements.sql`
 - `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements_rollback.sql`
+- `supabase/migrations_legacy_archived/20260729_150000_module_level_mapping.sql`
+- `supabase/migrations_legacy_archived/20260729_150000_module_level_mapping_rollback.sql`
 - `supabase/applied_migrations_log.sql`
 - `apps/reports/b2f-traceability-2026-07-29-fix-handoff.md`
 
@@ -175,9 +204,10 @@ email_action_tokens, email_consent_audit
 | Dead RPC quarantine | `supabase/migrations_legacy_archived/20260729_120000_dead_rpc_deprecation_rollback.sql` |
 | `app_core_enabled` split | `supabase/migrations_legacy_archived/20260729_130000_app_core_split_rollback.sql` |
 | Module feature entitlements | `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements_rollback.sql` |
+| Module-level mapping | `supabase/migrations_legacy_archived/20260729_150000_module_level_mapping_rollback.sql` |
 
 ## Recommended Follow-Up
-1. **Module-level mapping:** Move the 235/62 items from `app_core_enabled` into the correct module-specific features (`directory_enabled`, `jobs_enabled`, etc.) using call-site analysis.
+1. **Module-level mapping verification:** Review the keyword-mapped items and correct any mis-classifications (e.g., core auth/permission RPCs that matched `admin` but are cross-cutting).
 2. **Dead function removal:** Verify that the 12 quarantined dead RPCs are truly unused by edge functions, admin scripts, or analytics, then drop the underlying functions and the `deprecated_dead_endpoints` catalog entry.
 3. **Dead table/function sweep:** Audit the 681 uncalled functions and 159 uncalled tables for safe removal.
 4. **Confluence update:** Refresh the B2F report child pages with these results.

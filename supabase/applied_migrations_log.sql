@@ -17735,3 +17735,15 @@ WHERE p.is_active = true
 ON CONFLICT DO NOTHING;
 
 COMMIT;
+
+-- ============================================================================
+-- Migration: 20260729_150000_module_level_mapping
+-- Date: 2026-07-29
+-- Action: Keyword-map app_core_enabled called RPCs/tables into module features.
+-- Verification: Missing public functions/tables from catalog = 0;
+--               app_core_enabled reduced to 93 RPCs / 27 tables;
+--               module features populated (jobs 24, mentorship 16, etc.).
+-- Rollback: supabase/migrations_legacy_archived/20260729_150000_module_level_mapping_rollback.sql
+-- ============================================================================
+
+-- (Full SQL archived in supabase/migrations_legacy_archived/20260729_150000_module_level_mapping.sql)
