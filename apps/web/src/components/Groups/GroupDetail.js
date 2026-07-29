@@ -1922,7 +1922,12 @@ const GroupDetail = () => {
                   {members.map(member => (
                     <article key={member.user.id} className="bg-white p-4 rounded-lg shadow relative" aria-label={`Member: ${member.user.full_name}`}>
                       {/* Admin/owner badge */}
-                      {isGroupAdmin(member) && (
+                      {member.role === 'owner' && (
+                        <span className="absolute top-2 right-2 bg-amber-500 text-white text-xs px-2 py-1 rounded-full flex items-center font-medium">
+                          <Shield size={12} className="mr-1" aria-hidden="true" /> Owner
+                        </span>
+                      )}
+                      {member.role === 'admin' && (
                         <span className="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full flex items-center font-medium">
                           <Shield size={12} className="mr-1" aria-hidden="true" /> Admin
                         </span>
@@ -1942,7 +1947,7 @@ const GroupDetail = () => {
                         <p className="text-sm text-gray-600">
                           {(ROLE_LABELS[member?.user?.role] || 'Alumni')}
                           {" • "}
-                          {isGroupAdmin(member) ? 'Group Admin' : 'Member'}
+                          {member.role === 'owner' ? 'Owner' : isGroupAdmin(member) ? 'Group Admin' : 'Member'}
                         </p>
                       </div>
 

@@ -37,6 +37,7 @@ export const ROLE_LABELS = {
   platform_owner: 'Platform Owner',
   platform_admin: 'Platform Admin',
   implementation_officer: 'Implementation Officer',
+  owner: 'Owner',
 };
 
 /** Options used by tenant role selectors. Excludes platform roles. */

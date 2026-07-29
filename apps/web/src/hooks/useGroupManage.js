@@ -58,18 +58,23 @@ export function useGroupManage(groupId, user) {
 
 
 
+  const computeOwnerCount = useCallback((memberList) => {
+    return memberList.filter((m) => m.role === 'owner').length;
+  }, []);
+
   const computeAdminCount = useCallback((memberList) => {
-    return memberList.filter((m) => checkIsGroupAdmin(m)).length;
+    return memberList.filter((m) => m.role === 'admin').length;
   }, []);
 
   const computeModeratorCount = useCallback((memberList) => {
-    return memberList.filter((m) => checkIsGroupModerator(m)).length;
+    return memberList.filter((m) => m.role === 'moderator').length;
   }, []);
 
   const computeMemberCount = useCallback((memberList) => {
     return memberList.filter((m) => m.role === 'member').length;
   }, []);
 
+  const ownerCount = useMemo(() => computeOwnerCount(members), [members, computeOwnerCount]);
   const adminCount = useMemo(() => computeAdminCount(members), [members, computeAdminCount]);
   const moderatorCount = useMemo(() => computeModeratorCount(members), [members, computeModeratorCount]);
   const memberCount = useMemo(() => computeMemberCount(members), [members, computeMemberCount]);
@@ -422,7 +427,7 @@ export function useGroupManage(groupId, user) {
     inviteEmail, setInviteEmail, inviting,
     leaving, formErrors, setFormErrors, refreshing,
     // Computed
-    adminCount, moderatorCount, memberCount,
+    ownerCount, adminCount, moderatorCount, memberCount,
     // Actions
     load, doRefresh,
     saveBasics, savePrivacy,

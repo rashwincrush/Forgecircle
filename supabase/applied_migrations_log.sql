@@ -17870,3 +17870,20 @@ COMMIT;
 --               pnpm lint / build / roles.test.js 30/30 PASS
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_170000_eliminate_v5_legacy_tenant_roles.sql
+
+-- =============================================================================
+-- Migration: 20260730_180000_v5_group_owner_role
+-- Date: 2026-07-30
+-- Action: Introduce the 'owner' group-level role per the v5 plan.
+--   - group_members role check now allows owner, admin, moderator, member.
+--   - 228 existing group creators promoted from 'admin' to 'owner'.
+--   - is_group_admin now recognizes owners as group admins.
+--   - set_member_role allows owner assignment and protects the last owner.
+--   - archive_group, cancel_group_invite, create_report updated to treat
+--     owners as group admins / notify them of reports.
+-- Reason: FOR-003 — group-level role wiring; one owner per group.
+-- Verification: SELECT role, COUNT(*) FROM public.group_members GROUP BY role;
+--               db_health_check.sql 24/24 PASS
+--               pnpm lint 0 errors; pnpm build OK; roles.test.js 30/30 PASS
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_180000_v5_group_owner_role.sql

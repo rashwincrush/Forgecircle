@@ -92,6 +92,14 @@ const MemberAvatar = ({ src, alt, size = 'md' }) => {
 };
 
 const RoleBadge = ({ role }) => {
+  if (role === 'owner') {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-semibold rounded-full border border-amber-100">
+        <Shield className="w-3 h-3" />
+        Owner
+      </span>
+    );
+  }
   if (isGroupAdmin({ role, status: 'active' })) {
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full border border-blue-100">
@@ -127,7 +135,7 @@ const EmptyState = ({ icon: Icon, title, message, action }) => (
 
 // ── Tab Components ──
 
-function OverviewTab({ group, adminCount, moderatorCount, memberCount, pendingCount, isGroupAdmin, isPrivate, approvalStatus, onInviteClick }) {
+function OverviewTab({ group, ownerCount, adminCount, moderatorCount, memberCount, pendingCount, isGroupAdmin, isPrivate, approvalStatus, onInviteClick }) {
   const isPending = approvalStatus === "pending";
   const isRejected = approvalStatus === "rejected";
 
@@ -158,6 +166,12 @@ function OverviewTab({ group, adminCount, moderatorCount, memberCount, pendingCo
           <Users className="w-5 h-5 text-gray-400" />
           <span className="text-2xl font-semibold text-gray-900">{memberCount}</span>
           <span className="text-sm text-gray-500">Members</span>
+        </div>
+        <div className="w-px h-8 bg-gray-200" />
+        <div className="flex items-center gap-2">
+          <Shield className="w-5 h-5 text-amber-500" />
+          <span className="text-2xl font-semibold text-gray-900">{ownerCount}</span>
+          <span className="text-sm text-gray-500">Owners</span>
         </div>
         <div className="w-px h-8 bg-gray-200" />
         <div className="flex items-center gap-2">
@@ -247,7 +261,7 @@ function OverviewTab({ group, adminCount, moderatorCount, memberCount, pendingCo
 }
 
 function MembersTab({
-  members, adminCount, isSiteAdmin, isGroupAdmin, isGroupModerator,
+  members, ownerCount, adminCount, isSiteAdmin, isGroupAdmin, isGroupModerator,
   memberSearch, setMemberSearch, roleFilter, setRoleFilter, displayLimit, setDisplayLimit,
   avatarUrls, actionStatus,
   handlePromote, handleDemote, handleRemove,
@@ -270,11 +284,10 @@ function MembersTab({
     });
   }, [members, memberSearch, roleFilter]);
 
+  const owners = useMemo(() => filtered.filter((m) => m.role === "owner"), [filtered]);
   const admins = useMemo(() => filtered.filter((m) => m.role === "admin"), [filtered]);
   const moderators = useMemo(() => filtered.filter((m) => m.role === "moderator"), [filtered]);
   const regularMembers = useMemo(() => filtered.filter((m) => m.role === "member"), [filtered]);
-
-  const totalDisplayed = admins.length + moderators.length + regularMembers.length;
   const showLoadMore = filtered.length > displayLimit;
 
   const clearFilters = () => { setMemberSearch(""); setRoleFilter("all"); setDisplayLimit(20); };
@@ -302,6 +315,7 @@ function MembersTab({
             className="px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             data-testid="role-filter">
             <option value="all">All Roles</option>
+            <option value="owner">Owners Only</option>
             <option value="admin">Admins Only</option>
             <option value="moderator">Moderators Only</option>
             <option value="member">Members Only</option>
@@ -321,6 +335,23 @@ function MembersTab({
           action={<button onClick={clearFilters} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium">Clear Filters</button>} />
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          {/* Owners section */}
+          {owners.length > 0 && (
+            <div>
+              <div className="px-6 py-3 bg-amber-50/50 border-b border-amber-100">
+                <h4 className="text-xs font-semibold text-amber-700 uppercase tracking-wide flex items-center gap-2">
+                  <Shield className="w-3.5 h-3.5" /> Owners ({owners.length})
+                </h4>
+              </div>
+              <div className="divide-y divide-gray-100">
+                {owners.map((m) => (
+                  <MemberTableRow key={m.user.id} member={m} avatarUrl={avatarUrls[m.user.id] || m.user.avatar_url}
+                    actionStatus={actionStatus[m.user.id]} canManage={canManageMembers} canChangeRoles={canChangeRoles}
+                    isOwner />
+                ))}
+              </div>
+            </div>
+          )}
           {/* Admins section */}
           {admins.length > 0 && (
             <div>
@@ -360,7 +391,7 @@ function MembersTab({
           {/* Members section */}
           {regularMembers.length > 0 && (
             <div>
-              {(admins.length > 0 || moderators.length > 0) && (
+              {(owners.length > 0 || admins.length > 0 || moderators.length > 0) && (
                 <div className="px-6 py-3 bg-gray-50 border-b border-gray-100">
                   <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide flex items-center gap-2">
                     <Users className="w-3.5 h-3.5" /> Members ({regularMembers.length})
@@ -406,7 +437,7 @@ function MembersTab({
 
 function MemberTableRow({
   member, avatarUrl, actionStatus, canManage, canChangeRoles,
-  isModerator, adminCount,
+  isModerator, isOwner, adminCount,
   onPromote, onPromoteToModerator, onDemote, onDemoteModerator, onRemove
 }) {
   const { user, role } = member;
@@ -434,7 +465,7 @@ function MemberTableRow({
         </div>
       )}
 
-      {canManage && (
+      {canManage && !isOwner && (
         <div className="flex items-center gap-2 flex-shrink-0">
           {isAdmin ? (
             /* Admin row: only admins can demote */
@@ -793,7 +824,7 @@ export default function GroupManage() {
     actionStatus, setActionStatus,
     inviteEmail, setInviteEmail, inviting,
     leaving, formErrors, setFormErrors, refreshing,
-    adminCount, moderatorCount, memberCount,
+    ownerCount, adminCount, moderatorCount, memberCount,
     doRefresh,
     saveBasics, savePrivacy,
     handleApprove, handleReject, handleArchive, handleUnarchive, handleLeave,
@@ -864,7 +895,7 @@ export default function GroupManage() {
       case "overview":
         return (
           <OverviewTab
-            group={group} adminCount={adminCount} moderatorCount={moderatorCount} memberCount={memberCount}
+            group={group} ownerCount={ownerCount} adminCount={adminCount} moderatorCount={moderatorCount} memberCount={memberCount}
             pendingCount={pending.length} isGroupAdmin={isGroupAdmin}
             isPrivate={isPrivate} approvalStatus={approvalStatus}
             onInviteClick={() => setInviteModalOpen(true)}
@@ -873,7 +904,7 @@ export default function GroupManage() {
       case "members":
         return (
           <MembersTab
-            members={members} adminCount={adminCount}
+            members={members} ownerCount={ownerCount} adminCount={adminCount}
             isSiteAdmin={isSiteAdmin} isGroupAdmin={isGroupAdmin} isGroupModerator={isGroupModerator}
             memberSearch={memberSearch} setMemberSearch={setMemberSearch}
             roleFilter={roleFilter} setRoleFilter={setRoleFilter}
