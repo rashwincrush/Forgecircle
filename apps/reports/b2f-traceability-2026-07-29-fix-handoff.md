@@ -113,17 +113,16 @@ This handoff covers the three actionable B2F traceability gaps identified during
   - `tenant_root_nullable_tenant_id` check in `db_health_check.sql` now PASS.
 - **Rollback:** `supabase/migrations_legacy_archived/20260729_160000_tenant_id_not_null_rollback.sql`
 
-### 9. Prepared: remove unreferenced dead surface (PENDING APPROVAL)
-- **Migration:** `supabase/migrations_legacy_archived/20260729_170000_remove_unreferenced_dead_surface.sql`
-- **Status:** Prepared, **not applied**.
-- **Action:** Dynamically drops public functions/tables in `legacy_uncalled_surface` that have no in-DB references at runtime, then removes them from `feature_catalog.backend_bindings`.
-- **Safety:** Wrapped in exception blocks; skips any object that cannot be dropped cleanly.
-- **Dry-run original 170000:** Would drop 760 function overloads and 24 tables.
-- **Deep discovery / persona verdict:**
-  - Original 170000 is **unsafe** (regex bug, hidden storage-policy and function-body refs, edge-function table usage).
-  - Corrected v2 (`170001`): would drop **548 verified-unreferenced public function overloads**, **0 tables**.
-  - Full report: `apps/reports/b2f-dead-surface-persona-verdict-2026-07-29.md`
-- **Note:** Dropping is **irreversible**. Apply only after explicit sign-off and a fresh backup.
+### 9. Applied: remove unreferenced dead surface
+- **Migration:** `supabase/migrations_legacy_archived/20260729_170001_remove_unreferenced_dead_surface_v2.sql`
+- **Status:** **Applied** on 2026-07-29 after user approval.
+- **Action:** Dropped 531 verified-unreferenced public function overloads from `legacy_uncalled_surface`, left all tables in place, and updated `feature_catalog.backend_bindings`.
+- **Safety:** Dropped only functions with no in-DB references (`pg_depend` + function body scan); exceptions caught per function.
+- **Follow-up fix:** `encrypt_pii_on_write()` search path was updated from `public` to `public, pg_temp` to satisfy `security_definer_unsafe_search_path`.
+- **Validation:**
+  - `legacy_uncalled_surface` `rpcs` reduced from 760 to 170; `sync_note`: "Dropped 531 unreferenced functions...".
+  - `db_health_check.sql` **23/23 checks PASS**.
+- **Note:** Tables remain in `legacy_uncalled_surface`; their removal is deferred to a separate edge-function / tooling scan.
 
 ## Dead / Uncalled Backend Surface Inventory
 

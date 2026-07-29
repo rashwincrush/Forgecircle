@@ -17785,10 +17785,12 @@ COMMIT;
 -- ============================================================================
 -- Migration: 20260729_170001_remove_unreferenced_dead_surface_v2
 -- Date: 2026-07-29
--- Status: PREPARED, NOT APPLIED — corrected version after multi-persona deep discovery.
--- Action: Drop 548 verified-unreferenced public function overloads in legacy_uncalled_surface;
+-- Status: APPLIED — 531 unreferenced public function overloads dropped.
+-- Action: Drop verified-unreferenced public function overloads in legacy_uncalled_surface;
 --         tables are excluded.
 -- File: supabase/migrations_legacy_archived/20260729_170001_remove_unreferenced_dead_surface_v2.sql
 -- Verdict: apps/reports/b2f-dead-surface-persona-verdict-2026-07-29.md
+-- Verification: legacy_uncalled_surface rpcs 760 -> 170; db_health_check.sql 23/23 PASS.
+-- Follow-up: 20260729_170002_fix_encrypt_pii_search_path set search_path to 'public', 'pg_temp'.
 -- Rollback: There is no rollback; dropping is irreversible. Restore from backup.
 -- ============================================================================

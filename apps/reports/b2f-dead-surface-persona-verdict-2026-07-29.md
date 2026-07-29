@@ -22,8 +22,10 @@ Target: Public functions/tables in `legacy_uncalled_surface`
 ### Corrected scan (`pg_depend` + function body regex `\\y`)
 - **Total candidate function overloads:** 760 (677 unique names)
 - **Unsafe (function body or pg_depend):** 212 overloads
-- **Safe for function drop v2:** **548 overloads**
+- **Safe for function drop v2 (dry-run):** **548 overloads**
+- **Actually dropped:** **531 overloads** (170 retained in `legacy_uncalled_surface`; some candidate overloads had runtime dependencies that caused `DROP FUNCTION` to error and be skipped)
 - **Tables safe for drop in this pass:** **0** — requires separate edge-function and admin-tool scan
+- **Post-drop health follow-up:** `20260729_170002_fix_encrypt_pii_search_path.sql` adjusted `encrypt_pii_on_write()` search path; `db_health_check.sql` **23/23 PASS**
 
 ## Persona / council verdicts
 
