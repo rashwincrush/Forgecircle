@@ -188,6 +188,21 @@ email_action_tokens, email_consent_audit
 - `supabase/applied_migrations_log.sql`
 - `apps/reports/b2f-traceability-2026-07-29-fix-handoff.md`
 
+## DB Health Check (Targeted) — 2026-07-29
+| Check | Expected | Actual | Status |
+|-------|----------|--------|--------|
+| `rls_enabled_no_policy` | 0 | 0 | PASS |
+| `for_all_missing_using` | 0 | 0 | PASS |
+| `anon_executable_non_sd` | 0 | 0 | PASS |
+| `anon_executable_sd` | 0 | 0 | PASS |
+| `no_primary_key` | 0 | 0 | PASS |
+| `security_definer_unsafe_search_path` | 0 | 0 | PASS |
+| `public_legacy_inaccessible` | 0 | 0 | PASS |
+| `get_app_context_uses_entitlements` | 1 | 1 | PASS |
+| `can_access_feature_uses_canonical` | 1 | 1 | PASS |
+
+*Note:* Full `supabase/scripts/db_health_check.sql` (21 checks) should be run in CI; targeted sample of P0/P1 checks passes.
+
 ## B2F No-Trace-No-Ship Gate Status
 - `_phase_d_cutover_manifest` RLS: **PASS**
 - Frontend RPCs/tables missing from `feature_catalog`: **0**
