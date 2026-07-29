@@ -17686,3 +17686,19 @@ WHERE feature_key <> 'deprecated_dead_endpoints'
   ];
 
 COMMIT;
+
+-- ============================================================================
+-- Migration: 20260729_130000_app_core_split
+-- Date: 2026-07-29
+-- Action: Create `legacy_uncalled_surface`, split `app_core_enabled` into
+--         frontend-called surface (app_core_enabled) and uncalled legacy.
+-- Verification: missing public functions from catalog = 0; missing public tables = 0;
+--               no overlap between app_core_enabled and legacy_uncalled_surface;
+--               app_core_enabled: 235 RPCs / 62 tables; legacy: 702 RPCs / 177 tables;
+--               feature_flag enabled=true; package_features = 37/37 active packages.
+-- Rollback: supabase/migrations_legacy_archived/20260729_130000_app_core_split_rollback.sql
+-- ============================================================================
+
+-- (Full SQL archived in supabase/migrations_legacy_archived/20260729_130000_app_core_split.sql)
+-- Create staging table _b2f_called, insert called missing RPCs/tables from frontend-calls,
+-- create legacy_uncalled_surface feature, split backend_bindings, then drop staging table.

@@ -39,7 +39,22 @@ This handoff covers the three actionable B2F traceability gaps identified during
 - **Note:** The catch-all mapping is a safe baseline, not the final module-level assignment. A follow-up pass should redistribute RPCs/tables into the correct module-specific features.
 - **Rollback:** `supabase/migrations_legacy_archived/20260729_110000_feature_catalog_app_core_sync_rollback.sql`
 
-### 4. Dead cataloged RPCs deprecated (P2)
+### 4. `app_core_enabled` split (P2)
+- **Migration:** `supabase/migrations_legacy_archived/20260729_130000_app_core_split.sql`
+- **Action:**
+  - Created `legacy_uncalled_surface` catalog feature with `readiness_status = 'deprecated'`.
+  - Added `feature_flags` row and `package_features` for all 37 active packages.
+  - Split `app_core_enabled` into:
+    - `app_core_enabled`: frontend-called public functions/tables not otherwise cataloged (235 RPCs, 62 tables).
+    - `legacy_uncalled_surface`: public functions/tables not called by the frontend (702 RPCs, 177 tables).
+- **Validation:**
+  - Missing public functions from catalog: 0.
+  - Missing public tables from catalog: 0.
+  - No overlap between `app_core_enabled` and `legacy_uncalled_surface`.
+  - `feature_flags.enabled = true` and `package_features = 37/37` active packages.
+- **Rollback:** `supabase/migrations_legacy_archived/20260729_130000_app_core_split_rollback.sql`
+
+### 5. Dead cataloged RPCs deprecated (P2)
 - **Migration:** `supabase/migrations_legacy_archived/20260729_120000_dead_rpc_deprecation.sql`
 - **Action:**
   - Created `deprecated_dead_endpoints` catalog feature with `readiness_status = 'deprecated'`.
@@ -127,6 +142,8 @@ email_action_tokens, email_consent_audit
 - `supabase/migrations_legacy_archived/20260729_110000_feature_catalog_app_core_sync_rollback.sql`
 - `supabase/migrations_legacy_archived/20260729_120000_dead_rpc_deprecation.sql`
 - `supabase/migrations_legacy_archived/20260729_120000_dead_rpc_deprecation_rollback.sql`
+- `supabase/migrations_legacy_archived/20260729_130000_app_core_split.sql`
+- `supabase/migrations_legacy_archived/20260729_130000_app_core_split_rollback.sql`
 - `supabase/applied_migrations_log.sql`
 - `apps/reports/b2f-traceability-2026-07-29-fix-handoff.md`
 
@@ -135,7 +152,7 @@ email_action_tokens, email_consent_audit
 - Frontend RPCs/tables missing from `feature_catalog`: **0**
 - Traceparent propagation: **Implemented**
 - Dead cataloged RPCs: **Quarantined under `deprecated_dead_endpoints` (12)**
-- Uncalled functions/tables: **Documented and cataloged under `app_core_enabled`**
+- Uncalled functions/tables: **Split between `app_core_enabled` (called) and `legacy_uncalled_surface` (uncalled)**
 
 ## Rollback Summary
 | Fix | Rollback Command / File |
@@ -144,9 +161,10 @@ email_action_tokens, email_consent_audit
 | Traceparent | Revert `apps/web/src/utils/supabase.js` (remove `generateTraceparent` / header injection) |
 | `feature_catalog` sync | `supabase/migrations_legacy_archived/20260729_110000_feature_catalog_app_core_sync_rollback.sql` |
 | Dead RPC quarantine | `supabase/migrations_legacy_archived/20260729_120000_dead_rpc_deprecation_rollback.sql` |
+| `app_core_enabled` split | `supabase/migrations_legacy_archived/20260729_130000_app_core_split_rollback.sql` |
 
 ## Recommended Follow-Up
-1. **Module-level mapping:** Move the 937/239 items from `app_core_enabled` into the correct module-specific features (`directory_enabled`, `jobs_enabled`, etc.) using call-site analysis.
+1. **Module-level mapping:** Move the 235/62 items from `app_core_enabled` into the correct module-specific features (`directory_enabled`, `jobs_enabled`, etc.) using call-site analysis.
 2. **Dead function removal:** Verify that the 12 quarantined dead RPCs are truly unused by edge functions, admin scripts, or analytics, then drop the underlying functions and the `deprecated_dead_endpoints` catalog entry.
 3. **Dead table/function sweep:** Audit the 681 uncalled functions and 159 uncalled tables for safe removal.
 4. **Confluence update:** Refresh the B2F report child pages with these results.
