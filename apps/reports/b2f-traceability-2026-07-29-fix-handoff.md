@@ -124,6 +124,12 @@ These RPCs exist in `feature_catalog.backend_bindings` but have no static trace 
 
 **Recommended next step:** Verify whether these are invoked by edge functions, admin scripts, or external callers. If unused, remove from `feature_catalog.backend_bindings` and consider deprecating the underlying functions.
 
+### Static dependency audit
+- **Report:** `apps/reports/b2f-uncalled-dependency-audit-2026-07-29.md`
+- Functions in `legacy_uncalled_surface` with no in-DB references (other functions, triggers, views, matviews): **295 occurrences**.
+- Tables in `legacy_uncalled_surface` with no in-DB references and no FK relationships: **24**.
+- **Note:** In-DB unreferenced does not prove unused. Edge functions, migrations, or external callers may still reference them. Review before removal.
+
 ### Uncalled DB functions (top 50 of 681)
 These functions are not called by the frontend and were not in `feature_catalog` before the sync. They are now accounted for under `app_core_enabled`.
 
