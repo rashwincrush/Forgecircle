@@ -227,6 +227,20 @@ email_action_tokens, email_consent_audit
 | Module feature entitlements | `supabase/migrations_legacy_archived/20260729_140000_module_feature_entitlements_rollback.sql` |
 | Module-level mapping | `supabase/migrations_legacy_archived/20260729_150000_module_level_mapping_rollback.sql` |
 
+## Final Summary
+The 2026-07-29 B2F traceability fix-mode closed the following gaps:
+1. `_phase_d_cutover_manifest` RLS disabled — fixed.
+2. Traceparent / trace context propagation — implemented in frontend.
+3. `feature_catalog` catch-all sync — all public functions/tables cataloged.
+4. Dead cataloged RPCs — quarantined under `deprecated_dead_endpoints`.
+5. `app_core_enabled` split — called vs uncalled surface separated.
+6. Module feature entitlements — all module features accessible.
+7. Module-level mapping — 142 called RPCs / 35 tables moved to module features.
+8. Uncalled surface dependency audit — 295 functions / 24 tables statically unreferenced; flagged for review.
+9. Targeted DB health checks — all PASS.
+
+**All changes are committed and rolled-forward in `agent/PROJ-FORGECIRCLE/WO-FORGECIRCLE-001-self-serve-template`.**
+
 ## Recommended Follow-Up
 1. **Module-level mapping verification:** Review the keyword-mapped items and correct any mis-classifications (e.g., core auth/permission RPCs that matched `admin` but are cross-cutting).
 2. **Dead function removal:** Verify that the 12 quarantined dead RPCs are truly unused by edge functions, admin scripts, or analytics, then drop the underlying functions and the `deprecated_dead_endpoints` catalog entry.
