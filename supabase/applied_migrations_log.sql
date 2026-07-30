@@ -18330,3 +18330,44 @@ COMMIT;
 -- Result: PASS
 -- Active file: supabase/migrations/20260730_406000_v1_package_schema_and_provision.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_407000_v1_tenant_column_aliases
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available.
+-- Purpose: Add the missing columns the app and RPCs expect on tenants (name,
+--          plan, primary_color, logo_url, domain) and backfill from canonical
+--          columns. Recreate tenant-mutating RPCs with the real table schema.
+-- Verification:
+--   - Columns added and backfilled.
+--   - Old create_tenant/create_institution overloads dropped.
+--   - assign_tenant_package, update_tenant, update_institution_branding,
+--     create_tenant, provision_tenant_with_package, create_institution recreated.
+--   - provision_tenant_with_package smoke-tested with platform_owner JWT and
+--     returned a tenant id with starter entitlement.
+--   - supabase gen types regenerated database.types.ts and
+--     supabase/types/database.types.ts.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK.
+--   - db_health_check baseline PASS.
+-- Result: PASS
+-- Active file: supabase/migrations/20260730_407000_v1_tenant_column_aliases.sql
+-- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_407100_v1_fix_create_institution_membership_conflict
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available.
+-- Purpose: tenant_memberships unique key is (tenant_id, user_id, tenant_role).
+--          Recreate create_institution with the correct ON CONFLICT target,
+--          set granted_by, and update profiles.default_tenant_id.
+-- Verification:
+--   - create_institution smoke-tested with an authenticated profile user and
+--     returned a tenant id with starter entitlement and institute_owner
+--     membership.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK.
+--   - db_health_check baseline PASS.
+-- Result: PASS
+-- Active file: supabase/migrations/20260730_407100_v1_fix_create_institution_membership_conflict.sql
+-- ============================================================================

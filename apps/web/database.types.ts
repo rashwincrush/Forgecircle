@@ -14016,9 +14016,14 @@ export type Database = {
           created_at: string
           created_by: string | null
           display_name: string
+          domain: string | null
           id: string
           legal_name: string
+          logo_url: string | null
+          name: string | null
           onboarding_owner_id: string | null
+          plan: string | null
+          primary_color: string | null
           primary_domain: string | null
           retired_at: string | null
           retirement_approved_by: string | null
@@ -14037,9 +14042,14 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           display_name: string
+          domain?: string | null
           id?: string
           legal_name: string
+          logo_url?: string | null
+          name?: string | null
           onboarding_owner_id?: string | null
+          plan?: string | null
+          primary_color?: string | null
           primary_domain?: string | null
           retired_at?: string | null
           retirement_approved_by?: string | null
@@ -14058,9 +14068,14 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           display_name?: string
+          domain?: string | null
           id?: string
           legal_name?: string
+          logo_url?: string | null
+          name?: string | null
           onboarding_owner_id?: string | null
+          plan?: string | null
+          primary_color?: string | null
           primary_domain?: string | null
           retired_at?: string | null
           retirement_approved_by?: string | null
@@ -16192,9 +16207,14 @@ export type Database = {
           created_at: string
           created_by: string | null
           display_name: string
+          domain: string | null
           id: string
           legal_name: string
+          logo_url: string | null
+          name: string | null
           onboarding_owner_id: string | null
+          plan: string | null
+          primary_color: string | null
           primary_domain: string | null
           retired_at: string | null
           retirement_approved_by: string | null
@@ -16593,32 +16613,20 @@ export type Database = {
         }
         Returns: undefined
       }
-      create_institution:
-        | {
-            Args: {
-              p_discipline?: string
-              p_domain?: string
-              p_logo_url?: string
-              p_name: string
-              p_primary_color?: string
-              p_slug: string
-            }
-            Returns: string
-          }
-        | {
-            Args: {
-              p_addon_keys?: string[]
-              p_billing_cycle?: string
-              p_discipline?: string
-              p_domain?: string
-              p_logo_url?: string
-              p_name: string
-              p_package_key?: string
-              p_primary_color?: string
-              p_slug: string
-            }
-            Returns: string
-          }
+      create_institution: {
+        Args: {
+          p_addon_keys?: string[]
+          p_billing_cycle?: string
+          p_discipline?: string
+          p_domain?: string
+          p_logo_url?: string
+          p_name: string
+          p_package_key?: string
+          p_primary_color?: string
+          p_slug: string
+        }
+        Returns: string
+      }
       create_job_alert: {
         Args: {
           p_alert_name: string
@@ -16743,33 +16751,20 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      create_tenant:
-        | {
-            Args: {
-              p_domain?: string
-              p_logo_url?: string
-              p_name: string
-              p_plan?: string
-              p_primary_color?: string
-              p_settings?: Json
-              p_slug: string
-            }
-            Returns: string
-          }
-        | {
-            Args: {
-              p_addon_keys?: string[]
-              p_billing_cycle?: string
-              p_domain?: string
-              p_logo_url?: string
-              p_name: string
-              p_plan?: string
-              p_primary_color?: string
-              p_settings?: Json
-              p_slug: string
-            }
-            Returns: string
-          }
+      create_tenant: {
+        Args: {
+          p_addon_keys?: string[]
+          p_billing_cycle?: string
+          p_domain?: string
+          p_logo_url?: string
+          p_name: string
+          p_plan?: string
+          p_primary_color?: string
+          p_settings?: Json
+          p_slug: string
+        }
+        Returns: string
+      }
       create_tenant_invitation: {
         Args: { p_email: string; p_role?: string; p_tenant_id: string }
         Returns: {
@@ -19424,9 +19419,14 @@ export type Database = {
           created_at: string
           created_by: string | null
           display_name: string
+          domain: string | null
           id: string
           legal_name: string
+          logo_url: string | null
+          name: string | null
           onboarding_owner_id: string | null
+          plan: string | null
+          primary_color: string | null
           primary_domain: string | null
           retired_at: string | null
           retirement_approved_by: string | null
