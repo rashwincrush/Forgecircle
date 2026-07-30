@@ -40,9 +40,9 @@ const InviteUsersPage = lazy(() => import('../components/Admin/InviteUsersPageNe
 const AdminNewsPage = lazy(() => import('../pages/AdminNewsPage'));
 const AdminAlumniGivingPage = lazy(() => import('../pages/AdminAlumniGivingPage'));
 const FounderCockpit = lazy(() => import('../components/Founder/FounderCockpit'));
-const PlatformTenantSetupPage = lazy(() => import('../pages/PlatformTenantSetupPage'));
 const TenantManagementPanel = lazy(() => import('../components/Founder/TenantManagementPanel'));
 const PlatformDashboard = lazy(() => import('../components/Platform/PlatformDashboard'));
+const TenantSetupWizard = lazy(() => import('../components/Platform/TenantSetupWizard'));
 
 /**
  * AdminCatchAll — handles unmatched /admin/* routes.
@@ -120,7 +120,7 @@ export default function AdminRoutes() {
           <Route path="/admin/insights" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/super-admin" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/tenants" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><TenantManagementPanel /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/tenants/new" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><PlatformTenantSetupPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/tenants/new" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><TenantSetupWizard /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/platform-users" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><PlatformUserManagement /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/feature-coverage" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><FeatureCoverageConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/packages" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><PackageManagementConsole /></ErrorBoundary></AdminGate></ProtectedRoute>} />
@@ -169,6 +169,21 @@ export default function AdminRoutes() {
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading platform dashboard...</div>}>
                   <PlatformDashboard />
+                </Suspense>
+              </ErrorBoundary>
+            </AdminGate>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/platform/tenants/new"
+        element={
+          <ProtectedRoute requiredPermission="platform.tenants.manage">
+            <AdminGate>
+              <ErrorBoundary>
+                <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading tenant wizard...</div>}>
+                  <TenantSetupWizard />
                 </Suspense>
               </ErrorBoundary>
             </AdminGate>

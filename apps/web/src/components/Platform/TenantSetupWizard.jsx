@@ -1,0 +1,482 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
+import { toast } from 'react-hot-toast';
+import {
+  BuildingOffice2Icon,
+  CheckCircleIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PlusIcon,
+  SwatchIcon,
+  TagIcon,
+} from '@heroicons/react/24/outline';
+
+const packageColors = {
+  starter: 'bg-blue-600',
+  growth: 'bg-emerald-600',
+  enterprise: 'bg-violet-600',
+};
+
+const addonColors = {
+  alumni_giving: 'bg-amber-500',
+  accreditation: 'bg-rose-500',
+  languages: 'bg-cyan-500',
+};
+
+function slugify(input) {
+  return input
+    ?.toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 50) || '';
+}
+
+function validateEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '');
+}
+
+function Input({ label, value, onChange, placeholder, type = 'text', error, hint }) {
+  return (
+    <label className="block">
+      <span className="block text-sm font-medium text-slate-700 mb-1">{label}</span>
+      {hint && <span className="block text-xs text-slate-500 mb-1">{hint}</span>}
+      <input
+        type={type}
+        value={value || ''}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${error ? 'border-red-300 focus:ring-red-200' : 'border-slate-300 focus:ring-blue-200 focus:border-blue-500'}`}
+      />
+      {error && <span className="block text-xs text-red-600 mt-1">{error}</span>}
+    </label>
+  );
+}
+
+function Step1InstitutionDetails({ form, onChange, errors }) {
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <Input
+          label="Institution Name"
+          value={form.name}
+          onChange={(v) => {
+            onChange('name', v);
+            if (!form.slugManuallyEdited) onChange('slug', slugify(v));
+          }}
+          placeholder="e.g. Ashwin Institute of Technology"
+          error={errors.name}
+        />
+        <Input
+          label="Slug"
+          value={form.slug}
+          onChange={(v) => {
+            onChange('slug', slugify(v));
+            onChange('slugManuallyEdited', true);
+          }}
+          placeholder="ashwin-institute-of-technology"
+          error={errors.slug}
+          hint="Used in URLs and subdomains."
+        />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <Input
+          label="Domain (optional)"
+          value={form.domain}
+          onChange={(v) => onChange('domain', v)}
+          placeholder="ait.edu.in"
+          error={errors.domain}
+        />
+        <Input
+          label="Discipline"
+          value={form.discipline}
+          onChange={(v) => onChange('discipline', v)}
+          placeholder="generic"
+          error={errors.discipline}
+        />
+      </div>
+      <label className="block">
+        <span className="block text-sm font-medium text-slate-700 mb-1">Primary Brand Color</span>
+        <div className="flex items-center gap-3">
+          <input
+            type="color"
+            value={form.primaryColor}
+            onChange={(e) => onChange('primaryColor', e.target.value)}
+            className="w-12 h-10 rounded border border-slate-300 p-1"
+          />
+          <input
+            type="text"
+            value={form.primaryColor}
+            onChange={(e) => onChange('primaryColor', e.target.value)}
+            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500"
+          />
+        </div>
+      </label>
+      <Input
+        label="Logo URL (optional)"
+        value={form.logoUrl}
+        onChange={(v) => onChange('logoUrl', v)}
+        placeholder="https://..."
+        error={errors.logoUrl}
+      />
+    </div>
+  );
+}
+
+function Step2PackageSelection({ packages, addons, form, onChange }) {
+  const selectedAddons = new Set(form.addonKeys || []);
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h3 className="text-base font-semibold text-slate-900 mb-3 flex items-center gap-2">
+          <TagIcon className="w-5 h-5 text-slate-500" /> Base Package
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {packages.map((pkg) => {
+            const selected = form.packageKey === pkg.package_key;
+            return (
+              <button
+                key={pkg.package_key}
+                type="button"
+                onClick={() => onChange('packageKey', pkg.package_key)}
+                className={`text-left rounded-xl border-2 p-4 transition-all ${selected ? `border-${pkg.package_key === 'starter' ? 'blue' : pkg.package_key === 'growth' ? 'emerald' : 'violet'}-600 ring-2 ring-offset-2 ${pkg.package_key === 'starter' ? 'ring-blue-200' : pkg.package_key === 'growth' ? 'ring-emerald-200' : 'ring-violet-200'}` : 'border-slate-200 hover:border-slate-300'}`}
+              >
+                <div className={`w-10 h-10 rounded-lg ${packageColors[pkg.package_key] || 'bg-slate-500'} flex items-center justify-center text-white mb-3`}>
+                  <BuildingOffice2Icon className="w-6 h-6" />
+                </div>
+                <div className="font-semibold text-slate-900">{pkg.display_name}</div>
+                <div className="text-sm text-slate-500 line-clamp-2">{pkg.description}</div>
+                <div className="mt-3 text-sm font-medium text-slate-900">
+                  ₹{(pkg.price_annual_cents / 100).toLocaleString()} <span className="text-slate-500 font-normal">/ year</span>
+                </div>
+                {selected && <CheckCircleIcon className="w-5 h-5 text-emerald-600 mt-2" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="text-base font-semibold text-slate-900 mb-3 flex items-center gap-2">
+          <PlusIcon className="w-5 h-5 text-slate-500" /> Add-ons
+        </h3>
+        <div className="space-y-3">
+          {addons.map((addon) => {
+            const selected = selectedAddons.has(addon.package_key);
+            return (
+              <button
+                key={addon.package_key}
+                type="button"
+                onClick={() => {
+                  const next = new Set(selectedAddons);
+                  if (selected) next.delete(addon.package_key);
+                  else next.add(addon.package_key);
+                  onChange('addonKeys', Array.from(next));
+                }}
+                className={`flex w-full items-center justify-between rounded-xl border p-4 transition-all ${selected ? 'border-slate-400 bg-slate-50' : 'border-slate-200 hover:border-slate-300'}`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`w-9 h-9 rounded-lg ${addonColors[addon.package_key] || 'bg-slate-500'} flex items-center justify-center text-white`}>
+                    <SwatchIcon className="w-5 h-5" />
+                  </div>
+                  <div className="text-left">
+                    <div className="font-medium text-slate-900">{addon.display_name}</div>
+                    <div className="text-xs text-slate-500">{addon.description}</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-medium text-slate-700">₹{(addon.price_annual_cents / 100).toLocaleString()}</span>
+                  <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${selected ? 'bg-blue-600 border-blue-600' : 'border-slate-300'}`}>
+                    {selected && <CheckCircleIcon className="w-4 h-4 text-white" />}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="text-base font-semibold text-slate-900 mb-3">Billing Cycle</h3>
+        <div className="flex gap-4">
+          {['monthly', 'annual'].map((cycle) => (
+            <button
+              key={cycle}
+              type="button"
+              onClick={() => onChange('billingCycle', cycle)}
+              className={`px-4 py-2 rounded-lg border text-sm font-medium capitalize ${form.billingCycle === cycle ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+            >
+              {cycle}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Step3OwnerInvite({ form, onChange, errors }) {
+  return (
+    <div className="space-y-5">
+      <div className="bg-slate-50 rounded-xl p-4 text-sm text-slate-600 border border-slate-200">
+        The first owner will be invited as <strong>institute_owner</strong> and can manage the tenant.
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <Input
+          label="Owner Email"
+          value={form.ownerEmail}
+          onChange={(v) => onChange('ownerEmail', v)}
+          placeholder="owner@institution.edu"
+          error={errors.ownerEmail}
+        />
+        <Input
+          label="Owner First Name"
+          value={form.ownerFirstName}
+          onChange={(v) => onChange('ownerFirstName', v)}
+          placeholder="Priya"
+        />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <Input
+          label="Owner Last Name"
+          value={form.ownerLastName}
+          onChange={(v) => onChange('ownerLastName', v)}
+          placeholder="Sharma"
+        />
+        <div className="flex items-end text-sm text-slate-500">
+          <span>Optional — used in the invitation email.</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Step4ReviewCreate({ packages, addons, form }) {
+  const selectedPackage = packages.find((p) => p.package_key === form.packageKey);
+  const selectedAddons = (form.addonKeys || []).map((k) => addons.find((a) => a.package_key === k)).filter(Boolean);
+  return (
+    <div className="space-y-5">
+      <h3 className="text-base font-semibold text-slate-900">Review & Create</h3>
+      <dl className="divide-y divide-slate-100 text-sm">
+        <div className="flex justify-between py-2">
+          <dt className="text-slate-500">Institution</dt>
+          <dd className="font-medium text-slate-900">{form.name}</dd>
+        </div>
+        <div className="flex justify-between py-2">
+          <dt className="text-slate-500">Slug</dt>
+          <dd className="font-medium text-slate-900">{form.slug}</dd>
+        </div>
+        <div className="flex justify-between py-2">
+          <dt className="text-slate-500">Package</dt>
+          <dd className="font-medium text-slate-900">{selectedPackage?.display_name || form.packageKey}</dd>
+        </div>
+        <div className="flex justify-between py-2">
+          <dt className="text-slate-500">Add-ons</dt>
+          <dd className="font-medium text-slate-900">{selectedAddons.map((a) => a.display_name).join(', ') || 'None'}</dd>
+        </div>
+        <div className="flex justify-between py-2">
+          <dt className="text-slate-500">Billing</dt>
+          <dd className="font-medium text-slate-900 capitalize">{form.billingCycle}</dd>
+        </div>
+        <div className="flex justify-between py-2">
+          <dt className="text-slate-500">Owner</dt>
+          <dd className="font-medium text-slate-900">{form.ownerEmail}</dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+export default function TenantSetupWizard() {
+  const navigate = useNavigate();
+  const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [created, setCreated] = useState(false);
+  const [packages, setPackages] = useState([]);
+  const [addons, setAddons] = useState([]);
+  const [form, setForm] = useState({
+    name: '',
+    slug: '',
+    slugManuallyEdited: false,
+    domain: '',
+    discipline: 'generic',
+    primaryColor: '#2563EB',
+    logoUrl: '',
+    packageKey: 'starter',
+    addonKeys: [],
+    billingCycle: 'annual',
+    ownerEmail: '',
+    ownerFirstName: '',
+    ownerLastName: '',
+  });
+  const [errors, setErrors] = useState({});
+
+  const STEPS = ['Institution Details', 'Package Selection', 'Owner Invite', 'Review & Create'];
+
+  useEffect(() => {
+    let isMounted = true;
+    async function load() {
+      setLoading(true);
+      try {
+        const [{ data: base }, { data: addOns }] = await Promise.all([
+          supabase.from('packages').select('*').eq('is_active', true).eq('package_type', 'base').order('tier_order', { ascending: true }),
+          supabase.from('packages').select('*').eq('is_active', true).eq('package_type', 'addon').order('display_name', { ascending: true }),
+        ]);
+        if (!isMounted) return;
+        setPackages(base || []);
+        setAddons(addOns || []);
+        if ((base || []).length === 1) setForm((f) => ({ ...f, packageKey: base[0].package_key }));
+      } catch (err) {
+        logger.error('Failed to load packages for wizard', err);
+        toast.error('Could not load packages.');
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
+    load();
+    return () => { isMounted = false; };
+  }, []);
+
+  const onChange = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+
+  const validate = (targetStep = step) => {
+    const nextErrors = {};
+    if (targetStep >= 1) {
+      if (!form.name?.trim()) nextErrors.name = 'Institution name is required.';
+      if (!form.slug || form.slug.length < 2) nextErrors.slug = 'Slug must be at least 2 characters.';
+      if (form.domain && !/^[a-z0-9.-]+$/.test(form.domain)) nextErrors.domain = 'Invalid domain.';
+    }
+    if (targetStep >= 2) {
+      if (!form.packageKey) nextErrors.packageKey = 'Select a base package.';
+    }
+    if (targetStep >= 3) {
+      if (!form.ownerEmail?.trim()) nextErrors.ownerEmail = 'Owner email is required.';
+      else if (!validateEmail(form.ownerEmail)) nextErrors.ownerEmail = 'Invalid email.';
+    }
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleNext = () => {
+    if (!validate(step)) return;
+    setStep((s) => Math.min(s + 1, 4));
+  };
+
+  const handleBack = () => setStep((s) => Math.max(s - 1, 1));
+
+  const handleSubmit = async () => {
+    if (!validate(4)) return;
+    setSubmitting(true);
+    try {
+      const { data: tenantId, error } = await supabase.rpc('provision_tenant_with_package', {
+        p_slug: form.slug,
+        p_name: form.name.trim(),
+        p_package_key: form.packageKey,
+        p_addon_keys: form.addonKeys,
+        p_billing_cycle: form.billingCycle,
+        p_owner_email: form.ownerEmail.trim().toLowerCase(),
+        p_owner_first_name: form.ownerFirstName.trim(),
+        p_owner_last_name: form.ownerLastName.trim(),
+        p_domain: form.domain?.trim() || null,
+        p_primary_color: form.primaryColor,
+        p_logo_url: form.logoUrl?.trim() || null,
+        p_discipline: form.discipline,
+        p_settings: {},
+      });
+      if (error) throw error;
+      if (!tenantId) throw new Error('Tenant creation did not return an ID.');
+
+      logger.info('Tenant provisioned via wizard', { tenantId, package: form.packageKey });
+      setCreated(true);
+      setTimeout(() => navigate('/platform/tenants', { replace: true }), 1500);
+    } catch (err) {
+      logger.error('Tenant wizard submit failed', err);
+      toast.error(err?.message || 'Tenant provisioning failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 p-8 flex items-center justify-center">
+        <div className="text-center text-slate-500">Loading packages...</div>
+      </div>
+    );
+  }
+
+  if (created) {
+    return (
+      <div className="min-h-screen bg-slate-50 p-8 flex items-center justify-center">
+        <div className="text-center max-w-md">
+          <CheckCircleIcon className="w-16 h-16 text-emerald-600 mx-auto mb-4" />
+          <h2 className="text-2xl font-semibold text-slate-900">Tenant created.</h2>
+          <p className="text-slate-500 mt-2">The owner will receive an invitation email. Redirecting...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
+      <div className="max-w-3xl mx-auto">
+        <div className="mb-8">
+          <h1 className="text-2xl font-semibold text-slate-900">Create New Tenant</h1>
+          <p className="text-slate-500 mt-1">Step {step} of {STEPS.length}: {STEPS[step - 1]}</p>
+        </div>
+
+        <div className="mb-6">
+          <div className="flex items-center gap-2">
+            {STEPS.map((s, i) => (
+              <React.Fragment key={s}>
+                <div className={`flex-1 h-2 rounded-full ${i + 1 <= step ? 'bg-blue-600' : 'bg-slate-200'}`} />
+                {i < STEPS.length - 1 && <div className="w-2" />}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-6 md:p-8 shadow-sm">
+          {step === 1 && <Step1InstitutionDetails form={form} onChange={onChange} errors={errors} />}
+          {step === 2 && <Step2PackageSelection packages={packages} addons={addons} form={form} onChange={onChange} />}
+          {step === 3 && <Step3OwnerInvite form={form} onChange={onChange} errors={errors} />}
+          {step === 4 && <Step4ReviewCreate packages={packages} addons={addons} form={form} />}
+
+          <div className="mt-8 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={handleBack}
+              disabled={step === 1 || submitting}
+              className={`flex items-center gap-1 px-4 py-2 rounded-lg border text-sm font-medium ${step === 1 ? 'invisible' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+            >
+              <ChevronLeftIcon className="w-4 h-4" /> Back
+            </button>
+
+            {step < 4 ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={submitting}
+                className="flex items-center gap-1 px-5 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+              >
+                Next <ChevronRightIcon className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={submitting}
+                className="flex items-center gap-1 px-5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {submitting ? 'Creating...' : 'Create Tenant'}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
