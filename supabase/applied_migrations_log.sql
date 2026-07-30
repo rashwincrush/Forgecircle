@@ -18138,3 +18138,18 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_290000_v5_platform_dashboard_summary.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_tenant_list_detail_rpcs
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Epic 2 Phase 3 — Tenant list + detail pages.
+-- Verification:
+--   - get_tenants_list and get_tenant_detail created with SD, safe search_path.
+--   - EXECUTE granted to authenticated/service_role; revoked from anon/PUBLIC.
+--   - db_health_check: 21/21 PASS.
+--   - pnpm lint 0 errors; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_300000_v5_tenant_list_detail_rpcs.sql
+-- ============================================================================

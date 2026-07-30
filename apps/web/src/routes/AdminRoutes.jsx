@@ -43,6 +43,8 @@ const FounderCockpit = lazy(() => import('../components/Founder/FounderCockpit')
 const TenantManagementPanel = lazy(() => import('../components/Founder/TenantManagementPanel'));
 const PlatformDashboard = lazy(() => import('../components/Platform/PlatformDashboard'));
 const TenantSetupWizard = lazy(() => import('../components/Platform/TenantSetupWizard'));
+const TenantListPage = lazy(() => import('../components/Platform/TenantListPage'));
+const TenantDetailPage = lazy(() => import('../components/Platform/TenantDetailPage'));
 
 /**
  * AdminCatchAll — handles unmatched /admin/* routes.
@@ -169,6 +171,36 @@ export default function AdminRoutes() {
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading platform dashboard...</div>}>
                   <PlatformDashboard />
+                </Suspense>
+              </ErrorBoundary>
+            </AdminGate>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/platform/tenants"
+        element={
+          <ProtectedRoute requiredPermission="platform.tenants.manage">
+            <AdminGate>
+              <ErrorBoundary>
+                <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading tenants...</div>}>
+                  <TenantListPage />
+                </Suspense>
+              </ErrorBoundary>
+            </AdminGate>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/platform/tenants/:id"
+        element={
+          <ProtectedRoute requiredPermission="platform.tenants.manage">
+            <AdminGate>
+              <ErrorBoundary>
+                <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading tenant...</div>}>
+                  <TenantDetailPage />
                 </Suspense>
               </ErrorBoundary>
             </AdminGate>

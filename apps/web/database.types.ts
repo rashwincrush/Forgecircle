@@ -42772,10 +42772,15 @@ export type Database = {
         Args: { p_tenant_id: string }
         Returns: string
       }
+      get_tenant_detail: { Args: { p_tenant_id: string }; Returns: Json }
       get_tenant_language_pack: { Args: { p_locale?: string }; Returns: Json }
       get_tenant_second_locale: {
         Args: { p_tenant_id: string }
         Returns: string
+      }
+      get_tenants_list: {
+        Args: { p_limit?: number; p_offset?: number; p_query?: string }
+        Returns: Json
       }
       get_unplaced_students: {
         Args: { p_drive_id: string }
