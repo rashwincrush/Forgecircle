@@ -88,6 +88,7 @@ __pycache__/
 
 # Stale artifact directories (removed 2026-07-13, kept out to prevent re-creation)
 .fados_artifacts/
+.fados/runs/
 .codex/
 discovery/
 
