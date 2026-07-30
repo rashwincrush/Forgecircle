@@ -18550,3 +18550,41 @@ COMMIT;
 --   - pnpm build: SUCCESS (21.58s)
 -- ============================================================================
 
+-- ============================================================================
+-- Migration: 20260730_183612_v1_fix_tenant_provision_missing_functions
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: fix_tenant_provision_missing_functions
+-- File: supabase/migrations_legacy_archived/20260730_183612_v1_fix_tenant_provision_missing_functions.sql
+-- Purpose:
+--   - Create tenant template engine tables (tenant_template_packs,
+--     tenant_profile_fields, tenant_module_overrides)
+--   - Create public.apply_template_pack using the live template_pack_items schema
+--   - Create public.assign_tenant_package using the live tenant_entitlements schema
+-- Verification:
+--   - public.apply_template_pack(uuid, text): function exists, returns tenants row
+--   - public.assign_tenant_package(uuid, text, text[], text, uuid): function exists
+--   - public.provision_tenant_with_package full flow tested with test tenant
+--   - db_health_check.sql 24/24 PASS
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_183612_v1_fix_tenant_provision_missing_functions.sql
+-- ============================================================================
+
+-- ============================================================================
+-- Migration: 20260730_183735_v1_fix_tenant_provision_hardening
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: fix_tenant_provision_hardening
+-- File: supabase/migrations_legacy_archived/20260730_183735_v1_fix_tenant_provision_hardening.sql
+-- Purpose:
+--   - Revoke anon/PUBLIC EXECUTE on new SECURITY DEFINER functions
+--   - Grant EXECUTE to authenticated and service_role
+--   - Add indexes on new template engine FK columns
+-- Verification:
+--   - db_health_check.sql anon_executable_sd=0
+--   - db_health_check.sql unindexed_fk=0
+--   - db_health_check.sql 24/24 PASS
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_183735_v1_fix_tenant_provision_hardening.sql
+-- ============================================================================
+
