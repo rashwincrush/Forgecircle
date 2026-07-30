@@ -40567,10 +40567,13 @@ export type Database = {
       }
       create_institution: {
         Args: {
+          p_addon_keys?: string[]
+          p_billing_cycle?: string
           p_discipline?: string
           p_domain?: string
           p_logo_url?: string
           p_name: string
+          p_package_key?: string
           p_primary_color?: string
           p_slug: string
         }
@@ -40749,6 +40752,8 @@ export type Database = {
       }
       create_tenant: {
         Args: {
+          p_addon_keys?: string[]
+          p_billing_cycle?: string
           p_domain?: string
           p_logo_url?: string
           p_name: string
@@ -43627,6 +43632,24 @@ export type Database = {
       process_notification_event_mentorship_v1: {
         Args: { p_event_id: string }
         Returns: undefined
+      }
+      provision_tenant_with_package: {
+        Args: {
+          p_addon_keys?: string[]
+          p_billing_cycle?: string
+          p_discipline?: string
+          p_domain?: string
+          p_logo_url?: string
+          p_name: string
+          p_owner_email?: string
+          p_owner_first_name?: string
+          p_owner_last_name?: string
+          p_package_key?: string
+          p_primary_color?: string
+          p_settings?: Json
+          p_slug: string
+        }
+        Returns: string
       }
       publish_scheduled_news: { Args: never; Returns: number }
       purge_expired_job_data: { Args: never; Returns: undefined }

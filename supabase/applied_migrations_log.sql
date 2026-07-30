@@ -18098,3 +18098,27 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_270000_v5_implementation_path_phases.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_platform_ops_provision_tenant
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Epic 2 Platform Operations foundation — create a single
+--   provision_tenant_with_package RPC and update create_tenant/create_institution
+--   to accept package/add-on/billing-cycle selection and seed entitlements.
+-- Verification:
+--   - provision_tenant_with_package defined with 13 args (slug, name,
+--     package_key, addon_keys, billing_cycle, owner email/name, domain, color,
+--     logo, discipline, settings).
+--   - create_tenant and create_institution signatures extended with
+--     addon_keys/billing_cycle/package_key and default to 'starter'.
+--   - All three functions create tenant, seed tenant_customizations,
+--     tenant_entitlements for base + addons, refresh tenant_seat_pools, and
+--     provision_tenant_with_package creates a tenant_invitation for owner.
+--   - EXECUTE on new SECURITY DEFINER functions revoked from anon/PUBLIC.
+--   - db_health_check: 21/21 PASS (public_legacy_app_accessible now PASS).
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_280000_v5_platform_ops_provision_tenant.sql
+-- ============================================================================
