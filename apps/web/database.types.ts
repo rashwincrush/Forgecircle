@@ -10907,6 +10907,98 @@ export type Database = {
           },
         ]
       }
+      profile_capabilities: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          capability: string
+          created_at: string
+          id: string
+          rejection_reason: string | null
+          requested_at: string
+          status: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          capability: string
+          created_at?: string
+          id?: string
+          rejection_reason?: string | null
+          requested_at?: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          capability?: string
+          created_at?: string
+          id?: string
+          rejection_reason?: string | null
+          requested_at?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_capabilities_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "directory_profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_capabilities_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_capabilities_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles_with_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_capabilities_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_capabilities_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "directory_profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_capabilities_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_capabilities_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_with_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_degrees: {
         Row: {
           created_at: string
@@ -16246,6 +16338,28 @@ export type Database = {
         Args: { p_group_id: string; p_user_id: string }
         Returns: undefined
       }
+      approve_profile_capability: {
+        Args: { p_capability_id: string; p_reason?: string }
+        Returns: {
+          approved_at: string | null
+          approved_by: string | null
+          capability: string
+          created_at: string
+          id: string
+          rejection_reason: string | null
+          requested_at: string
+          status: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profile_capabilities"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       approve_super_admin_change: {
         Args: { p_rejection_reason?: string; p_request_id: string }
         Returns: Json
@@ -16257,6 +16371,27 @@ export type Database = {
       are_users_connected: {
         Args: { p_user1_id: string; p_user2_id: string }
         Returns: boolean
+      }
+      assign_chapter_leader: {
+        Args: { p_group_id: string; p_user_id: string }
+        Returns: {
+          approved_by: string | null
+          created_at: string
+          group_id: string
+          id: string
+          requested_at: string
+          role: string
+          status: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "group_memberships"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       assign_platform_role: {
         Args: {
@@ -18956,6 +19091,28 @@ export type Database = {
         Args: { p_group_id: string; p_user_id: string }
         Returns: undefined
       }
+      reject_profile_capability: {
+        Args: { p_capability_id: string; p_reason?: string }
+        Returns: {
+          approved_at: string | null
+          approved_by: string | null
+          capability: string
+          created_at: string
+          id: string
+          rejection_reason: string | null
+          requested_at: string
+          status: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profile_capabilities"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       reject_transition_suggestion: {
         Args: { p_suggestion_id: string; p_user_id: string }
         Returns: boolean
@@ -18993,6 +19150,15 @@ export type Database = {
         }[]
       }
       request_my_data_export: { Args: never; Returns: Json }
+      request_profile_capability: {
+        Args: {
+          p_capability: string
+          p_requested_at?: string
+          p_tenant_id: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       request_super_admin_change: {
         Args: {
           p_new_role: string
@@ -19411,6 +19577,27 @@ export type Database = {
       update_group_avatar: {
         Args: { p_group_id: string; p_url: string }
         Returns: undefined
+      }
+      update_group_membership_role: {
+        Args: { p_group_id: string; p_role: string; p_user_id: string }
+        Returns: {
+          approved_by: string | null
+          created_at: string
+          group_id: string
+          id: string
+          requested_at: string
+          role: string
+          status: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "group_memberships"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       update_group_rate_limit_settings: {
         Args: { p_group_id: string; p_settings?: Json }

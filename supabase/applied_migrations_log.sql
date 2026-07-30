@@ -18412,3 +18412,30 @@ COMMIT;
 -- Result: PASS
 -- Active file: supabase/migrations/20260730_408100_v1_tenant_is_active.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_409000_v1_group_capabilities
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available.
+-- Purpose: FOR-005 — Group-Level Roles & Capabilities.
+--   - Create profile_capabilities table with pending/approved/rejected status.
+--   - Canonicalize group_memberships and group_members roles to
+--     group_owner/group_admin/group_moderator/member.
+--   - Backfill group creators as group_owner (4 rows inserted).
+--   - Seed is_mentee capability for 2 existing mentee profiles.
+--   - Add request/approve/reject capability RPCs and group role update / chapter
+--     leader assignment RPCs.
+-- Verification:
+--   - profile_capabilities table created with indexes and trigger.
+--   - group_memberships role check updated to canonical values.
+--   - group_members role check updated to canonical values; 3 rows migrated.
+--   - group owner memberships verified (4 group_owner rows).
+--   - profile_capabilities verified (2 is_mentee approved rows).
+--   - supabase gen types regenerated database.types.ts and
+--     supabase/types/database.types.ts.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK.
+--   - db_health_check baseline PASS.
+-- Result: PASS
+-- Active file: supabase/migrations/20260730_409000_v1_group_capabilities.sql
+-- ============================================================================
