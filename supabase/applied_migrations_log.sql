@@ -18051,3 +18051,27 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_250000_v5_product_feature_matrix.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_billing_seat_functions
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Verify and correct billing/seat functions so billable seats are
+--   counted only for approved alumni and students and seat limits derive from
+--   package metadata instead of a hardcoded cap.
+-- Verification:
+--   - compute_tenant_billable_seats counts tenant_memberships with
+--     tenant_role in ('alumni', 'student'), is_active=true, and
+--     profiles.approval_status = 'approved' and not deleted.
+--   - packages metadata updated with max_users: starter=100, growth=1000,
+--     enterprise=50000.
+--   - refresh_tenant_seat_pool now reads package.metadata->>'max_users' for
+--     seats_limit with a 100 default, casts seats_used to int, and updates
+--     existing rows via ON CONFLICT.
+--   - All tenants refreshed: seat pools reflect correct package and counts.
+--   - db_health_check: 20/21 PASS; public_legacy_app_accessible pre-existing FAIL.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_260000_v5_billing_seat_functions.sql
+-- ============================================================================
