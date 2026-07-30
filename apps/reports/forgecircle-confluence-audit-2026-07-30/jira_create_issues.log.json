@@ -1,0 +1,572 @@
+[
+  {
+    "ref": "EPIC-STRUCTURE",
+    "key": "CIRCLE-962",
+    "summary": "Structure v5 \u2014 Packages, Roles & RBAC",
+    "type": "Epic"
+  },
+  {
+    "ref": "EPIC-PLATOPS",
+    "key": "CIRCLE-963",
+    "summary": "Platform Operations Rebuild",
+    "type": "Epic"
+  },
+  {
+    "ref": "EPIC-INDUSTRY",
+    "key": "CIRCLE-964",
+    "summary": "Industry Templates Engine",
+    "type": "Epic"
+  },
+  {
+    "ref": "EPIC-DEFERRED",
+    "key": "CIRCLE-965",
+    "summary": "Deferred Operational Backlog",
+    "type": "Epic"
+  },
+  {
+    "ref": "FOR-001",
+    "key": "CIRCLE-966",
+    "summary": "Packages & Add-ons \u2014 3 packages, 3 add-ons, upgrade paths",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-002",
+    "key": "CIRCLE-967",
+    "summary": "Platform Roles (5) \u2014 scale-based role progression",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-003",
+    "key": "CIRCLE-968",
+    "summary": "Tenant Roles (7) \u2014 role definitions, scope, billability",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-004",
+    "key": "CIRCLE-969",
+    "summary": "Roles Eliminated (6) \u2014 migration and replacements",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-005",
+    "key": "CIRCLE-970",
+    "summary": "Group-Level Roles & Capabilities",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-006",
+    "key": "CIRCLE-971",
+    "summary": "Feature Matrix by Package \u2014 16 features \u00d7 3 packages",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-007",
+    "key": "CIRCLE-972",
+    "summary": "Billing Rules & Staffing \u2014 billable seats and staffing counts",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-008",
+    "key": "CIRCLE-973",
+    "summary": "Implementation Path (6 Phases) \u2014 phased rollout",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-009",
+    "key": "CIRCLE-974",
+    "summary": "Deferred Operational Items \u2014 triage and scheduling",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-010",
+    "key": "CIRCLE-975",
+    "summary": "Platform Operations Foundation Fixes",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-011",
+    "key": "CIRCLE-976",
+    "summary": "Platform Dashboard \u2014 business metrics",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-012",
+    "key": "CIRCLE-977",
+    "summary": "Tenant Setup Wizard \u2014 4-step create + package",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-013",
+    "key": "CIRCLE-978",
+    "summary": "Tenant List + Detail",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-014",
+    "key": "CIRCLE-979",
+    "summary": "Package Management Redesign",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-015",
+    "key": "CIRCLE-980",
+    "summary": "Platform Users Redesign",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-016",
+    "key": "CIRCLE-981",
+    "summary": "Role-Aware Dashboard Views",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-017",
+    "key": "CIRCLE-982",
+    "summary": "Cleanup + Redirects",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-018",
+    "key": "CIRCLE-983",
+    "summary": "Schema / RPC P0 Fixes for Industry Templates",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-019",
+    "key": "CIRCLE-984",
+    "summary": "apply_template_pack() Engine",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-020",
+    "key": "CIRCLE-985",
+    "summary": "Onboarding to Discipline",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-021",
+    "key": "CIRCLE-986",
+    "summary": "Template Studio (Platform Owner)",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-022",
+    "key": "CIRCLE-987",
+    "summary": "Module Gating & Industry Bundles",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-023",
+    "key": "CIRCLE-988",
+    "summary": "Industry Taxonomy Unification",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-024",
+    "key": "CIRCLE-989",
+    "summary": "Claim-Safety Cleanup for Industry Templates",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-025",
+    "key": "CIRCLE-990",
+    "summary": "Platform-Admin Tooling",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-026",
+    "key": "CIRCLE-991",
+    "summary": "Process & Documentation",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-027",
+    "key": "CIRCLE-992",
+    "summary": "Operational UX Fixes",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-028",
+    "key": "CIRCLE-993",
+    "summary": "Pricing Definition Workshop",
+    "type": "Story"
+  },
+  {
+    "ref": "FOR-001::Seed packages and package_features for 3 packages + 3 add-ons",
+    "key": "CIRCLE-994",
+    "summary": "Seed packages and package_features for 3 packages + 3 add-ons",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-001::Implement upgrade path validation and bundle discount logic",
+    "key": "CIRCLE-995",
+    "summary": "Implement upgrade path validation and bundle discount logic",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-002::Update role catalog and permissions for 5 platform roles",
+    "key": "CIRCLE-996",
+    "summary": "Update role catalog and permissions for 5 platform roles",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-002::Add platform role activation thresholds (50 / 200 tenants)",
+    "key": "CIRCLE-997",
+    "summary": "Add platform role activation thresholds (50 / 200 tenants)",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-003::Update tenant role enum and roleLabels.js to 7 roles",
+    "key": "CIRCLE-998",
+    "summary": "Update tenant role enum and roleLabels.js to 7 roles",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-003::Implement module_scope JSONB support and scope picker",
+    "key": "CIRCLE-999",
+    "summary": "Implement module_scope JSONB support and scope picker",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-004::Migrate existing users with deprecated roles",
+    "key": "CIRCLE-1000",
+    "summary": "Migrate existing users with deprecated roles",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-004::Add data validation to ensure zero deprecated roles remain",
+    "key": "CIRCLE-1001",
+    "summary": "Add data validation to ensure zero deprecated roles remain",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-005::Implement group role CRUD and chapter leader mapping",
+    "key": "CIRCLE-1002",
+    "summary": "Implement group role CRUD and chapter leader mapping",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-005::Implement capability flags and status state machine",
+    "key": "CIRCLE-1003",
+    "summary": "Implement capability flags and status state machine",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-006::Seed feature_catalog with 16 features",
+    "key": "CIRCLE-1004",
+    "summary": "Seed feature_catalog with 16 features",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-006::Implement feature gating by tenant entitlement",
+    "key": "CIRCLE-1005",
+    "summary": "Implement feature gating by tenant entitlement",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-008::Phase 1\u20133: hide deprecated UI, wire permissions, RLS module_scope",
+    "key": "CIRCLE-1006",
+    "summary": "Phase 1\u20133: hide deprecated UI, wire permissions, RLS module_scope",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-008::Phase 4\u20136: package activation, billing, enum cleanup",
+    "key": "CIRCLE-1007",
+    "summary": "Phase 4\u20136: package activation, billing, enum cleanup",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-010::Fix roleLabels.js and navigation for Platform Operations hub",
+    "key": "CIRCLE-1008",
+    "summary": "Fix roleLabels.js and navigation for Platform Operations hub",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-010::Create provision_tenant_with_package RPC and update create_tenant/create_institution",
+    "key": "CIRCLE-1009",
+    "summary": "Create provision_tenant_with_package RPC and update create_tenant/create_institution",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-011::Build PlatformDashboard component and stat cards",
+    "key": "CIRCLE-1010",
+    "summary": "Build PlatformDashboard component and stat cards",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-011::Create get_platform_dashboard_summary RPC",
+    "key": "CIRCLE-1011",
+    "summary": "Create get_platform_dashboard_summary RPC",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-012::Build 4-step TenantSetupWizard component",
+    "key": "CIRCLE-1012",
+    "summary": "Build 4-step TenantSetupWizard component",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-012::Add provisionTenantWithPackage API and success state",
+    "key": "CIRCLE-1013",
+    "summary": "Add provisionTenantWithPackage API and success state",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-018::Fix create_institution/create_tenant/update_institution_branding role columns",
+    "key": "CIRCLE-1014",
+    "summary": "Fix create_institution/create_tenant/update_institution_branding role columns",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-018::Fix getProfileFieldTemplates display_order and discipline filter",
+    "key": "CIRCLE-1015",
+    "summary": "Fix getProfileFieldTemplates display_order and discipline filter",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-019::Backfill template_pack_items for all 6 packs",
+    "key": "CIRCLE-1016",
+    "summary": "Backfill template_pack_items for all 6 packs",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-019::Create apply_template_pack RPC and hook to create_institution",
+    "key": "CIRCLE-1017",
+    "summary": "Create apply_template_pack RPC and hook to create_institution",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-025::Build cross-tenant dashboard and bulk tenant operations",
+    "key": "CIRCLE-1018",
+    "summary": "Build cross-tenant dashboard and bulk tenant operations",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-007::Implement approved-only billable seat counting",
+    "key": "CIRCLE-1019",
+    "summary": "Implement approved-only billable seat counting",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-009::Triage 18 deferred items into scheduled stories",
+    "key": "CIRCLE-1020",
+    "summary": "Triage 18 deferred items into scheduled stories",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-013::Build tenant list and detail pages with tabs",
+    "key": "CIRCLE-1021",
+    "summary": "Build tenant list and detail pages with tabs",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-014::Merge PackageManagementConsole and PackageBuilder",
+    "key": "CIRCLE-1022",
+    "summary": "Merge PackageManagementConsole and PackageBuilder",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-015::Fix PlatformUserManagement role selectors and tooltips",
+    "key": "CIRCLE-1023",
+    "summary": "Fix PlatformUserManagement role selectors and tooltips",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-016::Implement role-aware dashboard widgets",
+    "key": "CIRCLE-1024",
+    "summary": "Implement role-aware dashboard widgets",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-017::Add redirects and deprecation markers",
+    "key": "CIRCLE-1025",
+    "summary": "Add redirects and deprecation markers",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-020::Wire DynamicProfileForm into OnboardingWizard",
+    "key": "CIRCLE-1026",
+    "summary": "Wire DynamicProfileForm into OnboardingWizard",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-021::Build Template Studio 4-tab UI",
+    "key": "CIRCLE-1027",
+    "summary": "Build Template Studio 4-tab UI",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-022::Seed 6 industry bundles and module gating",
+    "key": "CIRCLE-1028",
+    "summary": "Seed 6 industry bundles and module gating",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-023::Create disciplines table and migrate hardcoded lists",
+    "key": "CIRCLE-1029",
+    "summary": "Create disciplines table and migrate hardcoded lists",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-024::Verify and document competitive claims",
+    "key": "CIRCLE-1030",
+    "summary": "Verify and document competitive claims",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-026::Define handoff process and onboarding playbook",
+    "key": "CIRCLE-1031",
+    "summary": "Define handoff process and onboarding playbook",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-027::Implement P2 operational UX fixes",
+    "key": "CIRCLE-1032",
+    "summary": "Implement P2 operational UX fixes",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "FOR-028::Run pricing workshop and define TCO calculator",
+    "key": "CIRCLE-1033",
+    "summary": "Run pricing workshop and define TCO calculator",
+    "type": "Sub-task"
+  },
+  {
+    "ref": "BUG-001",
+    "key": "CIRCLE-1034",
+    "summary": "create_institution/create_tenant reference non-existent role columns",
+    "type": "Bug"
+  },
+  {
+    "ref": "BUG-002",
+    "key": "CIRCLE-1035",
+    "summary": "getProfileFieldTemplates orders by sort_order but DB has display_order",
+    "type": "Bug"
+  },
+  {
+    "ref": "BUG-003",
+    "key": "CIRCLE-1036",
+    "summary": "create_tenant/create_institution do not seed tenant_entitlements",
+    "type": "Bug"
+  },
+  {
+    "ref": "BUG-004",
+    "key": "CIRCLE-1037",
+    "summary": "Platform admin UX requires 20 steps across 3 hidden pages",
+    "type": "Bug"
+  },
+  {
+    "ref": "TASK-001",
+    "key": "CIRCLE-1038",
+    "summary": "Run db_health_check.sql after every migration",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-001",
+    "key": "CIRCLE-1039",
+    "summary": "Approval delegation (admin can approve within module scope)",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-002",
+    "key": "CIRCLE-1040",
+    "summary": "Mentorship matching UI for admin",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-003",
+    "key": "CIRCLE-1041",
+    "summary": "Cross-module read access for admin/placement_officer",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-004",
+    "key": "CIRCLE-1042",
+    "summary": "Dual-identity (alumni + employer on one profile)",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-005",
+    "key": "CIRCLE-1043",
+    "summary": "Viewer/auditor role for NAAC accreditation",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-006",
+    "key": "CIRCLE-1044",
+    "summary": "module_scope picker UI (checkboxes/dropdowns)",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-007",
+    "key": "CIRCLE-1045",
+    "summary": "Who's my person dashboard widget",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-008",
+    "key": "CIRCLE-1046",
+    "summary": "Billing-for-ghosts fix (bill only approved)",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-009",
+    "key": "CIRCLE-1047",
+    "summary": "Platform-level dashboard (cross-tenant health)",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-010",
+    "key": "CIRCLE-1048",
+    "summary": "Bulk tenant operations console",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-011",
+    "key": "CIRCLE-1049",
+    "summary": "Per-tenant rate limiting",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-012",
+    "key": "CIRCLE-1050",
+    "summary": "Self-service onboarding portal",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-013",
+    "key": "CIRCLE-1051",
+    "summary": "Per-tenant feature flags",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-014",
+    "key": "CIRCLE-1052",
+    "summary": "Implementation-to-support handoff process",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-015",
+    "key": "CIRCLE-1053",
+    "summary": "Onboarding playbook and documentation",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-016",
+    "key": "CIRCLE-1054",
+    "summary": "Cross-tenant issue aggregation",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-017",
+    "key": "CIRCLE-1055",
+    "summary": "Tenant communication/broadcast system",
+    "type": "Task"
+  },
+  {
+    "ref": "DEF-018",
+    "key": "CIRCLE-1056",
+    "summary": "Pricing numbers",
+    "type": "Task"
+  }
+]
