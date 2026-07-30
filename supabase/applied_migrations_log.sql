@@ -18204,3 +18204,20 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_313000_v5_package_management_rpcs.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_400000_v1_fix_institution_rpcs_role_drift
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available; verified by pg_get_functiondef.
+-- Purpose: Epic 3 Phase 0 — fix self-serve institution RPCs referencing legacy
+--          `role` columns, add `role` to tenant_invitations, stub apply_template_pack.
+-- Verification:
+--   - create_institution, create_tenant, create_tenant_invitation,
+--     update_institution_branding use tenant_role / has_platform_permission_for_user.
+--   - apply_template_pack stub created and called from create_institution and
+--     update_institution_branding when discipline changes.
+--   - db_health_check: legacy role checks remain PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_400000_v1_fix_institution_rpcs_role_drift.sql
+-- ============================================================================
