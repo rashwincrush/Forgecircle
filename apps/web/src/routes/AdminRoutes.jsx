@@ -42,6 +42,7 @@ const AdminAlumniGivingPage = lazy(() => import('../pages/AdminAlumniGivingPage'
 const FounderCockpit = lazy(() => import('../components/Founder/FounderCockpit'));
 const PlatformTenantSetupPage = lazy(() => import('../pages/PlatformTenantSetupPage'));
 const TenantManagementPanel = lazy(() => import('../components/Founder/TenantManagementPanel'));
+const PlatformDashboard = lazy(() => import('../components/Platform/PlatformDashboard'));
 
 /**
  * AdminCatchAll — handles unmatched /admin/* routes.
@@ -158,6 +159,22 @@ export default function AdminRoutes() {
           <Route path="/admin/support/:ticketId" element={<FeatureUnavailable />} />
         </>
       )}
+
+      {/* Platform Operations hub — super-admin and platform staff */}
+      <Route
+        path="/platform"
+        element={
+          <ProtectedRoute requiredPermission="platform.tenants.manage">
+            <AdminGate>
+              <ErrorBoundary>
+                <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading platform dashboard...</div>}>
+                  <PlatformDashboard />
+                </Suspense>
+              </ErrorBoundary>
+            </AdminGate>
+          </ProtectedRoute>
+        }
+      />
 
       {/* Founder QA Cockpit — internal testing tool, super_admin only */}
       <Route

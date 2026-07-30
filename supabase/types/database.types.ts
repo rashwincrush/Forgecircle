@@ -42526,6 +42526,7 @@ export type Database = {
           unplaced_students: number
         }[]
       }
+      get_platform_dashboard_summary: { Args: never; Returns: Json }
       get_popular_news: {
         Args: { p_days?: number; p_limit?: number }
         Returns: {

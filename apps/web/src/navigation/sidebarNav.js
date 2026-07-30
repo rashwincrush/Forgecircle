@@ -42,6 +42,7 @@ import {
   UserPlusIcon,
   PlusIcon,
   BellIcon,
+  Squares2X2Icon,
   DocumentTextIcon,
   EnvelopeIcon,
   CurrencyDollarIcon,
@@ -298,24 +299,23 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // Hub 7: Platform Owner (5 items — super-admin-only, P1-1)
-  // P1-1: Dedicated hub for super-admin-exclusive capabilities.
-  // Eliminates mixed-permission hubs — every item here is superAdminOnly.
-  // P1-4: "Super Admin" renamed to "Access Control" to avoid label collision.
-  // P2-3: danger flag marks high-risk items for visual treatment.
+  // Hub 7: Platform Operations (8 items — platform staff, P1-1)
+  // Replaces the buried super-admin-only "Platform Owner" hub.
+  // Visible to any user with platform-level tenant permissions.
   {
-    id: 'admin-platform-owner',
-    label: 'Platform Owner',
-    icon: ShieldCheckIcon,
+    id: 'platform-operations',
+    label: 'Platform Operations',
+    icon: Squares2X2Icon,
     adminOnly: true,
-    superAdminOnly: true,
     items: [
-      { path: '/admin/tenants', label: 'Tenants', icon: BuildingOffice2Icon, permission: 'platform.tenants.manage', testId: 'nav-admin-tenants', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
-      { path: '/admin/tenants/new', label: 'Create Tenant', icon: PlusIcon, permission: 'platform.tenants.manage', testId: 'nav-admin-tenants-new', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
-      { path: '/admin/super-admin', label: 'Access Control', icon: KeyIcon, permission: 'manage_settings', testId: 'nav-admin-super-admin', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true, danger: true },
-      { path: '/admin/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'manage_settings', testId: 'nav-admin-feature-coverage', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true },
-      { path: '/admin/packages', label: 'Packages', icon: CubeIcon, permission: 'manage_settings', testId: 'nav-admin-packages', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true, danger: true },
-      { path: '/admin/support', label: 'Support Tickets', icon: TicketIcon, permission: 'access:all', testId: 'nav-admin-support', flag: 'support_assistant_enabled', adminOnly: true, superAdminOnly: true },
+      { path: '/platform', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-dashboard', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/platform/tenants', label: 'Tenants', icon: BuildingOffice2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/platform/tenants/new', label: 'Create Tenant', icon: PlusIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants-new', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/platform/packages', label: 'Packages', icon: CubeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-packages', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/platform/users', label: 'Platform Users', icon: UsersIcon, permission: 'platform.users.invite', testId: 'nav-platform-users', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/platform/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-feature-coverage', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/platform/access-control', label: 'Access Control', icon: KeyIcon, permission: 'platform.security.alert', testId: 'nav-platform-access-control', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true, danger: true },
+      { path: '/admin/support', label: 'Support Tickets', icon: TicketIcon, permission: 'platform.support.access', testId: 'nav-platform-support', flag: 'support_assistant_enabled', adminOnly: true },
     ],
   },
 ];

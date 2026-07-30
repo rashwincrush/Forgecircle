@@ -6,6 +6,12 @@ export async function getDashboardSummaryForUser(userId) {
   return data;
 }
 
+export async function getPlatformDashboardSummary() {
+  const { data, error } = await supabase.rpc('get_platform_dashboard_summary');
+  if (error) throw error;
+  return data;
+}
+
 export async function predictPlacementOutcome(userId) {
   const { data, error } = await supabase.rpc('predict_placement_outcome', { p_user_id: userId });
   if (error) throw error;

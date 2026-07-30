@@ -18122,3 +18122,19 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_280000_v5_platform_ops_provision_tenant.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_platform_dashboard_summary
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Epic 2 Phase 1 — Platform Operations dashboard summary.
+-- Verification:
+--   - get_platform_dashboard_summary returns total/active tenants, MRR,
+--     active %, churn risk, package distribution, recent tenants, health.
+--   - EXECUTE granted to authenticated and service_role; revoked from anon/PUBLIC.
+--   - db_health_check: 21/21 PASS.
+--   - pnpm lint 0 errors; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_290000_v5_platform_dashboard_summary.sql
+-- ============================================================================
