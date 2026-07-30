@@ -33,7 +33,8 @@ const supabaseAdmin = createClient(
   { db: { schema: 'public' }, auth: { persistSession: false } }
 );
 
-// Allowed role values (matches public.app_role_enum minus _deprecated_mentor)
+// Allowed role values (matches public.app_role_enum minus _deprecated_mentor,
+// plus institute_owner for tenant owner invitations)
 const ALLOWED_ROLES = new Set([
   "student",
   "alumni",
@@ -41,13 +42,14 @@ const ALLOWED_ROLES = new Set([
   "admin",
   "placement_officer",
   "super_admin",
+  "institute_owner",
 ]);
 
 // Canonical tenant role target from the sanitized legacy role. Legacy
 // public.app_role_enum values are mapped to forge.tenant_role_enum values.
 // super_admin is a legacy global/admin role that no longer exists as a tenant
-// role; it is normalized to tenant_admin. Unknown / legacy 'member' falls back
-// to the least-privilege viewer role.
+// role; it is normalized to tenant_admin. institute_owner maps directly.
+// Unknown / legacy 'member' falls back to the least-privilege viewer role.
 const LEGACY_TO_TENANT_ROLE: Record<string, string> = {
   "student": "student",
   "alumni": "alumni",
@@ -55,6 +57,7 @@ const LEGACY_TO_TENANT_ROLE: Record<string, string> = {
   "admin": "admin",
   "placement_officer": "placement_officer",
   "super_admin": "tenant_admin",
+  "institute_owner": "institute_owner",
 };
 
 function toTenantRole(legacyRole: string): string {
@@ -176,10 +179,18 @@ serve(async (req) => {
       );
     }
 
-    // Only pass through sanitized, expected fields to auth user_metadata
+    // Only pass through sanitized, expected fields to auth user_metadata.
+    // For institute_owner, pass role='admin' (valid app_role_enum for profiles.role)
+    // and tenant_role='institute_owner' (for the tenant_memberships trigger).
+    const profileRole = sanitized.role === 'institute_owner' ? 'admin' : sanitized.role;
     const { data, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
       redirectTo: `${PUBLIC_ORIGIN}/auth/callback`,
-      data: { role: sanitized.role, full_name: sanitized.full_name },
+      data: {
+        role: profileRole,
+        tenant_role: targetTenantRole,
+        tenant_id: adminTenantId,
+        full_name: sanitized.full_name,
+      },
     });
     if (error) {
       console.error("inviteUserByEmail error:", error);

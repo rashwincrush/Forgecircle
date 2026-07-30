@@ -336,7 +336,7 @@ export default function TenantSetupWizard() {
       setLoading(true);
       try {
         const [{ data: base }, { data: addOns }] = await Promise.all([
-          supabase.from('packages').select('*').eq('is_active', true).eq('package_type', 'base').order('tier_order', { ascending: true }),
+          supabase.from('packages').select('*').eq('is_active', true).eq('package_type', 'base').eq('is_default', false).order('tier_order', { ascending: true }),
           supabase.from('packages').select('*').eq('is_active', true).eq('package_type', 'addon').order('display_name', { ascending: true }),
         ]);
         if (!isMounted) return;
@@ -403,6 +403,31 @@ export default function TenantSetupWizard() {
       if (!tenantId) throw new Error('Tenant creation did not return an ID.');
 
       logger.info('Tenant provisioned via wizard', { tenantId, package: form.packageKey });
+
+      // Send owner invitation email via edge function
+      // The RPC creates the tenant_invitations row; the edge function sends the actual email
+      if (form.ownerEmail?.trim()) {
+        try {
+          const { error: inviteError } = await supabase.functions.invoke('provision-tenant-owner', {
+            body: {
+              tenant_id: tenantId,
+              owner_email: form.ownerEmail.trim().toLowerCase(),
+              owner_first_name: form.ownerFirstName.trim() || null,
+              owner_last_name: form.ownerLastName.trim() || null,
+            },
+          });
+          if (inviteError) {
+            logger.warn('Owner invitation email failed (tenant was created)', { tenantId, inviteError });
+            toast.success('Tenant created. Owner invitation email could not be sent — please resend from the tenant management panel.');
+          } else {
+            logger.info('Owner invitation email sent', { tenantId, email: form.ownerEmail });
+          }
+        } catch (inviteErr) {
+          logger.warn('Owner invitation edge function error (tenant was created)', { tenantId, inviteErr });
+          toast.success('Tenant created. Owner invitation email could not be sent — please resend from the tenant management panel.');
+        }
+      }
+
       setCreated(true);
       setTimeout(() => navigate('/platform/tenants', { replace: true }), 1500);
     } catch (err) {

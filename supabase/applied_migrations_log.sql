@@ -18521,3 +18521,32 @@ COMMIT;
 --   create_institution_has_rate_limit=1, is_admin_like_uses_canonical_perms=1)
 -- Result: PASS
 -- ============================================================================
+
+-- ============================================================================
+-- Migration: v1_fix_tenant_owner_triggers
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: v1_fix_tenant_owner_triggers
+-- File: supabase/migrations/20260730_415000_v1_fix_tenant_owner_creation_flow.sql
+-- Purpose:
+--   - Fix ensure_profile_for_new_user to set tenant_id/default_tenant_id from
+--     raw_user_meta_data (was missing — profiles never got anchored to tenant)
+--   - Fix handle_new_user_tenant_membership to use tenant_role column (was using
+--     non-existent 'role' column, silently failing for EVERY new user)
+--   - Read intended tenant_role from auth.users raw_app_meta_data/raw_user_meta_data
+--     so inviteUserByEmail metadata flows through to tenant_memberships
+--   - Map profiles.role (app_role_enum) to tenant_role_enum when no metadata role
+--   - Add first_name/last_name columns to tenant_invitations table
+--   - Update provision_tenant_with_package to store owner first_name/last_name
+--     in the tenant_invitations row
+-- Note: create_institution was already fixed in live DB (assigns institute_owner,
+--       has rate limiting, has package parameters). No changes needed.
+-- Verification:
+--   - handle_new_user_tenant_membership: uses_tenant_role=YES, reads_auth_metadata=YES
+--   - ensure_profile_for_new_user: reads_auth_metadata=YES, reads_tenant_id_from_meta=YES
+--   - provision_tenant_with_package: stores first_name/last_name in invitation
+--   - tenant_invitations: first_name and last_name columns exist (text type)
+--   - pnpm lint: 0 errors, 32 warnings (pre-existing)
+--   - pnpm build: SUCCESS (21.58s)
+-- ============================================================================
+

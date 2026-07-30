@@ -10,7 +10,7 @@
  *  3. First Owner Invite (email)
  *  4. Review & Create
  *
- * RPCs: create_tenant, create_tenant_invitation
+ * RPCs: provision_tenant_with_package, provision-tenant-owner (edge function)
  */
 
 import React, { useState } from 'react';
@@ -70,6 +70,8 @@ export default function PlatformTenantSetupPage() {
     domain: '',
     logoUrl: '',
     plan: 'alumni_connect',
+    addonKeys: [],
+    billingCycle: 'monthly',
     ownerEmail: '',
   });
 
@@ -121,28 +123,46 @@ export default function PlatformTenantSetupPage() {
     setError(null);
 
     try {
-      const settings = { discipline: form.discipline };
-
-      const { data: tenantId, error: createError } = await supabase.rpc('create_tenant', {
+      // Use the canonical provision_tenant_with_package RPC (single call)
+      const { data: tenantId, error: createError } = await supabase.rpc('provision_tenant_with_package', {
         p_slug: form.slug,
         p_name: form.name.trim(),
-        p_plan: form.plan,
-        p_primary_color: form.primaryColor,
+        p_package_key: form.plan,
+        p_addon_keys: form.addonKeys,
+        p_billing_cycle: form.billingCycle,
+        p_owner_email: form.ownerEmail.trim().toLowerCase(),
+        p_owner_first_name: null,
+        p_owner_last_name: null,
         p_domain: form.domain?.trim() || null,
+        p_primary_color: form.primaryColor,
         p_logo_url: form.logoUrl?.trim() || null,
-        p_settings: settings,
+        p_discipline: form.discipline,
+        p_settings: {},
       });
 
       if (createError) throw createError;
       if (!tenantId) throw new Error('Tenant creation did not return an ID.');
 
-      const { error: inviteError } = await supabase.rpc('create_tenant_invitation', {
-        p_tenant_id: tenantId,
-        p_email: form.ownerEmail.trim().toLowerCase(),
-        p_role: 'institute_owner',
-      });
-
-      if (inviteError) throw inviteError;
+      // Send owner invitation email via edge function
+      if (form.ownerEmail?.trim()) {
+        try {
+          const { error: inviteError } = await supabase.functions.invoke('provision-tenant-owner', {
+            body: {
+              tenant_id: tenantId,
+              owner_email: form.ownerEmail.trim().toLowerCase(),
+              owner_first_name: null,
+              owner_last_name: null,
+            },
+          });
+          if (inviteError) {
+            logger.warn('Owner invitation email failed (tenant was created)', { tenantId, inviteError });
+          } else {
+            logger.info('Owner invitation email sent', { tenantId, email: form.ownerEmail });
+          }
+        } catch (inviteErr) {
+          logger.warn('Owner invitation edge function error (tenant was created)', { tenantId, inviteErr });
+        }
+      }
 
       logger.info('Platform tenant created with owner invite', {
         tenantId,
@@ -260,26 +280,41 @@ export default function PlatformTenantSetupPage() {
 
       case 2:
         return (
-          <div className="grid gap-4 sm:grid-cols-3">
-            {PACKAGES.map((pkg) => (
-              <button
-                key={pkg.key}
-                type="button"
-                onClick={() => setForm((prev) => ({ ...prev, plan: pkg.key }))}
-                className={`rounded-xl border-2 p-4 text-left transition ${
-                  form.plan === pkg.key
-                    ? 'border-[var(--fc-primary)] bg-[var(--fc-primary)]/10'
-                    : 'border-[var(--fc-border)] bg-[var(--fc-surface)] hover:border-[var(--fc-primary)]/50'
-                }`}
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-3">
+              {PACKAGES.map((pkg) => (
+                <button
+                  key={pkg.key}
+                  type="button"
+                  onClick={() => setForm((prev) => ({ ...prev, plan: pkg.key }))}
+                  className={`rounded-xl border-2 p-4 text-left transition ${
+                    form.plan === pkg.key
+                      ? 'border-[var(--fc-primary)] bg-[var(--fc-primary)]/10'
+                      : 'border-[var(--fc-border)] bg-[var(--fc-surface)] hover:border-[var(--fc-primary)]/50'
+                  }`}
+                >
+                  <div className="mb-2 h-3 w-3 rounded-full" style={{ background: pkg.color }} />
+                  <h3 className="font-semibold text-[var(--fc-text-heading)]">{pkg.label}</h3>
+                  <p className="mt-1 text-sm text-[var(--fc-text-muted)]">{pkg.description}</p>
+                  {form.plan === pkg.key && (
+                    <span className="mt-3 inline-block text-sm font-medium text-[var(--fc-primary)]">Selected</span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <label className="block">
+              <span className="text-sm font-medium text-[var(--fc-text-body)]">Billing cycle</span>
+              <select
+                name="billingCycle"
+                value={form.billingCycle}
+                onChange={handleChange}
+                className="mt-1 w-full rounded-md border border-[var(--fc-border)] bg-[var(--fc-surface)] p-2.5 text-[var(--fc-text-body)]"
               >
-                <div className="mb-2 h-3 w-3 rounded-full" style={{ background: pkg.color }} />
-                <h3 className="font-semibold text-[var(--fc-text-heading)]">{pkg.label}</h3>
-                <p className="mt-1 text-sm text-[var(--fc-text-muted)]">{pkg.description}</p>
-                {form.plan === pkg.key && (
-                  <span className="mt-3 inline-block text-sm font-medium text-[var(--fc-primary)]">Selected</span>
-                )}
-              </button>
-            ))}
+                <option value="monthly">Monthly</option>
+                <option value="annual">Annual</option>
+              </select>
+            </label>
           </div>
         );
 
