@@ -18642,3 +18642,29 @@ COMMIT;
 -- Archived to: supabase/migrations_legacy_archived/20260731_010000_v1_fix_owner_signup_profile_role.sql
 -- ============================================================================
 
+-- ============================================================================
+-- Migration: 20260731_020000_v1_reconcile_tenant_entitlements
+-- Date: 2026-07-31
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: v1_reconcile_tenant_entitlements
+-- File: supabase/migrations_legacy_archived/20260731_020000_v1_reconcile_tenant_entitlements.sql
+-- Purpose:
+--   - Add canonical tenant_entitlements columns (source, is_active, starts_at,
+--     expires_at, configured_by, configured_at) to the live table
+--   - Backfill new columns from legacy status/current_period_start/current_period_end
+--   - Fix tenant_id default from public_legacy.current_tenant_id() to public.current_tenant_id()
+--   - Create trg_tenant_entitlements_sync to keep legacy and canonical columns in sync
+--   - Update read functions to use is_active and expires_at with expiry guards
+--   - Recreate write functions to set both legacy and canonical columns explicitly
+--   - Add idx_tenant_entitlements_is_active partial index
+-- Verification:
+--   - information_schema: new columns present and populated (10 rows)
+--   - SELECT get_app_context(): returned valid entitlements JSON without error
+--   - SELECT can_access_feature('deprecated_dead_endpoints','view'): returned boolean without error
+--   - Targeted health checks (legacy_profile_authz_columns, rls_with_legacy_role_read,
+--     security_definer_unsafe_search_path, get_app_context_uses_entitlements,
+--     can_access_feature_uses_canonical): PASS
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260731_020000_v1_reconcile_tenant_entitlements.sql
+-- ============================================================================
+
