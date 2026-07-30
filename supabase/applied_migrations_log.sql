@@ -18153,3 +18153,43 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_300000_v5_tenant_list_detail_rpcs.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_epic2_phase3_fixes
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Epic 2 Phase 3 fixes - dashboard health tables, list/detail limits,
+--          package currency, free-package expiration.
+-- Verification:
+--   - get_platform_dashboard_summary now returns health, MRR (INR), churn, package_dist.
+--   - get_tenants_list and get_tenant_detail return ordered, limited results.
+--   - provision_tenant_with_package uses far-future date for free packages.
+--   - Active package currency updated to INR.
+--   - db_health_check: 21/21 PASS.
+--   - pnpm lint/build/test to be re-run after frontend fixes.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_310000_v5_epic2_phase3_fixes.sql
+-- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_fix_invitation_metadata
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Remove non-existent first_name/last_name from tenant_invitations insert.
+-- Verification: get_tenant_detail and get_platform_dashboard_summary still pass.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_311000_v5_fix_invitation_metadata.sql
+-- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_fix_tenant_invitations_role_check
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Add institute_owner to tenant_invitations role check constraint.
+-- Verification: provision_tenant_with_package created a test tenant with owner invite successfully.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_312000_v5_fix_tenant_invitations_role_check.sql
+-- ============================================================================

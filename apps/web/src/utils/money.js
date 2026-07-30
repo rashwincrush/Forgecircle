@@ -42,3 +42,17 @@ export const formatINR = (n) => {
     return `₹${Number(n).toLocaleString('en-IN')}`;
   }
 };
+
+export const formatCurrency = (cents, currency) => {
+  if (cents == null) return '';
+  const c = currency || 'INR';
+  try {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: c,
+      maximumFractionDigits: 0,
+    }).format(cents / 100);
+  } catch (_) {
+    return `${c} ${Number(cents / 100).toLocaleString('en-IN')}`;
+  }
+};

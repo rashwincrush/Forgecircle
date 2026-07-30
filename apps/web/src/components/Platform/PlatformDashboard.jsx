@@ -1,9 +1,10 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { getPlatformDashboardSummary } from '../../api/dashboard';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
+import { formatCurrency } from '../../utils/money';
 import {
   BuildingOffice2Icon,
   CurrencyDollarIcon,
@@ -26,10 +27,18 @@ const packageColors = {
   enterprise: 'bg-violet-500',
 };
 
+const toneBg = {
+  blue: 'bg-blue-600',
+  emerald: 'bg-emerald-600',
+  violet: 'bg-violet-600',
+  red: 'bg-red-600',
+  teal: 'bg-teal-600',
+};
+
 function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
   return (
     <div className="v3-stat-card flex items-start gap-4 p-5 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
-      <div className={`v3-stat-icon ${tone} p-3 rounded-lg text-white shrink-0`}>
+      <div className={`p-3 rounded-lg text-white shrink-0 ${toneBg[tone] || 'bg-slate-600'}`}>
         <Icon className="w-6 h-6" />
       </div>
       <div className="v3-stat-content min-w-0">
@@ -73,10 +82,6 @@ function PackageBar({ dist }) {
   );
 }
 
-function formatCurrency(cents) {
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(cents / 100);
-}
-
 export default function PlatformDashboard() {
   const { user, profile } = useAuth();
   const userName = profile?.full_name || user?.email || 'Platform Admin';
@@ -85,7 +90,7 @@ export default function PlatformDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const fetchSummary = async () => {
+  const fetchSummary = useCallback(async () => {
     if (!user?.id) return;
     setLoading(true);
     setError(null);
@@ -102,13 +107,11 @@ export default function PlatformDashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?.id]);
 
   useEffect(() => {
-    let isMounted = true;
     fetchSummary();
-    return () => { isMounted = false; };
-  }, [user?.id]);
+  }, [fetchSummary]);
 
   const stats = summary || {};
 
@@ -168,7 +171,7 @@ export default function PlatformDashboard() {
         <StatCard
           icon={CurrencyDollarIcon}
           label="MRR"
-          value={loading ? '—' : (stats.mrr_usd !== undefined ? formatCurrency(stats.mrr_cents ?? 0) : `₹${(stats.mrr_cents ?? 0) / 100}`)}
+          value={loading ? '—' : formatCurrency(stats.mrr_cents ?? 0, stats.mrr_currency)}
           subtext="Monthly recurring revenue"
           tone="emerald"
         />
@@ -234,11 +237,6 @@ export default function PlatformDashboard() {
                 <li className="flex items-center justify-between">
                   <span className="flex items-center gap-2 text-slate-700"><ArrowRightOnRectangleIcon className="w-4 h-4" /> Deletion requests</span>
                   <span className="font-medium text-slate-900">{stats.health.pending_deletion_requests}</span>
-                </li>
-              )}
-              {!Object.values(stats.health).some(Boolean) && (
-                <li className="flex items-center gap-2 text-emerald-700">
-                  <ShieldCheckIcon className="w-5 h-5" /> All systems operational.
                 </li>
               )}
             </ul>

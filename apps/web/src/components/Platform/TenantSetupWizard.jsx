@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
+import { formatCurrency } from '../../utils/money';
 import {
   BuildingOffice2Icon,
   CheckCircleIcon,
@@ -17,6 +18,12 @@ const packageColors = {
   starter: 'bg-blue-600',
   growth: 'bg-emerald-600',
   enterprise: 'bg-violet-600',
+};
+
+const packageClasses = {
+  starter: 'border-blue-600 ring-2 ring-offset-2 ring-blue-200',
+  growth: 'border-emerald-600 ring-2 ring-offset-2 ring-emerald-200',
+  enterprise: 'border-violet-600 ring-2 ring-offset-2 ring-violet-200',
 };
 
 const addonColors = {
@@ -141,7 +148,7 @@ function Step2PackageSelection({ packages, addons, form, onChange }) {
                 key={pkg.package_key}
                 type="button"
                 onClick={() => onChange('packageKey', pkg.package_key)}
-                className={`text-left rounded-xl border-2 p-4 transition-all ${selected ? `border-${pkg.package_key === 'starter' ? 'blue' : pkg.package_key === 'growth' ? 'emerald' : 'violet'}-600 ring-2 ring-offset-2 ${pkg.package_key === 'starter' ? 'ring-blue-200' : pkg.package_key === 'growth' ? 'ring-emerald-200' : 'ring-violet-200'}` : 'border-slate-200 hover:border-slate-300'}`}
+                className={`text-left rounded-xl border-2 p-4 transition-all ${selected ? (packageClasses[pkg.package_key] || 'border-slate-600 ring-2 ring-offset-2 ring-slate-200') : 'border-slate-200 hover:border-slate-300'}`}
               >
                 <div className={`w-10 h-10 rounded-lg ${packageColors[pkg.package_key] || 'bg-slate-500'} flex items-center justify-center text-white mb-3`}>
                   <BuildingOffice2Icon className="w-6 h-6" />
@@ -149,7 +156,10 @@ function Step2PackageSelection({ packages, addons, form, onChange }) {
                 <div className="font-semibold text-slate-900">{pkg.display_name}</div>
                 <div className="text-sm text-slate-500 line-clamp-2">{pkg.description}</div>
                 <div className="mt-3 text-sm font-medium text-slate-900">
-                  ₹{(pkg.price_annual_cents / 100).toLocaleString()} <span className="text-slate-500 font-normal">/ year</span>
+                  {form.billingCycle === 'monthly'
+                    ? formatCurrency(pkg.price_monthly_cents, pkg.currency)
+                    : formatCurrency(pkg.price_annual_cents, pkg.currency)}
+                  <span className="text-slate-500 font-normal">{form.billingCycle === 'monthly' ? ' / month' : ' / year'}</span>
                 </div>
                 {selected && <CheckCircleIcon className="w-5 h-5 text-emerald-600 mt-2" />}
               </button>
@@ -187,7 +197,11 @@ function Step2PackageSelection({ packages, addons, form, onChange }) {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-slate-700">₹{(addon.price_annual_cents / 100).toLocaleString()}</span>
+                  <span className="text-sm font-medium text-slate-700">
+                    {form.billingCycle === 'monthly'
+                      ? formatCurrency(addon.price_monthly_cents, addon.currency)
+                      : formatCurrency(addon.price_annual_cents, addon.currency)}
+                  </span>
                   <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${selected ? 'bg-blue-600 border-blue-600' : 'border-slate-300'}`}>
                     {selected && <CheckCircleIcon className="w-4 h-4 text-white" />}
                   </div>
@@ -347,14 +361,13 @@ export default function TenantSetupWizard() {
     if (targetStep >= 1) {
       if (!form.name?.trim()) nextErrors.name = 'Institution name is required.';
       if (!form.slug || form.slug.length < 2) nextErrors.slug = 'Slug must be at least 2 characters.';
-      if (form.domain && !/^[a-z0-9.-]+$/.test(form.domain)) nextErrors.domain = 'Invalid domain.';
+      if (form.domain && !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(form.domain)) nextErrors.domain = 'Invalid domain.';
     }
     if (targetStep >= 2) {
       if (!form.packageKey) nextErrors.packageKey = 'Select a base package.';
     }
     if (targetStep >= 3) {
-      if (!form.ownerEmail?.trim()) nextErrors.ownerEmail = 'Owner email is required.';
-      else if (!validateEmail(form.ownerEmail)) nextErrors.ownerEmail = 'Invalid email.';
+      if (form.ownerEmail?.trim() && !validateEmail(form.ownerEmail)) nextErrors.ownerEmail = 'Invalid email.';
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;

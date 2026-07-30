@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
@@ -36,25 +36,28 @@ export default function TenantDetailPage() {
   const { id } = useParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [tab, setTab] = useState('overview');
 
-  const fetch = async () => {
+  const fetch = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
-      const { data: detail, error } = await supabase.rpc('get_tenant_detail', { p_tenant_id: id });
-      if (error) throw error;
+      const { data: detail, error: rpcError } = await supabase.rpc('get_tenant_detail', { p_tenant_id: id });
+      if (rpcError) throw rpcError;
       setData(detail);
     } catch (err) {
       logger.error('TenantDetailPage fetch failed', err);
+      setError(err);
       toast.error('Failed to load tenant details.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     fetch();
-  }, [id]);
+  }, [fetch]);
 
   const tenant = data?.tenant || {};
   const base = data?.entitlements?.find((e) => e.package_type === 'base' && e.status === 'active');
@@ -71,6 +74,23 @@ export default function TenantDetailPage() {
           {!loading && <StatusBadge status={tenant.status} />}
         </div>
 
+        {loading && (
+          <div className="space-y-3 animate-pulse">
+            <div className="h-4 bg-slate-200 rounded w-1/2" />
+            <div className="h-4 bg-slate-200 rounded w-3/4" />
+            <div className="h-20 bg-slate-200 rounded" />
+          </div>
+        )}
+
+        {!loading && error && (
+          <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-700">
+            <p className="font-medium mb-2">Could not load tenant details.</p>
+            <p className="mb-4">{error.message || 'Please try again.'}</p>
+            <Link to="/platform/tenants" className="text-blue-600 hover:underline">Back to tenants</Link>
+          </div>
+        )}
+
+        {!loading && data && (
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm mb-6">
           <div className="flex border-b border-slate-200 overflow-x-auto">
             {TABS.map((t) => {
@@ -102,8 +122,8 @@ export default function TenantDetailPage() {
                   <dl className="space-y-2">
                     <div className="flex justify-between"><dt className="text-slate-500">Slug</dt><dd className="font-medium text-slate-900">{tenant.slug}</dd></div>
                     <div className="flex justify-between"><dt className="text-slate-500">Domain</dt><dd className="font-medium text-slate-900">{tenant.domain || '—'}</dd></div>
-                    <div className="flex justify-between"><dt className="text-slate-500">Discipline</dt><dd className="font-medium text-slate-900">{tenant.discipline || '—'}</dd></div>
-                    <div className="flex justify-between"><dt className="text-slate-500">Plan</dt><dd className="font-medium text-slate-900">{tenant.plan}</dd></div>
+                    <div className="flex justify-between"><dt className="text-slate-500">Discipline</dt><dd className="font-medium text-slate-900">{tenant.discipline || tenant.settings?.discipline || '—'}</dd></div>
+                    <div className="flex justify-between"><dt className="text-slate-500">Plan</dt><dd className="font-medium text-slate-900">{base?.display_name || tenant.plan || '—'}</dd></div>
                     <div className="flex justify-between"><dt className="text-slate-500">Created</dt><dd className="font-medium text-slate-900">{formatDate(tenant.created_at)}</dd></div>
                   </dl>
                 </div>
@@ -185,6 +205,14 @@ export default function TenantDetailPage() {
             )}
           </div>
         </div>
+        )}
+
+        {!loading && !data && !error && (
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+            <p className="font-medium text-slate-900 mb-1">Tenant not found.</p>
+            <Link to="/platform/tenants" className="text-blue-600 hover:underline">Back to tenants</Link>
+          </div>
+        )}
       </div>
     </div>
   );

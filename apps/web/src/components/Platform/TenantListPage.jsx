@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
@@ -48,7 +48,7 @@ export default function TenantListPage() {
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  const fetch = async () => {
+  const fetch = useCallback(async () => {
     setLoading(true);
     try {
       const { data, error } = await supabase.rpc('get_tenants_list', {
@@ -65,11 +65,11 @@ export default function TenantListPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [query, offset]);
 
   useEffect(() => {
     fetch();
-  }, [query, offset]);
+  }, [fetch]);
 
   const totalPages = Math.ceil(total / LIMIT);
   const currentPage = Math.floor(offset / LIMIT) + 1;
@@ -132,7 +132,7 @@ export default function TenantListPage() {
               Page {currentPage} of {totalPages}
             </span>
             <button
-              onClick={() => setOffset((o) => Math.min(total - LIMIT, o + LIMIT))}
+              onClick={() => setOffset((o) => o + LIMIT)}
               disabled={offset + LIMIT >= total}
               className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-white disabled:opacity-50"
             >

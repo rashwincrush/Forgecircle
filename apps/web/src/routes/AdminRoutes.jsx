@@ -223,6 +223,66 @@ export default function AdminRoutes() {
         }
       />
 
+      <Route
+        path="/platform/packages"
+        element={
+          <ProtectedRoute requiredPermission="platform.packages.manage">
+            <AdminGate>
+              <ErrorBoundary>
+                <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading packages...</div>}>
+                  <PackageManagementConsole />
+                </Suspense>
+              </ErrorBoundary>
+            </AdminGate>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/platform/users"
+        element={
+          <ProtectedRoute requiredPermission="platform.users.invite">
+            <AdminGate>
+              <ErrorBoundary>
+                <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading users...</div>}>
+                  <PlatformUserManagement />
+                </Suspense>
+              </ErrorBoundary>
+            </AdminGate>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/platform/feature-coverage"
+        element={
+          <ProtectedRoute requiredPermission="platform.packages.manage">
+            <AdminGate>
+              <ErrorBoundary>
+                <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading feature coverage...</div>}>
+                  <FeatureCoverageConsole />
+                </Suspense>
+              </ErrorBoundary>
+            </AdminGate>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/platform/access-control"
+        element={
+          <ProtectedRoute requiredPermission="platform.security.alert">
+            <AdminGate>
+              <ErrorBoundary>
+                <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading access control...</div>}>
+                  <SuperAdminPanel />
+                </Suspense>
+              </ErrorBoundary>
+            </AdminGate>
+          </ProtectedRoute>
+        }
+      />
+
       {/* Founder QA Cockpit — internal testing tool, super_admin only */}
       <Route
         path="/founder-cockpit"
