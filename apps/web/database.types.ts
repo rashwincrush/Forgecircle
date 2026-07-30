@@ -13325,7 +13325,7 @@ export type Database = {
           id: string
           is_active: boolean
           item_type: string
-          module_template_id: string
+          module_template_id: string | null
           profile_field_template_id: string | null
           sort_order: number
           template_pack_id: string
@@ -13337,7 +13337,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           item_type?: string
-          module_template_id: string
+          module_template_id?: string | null
           profile_field_template_id?: string | null
           sort_order?: number
           template_pack_id: string
@@ -13349,7 +13349,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           item_type?: string
-          module_template_id?: string
+          module_template_id?: string | null
           profile_field_template_id?: string | null
           sort_order?: number
           template_pack_id?: string

@@ -18254,3 +18254,37 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_402000_v1_industry_template_engine_tables.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_403000_v1_seed_canonical_templates
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available.
+-- Purpose: Epic 3 Phase 2 — seed canonical discipline packs, module templates,
+--          profile field templates, and complete pack item membership.
+-- Verification:
+--   - 6 discipline packs seeded, 70 module templates, 60 profile field templates,
+--     144 pack items (84 module + 60 field) created.
+--   - apply_template_pack tested for generic and engineering; 10 profile fields
+--     and 14 module overrides were correctly copied to tenant.
+--   - db_health_check: legacy role / membership checks remain PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_403000_v1_seed_canonical_templates.sql
+-- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_404000_v1_apply_template_pack_engine
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available.
+-- Purpose: Epic 3 Phase 3 — replace the apply_template_pack stub with a real
+--          engine that copies the selected discipline pack into tenant-scoped
+--          tables when an institution is created or its discipline changes.
+-- Verification:
+--   - CREATE OR REPLACE FUNCTION apply_template_pack updated and tested.
+--   - create_institution and update_institution_branding call apply_template_pack.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK; pnpm test 480/480 PASS.
+--   - db_health_check: legacy role / membership checks remain PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_404000_v1_apply_template_pack_engine.sql
+-- ============================================================================
