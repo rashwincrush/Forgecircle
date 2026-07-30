@@ -4,15 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTenant } from '../contexts/TenantContext';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
-
-const DISCIPLINES = [
-  { value: 'generic', label: 'Generic Alumni Network' },
-  { value: 'engineering', label: 'Engineering College' },
-  { value: 'medical', label: 'Medical College / Hospital' },
-  { value: 'law', label: 'Law School / Bar Association' },
-  { value: 'management', label: 'Business / Management School' },
-  { value: 'marine', label: 'Maritime Academy' },
-];
+import { getDisciplines, getDisciplineTheme } from '../services/templateService';
 
 export default function InstitutionSignupPage() {
   const { user, loading: authLoading } = useAuth();
@@ -27,6 +19,17 @@ export default function InstitutionSignupPage() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [disciplines, setDisciplines] = useState([]);
+
+  useEffect(() => {
+    getDisciplines().then(setDisciplines);
+  }, []);
+
+  useEffect(() => {
+    getDisciplineTheme(form.discipline).then((theme) => {
+      setForm((prev) => ({ ...prev, primaryColor: theme.primaryColor }));
+    });
+  }, [form.discipline]);
 
   // If the user already created a self-serve institution (non-default tenant), send them to admin
   useEffect(() => {
@@ -151,9 +154,9 @@ export default function InstitutionSignupPage() {
               onChange={handleChange}
               className="w-full rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface-soft)] px-4 py-2.5 text-sm text-[var(--fc-text-heading)] focus:outline-none focus:ring-2 focus:ring-[var(--fc-primary)]"
             >
-              {DISCIPLINES.map((d) => (
-                <option key={d.value} value={d.value}>
-                  {d.label}
+              {disciplines.map((d) => (
+                <option key={d.code} value={d.code}>
+                  {d.discipline_themes?.label || d.name}
                 </option>
               ))}
             </select>

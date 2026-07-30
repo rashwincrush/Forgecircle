@@ -8,6 +8,7 @@ import {
   getPublishedTemplatePacks,
   getProfileFieldTemplates,
   getModuleTemplates,
+  getDisciplines,
   DISCIPLINE_THEME,
 } from '../services/templateService';
 
@@ -25,6 +26,7 @@ export default function InstitutionSetupPage() {
   const [selectedDiscipline, setSelectedDiscipline] = useState('generic');
   const [previewFields, setPreviewFields] = useState([]);
   const [previewModules, setPreviewModules] = useState([]);
+  const [disciplineThemes, setDisciplineThemes] = useState(DISCIPLINE_THEME);
 
   const [branding, setBranding] = useState({
     name: '',
@@ -37,16 +39,31 @@ export default function InstitutionSetupPage() {
   const [inviteInput, setInviteInput] = useState('');
   const [invites, setInvites] = useState([]);
 
-  // Load published template packs on mount
+  // Load published template packs and discipline themes on mount
   useEffect(() => {
     getPublishedTemplatePacks().then((data) => {
       setPacks(data);
+    });
+    getDisciplines().then((disciplines) => {
+      const themeMap = { ...DISCIPLINE_THEME };
+      disciplines.forEach((d) => {
+        if (d.discipline_themes) {
+          themeMap[d.code] = {
+            primaryColor: d.discipline_themes.primary_color,
+            sidebarBackground: d.discipline_themes.sidebar_background,
+            accent: d.discipline_themes.accent,
+            icon: d.discipline_themes.icon,
+            label: d.discipline_themes.label,
+          };
+        }
+      });
+      setDisciplineThemes(themeMap);
     });
   }, []);
 
   // Update branding defaults when discipline changes
   useEffect(() => {
-    const theme = DISCIPLINE_THEME[selectedDiscipline] || DISCIPLINE_THEME.generic;
+    const theme = disciplineThemes[selectedDiscipline] || disciplineThemes.generic;
     setBranding((prev) => ({
       ...prev,
       primaryColor: theme.primaryColor,
@@ -59,7 +76,7 @@ export default function InstitutionSetupPage() {
     getModuleTemplates(selectedDiscipline).then((modules) => {
       setPreviewModules(modules);
     });
-  }, [selectedDiscipline]);
+  }, [selectedDiscipline, disciplineThemes]);
 
   // Hydrate from existing tenant
   useEffect(() => {
@@ -70,12 +87,12 @@ export default function InstitutionSetupPage() {
         ...prev,
         name: tenant.name || prev.name,
         domain: tenant.domain || prev.domain,
-        primaryColor: tenant.primary_color || DISCIPLINE_THEME[discipline]?.primaryColor || prev.primaryColor,
-        sidebarBackground: tenant.sidebar_background || DISCIPLINE_THEME[discipline]?.sidebarBackground || prev.sidebarBackground,
+        primaryColor: tenant.primary_color || disciplineThemes[discipline]?.primaryColor || prev.primaryColor,
+        sidebarBackground: tenant.sidebar_background || disciplineThemes[discipline]?.sidebarBackground || prev.sidebarBackground,
         logoUrl: tenant.logo_url || prev.logoUrl,
       }));
     }
-  }, [tenant]);
+  }, [tenant, disciplineThemes]);
 
   const handleBrandingChange = (e) => {
     const { name, value } = e.target;
@@ -216,7 +233,7 @@ export default function InstitutionSetupPage() {
                   display_name: 'Generic Alumni Network',
                   description: 'Default pack for a general alumni community.',
                 }]).map((pack) => {
-                  const theme = DISCIPLINE_THEME[pack.discipline] || DISCIPLINE_THEME.generic;
+                  const theme = disciplineThemes[pack.discipline] || disciplineThemes.generic;
                   const isSelected = selectedDiscipline === pack.discipline;
                   return (
                     <button
@@ -358,7 +375,7 @@ export default function InstitutionSetupPage() {
 
               <div className="rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface-soft)] p-4">
                 <p className="text-sm text-[var(--fc-text-body)]">
-                  <strong>Selected template:</strong> {DISCIPLINE_THEME[selectedDiscipline]?.label || selectedDiscipline}
+                  <strong>Selected template:</strong> {disciplineThemes[selectedDiscipline]?.label || selectedDiscipline}
                 </p>
                 <p className="text-xs text-[var(--fc-text-muted)] mt-1">
                   Colors are pre-filled from the template, but you can override them.

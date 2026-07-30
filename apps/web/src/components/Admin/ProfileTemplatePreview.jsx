@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import DynamicProfileForm from '../Profile/DynamicProfileForm';
+import { getDisciplines } from '../../services/templateService';
 
 /**
  * Admin preview page for discipline-specific profile field templates.
@@ -11,6 +12,11 @@ export default function ProfileTemplatePreview() {
   const navigate = useNavigate();
   const selectedDiscipline = discipline || 'generic';
   const [submittedValues, setSubmittedValues] = useState(null);
+  const [disciplines, setDisciplines] = useState([]);
+
+  useEffect(() => {
+    getDisciplines().then(setDisciplines);
+  }, []);
 
   const handleSubmit = (values) => {
     setSubmittedValues(values);
@@ -37,12 +43,11 @@ export default function ProfileTemplatePreview() {
             onChange={(e) => navigate(`/admin/profile-template/${e.target.value}`)}
             className="rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface-soft)] px-3 py-2 text-sm text-[var(--fc-text-heading)] focus:outline-none focus:ring-2 focus:ring-[var(--fc-primary)]"
           >
-            <option value="generic">Generic</option>
-            <option value="engineering">Engineering</option>
-            <option value="medical">Medical</option>
-            <option value="law">Law</option>
-            <option value="management">Management</option>
-            <option value="marine">Marine</option>
+            {disciplines.map((d) => (
+              <option key={d.code} value={d.code}>
+                {d.discipline_themes?.label || d.name}
+              </option>
+            ))}
           </select>
         </div>
 

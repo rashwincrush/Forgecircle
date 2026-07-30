@@ -176,6 +176,54 @@ export async function getModuleTemplates(discipline) {
 }
 
 /**
+ * Fetch all active disciplines ordered by display_order.
+ */
+export async function getDisciplines() {
+  try {
+    const { data, error } = await supabase
+      .from('disciplines')
+      .select('*, discipline_themes(*)')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true });
+
+    if (error) throw error;
+    return data || [];
+  } catch (err) {
+    logger.error('Failed to fetch disciplines', err);
+    return [];
+  }
+}
+
+/**
+ * Fetch a single discipline theme by discipline code.
+ * Falls back to the hard-coded DISCIPLINE_THEME map if the DB is not seeded.
+ */
+export async function getDisciplineTheme(discipline) {
+  try {
+    const { data, error } = await supabase
+      .from('discipline_themes')
+      .select('discipline_code, primary_color, sidebar_background, accent, icon, label')
+      .eq('discipline_code', discipline)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (data) {
+      return {
+        primaryColor: data.primary_color,
+        sidebarBackground: data.sidebar_background,
+        accent: data.accent,
+        icon: data.icon,
+        label: data.label,
+      };
+    }
+  } catch (err) {
+    logger.error('Failed to fetch discipline theme', { discipline, err });
+  }
+
+  return DISCIPLINE_THEME[discipline] || DISCIPLINE_THEME.generic;
+}
+
+/**
  * Load a full discipline pack: pack + profile fields + module templates.
  */
 export async function loadDisciplinePack(discipline) {
