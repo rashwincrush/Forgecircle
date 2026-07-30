@@ -327,22 +327,53 @@ export async function removePackageFeatureMapping(packageKey, featureKey) {
 }
 
 /**
- * Create a new sellable package (super_admin only).
+ * Create a new sellable package via RPC (super_admin only).
  * @param {object} pkg - Package fields
  * @returns {Promise<{ data: object|null, error: object|null }>}
  */
 export async function createPackage(pkg) {
-  const { data, error } = await supabase
-    .from('packages')
-    .insert(pkg)
-    .select()
-    .single();
+  const { data, error } = await supabase.rpc('create_package', {
+    p_package_key: pkg.package_key,
+    p_display_name: pkg.display_name,
+    p_package_type: pkg.package_type || 'base',
+    p_tier_order: pkg.tier_order ?? 0,
+    p_price_monthly_cents: pkg.price_monthly_cents ?? 0,
+    p_price_annual_cents: pkg.price_annual_cents ?? 0,
+    p_currency: pkg.currency || 'INR',
+    p_description: pkg.description || null,
+    p_is_active: pkg.is_active ?? true,
+    p_is_custom: pkg.is_custom ?? false,
+    p_metadata: pkg.metadata ?? {},
+  });
   return { data, error };
 }
 
 /**
- * Create a package and its feature mappings in one transaction-like sequence.
- * (Best-effort: if feature inserts fail, caller can retry or clean up.)
+ * Update an existing sellable package via RPC (super_admin only).
+ * @param {string} packageId - Package UUID
+ * @param {object} pkg - Package fields to update
+ * @returns {Promise<{ data: object|null, error: object|null }>}
+ */
+export async function updatePackage(packageId, pkg) {
+  const { data, error } = await supabase.rpc('update_package', {
+    p_package_id: packageId,
+    p_package_key: pkg.package_key,
+    p_display_name: pkg.display_name,
+    p_package_type: pkg.package_type,
+    p_tier_order: pkg.tier_order,
+    p_price_monthly_cents: pkg.price_monthly_cents,
+    p_price_annual_cents: pkg.price_annual_cents,
+    p_currency: pkg.currency,
+    p_description: pkg.description,
+    p_is_active: pkg.is_active,
+    p_is_custom: pkg.is_custom,
+    p_metadata: pkg.metadata,
+  });
+  return { data, error };
+}
+
+/**
+ * Create a package and its feature mappings in one flow.
  * @param {object} pkg - Package fields
  * @param {Array<{feature_key: string, is_included: boolean, is_addon: boolean}>} features
  * @returns {Promise<{ data: object|null, error: object|null }>}
@@ -354,15 +385,16 @@ export async function createPackageWithFeatures(pkg, features) {
   }
 
   if (features && features.length > 0) {
-    const rows = features.map((f) => ({
-      package_id: newPackage.id,
-      feature_key: f.feature_key,
-      is_included: f.is_included ?? true,
-      is_addon: f.is_addon ?? false,
-    }));
-    const { error: featError } = await supabase.from('package_features').insert(rows);
-    if (featError) {
-      return { data: newPackage, error: featError };
+    for (const f of features) {
+      const { error: featError } = await updatePackageFeatureMapping(
+        newPackage.package_key,
+        f.feature_key,
+        f.is_included ?? true,
+        f.is_addon ?? false
+      );
+      if (featError) {
+        return { data: newPackage, error: featError };
+      }
     }
   }
 

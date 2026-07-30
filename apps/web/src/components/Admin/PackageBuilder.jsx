@@ -37,7 +37,7 @@ const EMPTY_FORM = {
   tier_order: 1,
   price_monthly_cents: 4900,
   price_annual_cents: 49000,
-  currency: 'USD',
+  currency: 'INR',
   is_active: true,
   is_custom: false,
 };

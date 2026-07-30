@@ -18193,3 +18193,14 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_312000_v5_fix_tenant_invitations_role_check.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_package_management_rpcs
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Add super-admin-only create_package and update_package RPCs.
+-- Verification: create_package and update_package tested live; db_health_check 21/21 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_313000_v5_package_management_rpcs.sql
+-- ============================================================================

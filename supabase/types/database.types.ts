@@ -40635,6 +40635,43 @@ export type Database = {
             }
             Returns: string
           }
+      create_package: {
+        Args: {
+          p_currency?: string
+          p_description?: string
+          p_display_name: string
+          p_is_active?: boolean
+          p_is_custom?: boolean
+          p_metadata?: Json
+          p_package_key: string
+          p_package_type?: string
+          p_price_annual_cents?: number
+          p_price_monthly_cents?: number
+          p_tier_order?: number
+        }
+        Returns: {
+          created_at: string
+          currency: string
+          description: string | null
+          display_name: string
+          id: string
+          is_active: boolean
+          is_custom: boolean
+          metadata: Json
+          package_key: string
+          package_type: string
+          price_annual_cents: number
+          price_monthly_cents: number
+          tier_order: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "packages"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_placement_offer: {
         Args: {
           p_application_id: string
@@ -44341,6 +44378,44 @@ export type Database = {
       update_mentorship_goals: {
         Args: { p_goals?: Json; p_relationship_id: string }
         Returns: Json
+      }
+      update_package: {
+        Args: {
+          p_currency?: string
+          p_description?: string
+          p_display_name?: string
+          p_is_active?: boolean
+          p_is_custom?: boolean
+          p_metadata?: Json
+          p_package_id: string
+          p_package_key?: string
+          p_package_type?: string
+          p_price_annual_cents?: number
+          p_price_monthly_cents?: number
+          p_tier_order?: number
+        }
+        Returns: {
+          created_at: string
+          currency: string
+          description: string | null
+          display_name: string
+          id: string
+          is_active: boolean
+          is_custom: boolean
+          metadata: Json
+          package_key: string
+          package_type: string
+          price_annual_cents: number
+          price_monthly_cents: number
+          tier_order: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "packages"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       update_package_feature_mapping: {
         Args: {

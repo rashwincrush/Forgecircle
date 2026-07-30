@@ -42,6 +42,7 @@ const AdminAlumniGivingPage = lazy(() => import('../pages/AdminAlumniGivingPage'
 const FounderCockpit = lazy(() => import('../components/Founder/FounderCockpit'));
 const TenantManagementPanel = lazy(() => import('../components/Founder/TenantManagementPanel'));
 const PlatformDashboard = lazy(() => import('../components/Platform/PlatformDashboard'));
+const PlatformPackagesPage = lazy(() => import('../components/Platform/PlatformPackagesPage'));
 const TenantSetupWizard = lazy(() => import('../components/Platform/TenantSetupWizard'));
 const TenantListPage = lazy(() => import('../components/Platform/TenantListPage'));
 const TenantDetailPage = lazy(() => import('../components/Platform/TenantDetailPage'));
@@ -230,7 +231,7 @@ export default function AdminRoutes() {
             <AdminGate>
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading packages...</div>}>
-                  <PackageManagementConsole />
+                  <PlatformPackagesPage />
                 </Suspense>
               </ErrorBoundary>
             </AdminGate>
