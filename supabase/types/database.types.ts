@@ -9994,7 +9994,9 @@ export type Database = {
           id: string
           is_active: boolean
           package_key: string
+          package_type: string
           tenant_id: string
+          tier_order: number
         }
         Insert: {
           created_at?: string
@@ -10003,7 +10005,9 @@ export type Database = {
           id?: string
           is_active?: boolean
           package_key: string
+          package_type: string
           tenant_id: string
+          tier_order?: number
         }
         Update: {
           created_at?: string
@@ -10012,7 +10016,9 @@ export type Database = {
           id?: string
           is_active?: boolean
           package_key?: string
+          package_type?: string
           tenant_id?: string
+          tier_order?: number
         }
         Relationships: []
       }
@@ -16248,6 +16254,16 @@ export type Database = {
         }
         Returns: string
       }
+      assign_tenant_package: {
+        Args: {
+          p_addon_keys?: string[]
+          p_billing_cycle?: string
+          p_configured_by?: string
+          p_package_key?: string
+          p_tenant_id: string
+        }
+        Returns: undefined
+      }
       assign_tenant_role: {
         Args: {
           p_new_role: Database["public"]["Enums"]["tenant_role_enum"]
@@ -16577,17 +16593,32 @@ export type Database = {
         }
         Returns: undefined
       }
-      create_institution: {
-        Args: {
-          p_discipline?: string
-          p_domain?: string
-          p_logo_url?: string
-          p_name: string
-          p_primary_color?: string
-          p_slug: string
-        }
-        Returns: string
-      }
+      create_institution:
+        | {
+            Args: {
+              p_discipline?: string
+              p_domain?: string
+              p_logo_url?: string
+              p_name: string
+              p_primary_color?: string
+              p_slug: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_addon_keys?: string[]
+              p_billing_cycle?: string
+              p_discipline?: string
+              p_domain?: string
+              p_logo_url?: string
+              p_name: string
+              p_package_key?: string
+              p_primary_color?: string
+              p_slug: string
+            }
+            Returns: string
+          }
       create_job_alert: {
         Args: {
           p_alert_name: string
@@ -16712,18 +16743,33 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      create_tenant: {
-        Args: {
-          p_domain?: string
-          p_logo_url?: string
-          p_name: string
-          p_plan?: string
-          p_primary_color?: string
-          p_settings?: Json
-          p_slug: string
-        }
-        Returns: string
-      }
+      create_tenant:
+        | {
+            Args: {
+              p_domain?: string
+              p_logo_url?: string
+              p_name: string
+              p_plan?: string
+              p_primary_color?: string
+              p_settings?: Json
+              p_slug: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_addon_keys?: string[]
+              p_billing_cycle?: string
+              p_domain?: string
+              p_logo_url?: string
+              p_name: string
+              p_plan?: string
+              p_primary_color?: string
+              p_settings?: Json
+              p_slug: string
+            }
+            Returns: string
+          }
       create_tenant_invitation: {
         Args: { p_email: string; p_role?: string; p_tenant_id: string }
         Returns: {
@@ -18793,6 +18839,24 @@ export type Database = {
       process_email_action: {
         Args: { p_admin_id?: string; p_token: string }
         Returns: Json
+      }
+      provision_tenant_with_package: {
+        Args: {
+          p_addon_keys?: string[]
+          p_billing_cycle?: string
+          p_discipline?: string
+          p_domain?: string
+          p_logo_url?: string
+          p_name: string
+          p_owner_email?: string
+          p_owner_first_name?: string
+          p_owner_last_name?: string
+          p_package_key?: string
+          p_primary_color?: string
+          p_settings?: Json
+          p_slug: string
+        }
+        Returns: string
       }
       publish_scheduled_news: {
         Args: { p_tenant_id?: string }

@@ -18309,3 +18309,24 @@ COMMIT;
 -- Result: PASS
 -- Active file: supabase/migrations/20260730_405000_v1_fix_institution_customizations_drift.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_406000_v1_package_schema_and_provision
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available.
+-- Purpose: Align packages table with the TenantSetupWizard, seed v5 base/add-on
+--          packages, and add the provision_tenant_with_package RPC. Update
+--          create_institution and create_tenant to create tenant_entitlements.
+-- Verification:
+--   - packages table has package_type and tier_order columns.
+--   - 7 packages seeded (3 base + 3 addon + default), with package_features.
+--   - provision_tenant_with_package, assign_tenant_package created.
+--   - create_tenant and create_institution recreate and call assign_tenant_package.
+--   - supabase gen types regenerated database.types.ts and
+--     supabase/types/database.types.ts with new package columns.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK.
+--   - db_health_check: legacy role / membership checks remain PASS.
+-- Result: PASS
+-- Active file: supabase/migrations/20260730_406000_v1_package_schema_and_provision.sql
+-- ============================================================================
