@@ -18028,3 +18028,26 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_240000_v5_group_capabilities.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_product_feature_matrix
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Seed the 16 canonical product features from the package matrix and
+--   clean package_features by removing legacy/inactive package mappings and
+--   add-on/deprecated rows from active base packages.
+-- Verification:
+--   - feature_catalog contains all 16 product features with module='product'.
+--   - feature_flags has all 16 product features enabled.
+--   - package_features for legacy/inactive packages removed.
+--   - package_features for active base packages (starter/growth/enterprise)
+--     populated with the 16 product features and is_included aligns with the
+--     Alumni Connect / Placements / Complete Campus matrix.
+--   - package_features cleaned of lang_*, deprecated, and add-on-only features
+--     on active base packages.
+--   - db_health_check: 20/21 PASS; public_legacy_app_accessible pre-existing FAIL.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_250000_v5_product_feature_matrix.sql
+-- ============================================================================
