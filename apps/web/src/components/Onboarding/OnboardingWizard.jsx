@@ -16,7 +16,7 @@ import '../Auth/authV2.css';
 
 // Step components
 import OnboardingStep1Welcome from './OnboardingStep1Welcome';
-import OnboardingStep2Basics from './OnboardingStep2Basics';
+import DynamicProfileForm from '../Profile/DynamicProfileForm';
 import OnboardingStep3Work from './OnboardingStep3Work';
 import OnboardingStep4Mentorship from './OnboardingStep4Mentorship';
 import OnboardingStep5Social from './OnboardingStep5Social';
@@ -61,11 +61,25 @@ const FIELD_MAP = {
   avatarUrl: 'avatar_url',
 };
 
-// Convert camelCase formData keys to snake_case for profiles.update()
+// DynamicProfileForm keys → snake_case DB columns on profiles
+const FIELD_KEY_MAP = {
+  full_name: 'full_name',
+  email: 'email',
+  phone: 'phone',
+  graduation_year: 'graduation_year',
+  degree: 'degree_code',
+  major: 'department',
+  location: 'location',
+  company: 'company_name',
+  job_title: 'current_job_title',
+  linkedin_url: 'linkedin_url',
+};
+
+// Convert camelCase or field_key formData keys to snake_case for profiles.update()
 function mapToProfileColumns(formData) {
   const mapped = {};
   Object.entries(formData).forEach(([key, value]) => {
-    const dbKey = FIELD_MAP[key];
+    const dbKey = FIELD_MAP[key] || FIELD_KEY_MAP[key];
     if (dbKey) {
       mapped[dbKey] = value;
     } else if (key === 'achievements' || key === 'interests' || key === 'skills') {
@@ -235,11 +249,19 @@ export default function OnboardingWizard() {
         return <OnboardingStep1Welcome onNext={handleNext} userRole={userRole} />;
 
       case 2:
-        // Basics for alumni/student/mentor; Company Info for employer
+        // Profile fields from the generic discipline template for non-employer roles;
+        // employer still enters company info first.
         if (userRole === 'employer') {
           return <OnboardingStepEmployerCompany onNext={handleNext} onBack={handleBack} formData={formData} />;
         }
-        return <OnboardingStep2Basics onNext={handleNext} onBack={handleBack} userRole={userRole} formData={formData} />;
+        return (
+          <DynamicProfileForm
+            discipline="generic"
+            initialValues={formData}
+            onSubmit={handleNext}
+            onCancel={handleBack}
+          />
+        );
 
       case 3:
         if (userRole === 'alumni') {
