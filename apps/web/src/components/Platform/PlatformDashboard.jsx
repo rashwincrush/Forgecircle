@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import { getPlatformDashboardSummary } from '../../api/dashboard';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
@@ -84,7 +85,13 @@ function PackageBar({ dist }) {
 
 export default function PlatformDashboard() {
   const { user, profile } = useAuth();
+  const { isSuperAdmin, isAdmin, hasPermission } = usePermissions();
   const userName = profile?.full_name || user?.email || 'Platform Admin';
+  const roleLabel = isSuperAdmin ? 'Super Admin' : isAdmin ? 'Platform Admin' : 'Platform User';
+  const hasAnyCta =
+    hasPermission('platform.tenants.manage') ||
+    hasPermission('platform.packages.manage') ||
+    hasPermission('platform.users.invite');
 
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -117,11 +124,17 @@ export default function PlatformDashboard() {
 
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-8">
-      <header className="mb-8">
-        <h1 className="text-2xl font-semibold text-slate-900">
-          Welcome back, {userName.split(' ')[0] || 'Platform Admin'}
-        </h1>
-        <p className="text-slate-500 mt-1">Platform Operations overview.</p>
+      <header className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-900">
+            Welcome back, {userName.split(' ')[0] || 'Platform Admin'}
+          </h1>
+          <p className="text-slate-500 mt-1">Platform Operations overview.</p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-blue-50 text-blue-700 border border-blue-100">
+          <ShieldCheckIcon className="w-4 h-4" />
+          {roleLabel}
+        </span>
       </header>
 
       {error && !loading && (
@@ -137,27 +150,35 @@ export default function PlatformDashboard() {
         </div>
       )}
 
-      {/* Top CTAs */}
-      <section className="mb-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Link
-          to="/platform/tenants/new"
-          className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 text-white px-4 py-3 font-medium hover:bg-blue-700 transition-colors"
-        >
-          <PlusIcon className="w-5 h-5" /> Create New Tenant
-        </Link>
-        <Link
-          to="/platform/packages"
-          className="flex items-center justify-center gap-2 rounded-lg bg-white text-slate-700 border border-slate-200 px-4 py-3 font-medium hover:bg-slate-50 transition-colors"
-        >
-          <GiftIcon className="w-5 h-5" /> Assign Package
-        </Link>
-        <Link
-          to="/platform/users"
-          className="flex items-center justify-center gap-2 rounded-lg bg-white text-slate-700 border border-slate-200 px-4 py-3 font-medium hover:bg-slate-50 transition-colors"
-        >
-          <EnvelopeIcon className="w-5 h-5" /> Invite User
-        </Link>
-      </section>
+      {/* Top CTAs — role-aware */}
+      {hasAnyCta && (
+        <section className="mb-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {hasPermission('platform.tenants.manage') && (
+            <Link
+              to="/platform/tenants/new"
+              className="v3-btn v3-btn-primary justify-center"
+            >
+              <PlusIcon className="w-5 h-5" /> Create New Tenant
+            </Link>
+          )}
+          {hasPermission('platform.packages.manage') && (
+            <Link
+              to="/platform/packages"
+              className="v3-btn v3-btn-secondary justify-center"
+            >
+              <GiftIcon className="w-5 h-5" /> Manage Packages
+            </Link>
+          )}
+          {hasPermission('platform.users.invite') && (
+            <Link
+              to="/platform/users"
+              className="v3-btn v3-btn-secondary justify-center"
+            >
+              <EnvelopeIcon className="w-5 h-5" /> Invite User
+            </Link>
+          )}
+        </section>
+      )}
 
       {/* Stat cards */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
