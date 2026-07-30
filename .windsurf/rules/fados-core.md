@@ -1,1 +1,0 @@
-../../.devin/rules/fados-core.md

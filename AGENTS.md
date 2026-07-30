@@ -4,9 +4,10 @@ This repository uses the Forge OS Library as the single active AI operating syst
 
 ## Persona / Task Routing
 
-- Use `forge-router` or `founders-os-persona-router` to select personas/councils from the Founder OS DB (schema `founder_operating_system_library_v1` — V1 Library, canonical since 2026-07-22).
+- Use `forge-router` to select personas/councils from the Founder OS DB (schema `founder_operating_system_library_v1` — V1 Library, canonical since 2026-07-22). Source of truth: `https://github.com/forgeashtechnologies-wq/Founder-OS-Library` under `forge-os/forge-router/`. For autonomous readiness loops, use `forge-autopilot`.
 - The `fos-db.py` connector defaults to V1. Use `--schema public` only for legacy queries.
-- Do not use local `prompts/FADOS_V4/` or hardcoded persona lists; the canonical copy has been archived.
+- Do not use hardcoded persona lists; the canonical source is the Founder OS DB.
+- **Router Fallback Rule:** If `forge-router` fails to load, STOP and report the failure to Ashwin. Do NOT silently substitute `forge-autopilot`, `forge-router-v2`, `forge-router-legacy`, `founders-os-persona-router`, or any other orchestrator without explicit Ashwin approval. Only invoke `forge-autopilot` when Ashwin explicitly says "activate autopilot", "start autopilot", or "use autopilot".
 
 
 
@@ -53,10 +54,8 @@ End with a handoff packet for Fix Mode.
 
 ## File Locations
 
-- **Devin Rule:** `.devin/rules/fados-core.md`
-- **Windsurf Rule:** `.windsurf/rules/fados-core.md` (symlink to Devin rule)
-- **Canonical Persona/Council Source:** Founder OS Supabase DB (schema `public`)
-- **Project Documentation Index:** `prompts/PROJECT/INDEX.md` — Master index of all module docs, audit reports, Forge OS artifacts, and run manifests
+- **Canonical Persona/Council Source:** Founder OS Supabase DB (schema `founder_operating_system_library_v1`)
+- **Project Documentation Index:** `prompts/PROJECT/INDEX.md` — Master index of all module docs, audit reports, and run manifests
 
 ---
 
@@ -276,6 +275,6 @@ and add it to the active chain.
 
 For any work on this project:
 1. Verify `Project ID = PROJ-FORGECIRCLE` and git origin match this repo.
-2. Route the task through the Founder OS DB using `forge-router` or `founders-os-persona-router`. Never use static external task sources or hardcoded persona lists.
+2. Route the task through the Founder OS DB using `forge-router`. Never use static external task sources or hardcoded persona lists.
 3. Load execution profiles, playbooks, and routing rules from the Founder OS DB (schema `public`), not from local markdown files.
 4. Use the branch naming convention returned by `forge-router` for the selected engine/playbook.

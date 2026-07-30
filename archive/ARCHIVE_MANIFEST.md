@@ -38,7 +38,7 @@ These files were already deleted or moved in prior cleanup commits before this e
 - **03:** `design-tokens.css` (already in `archive/deprecated-20260717/`), `archive_v1_theme/` 6 CSS/JS/MD files, 3 storybook CSS files
 - **04:** 2 storybook asset files, 4 figma screenshot files
 - **05:** 9 prototype HTML files
-- **07:** 6 `.fados/migrations_archive/` files
+- **07:** 6 `.forgerouter/migrations_archive/` files
 - **08:** Entire `Achieved/` directory (11 files)
 - **09:** Entire `apps/web/src/stories/` directory (9 files)
 
@@ -220,11 +220,11 @@ These files were already deleted or moved in prior cleanup commits before this e
 | `docs/archive/APP_ATLAS.md` | References old repo path |
 | `docs/archive/DEEP_CONNECTION_CHECK_REPORT.md` | One-time audit 2026-07-09 |
 | `docs/archive/DEPLOYMENT_FREEZE_POLICY.md` | Deployment freeze 2026-06-27 |
-| `docs/archive/FADOS_DUPLICATE_AND_OVERLAP_REPORT.md` | Historical FADOS report |
-| `docs/archive/FADOS_PROMPT_UPGRADE_CHANGELOG.md` | Historical changelog |
-| `docs/archive/FADOS_SOURCE_PROMPT_MAPPING_MATRIX.md` | Historical mapping |
-| `docs/archive/FADOS_V2_FEEDBACK_IMPLEMENTATION_REPORT.md` | Historical V2 report |
-| `docs/archive/FADOS_V3_THREAD_AWARE_IMPLEMENTATION_REPORT.md` | Historical V3 report |
+| `docs/archive/ForgeRouter_DUPLICATE_AND_OVERLAP_REPORT.md` | Historical ForgeRouter report |
+| `docs/archive/ForgeRouter_PROMPT_UPGRADE_CHANGELOG.md` | Historical changelog |
+| `docs/archive/ForgeRouter_SOURCE_PROMPT_MAPPING_MATRIX.md` | Historical mapping |
+| `docs/archive/ForgeRouter_V2_FEEDBACK_IMPLEMENTATION_REPORT.md` | Historical V2 report |
+| `docs/archive/ForgeRouter_V3_THREAD_AWARE_IMPLEMENTATION_REPORT.md` | Historical V3 report |
 | `docs/archive/FOUNDER_FULL_APP_MANUAL_UAT_SCRIPT_2026_06_27.md` | One-time UAT script |
 | `docs/archive/UIUX_DESIGN_SYSTEM.md` | 924 lines, likely superseded |
 | `docs/archive/UIUX_IMPLEMENTATION_GUIDE.md` | Implementation guide |
@@ -330,16 +330,16 @@ These migrations were applied to the live DB under different version numbers (MC
 
 These are pre-baseline legacy migrations. Already in a legacy folder. Could be moved to a deeper archive or deleted if the baseline schema captures everything.
 
-### .fados/migrations_archive/ (6 files — already archived)
+### .forgerouter/migrations_archive/ (6 files — already archived)
 
 | File | Notes |
 |------|-------|
-| `.fados/APPLY_MISSING_OBJECTS_2026-06-16.sql` | One-time fix |
-| `.fados/migrations_archive/20260615_news_10plus_final.sql` | Superseded |
-| `.fados/migrations_archive/20260615_news_9plus_hardening.sql` | Superseded |
-| `.fados/migrations_archive/20260615_news_gaps_fix.sql` | Superseded |
-| `.fados/migrations_archive/20260616_news_analytics_export.sql` | Superseded |
-| `.fados/migrations_archive/20260616_notification_analytics_export_rpc.sql` | Superseded |
+| `.forgerouter/APPLY_MISSING_OBJECTS_2026-06-16.sql` | One-time fix |
+| `.forgerouter/migrations_archive/20260615_news_10plus_final.sql` | Superseded |
+| `.forgerouter/migrations_archive/20260615_news_9plus_hardening.sql` | Superseded |
+| `.forgerouter/migrations_archive/20260615_news_gaps_fix.sql` | Superseded |
+| `.forgerouter/migrations_archive/20260616_news_analytics_export.sql` | Superseded |
+| `.forgerouter/migrations_archive/20260616_notification_analytics_export_rpc.sql` | Superseded |
 
 ### Superseded scripts
 
@@ -400,7 +400,7 @@ These are Storybook initialization defaults, not ForgeCircle components:
 
 | Category | Items | Why |
 |----------|-------|-----|
-| FADOS V4 prompts | All 32 files in `prompts/FADOS_V4/` | Active operating system |
+| ForgeRouter V4 prompts | All 32 files in `prompts/ForgeRouter_V4/` | Active operating system |
 | Project docs index | `prompts/PROJECT/INDEX.md` + 583 indexed files | Active documentation |
 | Governance docs | `docs/governance/*.md` | Active governance |
 | Runbooks | `docs/RUNBOOK_*.md` | Active ops |
