@@ -18288,3 +18288,24 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_404000_v1_apply_template_pack_engine.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_405000_v1_fix_institution_customizations_drift
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available.
+-- Purpose: Remove the old (customization_type, key, value) inserts from
+--          create_institution and update_institution_branding. The
+--          tenant_customizations table was normalized to
+--          (tenant_id, catalog_table, catalog_record_id, override_data) in the
+--          canonical baseline, so the old inserts would fail at runtime.
+--          Branding is already stored on the tenants row and in settings.
+-- Verification:
+--   - pg_get_functiondef confirms create_institution no longer references
+--     tenant_customizations.
+--   - pg_get_functiondef confirms update_institution_branding no longer
+--     references tenant_customizations.
+--   - db_health_check: legacy role / membership checks remain PASS.
+-- Result: PASS
+-- Active file: supabase/migrations/20260730_405000_v1_fix_institution_customizations_drift.sql
+-- ============================================================================
