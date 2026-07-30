@@ -18474,3 +18474,50 @@ COMMIT;
 -- Result: PASS
 -- Active file: supabase/migrations/20260730_410000_v1_canonical_packages.sql
 -- ============================================================================
+
+-- ============================================================================
+-- Batch: 2026-07-30 v1 packages schema, RLS, package RPCs
+-- Files:
+--   - supabase/migrations/20260730_410100_v1_packages_schema_and_rls.sql
+--   - supabase/migrations/20260730_410200_v1_package_rpcs.sql
+-- Applied: 2026-07-30
+-- Result: PASS
+-- ============================================================================
+
+-- ============================================================================
+-- Batch: 2026-07-30 v1 platform dashboard + tenant list/detail RPCs
+-- Files:
+--   - supabase/migrations/20260730_410300_v1_platform_dashboard_rpc.sql
+--   - supabase/migrations/20260730_410400_v1_tenant_list_detail_rpcs.sql
+-- Applied: 2026-07-30
+-- Result: PASS
+-- ============================================================================
+
+-- ============================================================================
+-- Batch: 2026-07-30 v1 platform settings + tenant seat pools + assign package
+-- Files:
+--   - supabase/migrations/20260730_413200_v1_platform_settings.sql
+--   - supabase/migrations/20260730_413300_v1_tenant_seat_pools.sql
+--   - supabase/migrations/20260730_413500_v1_assign_tenant_package_refresh_seats.sql
+--   - supabase/migrations/20260730_413600_v1_platform_settings_permission.sql
+-- Applied: 2026-07-30
+-- Verification: db_health_check 24/24 PASS, pnpm build OK, pnpm test OK.
+-- Result: PASS
+-- ============================================================================
+
+-- ============================================================================
+-- Batch: 2026-07-30 P0 Fix Mode — Platform Space/Layer Discovery Remediation
+-- Files:
+--   - 20260730_414000_v1_fix_package_keys_and_columns.sql (P0-4 + P0-5 + P0-2)
+--   - 20260730_414100_v1_fix_is_super_admin_canonical.sql (P0-3)
+--   - 20260730_414200_v1_add_platform_settings_manage_permission.sql (P0-6)
+--   - 20260730_414300_v1_add_seat_enforcement.sql (P0-1 + anon revoke)
+-- Applied: 2026-07-30 via MCP apply_migration
+-- Verification: 13/13 custom health checks PASS (anon_executable_sd=0, anon_executable_non_sd=0,
+--   security_definer_unsafe_search_path=0, is_super_admin_uses_platform_memberships=1,
+--   is_super_admin_zero_arg_uses_platform_memberships=1, package_keys_canonical=3,
+--   packages_has_is_public=1, packages_has_is_default=1, platform_settings_manage_exists=1,
+--   check_tenant_seat_available_exists=1, add_tenant_member_has_seat_check=1,
+--   create_institution_has_rate_limit=1, is_admin_like_uses_canonical_perms=1)
+-- Result: PASS
+-- ============================================================================
