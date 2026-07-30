@@ -18221,3 +18221,36 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_400000_v1_fix_institution_rpcs_role_drift.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_401000_v1_industry_template_schema_alignment
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available.
+-- Purpose: Epic 3 Phase 1a — add discipline-aware columns to template tables,
+--          create disciplines + discipline_themes, align profile_field_templates
+--          with display_order, and add tenant-scoped engine tables.
+-- Verification:
+--   - disciplines + discipline_themes seeded with 6 canonical disciplines.
+--   - template_packs, module_templates, profile_field_templates have discipline,
+--     status, display_order, and extended metadata columns.
+--   - db_health_check: legacy role / membership checks remain PASS.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_401000_v1_industry_template_schema_alignment.sql
+-- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_402000_v1_industry_template_engine_tables
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available.
+-- Purpose: Epic 3 Phase 1b — create tenant-scoped tables for the template
+--          engine: tenant_template_packs, tenant_profile_fields, tenant_module_overrides.
+-- Verification:
+--   - Tables created with PKs, FKs, NOT NULL tenant_id, and RLS policies.
+--   - db_health_check: tenant_root_nullable_tenant_id and RLS checks remain PASS.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_402000_v1_industry_template_engine_tables.sql
+-- ============================================================================

@@ -2885,6 +2885,80 @@ export type Database = {
         }
         Relationships: []
       }
+      discipline_themes: {
+        Row: {
+          accent: string
+          created_at: string
+          discipline_code: string
+          icon: string
+          label: string
+          primary_color: string
+          sidebar_background: string
+          updated_at: string
+        }
+        Insert: {
+          accent: string
+          created_at?: string
+          discipline_code: string
+          icon: string
+          label: string
+          primary_color: string
+          sidebar_background: string
+          updated_at?: string
+        }
+        Update: {
+          accent?: string
+          created_at?: string
+          discipline_code?: string
+          icon?: string
+          label?: string
+          primary_color?: string
+          sidebar_background?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discipline_themes_discipline_code_fkey"
+            columns: ["discipline_code"]
+            isOneToOne: true
+            referencedRelation: "disciplines"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      disciplines: {
+        Row: {
+          code: string
+          created_at: string
+          description: string | null
+          display_order: number
+          industry: string | null
+          is_active: boolean
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          industry?: string | null
+          is_active?: boolean
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          industry?: string | null
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       dm_messages: {
         Row: {
           content: string
@@ -8668,10 +8742,13 @@ export type Database = {
           created_at: string
           default_config: Json
           description: string | null
+          discipline: string
           id: string
           is_active: boolean
+          module: string
           module_key: string
           name: string
+          status: string
           template_key: string
           updated_at: string
         }
@@ -8680,10 +8757,13 @@ export type Database = {
           created_at?: string
           default_config?: Json
           description?: string | null
+          discipline?: string
           id?: string
           is_active?: boolean
+          module: string
           module_key: string
           name: string
+          status?: string
           template_key: string
           updated_at?: string
         }
@@ -8692,10 +8772,13 @@ export type Database = {
           created_at?: string
           default_config?: Json
           description?: string | null
+          discipline?: string
           id?: string
           is_active?: boolean
+          module?: string
           module_key?: string
           name?: string
+          status?: string
           template_key?: string
           updated_at?: string
         }
@@ -10887,53 +10970,75 @@ export type Database = {
       }
       profile_field_templates: {
         Row: {
+          change_summary: string | null
+          compatibility: Json | null
           created_at: string
+          default_value: Json | null
+          discipline: string
+          display_order: number
           field_key: string
           field_type: string
+          help_text: string | null
           id: string
           is_active: boolean
           is_required: boolean
           label: string
           options: Json
-          sort_order: number
-          tenant_id: string
+          placeholder: string | null
+          publisher: string | null
+          source: string | null
+          status: string
           updated_at: string
+          validation_rule: Json | null
+          version: number
         }
         Insert: {
+          change_summary?: string | null
+          compatibility?: Json | null
           created_at?: string
+          default_value?: Json | null
+          discipline?: string
+          display_order?: number
           field_key: string
           field_type?: string
+          help_text?: string | null
           id?: string
           is_active?: boolean
           is_required?: boolean
           label: string
           options?: Json
-          sort_order?: number
-          tenant_id: string
+          placeholder?: string | null
+          publisher?: string | null
+          source?: string | null
+          status?: string
           updated_at?: string
+          validation_rule?: Json | null
+          version?: number
         }
         Update: {
+          change_summary?: string | null
+          compatibility?: Json | null
           created_at?: string
+          default_value?: Json | null
+          discipline?: string
+          display_order?: number
           field_key?: string
           field_type?: string
+          help_text?: string | null
           id?: string
           is_active?: boolean
           is_required?: boolean
           label?: string
           options?: Json
-          sort_order?: number
-          tenant_id?: string
+          placeholder?: string | null
+          publisher?: string | null
+          source?: string | null
+          status?: string
           updated_at?: string
+          validation_rule?: Json | null
+          version?: number
         }
-        Relationships: [
-          {
-            foreignKeyName: "profile_field_templates_tenant_id_fkey"
-            columns: ["tenant_id"]
-            isOneToOne: false
-            referencedRelation: "tenants"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       profile_views: {
         Row: {
@@ -13216,27 +13321,36 @@ export type Database = {
       template_pack_items: {
         Row: {
           created_at: string
+          display_order: number
           id: string
           is_active: boolean
+          item_type: string
           module_template_id: string
+          profile_field_template_id: string | null
           sort_order: number
           template_pack_id: string
           updated_at: string
         }
         Insert: {
           created_at?: string
+          display_order?: number
           id?: string
           is_active?: boolean
+          item_type?: string
           module_template_id: string
+          profile_field_template_id?: string | null
           sort_order?: number
           template_pack_id: string
           updated_at?: string
         }
         Update: {
           created_at?: string
+          display_order?: number
           id?: string
           is_active?: boolean
+          item_type?: string
           module_template_id?: string
+          profile_field_template_id?: string | null
           sort_order?: number
           template_pack_id?: string
           updated_at?: string
@@ -13247,6 +13361,13 @@ export type Database = {
             columns: ["module_template_id"]
             isOneToOne: false
             referencedRelation: "module_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "template_pack_items_profile_field_template_id_fkey"
+            columns: ["profile_field_template_id"]
+            isOneToOne: false
+            referencedRelation: "profile_field_templates"
             referencedColumns: ["id"]
           },
           {
@@ -13263,31 +13384,43 @@ export type Database = {
           code: string
           created_at: string
           description: string | null
+          discipline: string
           id: string
+          industry: string | null
           is_active: boolean
           is_public: boolean
           name: string
+          status: string
           updated_at: string
+          version: number
         }
         Insert: {
           code: string
           created_at?: string
           description?: string | null
+          discipline?: string
           id?: string
+          industry?: string | null
           is_active?: boolean
           is_public?: boolean
           name: string
+          status?: string
           updated_at?: string
+          version?: number
         }
         Update: {
           code?: string
           created_at?: string
           description?: string | null
+          discipline?: string
           id?: string
+          industry?: string | null
           is_active?: boolean
           is_public?: boolean
           name?: string
+          status?: string
           updated_at?: string
+          version?: number
         }
         Relationships: []
       }
@@ -13699,6 +13832,171 @@ export type Database = {
             foreignKeyName: "tenant_module_entitlements_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_module_overrides: {
+        Row: {
+          config: Json
+          created_at: string
+          id: string
+          is_enabled: boolean
+          module_key: string
+          source_module_template_id: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          module_key: string
+          source_module_template_id?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          module_key?: string
+          source_module_template_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_module_overrides_source_module_template_id_fkey"
+            columns: ["source_module_template_id"]
+            isOneToOne: false
+            referencedRelation: "module_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_module_overrides_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_profile_fields: {
+        Row: {
+          created_at: string
+          default_value: Json | null
+          display_order: number
+          field_key: string
+          field_type: string
+          help_text: string | null
+          id: string
+          is_active: boolean
+          is_required: boolean
+          label: string
+          options: Json
+          placeholder: string | null
+          source_template_id: string | null
+          tenant_id: string
+          updated_at: string
+          validation_rule: Json | null
+        }
+        Insert: {
+          created_at?: string
+          default_value?: Json | null
+          display_order?: number
+          field_key: string
+          field_type?: string
+          help_text?: string | null
+          id?: string
+          is_active?: boolean
+          is_required?: boolean
+          label: string
+          options?: Json
+          placeholder?: string | null
+          source_template_id?: string | null
+          tenant_id: string
+          updated_at?: string
+          validation_rule?: Json | null
+        }
+        Update: {
+          created_at?: string
+          default_value?: Json | null
+          display_order?: number
+          field_key?: string
+          field_type?: string
+          help_text?: string | null
+          id?: string
+          is_active?: boolean
+          is_required?: boolean
+          label?: string
+          options?: Json
+          placeholder?: string | null
+          source_template_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+          validation_rule?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_profile_fields_source_template_id_fkey"
+            columns: ["source_template_id"]
+            isOneToOne: false
+            referencedRelation: "profile_field_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_profile_fields_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_template_packs: {
+        Row: {
+          applied_at: string
+          created_at: string
+          discipline: string
+          id: string
+          pack_id: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          applied_at?: string
+          created_at?: string
+          discipline: string
+          id?: string
+          pack_id?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          applied_at?: string
+          created_at?: string
+          discipline?: string
+          id?: string
+          pack_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_template_packs_pack_id_fkey"
+            columns: ["pack_id"]
+            isOneToOne: false
+            referencedRelation: "template_packs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_template_packs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
