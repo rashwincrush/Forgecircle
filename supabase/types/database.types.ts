@@ -14018,6 +14018,7 @@ export type Database = {
           display_name: string
           domain: string | null
           id: string
+          is_active: boolean
           legal_name: string
           logo_url: string | null
           name: string | null
@@ -14044,6 +14045,7 @@ export type Database = {
           display_name: string
           domain?: string | null
           id?: string
+          is_active?: boolean
           legal_name: string
           logo_url?: string | null
           name?: string | null
@@ -14070,6 +14072,7 @@ export type Database = {
           display_name?: string
           domain?: string | null
           id?: string
+          is_active?: boolean
           legal_name?: string
           logo_url?: string | null
           name?: string | null
@@ -16209,6 +16212,7 @@ export type Database = {
           display_name: string
           domain: string | null
           id: string
+          is_active: boolean
           legal_name: string
           logo_url: string | null
           name: string | null
@@ -16368,6 +16372,16 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      change_tenant_package: {
+        Args: {
+          p_addon_keys?: string[]
+          p_billing_cycle?: string
+          p_force?: boolean
+          p_new_package_key: string
+          p_tenant_id: string
+        }
+        Returns: undefined
       }
       check_account_lockout: {
         Args: { p_email: string }
@@ -19421,6 +19435,7 @@ export type Database = {
           display_name: string
           domain: string | null
           id: string
+          is_active: boolean
           legal_name: string
           logo_url: string | null
           name: string | null

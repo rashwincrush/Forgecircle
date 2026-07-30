@@ -18371,3 +18371,44 @@ COMMIT;
 -- Result: PASS
 -- Active file: supabase/migrations/20260730_407100_v1_fix_create_institution_membership_conflict.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_408000_v1_change_tenant_package
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available.
+-- Purpose: Implement package upgrade/downgrade path for tenants. Change plan
+--          via update_tenant will deactivate old base entitlement and activate
+--          new one, with a no-downgrade guard (legacy default package excluded
+--          and a force flag for admin override).
+-- Verification:
+--   - change_tenant_package created.
+--   - update_tenant recreated to call change_tenant_package when p_plan differs.
+--   - upgrade smoke-test (starter -> growth) updated tenants.plan and entitlements
+--     (starter is_active=false, growth is_active=true).
+--   - downgrade smoke-test without force correctly raised the downgrade guard.
+--   - force downgrade smoke-test with change_tenant_package(..., true) succeeded.
+--   - supabase gen types regenerated database.types.ts and
+--     supabase/types/database.types.ts with is_active.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK.
+--   - db_health_check baseline PASS.
+-- Result: PASS
+-- Active file: supabase/migrations/20260730_408000_v1_change_tenant_package.sql
+-- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_408100_v1_tenant_is_active
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available.
+-- Purpose: Add is_active to tenants (app/TenantManagementPanel expects it) and
+--          fix update_tenant to map p_is_active to is_active and status.
+-- Verification:
+--   - is_active column added with default true and backfilled from status.
+--   - update_tenant recreated without is_active column error.
+--   - plan change smoke-test now succeeds after is_active fix.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK.
+--   - db_health_check baseline PASS.
+-- Result: PASS
+-- Active file: supabase/migrations/20260730_408100_v1_tenant_is_active.sql
+-- ============================================================================
