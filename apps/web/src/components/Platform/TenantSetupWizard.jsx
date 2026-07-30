@@ -15,15 +15,15 @@ import {
 } from '@heroicons/react/24/outline';
 
 const packageColors = {
-  starter: 'bg-blue-600',
-  growth: 'bg-emerald-600',
-  enterprise: 'bg-violet-600',
+  alumni_connect: 'bg-blue-600',
+  placements: 'bg-emerald-600',
+  complete_campus: 'bg-violet-600',
 };
 
 const packageClasses = {
-  starter: 'border-blue-600 ring-2 ring-offset-2 ring-blue-200',
-  growth: 'border-emerald-600 ring-2 ring-offset-2 ring-emerald-200',
-  enterprise: 'border-violet-600 ring-2 ring-offset-2 ring-violet-200',
+  alumni_connect: 'border-blue-600 ring-2 ring-offset-2 ring-blue-200',
+  placements: 'border-emerald-600 ring-2 ring-offset-2 ring-emerald-200',
+  complete_campus: 'border-violet-600 ring-2 ring-offset-2 ring-violet-200',
 };
 
 const addonColors = {
@@ -319,7 +319,7 @@ export default function TenantSetupWizard() {
     discipline: 'generic',
     primaryColor: '#2563EB',
     logoUrl: '',
-    packageKey: 'starter',
+    packageKey: 'alumni_connect',
     addonKeys: [],
     billingCycle: 'annual',
     ownerEmail: '',

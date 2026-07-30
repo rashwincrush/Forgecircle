@@ -23,9 +23,9 @@ import {
 import '../Layout/v3-unified-components.css';
 
 const packageColors = {
-  starter: 'bg-blue-500',
-  growth: 'bg-emerald-500',
-  enterprise: 'bg-violet-500',
+  alumni_connect: 'bg-blue-500',
+  placements: 'bg-emerald-500',
+  complete_campus: 'bg-violet-500',
 };
 
 const toneBg = {

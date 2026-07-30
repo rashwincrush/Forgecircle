@@ -169,7 +169,7 @@ export default function PackageEditorModal({ package: pkg, catalog, onClose, onS
                 onChange={(e) => handleChange('package_key', e.target.value)}
                 disabled={!isNew}
                 className="v3-form-input disabled:bg-slate-100 disabled:text-slate-500"
-                placeholder="e.g. growth"
+                placeholder="e.g. placements"
               />
               {errors.package_key && <p className="text-xs text-red-600 mt-1">{errors.package_key}</p>}
             </div>

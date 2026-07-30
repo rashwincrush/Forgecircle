@@ -18,7 +18,7 @@ import { useFeatureFlagChecker } from './useFeatureFlag';
 import { useCanAccessFeature } from './useFeatureAccess';
 import { useAuth } from '../contexts/AuthContext';
 
-const TIER_ORDER = { starter: 0, plus: 1, enterprise: 2 };
+const TIER_ORDER = { starter: 0, alumni_connect: 0, plus: 1, placements: 1, enterprise: 2, complete_campus: 2 };
 
 function tierValue(tier) {
   return TIER_ORDER[tier?.toLowerCase()] ?? TIER_ORDER.starter;

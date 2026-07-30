@@ -353,7 +353,7 @@ export default function PackageBuilder({ preview = false }) {
               type="text"
               value={form.package_key}
               onChange={(e) => handleInputChange('package_key', e.target.value)}
-              placeholder="e.g. growth"
+              placeholder="e.g. placements"
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
             />
             <p className="text-xs text-gray-500 mt-1">Lowercase, no spaces. Used in code.</p>

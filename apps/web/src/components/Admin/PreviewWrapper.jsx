@@ -8,7 +8,7 @@ import AuthContext from '../../contexts/AuthContext';
 
 const mockAuthValue = {
   user: { id: 'preview-user', email: 'preview@forgecircle.local' },
-  profile: { role: 'super_admin', plan: 'enterprise', id: 'preview-user' },
+  profile: { role: 'super_admin', plan: 'complete_campus', id: 'preview-user' },
   userRole: 'super_admin',
   currentRole: 'super_admin',
   getUserRole: () => 'super_admin',

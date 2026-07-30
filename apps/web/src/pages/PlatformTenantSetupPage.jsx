@@ -29,21 +29,21 @@ const DISCIPLINES = [
 
 const PACKAGES = [
   {
-    key: 'starter',
-    label: 'Free Core',
-    description: 'Essential alumni directory, events, and basic placement support.',
-    color: '#8b5cf6',
+    key: 'alumni_connect',
+    label: 'Alumni Connect',
+    description: 'Alumni directory, groups, events, messaging, mentorship, and job referral network.',
+    color: '#2563EB',
   },
   {
-    key: 'growth',
-    label: 'Alumni Connect',
-    description: 'Everything in Free Core plus mentorship, campaigns, and giving.',
+    key: 'placements',
+    label: 'Placements',
+    description: 'Placement drives, company CRM, applicant tracking, batch eligibility, and placement reports.',
     color: '#10b981',
   },
   {
-    key: 'enterprise',
+    key: 'complete_campus',
     label: 'Complete Campus',
-    description: 'Full campus suite with placements, analytics, and custom workflows.',
+    description: 'Everything in Alumni Connect + Placements, cross-module analytics, and all add-ons included.',
     color: '#ec4899',
   },
 ];
@@ -69,7 +69,7 @@ export default function PlatformTenantSetupPage() {
     primaryColor: '#2563EB',
     domain: '',
     logoUrl: '',
-    plan: 'starter',
+    plan: 'alumni_connect',
     ownerEmail: '',
   });
 

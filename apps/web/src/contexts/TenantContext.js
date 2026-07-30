@@ -20,7 +20,7 @@ const defaultTenant = {
   id: DEFAULT_TENANT_ID,
   slug: 'default',
   name: 'Alumni Network',
-  plan: 'starter',
+  plan: 'alumni_connect',
   primary_color: '#2563EB',
   logo_url: null,
   settings: {},
@@ -134,7 +134,7 @@ export function useTenantConfig() {
 
 export function useTenantPlan() {
   const config = useTenantConfig();
-  return config?.data?.plan || 'starter';
+  return config?.data?.plan || 'alumni_connect';
 }
 
 export { DEFAULT_TENANT_ID, defaultTenant };

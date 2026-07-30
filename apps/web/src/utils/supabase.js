@@ -267,7 +267,7 @@ export async function getEntitledFeatures() {
 /**
  * Assign a package to a tenant (super_admin only).
  * @param {string} tenantId - Tenant UUID
- * @param {string} packageKey - Package key (e.g. 'growth', 'enterprise')
+ * @param {string} packageKey - Package key (e.g. 'placements', 'complete_campus')
  * @param {string} billingCycle - 'monthly' | 'annual' | 'custom'
  * @param {boolean} isAddon - Whether this is an add-on entitlement
  * @returns {Promise<{ data: string|null, error: object|null }>} Entitlement ID

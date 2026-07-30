@@ -108,9 +108,9 @@ export const mockFeatureCatalog = [
 export const mockPackages = [
   {
     id: '00000000-0000-0000-0000-000000000011',
-    package_key: 'starter',
-    display_name: 'Starter',
-    description: 'Free tier for small alumni groups.',
+    package_key: 'alumni_connect',
+    display_name: 'Alumni Connect',
+    description: 'Alumni directory, groups, events, messaging, mentorship, and job referral network.',
     tier_order: 0,
     price_monthly_cents: 0,
     price_annual_cents: 0,
@@ -124,9 +124,9 @@ export const mockPackages = [
   },
   {
     id: '00000000-0000-0000-0000-000000000012',
-    package_key: 'growth',
-    display_name: 'Growth',
-    description: 'For growing alumni communities.',
+    package_key: 'placements',
+    display_name: 'Placements',
+    description: 'Placement drives, company CRM, applicant tracking, batch eligibility, and placement reports.',
     tier_order: 1,
     price_monthly_cents: 4900,
     price_annual_cents: 49900,
@@ -142,9 +142,9 @@ export const mockPackages = [
   },
   {
     id: '00000000-0000-0000-0000-000000000013',
-    package_key: 'enterprise',
-    display_name: 'Enterprise',
-    description: 'Custom pricing for large institutions.',
+    package_key: 'complete_campus',
+    display_name: 'Complete Campus',
+    description: 'Everything in Alumni Connect + Placements, cross-module analytics, and all add-ons included.',
     tier_order: 2,
     price_monthly_cents: 0,
     price_annual_cents: 0,

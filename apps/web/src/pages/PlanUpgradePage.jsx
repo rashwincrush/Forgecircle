@@ -52,8 +52,8 @@ const PLANS = {
       'Custom hiring workflows',
     ],
   },
-  enterprise: {
-    name: 'Institution Enterprise',
+  complete_campus: {
+    name: 'Complete Campus',
     price: 'Custom',
     period: '',
     description: 'For institutions. Contact us for a tailored plan.',
@@ -167,7 +167,7 @@ export default function PlanUpgradePage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {planKey === 'enterprise' ? (
+            {planKey === 'complete_campus' ? (
               <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-center">
                 <p className="text-sm text-gray-600 mb-3">
                   Enterprise plans are tailored to your institution. Reach out to discuss pricing and onboarding.

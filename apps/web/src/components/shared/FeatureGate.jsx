@@ -60,7 +60,7 @@ export default function FeatureGate({
   } else {
     flagEnabled = featureFlags?.[flag] === true;
   }
-  const plan = profile?.plan || 'starter';
+  const plan = profile?.plan || 'alumni_connect';
   // Use canonical permission check for tier bypass (placement staff bypasses tier gates)
   // Falls back to explicit tierBypassRoles prop if provided by caller
   const effectiveUserRole = getEffectiveRole(userRole) || userRole || '';

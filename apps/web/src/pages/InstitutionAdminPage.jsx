@@ -84,7 +84,7 @@ export default function InstitutionAdminPage() {
                 /portal/{tenant.slug} {tenant.domain ? `· ${tenant.domain}` : ''}
               </p>
               <div className="mt-2 flex gap-2 text-xs">
-                <span className="fc-pill fc-pill-teal">{tenant.plan || 'starter'}</span>
+                <span className="fc-pill fc-pill-teal">{tenant.plan || 'alumni_connect'}</span>
                 <span className="fc-pill fc-pill-gray">{tenant.settings?.discipline || 'generic'}</span>
               </div>
             </div>

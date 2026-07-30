@@ -35,7 +35,7 @@ import LanguageAdminPanel from './LanguageAdminPanel';
 
 // ─── Tenant Card ───────────────────────────────────────────────────────
 const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, onRemoveMember, expanded, onToggleExpand }) => {
-  const planColors = { starter: '#8b5cf6', growth: '#10b981', enterprise: '#ec4899' };
+  const planColors = { alumni_connect: '#2563EB', placements: '#10b981', complete_campus: '#ec4899' };
   const planColor = planColors[tenant.plan] || '#6b7280';
 
   return (
@@ -128,7 +128,7 @@ const TenantModal = ({ tenant, onSave, onClose, saving: parentSaving = false }) 
   const [form, setForm] = useState({
     slug: tenant?.slug || '',
     name: tenant?.name || '',
-    plan: tenant?.plan || 'starter',
+    plan: tenant?.plan || 'alumni_connect',
     primary_color: tenant?.primary_color || '#2563EB',
     domain: tenant?.domain || '',
     logo_url: tenant?.logo_url || '',
@@ -189,9 +189,9 @@ const TenantModal = ({ tenant, onSave, onClose, saving: parentSaving = false }) 
           <label className="fc-form-label">
             Plan
             <select value={form.plan} onChange={(e) => setForm({ ...form, plan: e.target.value })} className="fc-form-input">
-              <option value="starter">Starter</option>
-              <option value="growth">Growth</option>
-              <option value="enterprise">Enterprise</option>
+              <option value="alumni_connect">Alumni Connect</option>
+              <option value="placements">Placements</option>
+              <option value="complete_campus">Complete Campus</option>
             </select>
           </label>
           <label className="fc-form-label">

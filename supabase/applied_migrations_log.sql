@@ -18439,3 +18439,38 @@ COMMIT;
 -- Result: PASS
 -- Active file: supabase/migrations/20260730_409000_v1_group_capabilities.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: 20260730_410000_v1_canonical_packages
+-- Date: 2026-07-30
+-- Applied via: psql (local) — Supabase MCP not available.
+-- Purpose: FOR-001 — Canonical package model from Confluence Structure v5.
+--   - Rename base packages to alumni_connect, placements, complete_campus.
+--   - Replace placeholder add-ons with alumni_giving, accreditation, languages.
+--   - Re-seed package_features to a Confluence-aligned best-fit mapping across
+--     the existing 28 feature flags; bundle Complete Campus with all features.
+--   - Add a languages_enabled feature flag.
+--   - Update tenants.plan for existing rows.
+--   - Recreate assign_tenant_package, change_tenant_package, provision_tenant_with_package,
+--     create_tenant, and create_institution with canonical defaults, explicit Confluence
+--     upgrade paths, bundle discount for Complete Campus, and add-on availability rules.
+-- Verification:
+--   - packages table now has canonical 3 base + 3 add-on keys and display names.
+--   - package_features counts: alumni_connect 20, placements 22, complete_campus 29,
+--     alumni_giving 4, accreditation 6, languages 1.
+--   - Existing tenants.plan backfilled from starter/growth/enterprise to
+--     alumni_connect/placements/complete_campus.
+--   - Upgrade path smoke-tests:
+--       * alumni_connect -> placements: blocked.
+--       * alumni_connect -> complete_campus: succeeded, all addon entitlements activated.
+--       * complete_campus -> alumni_connect: blocked (no downgrade).
+--   - Add-on availability smoke-test: accreditation on alumni_connect blocked.
+--   - UI package key references updated in 13 source files.
+--   - supabase gen types regenerated database.types.ts and
+--     supabase/types/database.types.ts.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK.
+--   - db_health_check baseline PASS.
+-- Result: PASS
+-- Active file: supabase/migrations/20260730_410000_v1_canonical_packages.sql
+-- ============================================================================

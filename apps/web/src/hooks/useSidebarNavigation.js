@@ -192,7 +192,7 @@ export function useSidebarNavigation() {
   const isAdminLike = canAccessAdminConsole(permissions);
   const isPlacementStaff = canManagePlacement(permissions);
   const isSuperAdmin = canPerformSuperAdminActions({ permissions });
-  const plan = profile?.plan || 'starter';
+  const plan = profile?.plan || 'alumni_connect';
 
   // Merge: entitlements win over global flags (Phase 3 resolution order)
   const mergedFlags = useMemo(
