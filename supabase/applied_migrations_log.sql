@@ -17958,3 +17958,27 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_210000_v5_packages_addons_canonicalization.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_platform_roles
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Expand platform_role_enum from 3 to 5 roles by adding
+--   customer_success_manager and account_manager; add role_catalog rows and
+--   role_permissions mappings; broaden get_app_context().is_platform_admin so
+--   all active platform staff can access the admin console (authorization still
+--   enforced by permissions).
+-- Verification:
+--   - SELECT e.enumlabel FROM pg_enum e JOIN pg_type t ON t.oid=e.enumtypid
+--     WHERE t.typname='platform_role_enum' returns all 5 roles.
+--   - role_catalog has 5 platform rows with priorities 10/20/30/35/40.
+--   - role_permissions maps CSM to support/tenants/email and AM to
+--     entitlements/packages/tenants/email.
+--   - get_app_context().is_platform_admin is true for any active platform role.
+--   - Frontend roleLabels.js, roleRouting.js, PlatformUserManagement.jsx updated.
+--   - db_health_check: 20/21 PASS; public_legacy_app_accessible pre-existing FAIL.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_220000_v5_platform_roles.sql
+-- ============================================================================

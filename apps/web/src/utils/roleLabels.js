@@ -19,7 +19,13 @@ export const TENANT_ROLES = [
 ];
 
 /** Canonical platform roles. */
-export const PLATFORM_ROLES = ['platform_owner', 'platform_admin', 'implementation_officer'];
+export const PLATFORM_ROLES = [
+  'platform_owner',
+  'platform_admin',
+  'implementation_officer',
+  'customer_success_manager',
+  'account_manager',
+];
 
 /** All roles accepted by the runtime validators. */
 export const ALL_ROLES = [...PLATFORM_ROLES, ...TENANT_ROLES];
@@ -37,6 +43,8 @@ export const ROLE_LABELS = {
   platform_owner: 'Platform Owner',
   platform_admin: 'Platform Admin',
   implementation_officer: 'Implementation Officer',
+  customer_success_manager: 'Customer Success Manager',
+  account_manager: 'Account Manager',
   owner: 'Owner',
 };
 

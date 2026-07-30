@@ -19,6 +19,8 @@ const PLATFORM_ROLES = [
   { value: 'platform_admin', label: 'Platform Admin' },
   { value: 'platform_owner', label: 'Platform Owner' },
   { value: 'implementation_officer', label: 'Implementation Officer' },
+  { value: 'customer_success_manager', label: 'Customer Success Manager' },
+  { value: 'account_manager', label: 'Account Manager' },
 ];
 
 const TENANT_ROLES = [

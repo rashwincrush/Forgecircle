@@ -18,7 +18,7 @@
 const mapCanonicalToUiRole = (role) => {
   if (!role) return null;
   if (role === 'platform_owner' || role === 'platform_admin' || role === 'institute_owner') return 'super_admin';
-  if (role === 'implementation_officer' || role === 'tenant_admin') return 'admin';
+  if (role === 'implementation_officer' || role === 'tenant_admin' || role === 'customer_success_manager' || role === 'account_manager') return 'admin';
   return role;
 };
 
@@ -92,6 +92,8 @@ export const getRoleHomePath = (role) => {
     case 'institute_owner':
       return '/super-admin-dashboard';
     case 'implementation_officer':
+    case 'customer_success_manager':
+    case 'account_manager':
     case 'tenant_admin':
     case 'admin':
       return '/admin-dashboard';

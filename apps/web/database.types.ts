@@ -44660,6 +44660,8 @@ export type Database = {
         | "platform_owner"
         | "platform_admin"
         | "implementation_officer"
+        | "customer_success_manager"
+        | "account_manager"
       profile_approval_status: "pending" | "approved" | "rejected"
       social_type:
         | "linkedin"
@@ -45017,6 +45019,8 @@ export const Constants = {
         "platform_owner",
         "platform_admin",
         "implementation_officer",
+        "customer_success_manager",
+        "account_manager",
       ],
       profile_approval_status: ["pending", "approved", "rejected"],
       social_type: [
