@@ -17982,3 +17982,27 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_220000_v5_platform_roles.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_tenant_roles_canonicalize
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Reduce tenant_role_enum from 13 values to canonical v5 7 roles:
+--   institute_owner, tenant_admin, admin, placement_officer, student, alumni,
+--   employer. Sunsets moderator, staff, faculty, recruiter, mentor, viewer.
+-- Verification:
+--   - pg_enum for public.tenant_role_enum returns exactly 7 values in correct
+--     order and public.tenant_role_enum_v5 no longer exists.
+--   - tenant_memberships.tenant_role now uses the canonical 7-value enum.
+--   - tenant_memberships.tenant_role default is 'alumni'.
+--   - assign_tenant_role and get_user_tenant_role recreated and typed to new
+--     enum; privileges restricted to authenticated/service_role; anon/PUBLIC
+--     revoked.
+--   - v_effective_role and v_my_dm_threads recreated with tenant_role::text
+--     casts and updated to recognize customer_success_manager / account_manager.
+--   - db_health_check: 20/21 PASS; public_legacy_app_accessible pre-existing FAIL.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_230000_v5_tenant_roles_canonicalize.sql
+-- ============================================================================

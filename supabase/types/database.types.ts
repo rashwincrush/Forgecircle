@@ -44674,16 +44674,10 @@ export type Database = {
         | "institute_owner"
         | "tenant_admin"
         | "admin"
-        | "moderator"
-        | "staff"
         | "placement_officer"
-        | "faculty"
         | "student"
         | "alumni"
         | "employer"
-        | "recruiter"
-        | "mentor"
-        | "viewer"
       tenant_status_enum:
         | "active"
         | "suspended"
@@ -45035,16 +45029,10 @@ export const Constants = {
         "institute_owner",
         "tenant_admin",
         "admin",
-        "moderator",
-        "staff",
         "placement_officer",
-        "faculty",
         "student",
         "alumni",
         "employer",
-        "recruiter",
-        "mentor",
-        "viewer",
       ],
       tenant_status_enum: [
         "active",

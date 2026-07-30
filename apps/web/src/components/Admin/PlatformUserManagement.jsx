@@ -10,7 +10,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { canPerformSuperAdminActions } from '../../utils/capabilityAdapter';
 import { isAdmin } from '../../utils/roleIdentity';
-import { ROLE_LABELS } from '../../utils/roleLabels';
+import { ROLE_LABELS, TENANT_ROLE_OPTIONS } from '../../utils/roleLabels';
 import logger from '../../utils/logger';
 import toast from 'react-hot-toast';
 
@@ -23,12 +23,7 @@ const PLATFORM_ROLES = [
   { value: 'account_manager', label: 'Account Manager' },
 ];
 
-const TENANT_ROLES = [
-  { value: 'admin', label: 'Program Admin' },
-  { value: 'coordinator', label: 'Coordinator' },
-  { value: 'viewer', label: 'Viewer' },
-  { value: 'member', label: 'Member' },
-];
+const TENANT_ROLES = TENANT_ROLE_OPTIONS;
 
 export default function PlatformUserManagement() {
   const { user: currentUser, permissions } = useAuth();
