@@ -18006,3 +18006,25 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_230000_v5_tenant_roles_canonicalize.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_group_capabilities
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Add profile capability flags is_mentee and is_event_organizer,
+--   normalize is_mentor to NOT NULL DEFAULT false, and ensure group_members.role
+--   is constrained to the canonical 4 group roles (owner, admin, moderator,
+--   member) matching existing DB functions and UI.
+-- Verification:
+--   - profiles.is_mentor, is_mentee, is_event_organizer are all NOT NULL with
+--     default false and contain no nulls.
+--   - group_members.group_members_role_check enforces owner|admin|moderator|member.
+--   - set_member_role, is_group_admin, is_group_moderator, can_manage_group,
+--     create_group_and_add_admin, join_group, etc. already use these 4 values;
+--     GroupManage UI exposes owner/admin/moderator/member filters and actions.
+--   - db_health_check: 20/21 PASS; public_legacy_app_accessible pre-existing FAIL.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_240000_v5_group_capabilities.sql
+-- ============================================================================

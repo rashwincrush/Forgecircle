@@ -26072,8 +26072,10 @@ export type Database = {
           is_data_purged: boolean | null
           is_deleted: boolean
           is_employer: boolean | null
+          is_event_organizer: boolean
           is_hidden: boolean
-          is_mentor: boolean | null
+          is_mentee: boolean
+          is_mentor: boolean
           is_online: boolean | null
           is_profile_complete: boolean | null
           is_verified: boolean | null
@@ -26222,8 +26224,10 @@ export type Database = {
           is_data_purged?: boolean | null
           is_deleted?: boolean
           is_employer?: boolean | null
+          is_event_organizer?: boolean
           is_hidden?: boolean
-          is_mentor?: boolean | null
+          is_mentee?: boolean
+          is_mentor?: boolean
           is_online?: boolean | null
           is_profile_complete?: boolean | null
           is_verified?: boolean | null
@@ -26372,8 +26376,10 @@ export type Database = {
           is_data_purged?: boolean | null
           is_deleted?: boolean
           is_employer?: boolean | null
+          is_event_organizer?: boolean
           is_hidden?: boolean
-          is_mentor?: boolean | null
+          is_mentee?: boolean
+          is_mentor?: boolean
           is_online?: boolean | null
           is_profile_complete?: boolean | null
           is_verified?: boolean | null
@@ -39333,8 +39339,10 @@ export type Database = {
           is_data_purged: boolean | null
           is_deleted: boolean
           is_employer: boolean | null
+          is_event_organizer: boolean
           is_hidden: boolean
-          is_mentor: boolean | null
+          is_mentee: boolean
+          is_mentor: boolean
           is_online: boolean | null
           is_profile_complete: boolean | null
           is_verified: boolean | null
@@ -39586,8 +39594,10 @@ export type Database = {
           is_data_purged: boolean | null
           is_deleted: boolean
           is_employer: boolean | null
+          is_event_organizer: boolean
           is_hidden: boolean
-          is_mentor: boolean | null
+          is_mentee: boolean
+          is_mentor: boolean
           is_online: boolean | null
           is_profile_complete: boolean | null
           is_verified: boolean | null
@@ -39776,8 +39786,10 @@ export type Database = {
           is_data_purged: boolean | null
           is_deleted: boolean
           is_employer: boolean | null
+          is_event_organizer: boolean
           is_hidden: boolean
-          is_mentor: boolean | null
+          is_mentee: boolean
+          is_mentor: boolean
           is_online: boolean | null
           is_profile_complete: boolean | null
           is_verified: boolean | null
@@ -39943,8 +39955,10 @@ export type Database = {
           is_data_purged: boolean | null
           is_deleted: boolean
           is_employer: boolean | null
+          is_event_organizer: boolean
           is_hidden: boolean
-          is_mentor: boolean | null
+          is_mentee: boolean
+          is_mentor: boolean
           is_online: boolean | null
           is_profile_complete: boolean | null
           is_verified: boolean | null
@@ -42255,8 +42269,10 @@ export type Database = {
           is_data_purged: boolean | null
           is_deleted: boolean
           is_employer: boolean | null
+          is_event_organizer: boolean
           is_hidden: boolean
-          is_mentor: boolean | null
+          is_mentee: boolean
+          is_mentor: boolean
           is_online: boolean | null
           is_profile_complete: boolean | null
           is_verified: boolean | null
@@ -42587,8 +42603,10 @@ export type Database = {
           is_data_purged: boolean | null
           is_deleted: boolean
           is_employer: boolean | null
+          is_event_organizer: boolean
           is_hidden: boolean
-          is_mentor: boolean | null
+          is_mentee: boolean
+          is_mentor: boolean
           is_online: boolean | null
           is_profile_complete: boolean | null
           is_verified: boolean | null
@@ -43079,8 +43097,10 @@ export type Database = {
           is_data_purged: boolean | null
           is_deleted: boolean
           is_employer: boolean | null
+          is_event_organizer: boolean
           is_hidden: boolean
-          is_mentor: boolean | null
+          is_mentee: boolean
+          is_mentor: boolean
           is_online: boolean | null
           is_profile_complete: boolean | null
           is_verified: boolean | null
@@ -43447,8 +43467,10 @@ export type Database = {
           is_data_purged: boolean | null
           is_deleted: boolean
           is_employer: boolean | null
+          is_event_organizer: boolean
           is_hidden: boolean
-          is_mentor: boolean | null
+          is_mentee: boolean
+          is_mentor: boolean
           is_online: boolean | null
           is_profile_complete: boolean | null
           is_verified: boolean | null
