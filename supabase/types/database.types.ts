@@ -28091,6 +28091,7 @@ export type Database = {
           description: string | null
           display_name: string
           id: string
+          is_deprecated: boolean
           is_persona: boolean
           is_platform_role: boolean
           is_tenant_role: boolean
@@ -28104,6 +28105,7 @@ export type Database = {
           description?: string | null
           display_name: string
           id?: string
+          is_deprecated?: boolean
           is_persona?: boolean
           is_platform_role?: boolean
           is_tenant_role?: boolean
@@ -28117,6 +28119,7 @@ export type Database = {
           description?: string | null
           display_name?: string
           id?: string
+          is_deprecated?: boolean
           is_persona?: boolean
           is_platform_role?: boolean
           is_tenant_role?: boolean
@@ -39113,6 +39116,15 @@ export type Database = {
         }
         Returns: string
       }
+      activate_package_for_tenant: {
+        Args: {
+          p_billing_cycle?: string
+          p_is_addon?: boolean
+          p_package_key: string
+          p_tenant_id: string
+        }
+        Returns: string
+      }
       add_company_team_member: {
         Args: {
           p_company_id: string
@@ -40172,6 +40184,7 @@ export type Database = {
       }
       assign_tenant_role: {
         Args: {
+          p_module_scope?: Json
           p_new_role: Database["public"]["Enums"]["tenant_role_enum"]
           p_reason?: string
           p_target_user_id: string

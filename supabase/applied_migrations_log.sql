@@ -18075,3 +18075,26 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260730_260000_v5_billing_seat_functions.sql
 -- ============================================================================
+
+
+-- ============================================================================
+-- Migration: v5_implementation_path_phases
+-- Date: 2026-07-30
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Advance the 6-phase implementation path for roles, permissions,
+--   module scope, and package activation.
+-- Verification:
+--   - role_catalog has is_deprecated=true for the 6 eliminated roles.
+--   - feature_role_permissions has 192 rows (16 product features x 12 active
+--     tenant + platform roles) with permission_key='view'.
+--   - assign_tenant_role now accepts p_module_scope jsonb and defaults to
+--     ["all"], updating the column on conflict.
+--   - activate_package_for_tenant creates/replaces tenant entitlement,
+--     deactivates previous base package, and refreshes tenant_seat_pools.
+--   - New SECURITY DEFINER functions are revoked from anon/PUBLIC EXECUTE.
+--   - db_health_check: 20/21 PASS; anon_executable_sd returned to 0 after
+--     explicit revoke; public_legacy_app_accessible pre-existing FAIL.
+--   - pnpm lint 0 errors/32 warnings; pnpm build OK; pnpm test 480/480 PASS.
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260730_270000_v5_implementation_path_phases.sql
+-- ============================================================================
