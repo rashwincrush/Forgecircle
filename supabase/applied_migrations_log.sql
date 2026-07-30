@@ -18614,3 +18614,31 @@ COMMIT;
 -- Archived to: supabase/migrations_legacy_archived/20260731_002238_v1_fix_addon_catalog_and_flags.sql
 -- ============================================================================
 
+-- ============================================================================
+-- Migration: 20260731_010000_v1_fix_owner_signup_profile_role
+-- Date: 2026-07-31
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: fix_owner_signup_profile_role
+-- File: supabase/migrations_legacy_archived/20260731_010000_v1_fix_owner_signup_profile_role.sql
+-- Purpose:
+--   - Fix ensure_profile_for_new_user to write to canonical profiles.primary_role
+--     (the profiles.role column was dropped, causing every new auth user insert
+--     to fail with "column profiles.role does not exist")
+--   - Fix handle_new_user_tenant_membership to read profiles.primary_role/account_type
+--     instead of the non-existent profiles.role
+--   - Fix get_admin_recipient_ids to use platform_memberships instead of
+--     profiles.role
+--   - Fix accumulate_notification_digest / notify_admins_new_user_pending to
+--     accept and pass a tenant_id, preventing NULL tenant_id errors in the
+--     auth-trigger context where current_tenant_id() is not set
+-- Verification:
+--   - Simulated auth.users insert with tenant_id + tenant_role=institute_owner
+--     metadata in a transaction/rollback: profile created with primary_role=admin,
+--     tenant_id populated, tenant_memberships row created with tenant_role=institute_owner
+--   - Targeted health checks (legacy_profile_authz_columns, rls_with_legacy_role_read,
+--     security_definer_unsafe_search_path, get_app_context_uses_entitlements,
+--     can_access_feature_uses_canonical): PASS
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260731_010000_v1_fix_owner_signup_profile_role.sql
+-- ============================================================================
+
