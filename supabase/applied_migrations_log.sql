@@ -18588,3 +18588,29 @@ COMMIT;
 -- Archived to: supabase/migrations_legacy_archived/20260730_183735_v1_fix_tenant_provision_hardening.sql
 -- ============================================================================
 
+-- ============================================================================
+-- Migration: 20260731_002238_v1_fix_addon_catalog_and_flags
+-- Date: 2026-07-31
+-- Applied via: Supabase MCP apply_migration
+-- Migration name: fix_addon_catalog_and_flags
+-- File: supabase/migrations_legacy_archived/20260731_002238_v1_fix_addon_catalog_and_flags.sql
+-- Purpose:
+--   - Insert canonical add-on packages per PACKAGING_STRATEGY_PART1_VERDICT_AND_CATALOG.md
+--     (lang_hi, lang_ta, lang_bn, lang_ar, ai_features, privacy_center_pro)
+--   - Create feature_catalog keys for ai_features_enabled and privacy_center_pro_enabled
+--   - Set is_public / is_default / is_active flags on add-ons
+--   - Deactivate test/placeholder add-on packages
+--   - Update assign_tenant_package so complete_campus auto-includes only
+--     public, default add-ons, and explicit add-ons must be public
+--   - Seed package_features for new add-ons and complete_campus
+-- Verification:
+--   - complete_campus active add-ons: accreditation, ai_features, alumni_giving,
+--     lang_ar, lang_bn, lang_hi, lang_ta, privacy_center_pro
+--   - explicit languages add-on works for alumni_connect
+--   - test package rejected as non-public add-on
+--   - targeted health checks (anon_executable_sd, anon_executable_non_sd,
+--     unindexed_fk, for_all_missing_using, security_definer_unsafe_search_path): PASS
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260731_002238_v1_fix_addon_catalog_and_flags.sql
+-- ============================================================================
+
