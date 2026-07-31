@@ -1,0 +1,712 @@
+[
+  {
+    "elementCounts": {
+      "buttons": 0,
+      "links": 7,
+      "inputs": 0,
+      "tables": 1,
+      "images": 0,
+      "headings": 4,
+      "cards": 7
+    },
+    "headingList": [
+      {
+        "tag": "h1",
+        "text": "Welcome back, platform.owner@forgecircle.in"
+      },
+      {
+        "tag": "h2",
+        "text": "Package Distribution"
+      },
+      {
+        "tag": "h2",
+        "text": "Platform Health"
+      },
+      {
+        "tag": "h2",
+        "text": "Recent Tenants"
+      }
+    ],
+    "emptyState": null,
+    "isLoading": false,
+    "hasError": false,
+    "hasPlaceholder": null,
+    "brokenImages": [],
+    "colorCount": 10,
+    "buttonStyles": [
+      {
+        "text": "PLATFORM OPERATIONS",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "10",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "SUPPORT CONSOLE",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "2",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Collapse",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Logout",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Create Tenant",
+        "bg": "rgb(37, 99, 235)"
+      },
+      {
+        "text": "platform.owner@forgecircle.in\n",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Decline",
+        "bg": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Accept All",
+        "bg": "rgb(15, 23, 42)"
+      }
+    ],
+    "iconOnlyButtonsMissingAria": 0,
+    "unlabeledInputs": 0,
+    "visibleTextPreview": "Skip to main content\nAL\nAlumni Network\nPLATFORM OWNER\nDashboard\nBreach Report\nPLATFORM OPERATIONS\n10\nDashboard\nPlatform Health\nTenants\nCreate Tenant\nPackages\nTemplate Studio\nPlatform Users\nFeature Coverage\nAccess Control\nSupport Tickets\nSUPPORT CONSOLE\n2\nSupport Tickets\nTenant View-As\nCollapse\nLogout\nCreate Tenant\nplatform.owner@forgecircle.in\nPLATFORM OWNER\nWelcome back, platform.owner@forgecircle.in\n\nPlatform Operations overview.\n\nSuper Admin\nCreate New Tenant\nManage Packages\nInvite User\nTOTAL",
+    "screen": "02-platform-dashboard",
+    "url": "http://localhost:3000/platform"
+  },
+  {
+    "elementCounts": {
+      "buttons": 0,
+      "links": 4,
+      "inputs": 1,
+      "tables": 0,
+      "images": 0,
+      "headings": 1,
+      "cards": 3
+    },
+    "headingList": [
+      {
+        "tag": "h1",
+        "text": "Tenants"
+      }
+    ],
+    "emptyState": null,
+    "isLoading": false,
+    "hasError": false,
+    "hasPlaceholder": null,
+    "brokenImages": [],
+    "colorCount": 11,
+    "buttonStyles": [
+      {
+        "text": "PLATFORM OPERATIONS",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "10",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "SUPPORT CONSOLE",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "2",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Collapse",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Logout",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Create Tenant",
+        "bg": "rgb(37, 99, 235)"
+      },
+      {
+        "text": "platform.owner@forgecircle.in\n",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Decline",
+        "bg": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Accept All",
+        "bg": "rgb(15, 23, 42)"
+      }
+    ],
+    "iconOnlyButtonsMissingAria": 0,
+    "unlabeledInputs": 0,
+    "visibleTextPreview": "Skip to main content\nAL\nAlumni Network\nPLATFORM OWNER\nDashboard\nBreach Report\nPLATFORM OPERATIONS\n10\nDashboard\nPlatform Health\nTenants\nCreate Tenant\nPackages\nTemplate Studio\nPlatform Users\nFeature Coverage\nAccess Control\nSupport Tickets\nSUPPORT CONSOLE\n2\nSupport Tickets\nTenant View-As\nCollapse\nLogout\nCreate Tenant\nplatform.owner@forgecircle.in\nPLATFORM OWNER\nTenants\n\n3 total\n\nCreate Tenant\nSearch tenants by name or slug\nTest Provision\ntest-provision-20260730023123 · Alumni Connect\n0 members\nacti",
+    "screen": "03-tenant-list",
+    "url": "http://localhost:3000/platform/tenants"
+  },
+  {
+    "elementCounts": {
+      "buttons": 2,
+      "links": 1,
+      "inputs": 7,
+      "tables": 0,
+      "images": 0,
+      "headings": 1,
+      "cards": 1
+    },
+    "headingList": [
+      {
+        "tag": "h1",
+        "text": "Create New Tenant"
+      }
+    ],
+    "emptyState": null,
+    "isLoading": false,
+    "hasError": false,
+    "hasPlaceholder": null,
+    "brokenImages": [],
+    "colorCount": 12,
+    "buttonStyles": [
+      {
+        "text": "PLATFORM OPERATIONS",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "10",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "SUPPORT CONSOLE",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "2",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Collapse",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Logout",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Create Tenant",
+        "bg": "rgb(37, 99, 235)"
+      },
+      {
+        "text": "platform.owner@forgecircle.in\n",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Next",
+        "bg": "rgb(15, 23, 42)"
+      },
+      {
+        "text": "Decline",
+        "bg": "rgb(255, 255, 255)"
+      }
+    ],
+    "iconOnlyButtonsMissingAria": 0,
+    "unlabeledInputs": 0,
+    "visibleTextPreview": "Skip to main content\nAL\nAlumni Network\nPLATFORM OWNER\nDashboard\nBreach Report\nPLATFORM OPERATIONS\n10\nDashboard\nPlatform Health\nTenants\nCreate Tenant\nPackages\nTemplate Studio\nPlatform Users\nFeature Coverage\nAccess Control\nSupport Tickets\nSUPPORT CONSOLE\n2\nSupport Tickets\nTenant View-As\nCollapse\nLogout\nCreate Tenant\nplatform.owner@forgecircle.in\nPLATFORM OWNER\nCreate New Tenant\n\nStep 1 of 4: Institution Details\n\nInstitution Name*\nSlug*\nUsed in URLs and subdomains.\nDomain (optional)\nDiscipline\nPrim",
+    "screen": "05-tenant-setup-wizard",
+    "url": "http://localhost:3000/platform/tenants/new"
+  },
+  {
+    "elementCounts": {
+      "buttons": 47,
+      "links": 0,
+      "inputs": 0,
+      "tables": 0,
+      "images": 0,
+      "headings": 49,
+      "cards": 46
+    },
+    "headingList": [
+      {
+        "tag": "h1",
+        "text": "Packages"
+      },
+      {
+        "tag": "h2",
+        "text": "BASE PACKAGES"
+      },
+      {
+        "tag": "h3",
+        "text": "Alumni Connect"
+      },
+      {
+        "tag": "h3",
+        "text": "Placements"
+      },
+      {
+        "tag": "h3",
+        "text": "Complete Campus"
+      },
+      {
+        "tag": "h2",
+        "text": "ADD-ONS"
+      },
+      {
+        "tag": "h3",
+        "text": "Test Create Updated"
+      },
+      {
+        "tag": "h3",
+        "text": "Alumni Giving"
+      },
+      {
+        "tag": "h3",
+        "text": "Starter"
+      },
+      {
+        "tag": "h3",
+        "text": "Accreditation"
+      },
+      {
+        "tag": "h3",
+        "text": "Languages"
+      },
+      {
+        "tag": "h3",
+        "text": "Starter"
+      },
+      {
+        "tag": "h3",
+        "text": "Starter"
+      },
+      {
+        "tag": "h3",
+        "text": "Hindi Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Arabic Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Bengali Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Telugu Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Marathi Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Tamil Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Urdu Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Gujarati Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Kannada Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Malayalam Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Punjabi Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Odia Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Filipino Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Persian Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "India Language Bundle (8 languages)"
+      },
+      {
+        "tag": "h3",
+        "text": "UAE Language Bundle (4 languages)"
+      },
+      {
+        "tag": "h3",
+        "text": "Growth"
+      },
+      {
+        "tag": "h3",
+        "text": "Growth"
+      },
+      {
+        "tag": "h3",
+        "text": "Growth"
+      },
+      {
+        "tag": "h3",
+        "text": "Enterprise"
+      },
+      {
+        "tag": "h3",
+        "text": "Enterprise"
+      },
+      {
+        "tag": "h3",
+        "text": "Enterprise"
+      },
+      {
+        "tag": "h3",
+        "text": "Plus"
+      },
+      {
+        "tag": "h3",
+        "text": "Plus"
+      },
+      {
+        "tag": "h3",
+        "text": "Hindi Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Plus"
+      },
+      {
+        "tag": "h3",
+        "text": "Plus"
+      },
+      {
+        "tag": "h3",
+        "text": "Tamil Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Employer Pro"
+      },
+      {
+        "tag": "h3",
+        "text": "Employer Pro"
+      },
+      {
+        "tag": "h3",
+        "text": "Employer Pro"
+      },
+      {
+        "tag": "h3",
+        "text": "Employer Pro"
+      },
+      {
+        "tag": "h3",
+        "text": "Bengali Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "Arabic Language Add-on"
+      },
+      {
+        "tag": "h3",
+        "text": "AI Features"
+      },
+      {
+        "tag": "h3",
+        "text": "Privacy Center Pro"
+      }
+    ],
+    "emptyState": null,
+    "isLoading": false,
+    "hasError": false,
+    "hasPlaceholder": null,
+    "brokenImages": [],
+    "colorCount": 11,
+    "buttonStyles": [
+      {
+        "text": "PLATFORM OPERATIONS",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "10",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "SUPPORT CONSOLE",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "2",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Collapse",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Logout",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Create Tenant",
+        "bg": "rgb(37, 99, 235)"
+      },
+      {
+        "text": "platform.owner@forgecircle.in\n",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Create Package",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Decline",
+        "bg": "rgb(255, 255, 255)"
+      }
+    ],
+    "iconOnlyButtonsMissingAria": 0,
+    "unlabeledInputs": 0,
+    "visibleTextPreview": "Skip to main content\nAL\nAlumni Network\nPLATFORM OWNER\nDashboard\nBreach Report\nPLATFORM OPERATIONS\n10\nDashboard\nPlatform Health\nTenants\nCreate Tenant\nPackages\nTemplate Studio\nPlatform Users\nFeature Coverage\nAccess Control\nSupport Tickets\nSUPPORT CONSOLE\n2\nSupport Tickets\nTenant View-As\nCollapse\nLogout\nCreate Tenant\nplatform.owner@forgecircle.in\nPLATFORM OWNER\nPackages\n\nCreate and manage sellable packages and feature mappings.\n\nCreate Package\nBASE PACKAGES\nAlumni Connect\nBase package\n\nalumni_conne",
+    "screen": "06-platform-packages",
+    "url": "http://localhost:3000/platform/packages"
+  },
+  {
+    "elementCounts": {
+      "buttons": 5,
+      "links": 0,
+      "inputs": 0,
+      "tables": 1,
+      "images": 0,
+      "headings": 2,
+      "cards": 0
+    },
+    "headingList": [
+      {
+        "tag": "h1",
+        "text": "Template Studio"
+      },
+      {
+        "tag": "h2",
+        "text": "Disciplines (6)"
+      }
+    ],
+    "emptyState": null,
+    "isLoading": false,
+    "hasError": false,
+    "hasPlaceholder": null,
+    "brokenImages": [],
+    "colorCount": 17,
+    "buttonStyles": [
+      {
+        "text": "PLATFORM OPERATIONS",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "10",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "SUPPORT CONSOLE",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "2",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Collapse",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Logout",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Create Tenant",
+        "bg": "rgb(37, 99, 235)"
+      },
+      {
+        "text": "platform.owner@forgecircle.in\n",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Disciplines",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Template Packs",
+        "bg": "rgba(0, 0, 0, 0)"
+      }
+    ],
+    "iconOnlyButtonsMissingAria": 0,
+    "unlabeledInputs": 0,
+    "visibleTextPreview": "Skip to main content\nAL\nAlumni Network\nPLATFORM OWNER\nDashboard\nBreach Report\nPLATFORM OPERATIONS\n10\nDashboard\nPlatform Health\nTenants\nCreate Tenant\nPackages\nTemplate Studio\nPlatform Users\nFeature Coverage\nAccess Control\nSupport Tickets\nSUPPORT CONSOLE\n2\nSupport Tickets\nTenant View-As\nCollapse\nLogout\nCreate Tenant\nplatform.owner@forgecircle.in\nPLATFORM OWNER\nTemplate Studio\n\nManage industry templates, disciplines, module configs, and profile fields.\n\nDisciplines\nTemplate Packs\nModule Templates\nP",
+    "screen": "07-template-studio",
+    "url": "http://localhost:3000/platform/template-studio"
+  },
+  {
+    "elementCounts": {
+      "buttons": 3,
+      "links": 0,
+      "inputs": 5,
+      "tables": 1,
+      "images": 0,
+      "headings": 1,
+      "cards": 4
+    },
+    "headingList": [
+      {
+        "tag": "h1",
+        "text": "Platform Health"
+      }
+    ],
+    "emptyState": null,
+    "isLoading": false,
+    "hasError": true,
+    "hasPlaceholder": null,
+    "brokenImages": [],
+    "colorCount": 15,
+    "buttonStyles": [
+      {
+        "text": "PLATFORM OPERATIONS",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "10",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "SUPPORT CONSOLE",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "2",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Collapse",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Logout",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Create Tenant",
+        "bg": "rgb(37, 99, 235)"
+      },
+      {
+        "text": "platform.owner@forgecircle.in\n",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Refresh",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Apply",
+        "bg": "rgba(0, 0, 0, 0)"
+      }
+    ],
+    "iconOnlyButtonsMissingAria": 0,
+    "unlabeledInputs": 4,
+    "visibleTextPreview": "Skip to main content\nAL\nAlumni Network\nPLATFORM OWNER\nDashboard\nBreach Report\nPLATFORM OPERATIONS\n10\nDashboard\nPlatform Health\nTenants\nCreate Tenant\nPackages\nTemplate Studio\nPlatform Users\nFeature Coverage\nAccess Control\nSupport Tickets\nSUPPORT CONSOLE\n2\nSupport Tickets\nTenant View-As\nCollapse\nLogout\nCreate Tenant\nplatform.owner@forgecircle.in\nPLATFORM OWNER\nPlatform Health\n\nCross-tenant health metrics and bulk operations.\n\nRefresh\nTOTAL TENANTS\n3\n3 active\nTOTAL USERS\n88\n87 billable\nAVG SEAT UTI",
+    "screen": "08-platform-health",
+    "url": "http://localhost:3000/platform/health"
+  },
+  {
+    "elementCounts": {
+      "buttons": 3,
+      "links": 0,
+      "inputs": 5,
+      "tables": 0,
+      "images": 0,
+      "headings": 4,
+      "cards": 4
+    },
+    "headingList": [
+      {
+        "tag": "h1",
+        "text": "Platform Users & Roles"
+      },
+      {
+        "tag": "h2",
+        "text": "Find & Assign Platform User"
+      },
+      {
+        "tag": "h2",
+        "text": "Assign Tenant Membership"
+      },
+      {
+        "tag": "h2",
+        "text": "Platform Users"
+      }
+    ],
+    "emptyState": null,
+    "isLoading": false,
+    "hasError": false,
+    "hasPlaceholder": null,
+    "brokenImages": [],
+    "colorCount": 11,
+    "buttonStyles": [
+      {
+        "text": "PLATFORM OPERATIONS",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "10",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "SUPPORT CONSOLE",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "2",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Collapse",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Logout",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Create Tenant",
+        "bg": "rgb(37, 99, 235)"
+      },
+      {
+        "text": "platform.owner@forgecircle.in\n",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      {
+        "text": "Find",
+        "bg": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "Assign Role",
+        "bg": "rgb(37, 99, 235)"
+      }
+    ],
+    "iconOnlyButtonsMissingAria": 0,
+    "unlabeledInputs": 0,
+    "visibleTextPreview": "Skip to main content\nAL\nAlumni Network\nPLATFORM OWNER\nDashboard\nBreach Report\nPLATFORM OPERATIONS\n10\nDashboard\nPlatform Health\nTenants\nCreate Tenant\nPackages\nTemplate Studio\nPlatform Users\nFeature Coverage\nAccess Control\nSupport Tickets\nSUPPORT CONSOLE\n2\nSupport Tickets\nTenant View-As\nCollapse\nLogout\nCreate Tenant\nplatform.owner@forgecircle.in\nPLATFORM OWNER\nPlatform Users & Roles\n\nManage implementation team, support staff, and tenant memberships.\n\nFind & Assign Platform User\nEmail\nPlatform Role",
+    "screen": "09-platform-users",
+    "url": "http://localhost:3000/platform/users"
+  }
+]

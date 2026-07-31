@@ -10,18 +10,12 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { canPerformSuperAdminActions } from '../../utils/capabilityAdapter';
 import { isAdmin } from '../../utils/roleIdentity';
-import { ROLE_LABELS, TENANT_ROLE_OPTIONS } from '../../utils/roleLabels';
+import { ROLE_LABELS, TENANT_ROLE_OPTIONS, PLATFORM_ROLE_OPTIONS } from '../../utils/roleLabels';
 import logger from '../../utils/logger';
 import toast from 'react-hot-toast';
 
 // Canonical platform_role_enum values (FW1: assign_platform_role RPC)
-const PLATFORM_ROLES = [
-  { value: 'platform_admin', label: 'Platform Admin' },
-  { value: 'platform_owner', label: 'Platform Owner' },
-  { value: 'implementation_officer', label: 'Implementation Officer' },
-  { value: 'customer_success_manager', label: 'Customer Success Manager' },
-  { value: 'account_manager', label: 'Account Manager' },
-];
+const PLATFORM_ROLES = PLATFORM_ROLE_OPTIONS;
 
 const TENANT_ROLES = TENANT_ROLE_OPTIONS;
 
@@ -96,7 +90,8 @@ export default function PlatformUserManagement() {
   }, []);
 
   const handleFindUser = async () => {
-    if (!searchEmail || !searchEmail.includes('@')) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!searchEmail || !emailRegex.test(searchEmail)) {
       toast.error('Enter a valid email.');
       return;
     }
@@ -215,6 +210,7 @@ export default function PlatformUserManagement() {
                 type="button"
                 onClick={handleFindUser}
                 disabled={processing}
+                aria-label="Find user"
                 className="rounded-xl bg-[var(--fc-surface-soft)] border border-[var(--fc-border)] px-4 py-2 text-sm font-medium disabled:opacity-50"
               >
                 Find
@@ -223,6 +219,7 @@ export default function PlatformUserManagement() {
                 type="button"
                 onClick={handleAssignPlatformRole}
                 disabled={processing || !foundUser || !isSuperAdmin}
+                aria-label="Assign role"
                 className="rounded-xl bg-[var(--fc-primary)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
               >
                 Assign Role

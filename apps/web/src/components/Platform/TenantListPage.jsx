@@ -58,9 +58,11 @@ export default function TenantListPage() {
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const fetch = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const { data, error } = await supabase.rpc('get_tenants_list', {
         p_query: debouncedQuery || null,
@@ -72,6 +74,7 @@ export default function TenantListPage() {
       setTenants(data?.items || []);
     } catch (err) {
       logger.error('TenantListPage fetch failed', err);
+      setError('Failed to load tenants.');
       toast.error('Failed to load tenants.');
     } finally {
       setLoading(false);
@@ -95,7 +98,7 @@ export default function TenantListPage() {
           </div>
           <Link
             to="/platform/tenants/new"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+            className="v3-btn-primary inline-flex items-center justify-center gap-2"
           >
             <PlusIcon className="w-5 h-5" /> Create Tenant
           </Link>
@@ -114,6 +117,13 @@ export default function TenantListPage() {
             className="w-full rounded-lg border border-slate-300 pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500"
           />
         </div>
+
+        {error && !loading && (
+          <div className="text-center py-12">
+            <p className="text-red-600 mb-4">{error}</p>
+            <button onClick={() => window.location.reload()} className="v3-btn-primary">Retry</button>
+          </div>
+        )}
 
         {loading ? (
           <div className="space-y-3 animate-pulse">

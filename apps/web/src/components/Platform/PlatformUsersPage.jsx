@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import PropTypes from 'prop-types';
 import {
   UsersIcon,
   MagnifyingGlassIcon,
@@ -244,6 +243,7 @@ export default function PlatformUsersPage() {
                 value={searchEmail}
                 onChange={(e) => { setSearchEmail(e.target.value); setFoundUser(null); }}
                 placeholder="user@forgecircle.com"
+                aria-label="Email address"
                 className="v3-form-input"
               />
             </div>
@@ -252,6 +252,7 @@ export default function PlatformUsersPage() {
               <select
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value)}
+                aria-label="Platform role"
                 className="v3-form-select"
               >
                 {PLATFORM_ROLES.map((r) => (
@@ -264,6 +265,7 @@ export default function PlatformUsersPage() {
                 type="button"
                 onClick={handleFindUser}
                 disabled={processing}
+                aria-label="Find user"
                 className="v3-btn v3-btn-secondary"
               >
                 Find
@@ -272,6 +274,7 @@ export default function PlatformUsersPage() {
                 type="button"
                 onClick={handleAssignPlatformRole}
                 disabled={processing || !foundUser || !isSuperAdmin}
+                aria-label="Assign role"
                 className="v3-btn v3-btn-primary"
               >
                 Assign Role
@@ -306,6 +309,7 @@ export default function PlatformUsersPage() {
                 value={addMember.userId}
                 onChange={(e) => setAddMember({ ...addMember, userId: e.target.value })}
                 required
+                aria-label="Platform user"
                 className="v3-form-select"
               >
                 <option value="">Select user</option>
@@ -322,6 +326,7 @@ export default function PlatformUsersPage() {
                 value={addMember.tenantId}
                 onChange={(e) => setAddMember({ ...addMember, tenantId: e.target.value })}
                 required
+                aria-label="Tenant"
                 className="v3-form-select"
               >
                 <option value="">Select tenant</option>
@@ -335,6 +340,7 @@ export default function PlatformUsersPage() {
               <select
                 value={addMember.role}
                 onChange={(e) => setAddMember({ ...addMember, role: e.target.value })}
+                aria-label="Tenant role"
                 className="v3-form-select"
               >
                 {TENANT_ROLE_OPTIONS.map((r) => (
@@ -399,6 +405,7 @@ export default function PlatformUsersPage() {
                             <button
                               type="button"
                               onClick={() => handleRemoveFromTenant(m.tenant_id, u.id, m.tenants?.display_name || 'tenant')}
+                              aria-label="Remove user from tenant"
                               disabled={processing}
                               className="text-xs text-red-600 hover:text-red-700 disabled:opacity-50 inline-flex items-center gap-1"
                             >

@@ -81,10 +81,17 @@ export default function TenantDetailPage() {
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-8">
       <div className="max-w-4xl mx-auto">
-        <div className="mb-6 flex items-center gap-3">
-          <Link to="/platform/tenants" className="text-slate-500 hover:text-slate-700">
-            <ArrowLeftIcon className="w-5 h-5" />
+        <nav className="flex items-center gap-2 text-sm text-slate-500 mb-4" aria-label="Breadcrumb">
+          <Link to="/platform/tenants" className="text-slate-500 hover:text-slate-700" aria-label="Back to tenants">
+            <ArrowLeftIcon className="w-5 h-5 inline mr-2" />
           </Link>
+          <Link to="/platform" className="hover:text-slate-700">Platform</Link>
+          <span>/</span>
+          <Link to="/platform/tenants" className="hover:text-slate-700">Tenants</Link>
+          <span>/</span>
+          <span className="text-slate-900 font-medium">{tenant?.name || 'Tenant'}</span>
+        </nav>
+        <div className="mb-6 flex items-center gap-3">
           <h1 className="text-2xl font-semibold text-slate-900">{loading ? 'Loading...' : tenant.name}</h1>
           {!loading && <StatusBadge status={tenant.status} />}
         </div>
@@ -179,6 +186,8 @@ export default function TenantDetailPage() {
             ) : tab === 'members' ? (
               <div className="overflow-x-auto">
                 <table className="min-w-full w-full text-sm text-left">
+                  <caption className="sr-only">Tenant details</caption>
+                  <caption className="sr-only">Tenant details</caption>
                   <thead>
                     <tr className="border-b border-slate-100 text-slate-500">
                       <th className="pb-2 font-medium">Name</th>
@@ -204,7 +213,10 @@ export default function TenantDetailPage() {
             ) : (
               <div className="space-y-3">
                 {(data?.activity || []).length === 0 ? (
-                  <p className="text-sm text-slate-500">No recent activity.</p>
+                  <div className="text-center py-12">
+                    <p className="text-slate-500 mb-2">No recent activity.</p>
+                    <p className="text-sm text-slate-400">Activity will appear here as the tenant uses the platform.</p>
+                  </div>
                 ) : (
                   <ul className="space-y-3 text-sm">
                     {data.activity.map((a) => (

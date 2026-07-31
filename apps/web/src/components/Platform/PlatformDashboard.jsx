@@ -340,7 +340,13 @@ StatCard.propTypes = {
 };
 
 PackageBar.propTypes = {
-  dist: PropTypes.object,
+  dist: PropTypes.arrayOf(
+    PropTypes.shape({
+      package_key: PropTypes.string,
+      package_name: PropTypes.string,
+      count: PropTypes.number,
+    })
+  ),
 };
 
 PlatformDashboard.propTypes = {};

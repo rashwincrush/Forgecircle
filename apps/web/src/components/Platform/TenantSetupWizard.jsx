@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
@@ -52,6 +52,7 @@ function Input({ label, value, onChange, placeholder, type = 'text', error, hint
         value={value || ''}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-label={label}
         className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${error ? 'border-red-300 focus:ring-red-200' : 'border-slate-300 focus:ring-blue-200 focus:border-blue-500'}`}
       />
       {error && <span className="block text-xs text-red-600 mt-1">{error}</span>}
@@ -110,12 +111,14 @@ const Step1InstitutionDetails = React.memo(function Step1InstitutionDetails({ fo
             type="color"
             value={form.primaryColor}
             onChange={(e) => onChange('primaryColor', e.target.value)}
+            aria-label="Primary brand color picker"
             className="w-12 h-10 rounded border border-slate-300 p-1"
           />
           <input
             type="text"
             value={form.primaryColor}
             onChange={(e) => onChange('primaryColor', e.target.value)}
+            aria-label="Primary brand color hex value"
             className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500"
           />
         </div>
@@ -493,20 +496,25 @@ export default function TenantSetupWizard() {
           {step === 4 && <Step4ReviewCreate packages={packages} addons={addons} form={form} />}
 
           <div className="mt-8 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={handleBack}
-              disabled={step === 1 || submitting}
-              className={`flex items-center gap-1 px-4 py-2 rounded-lg border text-sm font-medium ${step === 1 ? 'invisible' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
-            >
-              <ChevronLeftIcon className="w-4 h-4" /> Back
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleBack}
+                disabled={step === 1 || submitting}
+                aria-label="Go back to previous step"
+                className={`flex items-center gap-1 px-4 py-2 rounded-lg border text-sm font-medium ${step === 1 ? 'invisible' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+              >
+                <ChevronLeftIcon className="w-4 h-4" /> Back
+              </button>
+              <Link to="/platform/tenants" className="v3-btn-secondary">Cancel</Link>
+            </div>
 
             {step < 4 ? (
               <button
                 type="button"
                 onClick={handleNext}
                 disabled={submitting}
+                aria-label="Go to next step"
                 className="flex items-center gap-1 px-5 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
               >
                 Next <ChevronRightIcon className="w-4 h-4" />
@@ -516,6 +524,7 @@ export default function TenantSetupWizard() {
                 type="button"
                 onClick={handleSubmit}
                 disabled={submitting}
+                aria-label="Create tenant"
                 className="flex items-center gap-1 px-5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 disabled:opacity-50"
               >
                 {submitting ? 'Creating...' : 'Create Tenant'}

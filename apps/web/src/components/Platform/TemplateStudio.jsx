@@ -120,7 +120,15 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
 
   useEffect(() => { fetch(); }, [fetch]);
 
-  if (loading) return <div className="text-sm text-slate-500">Loading disciplines…</div>;
+  if (loading) {
+    return (
+      <div className="p-6 space-y-3">
+        <div className="h-6 w-48 bg-slate-200 rounded animate-pulse" />
+        <div className="h-32 bg-slate-100 rounded-xl animate-pulse" />
+        <div className="h-32 bg-slate-100 rounded-xl animate-pulse" />
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -128,6 +136,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
         <h2 className="text-lg font-semibold text-slate-800">Disciplines ({rows.length})</h2>
         <button
           onClick={fetch}
+          aria-label="Refresh Disciplines"
           className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
         >
           <ArrowPathIcon className="w-4 h-4" /> Refresh
@@ -135,6 +144,8 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
       </div>
       <div className="overflow-x-auto rounded-lg border border-slate-200">
         <table className="min-w-full divide-y divide-slate-200">
+          <caption className="sr-only">Disciplines catalog</caption>
+          <caption className="sr-only">Template data</caption>
           <thead className="bg-slate-50">
             <tr>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Icon</th>
@@ -168,6 +179,12 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
           </tbody>
         </table>
       </div>
+      {rows.length === 0 && !loading && (
+        <div className="text-center py-8">
+          <p className="text-slate-500 mb-1">No disciplines found.</p>
+          <p className="text-sm text-slate-400">Disciplines will appear here once configured.</p>
+        </div>
+      )}
     </div>
   );
 });
@@ -196,7 +213,15 @@ const PacksTab = React.memo(function PacksTab({ canManage }) {
 
   useEffect(() => { fetch(); }, [fetch]);
 
-  if (loading) return <div className="text-sm text-slate-500">Loading template packs…</div>;
+  if (loading) {
+    return (
+      <div className="p-6 space-y-3">
+        <div className="h-6 w-48 bg-slate-200 rounded animate-pulse" />
+        <div className="h-32 bg-slate-100 rounded-xl animate-pulse" />
+        <div className="h-32 bg-slate-100 rounded-xl animate-pulse" />
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -204,6 +229,7 @@ const PacksTab = React.memo(function PacksTab({ canManage }) {
         <h2 className="text-lg font-semibold text-slate-800">Template Packs ({rows.length})</h2>
         <button
           onClick={fetch}
+          aria-label="Refresh Template Packs"
           className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
         >
           <ArrowPathIcon className="w-4 h-4" /> Refresh
@@ -211,6 +237,8 @@ const PacksTab = React.memo(function PacksTab({ canManage }) {
       </div>
       <div className="overflow-x-auto rounded-lg border border-slate-200">
         <table className="min-w-full divide-y divide-slate-200">
+          <caption className="sr-only">Template packs</caption>
+          <caption className="sr-only">Template data</caption>
           <thead className="bg-slate-50">
             <tr>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Pack Key</th>
@@ -243,6 +271,12 @@ const PacksTab = React.memo(function PacksTab({ canManage }) {
           </tbody>
         </table>
       </div>
+      {rows.length === 0 && !loading && (
+        <div className="text-center py-8">
+          <p className="text-slate-500 mb-1">No template packs found.</p>
+          <p className="text-sm text-slate-400">Template packs will appear here once configured.</p>
+        </div>
+      )}
     </div>
   );
 });
@@ -275,7 +309,15 @@ const ModulesTab = React.memo(function ModulesTab({ canManage }) {
 
   useEffect(() => { fetch(); }, [fetch]);
 
-  if (loading) return <div className="text-sm text-slate-500">Loading module templates…</div>;
+  if (loading) {
+    return (
+      <div className="p-6 space-y-3">
+        <div className="h-6 w-48 bg-slate-200 rounded animate-pulse" />
+        <div className="h-32 bg-slate-100 rounded-xl animate-pulse" />
+        <div className="h-32 bg-slate-100 rounded-xl animate-pulse" />
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -285,6 +327,7 @@ const ModulesTab = React.memo(function ModulesTab({ canManage }) {
           <select
             value={disciplineFilter}
             onChange={(e) => setDisciplineFilter(e.target.value)}
+            aria-label="Filter by discipline"
             className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
           >
             <option value="">All disciplines</option>
@@ -297,6 +340,7 @@ const ModulesTab = React.memo(function ModulesTab({ canManage }) {
           </select>
           <button
             onClick={fetch}
+            aria-label="Refresh Module Templates"
             className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
           >
             <ArrowPathIcon className="w-4 h-4" /> Refresh
@@ -305,6 +349,8 @@ const ModulesTab = React.memo(function ModulesTab({ canManage }) {
       </div>
       <div className="overflow-x-auto rounded-lg border border-slate-200">
         <table className="min-w-full divide-y divide-slate-200">
+          <caption className="sr-only">Module templates</caption>
+          <caption className="sr-only">Template data</caption>
           <thead className="bg-slate-50">
             <tr>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Template Key</th>
@@ -347,6 +393,12 @@ const ModulesTab = React.memo(function ModulesTab({ canManage }) {
           </tbody>
         </table>
       </div>
+      {rows.length === 0 && !loading && (
+        <div className="text-center py-8">
+          <p className="text-slate-500 mb-1">No module templates found.</p>
+          <p className="text-sm text-slate-400">Module templates will appear here once configured.</p>
+        </div>
+      )}
     </div>
   );
 });
@@ -379,7 +431,15 @@ const FieldsTab = React.memo(function FieldsTab({ canManage }) {
 
   useEffect(() => { fetch(); }, [fetch]);
 
-  if (loading) return <div className="text-sm text-slate-500">Loading profile field templates…</div>;
+  if (loading) {
+    return (
+      <div className="p-6 space-y-3">
+        <div className="h-6 w-48 bg-slate-200 rounded animate-pulse" />
+        <div className="h-32 bg-slate-100 rounded-xl animate-pulse" />
+        <div className="h-32 bg-slate-100 rounded-xl animate-pulse" />
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -389,6 +449,7 @@ const FieldsTab = React.memo(function FieldsTab({ canManage }) {
           <select
             value={disciplineFilter}
             onChange={(e) => setDisciplineFilter(e.target.value)}
+            aria-label="Filter by discipline"
             className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
           >
             <option value="">All disciplines</option>
@@ -401,6 +462,7 @@ const FieldsTab = React.memo(function FieldsTab({ canManage }) {
           </select>
           <button
             onClick={fetch}
+            aria-label="Refresh Profile Fields"
             className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
           >
             <ArrowPathIcon className="w-4 h-4" /> Refresh
@@ -409,6 +471,8 @@ const FieldsTab = React.memo(function FieldsTab({ canManage }) {
       </div>
       <div className="overflow-x-auto rounded-lg border border-slate-200">
         <table className="min-w-full divide-y divide-slate-200">
+          <caption className="sr-only">Profile field templates</caption>
+          <caption className="sr-only">Template data</caption>
           <thead className="bg-slate-50">
             <tr>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Field Key</th>
@@ -445,6 +509,12 @@ const FieldsTab = React.memo(function FieldsTab({ canManage }) {
           </tbody>
         </table>
       </div>
+      {rows.length === 0 && !loading && (
+        <div className="text-center py-8">
+          <p className="text-slate-500 mb-1">No profile field templates found.</p>
+          <p className="text-sm text-slate-400">Profile field templates will appear here once configured.</p>
+        </div>
+      )}
     </div>
   );
 });

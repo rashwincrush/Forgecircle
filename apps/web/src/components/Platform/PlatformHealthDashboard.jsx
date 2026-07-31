@@ -49,11 +49,13 @@ export default function PlatformHealthDashboard() {
   const [health, setHealth] = useState(null);
   const [tenants, setTenants] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [selected, setSelected] = useState(new Set());
   const [bulkAction, setBulkAction] = useState('');
 
   const fetchHealth = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const [healthRes, tenantsRes] = await Promise.all([
         supabase.schema('public').rpc('get_platform_health'),
@@ -65,6 +67,7 @@ export default function PlatformHealthDashboard() {
       setTenants(tenantsRes.data || []);
     } catch (err) {
       logger.error('PlatformHealthDashboard: fetch failed', err);
+      setError('Failed to load platform health data.');
       toast.error('Failed to load platform health data.');
     } finally {
       setLoading(false);
@@ -96,7 +99,10 @@ export default function PlatformHealthDashboard() {
     }
     const ids = Array.from(selected);
     const actionLabel = bulkAction === 'activate' ? 'activate' : 'suspend';
-    if (!window.confirm(`Are you sure you want to ${actionLabel} ${ids.length} tenant(s)?`)) {
+    const warning = bulkAction === 'suspend'
+      ? '\n\nSuspending tenants will block all user logins and disable access for affected tenants. This action can be reversed by activating the tenants again.'
+      : '\n\nActivating tenants will restore user logins and access for affected tenants.';
+    if (!window.confirm(`Are you sure you want to ${actionLabel} ${ids.length} tenant(s)?${warning}`)) {
       return;
     }
     const toastId = toast.loading(`Processing ${ids.length} tenant(s)...`);
@@ -134,7 +140,17 @@ export default function PlatformHealthDashboard() {
   }
 
   if (loading) {
-    return <div className="p-6 text-sm text-slate-500">Loading platform health…</div>;
+    return (
+      <div className="p-6 space-y-4">
+        <div className="h-8 w-64 bg-slate-200 rounded animate-pulse" />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-24 bg-slate-100 rounded-xl animate-pulse" />
+          ))}
+        </div>
+        <div className="h-96 bg-slate-100 rounded-xl animate-pulse" />
+      </div>
+    );
   }
 
   return (
@@ -146,6 +162,7 @@ export default function PlatformHealthDashboard() {
         </div>
         <button
           onClick={fetchHealth}
+          aria-label="Refresh health data"
           className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
         >
           <ArrowPathIcon className="w-4 h-4" /> Refresh
@@ -170,16 +187,18 @@ export default function PlatformHealthDashboard() {
         <select
           value={bulkAction}
           onChange={(e) => setBulkAction(e.target.value)}
+          aria-label="Bulk action"
           className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
         >
           <option value="">Choose action…</option>
           <option value="activate">Activate</option>
-          <option value="suspend">Suspend</option>
+          <option value="suspend" className="text-red-700">Suspend (destructive)</option>
         </select>
         <button
           onClick={handleBulkAction}
           disabled={!bulkAction || selected.size === 0}
-          className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-label="Apply bulk action"
+          className={`text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed ${bulkAction === 'suspend' ? 'rounded-lg bg-red-600 px-3 py-1.5 hover:bg-red-700' : 'v3-btn-primary'}`}
         >
           Apply
         </button>
@@ -194,6 +213,7 @@ export default function PlatformHealthDashboard() {
       {/* Tenant health table */}
       <div className="overflow-x-auto rounded-lg border border-slate-200">
         <table className="min-w-full divide-y divide-slate-200">
+          <caption className="sr-only">Tenant health metrics</caption>
           <thead className="bg-slate-50">
             <tr>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">
@@ -201,6 +221,7 @@ export default function PlatformHealthDashboard() {
                   type="checkbox"
                   checked={selected.size === tenants.length && tenants.length > 0}
                   onChange={toggleSelectAll}
+                  aria-label="Select all tenants"
                   className="rounded border-slate-300"
                 />
               </th>
@@ -236,6 +257,7 @@ export default function PlatformHealthDashboard() {
                       type="checkbox"
                       checked={selected.has(t.tenant_id)}
                       onChange={() => toggleSelect(t.tenant_id)}
+                      aria-label={`Select tenant ${t.tenant_name || t.tenant_id}`}
                       className="rounded border-slate-300"
                     />
                   </td>
@@ -275,6 +297,22 @@ export default function PlatformHealthDashboard() {
           </tbody>
         </table>
       </div>
+
+      {/* Inline error retry */}
+      {error && (
+        <div className="text-center py-12">
+          <p className="text-red-600 mb-4">{error}</p>
+          <button onClick={() => window.location.reload()} className="v3-btn-primary">Retry</button>
+        </div>
+      )}
+
+      {/* Empty state */}
+      {tenants.length === 0 && !loading && !error && (
+        <div className="text-center py-12">
+          <p className="text-slate-500 mb-2">No tenants found.</p>
+          <p className="text-sm text-slate-400">Tenants will appear here once created.</p>
+        </div>
+      )}
     </div>
   );
 }
