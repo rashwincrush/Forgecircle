@@ -138,6 +138,51 @@ function AppContent() {
   // Initialize tenant-scoped i18n locale (sets i18n.language + document dir/lang)
   useTenantLocales();
 
+  // SEO: Dynamic page titles + noindex for admin/platform pages
+  useEffect(() => {
+    const path = location.pathname;
+    const isAdminPage = path.startsWith('/platform') || path.startsWith('/admin') || path.startsWith('/founder-cockpit');
+
+    // noindex,nofollow for internal admin pages
+    let robotsMeta = document.querySelector('meta[name="robots"]');
+    if (isAdminPage) {
+      if (!robotsMeta) {
+        robotsMeta = document.createElement('meta');
+        robotsMeta.setAttribute('name', 'robots');
+        document.head.appendChild(robotsMeta);
+      }
+      robotsMeta.setAttribute('content', 'noindex,nofollow');
+    } else if (robotsMeta) {
+      robotsMeta.setAttribute('content', 'index,follow');
+    }
+
+    // Dynamic page titles
+    const titleMap = {
+      '/platform': 'Platform Dashboard | ForgeCircle',
+      '/platform/tenants': 'Tenants | ForgeCircle Admin',
+      '/platform/packages': 'Packages | ForgeCircle Admin',
+      '/platform/users': 'Platform Users | ForgeCircle Admin',
+      '/platform/health': 'Platform Health | ForgeCircle Admin',
+      '/platform/template-studio': 'Template Studio | ForgeCircle Admin',
+      '/platform/access-control': 'Access Control | ForgeCircle Admin',
+      '/platform/feature-coverage': 'Feature Coverage | ForgeCircle Admin',
+      '/dashboard': 'Dashboard | ForgeCircle',
+      '/jobs': 'Jobs | ForgeCircle',
+      '/events': 'Events | ForgeCircle',
+      '/groups': 'Groups | ForgeCircle',
+      '/directory': 'Directory | ForgeCircle',
+      '/mentorship': 'Mentorship | ForgeCircle',
+      '/messages': 'Messages | ForgeCircle',
+      '/profile': 'Profile | ForgeCircle',
+      '/settings': 'Settings | ForgeCircle',
+      '/help': 'Help Center | ForgeCircle',
+      '/contact': 'Contact Us | ForgeCircle',
+      '/login': 'Login | ForgeCircle',
+    };
+    const title = titleMap[path] || (isAdminPage ? 'Admin | ForgeCircle' : 'ForgeCircle');
+    document.title = title;
+  }, [location.pathname]);
+
   // This effect handles the crucial post-login redirect.
   // When the `user` object becomes available (meaning login was successful and context is updated)
   // and the user is still on the login page, we programmatically redirect them to the role-specific home.
@@ -159,6 +204,11 @@ function AppContent() {
   useEffect(() => {
     // No-op — gating is in ProtectedRoute
   }, []);
+
+  // Scroll restoration on route change (ROUTE-006)
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
 
   // Resolve effective role from canonical auth context; default to 'alumni' for safety

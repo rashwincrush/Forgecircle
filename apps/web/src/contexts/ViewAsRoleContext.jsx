@@ -30,7 +30,7 @@
  *   const effectiveRole = previewRole || tenantViewAs?.role || realRole;
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useAuth } from './AuthContext';
 import { usePermissions } from '../hooks/usePermissions';
 import { supabase } from '../utils/supabase';
@@ -59,7 +59,7 @@ export const useViewAsRole = () => {
 
 export const PREVIEW_ROLES = [
   { key: 'admin', label: 'Program Admin', description: 'Program admin dashboard, user management, no super-admin panel' },
-  { key: 'super_admin', label: 'Super Admin', description: 'Everything (same as your real view)' },
+  { key: 'institute_owner', label: 'Institute Owner', description: 'Everything (same as your real view)' },
   { key: 'alumni', label: 'Alumni', description: 'Alumni dashboard, directory with contacts, job apply, mentorship, alumni giving' },
   { key: 'student', label: 'Student', description: 'Student dashboard, directory (limited), job apply, mentorship, placement portal' },
   { key: 'employer', label: 'Employer', description: 'Employer dashboard, job posting, applicant management, no mentorship, no alumni giving' },
@@ -317,7 +317,7 @@ export function ViewAsRoleProvider({ children }) {
   // Effective role: tenant view-as takes priority over role preview over real role
   const effectiveRole = tenantViewAs?.role || previewRole || realRole;
 
-  const value = {
+  const value = useMemo(() => ({
     // Role preview (super_admin)
     previewRole,
     isPreviewMode,
@@ -334,7 +334,7 @@ export function ViewAsRoleProvider({ children }) {
     isViewAsActive,
     startTenantViewAs,
     exitTenantViewAs,
-  };
+  }), [previewRole, isPreviewMode, previewStartedAt, realRole, effectiveRole, startPreview, exitPreview, tenantViewAs, isTenantViewAsMode, isViewAsActive, startTenantViewAs, exitTenantViewAs]);
 
   return (
     <ViewAsRoleContext.Provider value={value}>

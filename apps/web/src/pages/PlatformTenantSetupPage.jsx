@@ -192,7 +192,7 @@ export default function PlatformTenantSetupPage() {
       });
 
       setCreated(true);
-      setTimeout(() => navigate('/admin/tenants', { replace: true }), 1500);
+      setTimeout(() => navigate('/platform/tenants', { replace: true }), 1500);
     } catch (err) {
       logger.error('Platform tenant setup failed', err);
       setError(err?.message || 'Tenant setup failed. Please try again.');
@@ -437,7 +437,7 @@ export default function PlatformTenantSetupPage() {
             <div className="mt-8 flex items-center justify-between">
               <button
                 type="button"
-                onClick={step === 1 ? () => navigate('/admin/super-admin') : handleBack}
+                onClick={step === 1 ? () => navigate('/platform/tenants') : handleBack}
                 className="rounded-lg border border-[var(--fc-border)] bg-[var(--fc-surface)] px-5 py-2.5 text-sm font-medium text-[var(--fc-text-body)] hover:bg-[var(--fc-hover)]"
               >
                 {step === 1 ? 'Cancel' : 'Back'}

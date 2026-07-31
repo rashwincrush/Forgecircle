@@ -83,14 +83,17 @@ export const getRoleHomePath = (role) => {
   }
 
   // Canonical role → dashboard mapping
+  // RC-3 fix (2026-08-02): Moved institute_owner from /super-admin-dashboard to
+  // /admin-dashboard. institute_owner is a TENANT role (priority 70, layer 'tenant')
+  // and should land on the tenant admin dashboard, not the platform owner dashboard.
   switch (role) {
     case 'platform_owner':
     case 'platform_admin':
-    case 'institute_owner':
-      return '/super-admin-dashboard';
+      return '/platform';
     case 'customer_success_manager':
     case 'account_manager':
     case 'implementation_officer':
+    case 'institute_owner':
     case 'tenant_admin':
     case 'admin':
       return '/admin-dashboard';

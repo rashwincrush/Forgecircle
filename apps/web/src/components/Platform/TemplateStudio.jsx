@@ -12,6 +12,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import {
   CubeIcon,
   AcademicCapIcon,
@@ -96,7 +97,7 @@ export default function TemplateStudio() {
 }
 
 // ─── Tab 1: Disciplines ───────────────────────────────────────────
-function DisciplinesTab({ canManage }) {
+const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -169,10 +170,10 @@ function DisciplinesTab({ canManage }) {
       </div>
     </div>
   );
-}
+});
 
 // ─── Tab 2: Template Packs ────────────────────────────────────────
-function PacksTab({ canManage }) {
+const PacksTab = React.memo(function PacksTab({ canManage }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -244,10 +245,10 @@ function PacksTab({ canManage }) {
       </div>
     </div>
   );
-}
+});
 
 // ─── Tab 3: Module Templates ──────────────────────────────────────
-function ModulesTab({ canManage }) {
+const ModulesTab = React.memo(function ModulesTab({ canManage }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [disciplineFilter, setDisciplineFilter] = useState('');
@@ -348,10 +349,10 @@ function ModulesTab({ canManage }) {
       </div>
     </div>
   );
-}
+});
 
 // ─── Tab 4: Profile Field Templates ───────────────────────────────
-function FieldsTab({ canManage }) {
+const FieldsTab = React.memo(function FieldsTab({ canManage }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [disciplineFilter, setDisciplineFilter] = useState('');
@@ -446,4 +447,20 @@ function FieldsTab({ canManage }) {
       </div>
     </div>
   );
-}
+});
+
+DisciplinesTab.propTypes = {
+  canManage: PropTypes.bool,
+};
+
+PacksTab.propTypes = {
+  canManage: PropTypes.bool,
+};
+
+ModulesTab.propTypes = {
+  canManage: PropTypes.bool,
+};
+
+FieldsTab.propTypes = {
+  canManage: PropTypes.bool,
+};

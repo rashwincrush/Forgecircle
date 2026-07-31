@@ -27,6 +27,7 @@ export async function retryWithBackoff(fn, options = {}) {
       if (error.name === 'AbortError' || error.name === 'TypeError') return true;
       if (error.message && /network|timeout|fetch|failed/i.test(error.message)) return true;
       if (error.status >= 500 && error.status < 600) return true;
+      if (error.status === 429) return true; // Rate limit — retry with backoff
       return false;
     },
   } = options;

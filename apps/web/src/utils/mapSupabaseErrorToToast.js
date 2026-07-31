@@ -17,6 +17,22 @@ export function mapSupabaseErrorToToast(err, fallbackMessage = 'Something went w
     return;
   }
 
+  // Duplicate key violations (23505) — map to user-friendly messages
+  if (code === '23505') {
+    let friendly = 'A record with this value already exists.';
+    if (lower.includes('tenant_slug') || lower.includes('uq_tenants_slug') || lower.includes('slug')) {
+      friendly = 'A tenant with this slug already exists. Please choose a different slug.';
+    } else if (lower.includes('package_key') || lower.includes('uq_packages_key')) {
+      friendly = 'A package with this key already exists. Please choose a different key.';
+    } else if (lower.includes('email')) {
+      friendly = 'A user with this email already exists.';
+    }
+    logger.error('[SupabaseError 23505]', msg);
+    toast.dismiss('supabase-error');
+    toast.error(friendly, { id: 'supabase-error' });
+    return;
+  }
+
   logger.error('[SupabaseError]', msg);
   toast.dismiss('supabase-error');
   toast.error(msg, { id: 'supabase-error' });

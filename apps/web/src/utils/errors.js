@@ -45,8 +45,23 @@ export function getFriendlyErrorMessage(err, fallback = 'Something went wrong. P
       return 'A group with this name already exists. Please choose a different name.';
     }
 
+    // Platform: tenant slug conflict
+    if (/tenant_slug|uq_tenants_slug/i.test(full)) {
+      return 'A tenant with this slug already exists. Please choose a different slug.';
+    }
+
+    // Platform: package key conflict
+    if (/package_key|uq_packages_key/i.test(full)) {
+      return 'A package with this key already exists. Please choose a different key.';
+    }
+
     // Default for membership/connection/group-style duplicates
     return 'Already a member or request pending.';
+  }
+
+  // Platform-specific errors
+  if (code === 'platform_role_not_allowed' || /platform.*role.*not.*allowed/i.test(full)) {
+    return 'You do not have permission to assign this platform role.';
   }
 
   // Not found

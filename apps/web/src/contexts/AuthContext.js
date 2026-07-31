@@ -274,8 +274,19 @@ export const AuthProvider = ({ children }) => {
         }
         try {
           const { data: permsData, error: permsErr } = await supabase.schema('public').rpc('get_my_permissions');
-          if (!permsErr && Array.isArray(permsData)) {
-            setCanonicalPermissions(permsData.map((r) => r.permission_name).filter(Boolean));
+          if (!permsErr && permsData) {
+            // Handle both response formats:
+            // - Array: [{permission_name: "..."}, ...]  (local/dev)
+            // - Object: {permissions: ["..."], ...}     (production)
+            let perms = [];
+            if (Array.isArray(permsData)) {
+              perms = permsData.map((r) => r.permission_name).filter(Boolean);
+            } else if (Array.isArray(permsData?.permissions)) {
+              perms = permsData.permissions.filter(Boolean);
+            }
+            if (perms.length > 0) {
+              setCanonicalPermissions(perms);
+            }
           } else if (permsErr) {
             logger.warn('get_my_permissions error:', permsErr.message);
           }
@@ -1199,7 +1210,9 @@ export const AuthProvider = ({ children }) => {
   const warnedUntil = isWarned ? profile.warned_until : null;
   const warningReason = isWarned ? profile.warning_reason : null;
 
-  const value = {
+  const refreshProfile = useCallback((id) => fetchUserProfile(id, true), [fetchUserProfile]);
+
+  const value = useMemo(() => ({
     user,
     profile,
     session,
@@ -1207,7 +1220,7 @@ export const AuthProvider = ({ children }) => {
     signOut,
     updateProfile,
     fetchUserProfile,
-    refreshProfile: (id) => fetchUserProfile(id, true),
+    refreshProfile,
     isAuthenticated: !!user,
     isAdmin,
     userRole,
@@ -1245,7 +1258,7 @@ export const AuthProvider = ({ children }) => {
     // Dev-only role switcher (no-op in production)
     isDevBypass: devBypassActive,
     switchDevRole,
-  };
+  }), [user, profile, session, loading, signOut, updateProfile, fetchUserProfile, refreshProfile, isAdmin, userRole, tenantRole, platformRole, appContext, canonicalPermissions, hasPermission, hasAnyPermission, hasAllPermissions, getUserRole, rejectionStatus, approvalFlags, isAdminFn, isSuperAdminFn, isPlacementStaffFn, isReadOnlyAccount, approvalStatus, isApproved, isPending, isRejectedFlag, isAdminLike, isFullyApproved, isBlocked, blockedReason, isWarned, warnedUntil, warningReason, devBypassActive, switchDevRole]);
 
   return (
     <AuthContext.Provider value={value}>

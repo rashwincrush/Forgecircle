@@ -36,7 +36,7 @@
  * - Audit trail written to admin_actions table by the Edge Function
  */
 
-import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { supabase } from '../utils/supabase';
 import { useAuth } from './AuthContext';
 import { usePermissions } from '../hooks/usePermissions';
@@ -256,7 +256,7 @@ export function RoleplayProvider({ children }) {
   }, [isRoleplaying]);
 
   // ── Context Value ────────────────────────────────────────────────────
-  const value = {
+  const value = useMemo(() => ({
     isRoleplaying,
     activePersona,
     activityFeed,
@@ -268,7 +268,7 @@ export function RoleplayProvider({ children }) {
     logActivity,
     clearActivityFeed,
     ACTIVITY_TYPES,
-  };
+  }), [isRoleplaying, activePersona, activityFeed, switching, error, startRoleplay, exitRoleplay, logActivity, clearActivityFeed]);
 
   return (
     <RoleplayContext.Provider value={value}>

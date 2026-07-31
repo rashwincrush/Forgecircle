@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
 import { formatCurrency } from '../../utils/money';
+import { isValidEmail } from '../../utils/validators';
 import {
   BuildingOffice2Icon,
   CheckCircleIcon,
@@ -40,14 +42,10 @@ function slugify(input) {
     .slice(0, 50) || '';
 }
 
-function validateEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '');
-}
-
-function Input({ label, value, onChange, placeholder, type = 'text', error, hint }) {
+function Input({ label, value, onChange, placeholder, type = 'text', error, hint, required }) {
   return (
     <label className="block">
-      <span className="block text-sm font-medium text-slate-700 mb-1">{label}</span>
+      <span className="block text-sm font-medium text-slate-700 mb-1">{label}{required && <span className="text-red-500 ml-0.5">*</span>}</span>
       {hint && <span className="block text-xs text-slate-500 mb-1">{hint}</span>}
       <input
         type={type}
@@ -61,7 +59,7 @@ function Input({ label, value, onChange, placeholder, type = 'text', error, hint
   );
 }
 
-function Step1InstitutionDetails({ form, onChange, errors }) {
+const Step1InstitutionDetails = React.memo(function Step1InstitutionDetails({ form, onChange, errors }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -74,6 +72,7 @@ function Step1InstitutionDetails({ form, onChange, errors }) {
           }}
           placeholder="e.g. Ashwin Institute of Technology"
           error={errors.name}
+          required
         />
         <Input
           label="Slug"
@@ -85,6 +84,7 @@ function Step1InstitutionDetails({ form, onChange, errors }) {
           placeholder="ashwin-institute-of-technology"
           error={errors.slug}
           hint="Used in URLs and subdomains."
+          required
         />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -129,9 +129,9 @@ function Step1InstitutionDetails({ form, onChange, errors }) {
       />
     </div>
   );
-}
+});
 
-function Step2PackageSelection({ packages, addons, form, onChange }) {
+const Step2PackageSelection = React.memo(function Step2PackageSelection({ packages, addons, form, onChange }) {
   const selectedAddons = new Set(form.addonKeys || []);
 
   return (
@@ -229,13 +229,13 @@ function Step2PackageSelection({ packages, addons, form, onChange }) {
       </div>
     </div>
   );
-}
+});
 
 function Step3OwnerInvite({ form, onChange, errors }) {
   return (
     <div className="space-y-5">
       <div className="bg-slate-50 rounded-xl p-4 text-sm text-slate-600 border border-slate-200">
-        The first owner will be invited as <strong>institute_owner</strong> and can manage the tenant.
+        The first owner will be invited as <strong>tenant_owner</strong> and can manage the tenant.
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <Input
@@ -360,14 +360,14 @@ export default function TenantSetupWizard() {
     const nextErrors = {};
     if (targetStep >= 1) {
       if (!form.name?.trim()) nextErrors.name = 'Institution name is required.';
-      if (!form.slug || form.slug.length < 2) nextErrors.slug = 'Slug must be at least 2 characters.';
+      if (!form.slug || form.slug.length < 2 || form.slug.length > 50) nextErrors.slug = 'Slug must be 2-50 characters.';
       if (form.domain && !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(form.domain)) nextErrors.domain = 'Invalid domain.';
     }
     if (targetStep >= 2) {
       if (!form.packageKey) nextErrors.packageKey = 'Select a base package.';
     }
     if (targetStep >= 3) {
-      if (form.ownerEmail?.trim() && !validateEmail(form.ownerEmail)) nextErrors.ownerEmail = 'Invalid email.';
+      if (form.ownerEmail?.trim() && !isValidEmail(form.ownerEmail)) nextErrors.ownerEmail = 'Invalid email.';
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -382,6 +382,7 @@ export default function TenantSetupWizard() {
 
   const handleSubmit = async () => {
     if (!validate(4)) return;
+    const toastId = toast.loading('Provisioning tenant...');
     setSubmitting(true);
     try {
       const { data: tenantId, error } = await supabase.rpc('provision_tenant_with_package', {
@@ -418,7 +419,8 @@ export default function TenantSetupWizard() {
           });
           if (inviteError) {
             logger.warn('Owner invitation email failed (tenant was created)', { tenantId, inviteError });
-            toast.success('Tenant created. Owner invitation email could not be sent — please resend from the tenant management panel.');
+            toast.dismiss(toastId);
+            toast('Tenant created. Owner invitation email could not be sent — please resend from the tenant management panel.', { icon: '⚠️', duration: 6000 });
           } else {
             logger.info('Owner invitation email sent', { tenantId, email: form.ownerEmail });
           }
@@ -432,8 +434,15 @@ export default function TenantSetupWizard() {
       setTimeout(() => navigate('/platform/tenants', { replace: true }), 1500);
     } catch (err) {
       logger.error('Tenant wizard submit failed', err);
+      toast.dismiss(toastId);
+      if (err.status === 401 || err.status === 403) {
+        toast.error('Session expired. Please log in again.');
+        window.location.href = '/login';
+        return;
+      }
       toast.error(err?.message || 'Tenant provisioning failed.');
     } finally {
+      toast.dismiss(toastId);
       setSubmitting(false);
     }
   };
@@ -518,3 +527,32 @@ export default function TenantSetupWizard() {
     </div>
   );
 }
+
+Input.propTypes = {
+  label: PropTypes.string,
+  value: PropTypes.string,
+  onChange: PropTypes.func,
+  type: PropTypes.string,
+  error: PropTypes.string,
+  placeholder: PropTypes.string,
+  required: PropTypes.bool,
+};
+
+Step1InstitutionDetails.propTypes = {
+  form: PropTypes.object,
+  onChange: PropTypes.func,
+  errors: PropTypes.object,
+};
+
+Step2PackageSelection.propTypes = {
+  packages: PropTypes.array,
+  addons: PropTypes.array,
+  form: PropTypes.object,
+  onChange: PropTypes.func,
+};
+
+Step3OwnerInvite.propTypes = {
+  form: PropTypes.object,
+  onChange: PropTypes.func,
+  errors: PropTypes.object,
+};

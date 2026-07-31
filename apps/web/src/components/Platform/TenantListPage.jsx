@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
@@ -13,7 +14,16 @@ import {
 
 const LIMIT = 25;
 
-function TenantCard({ tenant }) {
+function useDebounce(value, delay) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(t);
+  }, [value, delay]);
+  return debounced;
+}
+
+const TenantCard = React.memo(function TenantCard({ tenant }) {
   return (
     <Link
       to={`/platform/tenants/${tenant.id}`}
@@ -39,10 +49,11 @@ function TenantCard({ tenant }) {
       </div>
     </Link>
   );
-}
+});
 
 export default function TenantListPage() {
   const [query, setQuery] = useState('');
+  const debouncedQuery = useDebounce(query, 300);
   const [tenants, setTenants] = useState([]);
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
@@ -52,7 +63,7 @@ export default function TenantListPage() {
     setLoading(true);
     try {
       const { data, error } = await supabase.rpc('get_tenants_list', {
-        p_query: query || null,
+        p_query: debouncedQuery || null,
         p_limit: LIMIT,
         p_offset: offset,
       });
@@ -65,7 +76,7 @@ export default function TenantListPage() {
     } finally {
       setLoading(false);
     }
-  }, [query, offset]);
+  }, [debouncedQuery, offset]);
 
   useEffect(() => {
     fetch();
@@ -147,3 +158,7 @@ export default function TenantListPage() {
     </div>
   );
 }
+
+TenantCard.propTypes = {
+  tenant: PropTypes.object,
+};

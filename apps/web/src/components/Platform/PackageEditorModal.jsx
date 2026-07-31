@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import {
   XMarkIcon,
   CheckIcon,
   CubeIcon,
 } from '@heroicons/react/24/outline';
 import { formatCurrency } from '../../utils/money';
+import logger from '../../utils/logger';
+import toast from 'react-hot-toast';
 
 const EMPTY_PACKAGE = {
   package_key: '',
@@ -19,7 +22,7 @@ const EMPTY_PACKAGE = {
   is_custom: false,
 };
 
-const PACKAGE_TYPES = ['base', 'addon', 'individual', 'legacy'];
+const PACKAGE_TYPES = ['base', 'addon'];
 const CURRENCIES = ['INR', 'USD'];
 
 function centsFromInput(value) {
@@ -31,7 +34,7 @@ function inputFromCents(cents) {
   return cents === 0 ? '' : (Number(cents) / 100).toFixed(2);
 }
 
-export default function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
+function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
   const isNew = !pkg.id;
   const [form, setForm] = useState({ ...EMPTY_PACKAGE });
   const [featureMap, setFeatureMap] = useState(new Map());
@@ -78,7 +81,14 @@ export default function PackageEditorModal({ package: pkg, catalog, onClose, onS
 
   const handleChange = useCallback((field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
-  }, []);
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  }, [errors]);
 
   const toggleFeature = useCallback((featureKey) => {
     setFeatureMap((prev) => {
@@ -131,9 +141,18 @@ export default function PackageEditorModal({ package: pkg, catalog, onClose, onS
       isChanged: f.isChanged,
     }));
 
+    const toastId = toast.loading('Saving package...');
     setSaving(true);
-    await onSave(payload, changes);
-    setSaving(false);
+    try {
+      await onSave(payload, changes);
+    } catch (err) {
+      logger.error('PackageEditorModal: save failed', err);
+      toast.dismiss(toastId);
+      toast.error('Could not save package. Please try again.');
+    } finally {
+      toast.dismiss(toastId);
+      setSaving(false);
+    }
   };
 
   const groupedCatalog = useMemo(() => {
@@ -147,7 +166,7 @@ export default function PackageEditorModal({ package: pkg, catalog, onClose, onS
   }, [catalog]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between p-5 border-b border-slate-200">
           <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
@@ -162,7 +181,7 @@ export default function PackageEditorModal({ package: pkg, catalog, onClose, onS
         <form onSubmit={handleSubmit} className="overflow-y-auto p-5 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
-              <label className="v3-form-label">Package Key</label>
+              <label className="v3-form-label">Package Key<span className="text-red-500 ml-0.5">*</span></label>
               <input
                 type="text"
                 value={form.package_key}
@@ -174,7 +193,7 @@ export default function PackageEditorModal({ package: pkg, catalog, onClose, onS
               {errors.package_key && <p className="text-xs text-red-600 mt-1">{errors.package_key}</p>}
             </div>
             <div>
-              <label className="v3-form-label">Display Name</label>
+              <label className="v3-form-label">Display Name<span className="text-red-500 ml-0.5">*</span></label>
               <input
                 type="text"
                 value={form.display_name}
@@ -357,3 +376,12 @@ export default function PackageEditorModal({ package: pkg, catalog, onClose, onS
     </div>
   );
 }
+
+PackageEditorModal.propTypes = {
+  package: PropTypes.object,
+  catalog: PropTypes.array,
+  onClose: PropTypes.func,
+  onSave: PropTypes.func,
+};
+
+export default React.memo(PackageEditorModal);

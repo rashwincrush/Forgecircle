@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
@@ -57,6 +58,11 @@ export default function TenantDetailPage() {
       setData(detail);
     } catch (err) {
       logger.error('TenantDetailPage fetch failed', err);
+      if (err.status === 401 || err.status === 403) {
+        toast.error('Session expired. Please log in again.');
+        window.location.href = '/login';
+        return;
+      }
       setError(err);
       toast.error('Failed to load tenant details.');
     } finally {
@@ -172,7 +178,7 @@ export default function TenantDetailPage() {
               </div>
             ) : tab === 'members' ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
+                <table className="min-w-full w-full text-sm text-left">
                   <thead>
                     <tr className="border-b border-slate-100 text-slate-500">
                       <th className="pb-2 font-medium">Name</th>
@@ -257,6 +263,17 @@ function TenantFeatureFlags({ tenantId }) {
   useEffect(() => { fetch(); }, [fetch]);
 
   const toggleFlag = async (flagKey, currentEnabled) => {
+    const toastId = toast.loading('Updating feature flag...');
+
+    // Optimistic update
+    setFlags((prev) => {
+      const existing = prev.find((f) => f.flag_key === flagKey);
+      if (existing) {
+        return prev.map((f) => (f.flag_key === flagKey ? { ...f, enabled: !currentEnabled } : f));
+      }
+      return [...prev, { tenant_id: tenantId, flag_key: flagKey, enabled: true, overrides_global: true }];
+    });
+
     try {
       const existing = flags.find((f) => f.flag_key === flagKey);
       if (existing) {
@@ -276,11 +293,14 @@ function TenantFeatureFlags({ tenantId }) {
           });
         if (error) throw error;
       }
+      toast.dismiss(toastId);
       toast.success(`Flag "${flagKey}" ${currentEnabled ? 'disabled' : 'enabled'}.`);
       fetch();
     } catch (err) {
       logger.error('Toggle flag failed', err);
+      toast.dismiss(toastId);
       toast.error('Failed to toggle flag.');
+      fetch();
     }
   };
 
@@ -334,3 +354,13 @@ function TenantFeatureFlags({ tenantId }) {
     </div>
   );
 }
+
+StatusBadge.propTypes = {
+  status: PropTypes.string,
+};
+
+TenantFeatureFlags.propTypes = {
+  tenantId: PropTypes.string,
+  flags: PropTypes.array,
+  onToggle: PropTypes.func,
+};

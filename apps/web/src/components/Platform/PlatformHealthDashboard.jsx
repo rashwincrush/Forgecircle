@@ -9,6 +9,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import {
   ExclamationTriangleIcon,
   CheckCircleIcon,
@@ -29,11 +30,11 @@ const HEALTH_BADGE = {
 
 function StatCard({ label, value, sublabel, icon: Icon, color }) {
   return (
-    <div className="v3-card" style={{ padding: '16px' }}>
+    <div className="v3-card p-4">
       <div className="flex items-center justify-between">
         <div>
           <div className="text-xs text-slate-500 font-medium uppercase tracking-wide">{label}</div>
-          <div className="text-2xl font-bold mt-1" style={{ color: color || '#111827' }}>{value}</div>
+          <div className="text-2xl font-bold mt-1" style={{ color: color || 'var(--fc-text-heading)' }}>{value}</div>
           {sublabel && <div className="text-xs text-slate-400 mt-0.5">{sublabel}</div>}
         </div>
         {Icon && <Icon className="w-8 h-8 text-slate-300" />}
@@ -94,6 +95,11 @@ export default function PlatformHealthDashboard() {
       return;
     }
     const ids = Array.from(selected);
+    const actionLabel = bulkAction === 'activate' ? 'activate' : 'suspend';
+    if (!window.confirm(`Are you sure you want to ${actionLabel} ${ids.length} tenant(s)?`)) {
+      return;
+    }
+    const toastId = toast.loading(`Processing ${ids.length} tenant(s)...`);
     try {
       const { data, error } = await supabase.rpc('bulk_update_tenant_status', {
         p_tenant_ids: ids,
@@ -101,12 +107,19 @@ export default function PlatformHealthDashboard() {
       });
       if (error) throw error;
       const successCount = (data || []).filter((r) => r.success).length;
+      toast.dismiss(toastId);
       toast.success(`${successCount} tenant(s) ${bulkAction}d.`);
       setSelected(new Set());
       setBulkAction('');
       fetchHealth();
     } catch (err) {
+      toast.dismiss(toastId);
       logger.error('Bulk action failed', err);
+      if (err.status === 401 || err.status === 403) {
+        toast.error('Session expired. Please log in again.');
+        window.location.href = '/login';
+        return;
+      }
       toast.error('Bulk action failed.');
     }
   };
@@ -208,7 +221,7 @@ export default function PlatformHealthDashboard() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
                     <p className="text-sm font-medium text-slate-600">No tenant health data available</p>
-                    <p className="text-xs text-slate-400">Tenant health summaries will appear here once the RPC is available.</p>
+                    <p className="text-xs text-slate-400">Tenant health summaries will appear here once data is available.</p>
                   </div>
                 </td>
               </tr>
@@ -265,3 +278,11 @@ export default function PlatformHealthDashboard() {
     </div>
   );
 }
+
+StatCard.propTypes = {
+  label: PropTypes.string,
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  sublabel: PropTypes.string,
+  icon: PropTypes.elementType,
+  color: PropTypes.string,
+};

@@ -1,11 +1,12 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePermissions } from '../../hooks/usePermissions';
 import { getPlatformDashboardSummary } from '../../api/dashboard';
 import logger from '../../utils/logger';
-import { toast } from 'react-hot-toast';
 import { formatCurrency } from '../../utils/money';
+import { ROLE_LABELS } from '../../utils/roleLabels';
 import {
   BuildingOffice2Icon,
   CurrencyDollarIcon,
@@ -36,7 +37,7 @@ const toneBg = {
   teal: 'bg-teal-600',
 };
 
-function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
+const StatCard = React.memo(function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
   return (
     <div className="v3-stat-card flex items-start gap-4 p-5 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
       <div className={`p-3 rounded-lg text-white shrink-0 ${toneBg[tone] || 'bg-slate-600'}`}>
@@ -49,9 +50,9 @@ function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
       </div>
     </div>
   );
-}
+});
 
-function PackageBar({ dist }) {
+const PackageBar = React.memo(function PackageBar({ dist }) {
   const total = useMemo(() => dist.reduce((sum, p) => sum + (p.count || 0), 0), [dist]);
   if (!dist.length) return <div className="text-sm text-slate-500">No package data.</div>;
 
@@ -81,13 +82,15 @@ function PackageBar({ dist }) {
       </div>
     </div>
   );
-}
+});
 
 export default function PlatformDashboard() {
-  const { user, profile } = useAuth();
+  const { user, profile, platformRole } = useAuth();
   const { isSuperAdmin, isAdmin, hasPermission } = usePermissions();
   const userName = profile?.full_name || user?.email || 'Platform Admin';
-  const roleLabel = isSuperAdmin ? 'Super Admin' : isAdmin ? 'Platform Admin' : 'Platform User';
+  const roleLabel =
+    ROLE_LABELS[platformRole] ||
+    (isSuperAdmin ? 'Super Admin' : isAdmin ? 'Platform Admin' : 'Platform User');
   const hasAnyCta =
     hasPermission('platform.tenants.manage') ||
     hasPermission('platform.packages.manage') ||
@@ -110,7 +113,7 @@ export default function PlatformDashboard() {
     } catch (err) {
       logger.error('PlatformDashboard summary error:', err);
       setError(err);
-      toast.error('Failed to load platform dashboard.');
+      // No toast — the inline alert with retry button is the single error surface
     } finally {
       setLoading(false);
     }
@@ -327,3 +330,15 @@ export default function PlatformDashboard() {
     </div>
   );
 }
+
+StatCard.propTypes = {
+  icon: PropTypes.elementType,
+  label: PropTypes.string,
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  subtext: PropTypes.string,
+  tone: PropTypes.string,
+};
+
+PackageBar.propTypes = {
+  dist: PropTypes.object,
+};

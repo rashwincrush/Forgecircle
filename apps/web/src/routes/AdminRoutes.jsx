@@ -157,11 +157,14 @@ export default function AdminRoutes() {
         </>
       )}
 
-      {/* Support queue routes — gated by support_assistant_enabled, not admin_console tier */}
+      {/* Support queue routes — gated by support_assistant_enabled, not admin_console tier.
+          RC-4 fix (2026-08-02): Changed requiredPermission from 'admin.console.access' to
+          'platform.support.access' so platform_support role can access its own home dashboard.
+          Removed AdminGate wrapper — platform_support is NOT admin-level. */}
       {isEnabled('support_assistant_enabled') && (
         <>
-          <Route path="/admin/support" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/support/:ticketId" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/support" element={<ProtectedRoute requiredPermission="platform.support.access" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/admin/support/:ticketId" element={<ProtectedRoute requiredPermission="platform.support.access" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></ProtectedRoute>} />
           {/* Platform Support view-as landing — NOT wrapped in AdminGate (platform_support is not admin-level) */}
           <Route path="/admin/support/view-as" element={<ProtectedRoute requiredPermission="platform.impersonation.start" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><SupportViewAsPage /></ErrorBoundary></ProtectedRoute>} />
         </>
@@ -324,11 +327,15 @@ export default function AdminRoutes() {
         }
       />
 
-      {/* Founder QA Cockpit — internal testing tool, super_admin only */}
+      {/* Founder QA Cockpit — internal testing tool, platform_owner only.
+          RC-7 fix (2026-08-02): Changed requiredPermission from 'platform.tenants.manage'
+          (which 5 platform roles have) to 'platform.roleplay.swap' (which only
+          platform_owner has). This prevents CSM, AM, IO, and platform_admin from
+          accessing this dev tool in production. */}
       <Route
         path="/founder-cockpit"
         element={
-          <ProtectedRoute requiredPermission="platform.tenants.manage">
+          <ProtectedRoute requiredPermission="platform.roleplay.swap">
             <ErrorBoundary>
               <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading founder cockpit...</div>}>
                 <FounderCockpit />
@@ -342,6 +349,45 @@ export default function AdminRoutes() {
           Specific admin routes above handle role-based access via ProtectedRoute + AdminGate.
           Uses a loading-aware component so admin users aren't redirected before flags resolve. */}
       <Route path="/admin/*" element={<AdminCatchAll />} />
+
+      {/* Platform catch-all: redirect any unmatched /platform/* to /platform.
+          Specific platform routes above handle their own access via ProtectedRoute.
+          Uses loading-aware component so platform users aren't redirected before flags resolve. */}
+      <Route path="/platform/*" element={<PlatformCatchAll />} />
     </>
   );
+}
+
+/**
+ * PlatformCatchAll — handles unmatched /platform/* routes.
+ * - While auth/flags are loading: show a loading spinner
+ * - Once resolved: redirect to /platform (the platform dashboard)
+ * This prevents platform users from being redirected to /dashboard for unknown /platform/* URLs.
+ */
+function PlatformCatchAll() {
+  const { loading: authLoading } = useAuth();
+  const { isLoading: flagsLoading } = useFeatureFlags();
+  const { isLoading: entLoading } = useEntitledFeatures();
+
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(true);
+  }, []);
+
+  const isResolving = authLoading || flagsLoading || entLoading || !ready;
+
+  if (isResolving) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg mb-4 mx-auto animate-pulse">
+            <span className="text-white font-bold text-xl">FC</span>
+          </div>
+          <div className="text-gray-600 text-lg mb-2">Loading...</div>
+        </div>
+      </div>
+    );
+  }
+
+  return <Navigate to="/platform" replace />;
 }

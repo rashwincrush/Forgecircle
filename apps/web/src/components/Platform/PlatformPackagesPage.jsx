@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import {
   CubeIcon,
   PlusIcon,
@@ -23,18 +24,14 @@ import PackageEditorModal from './PackageEditorModal';
 const TYPE_LABELS = {
   base: 'Base package',
   addon: 'Add-on',
-  individual: 'Individual',
-  legacy: 'Legacy',
 };
 
 const TYPE_COLORS = {
   base: 'bg-blue-50 text-blue-700 border-blue-100',
   addon: 'bg-violet-50 text-violet-700 border-violet-100',
-  individual: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-  legacy: 'bg-slate-100 text-slate-700 border-slate-200',
 };
 
-function PackageCard({ pkg, catalog, onEdit }) {
+const PackageCard = React.memo(function PackageCard({ pkg, catalog, onEdit }) {
   const included = (pkg.package_features || []).filter((f) => f.is_included);
   const count = included.length;
   const monthly = Number(pkg.price_monthly_cents) || 0;
@@ -111,7 +108,7 @@ function PackageCard({ pkg, catalog, onEdit }) {
       </div>
     </div>
   );
-}
+});
 
 export default function PlatformPackagesPage() {
   const { isSuperAdmin } = usePermissions();
@@ -144,20 +141,25 @@ export default function PlatformPackagesPage() {
   }, [fetchData]);
 
   const handleSave = useCallback(async (pkg, featureChanges) => {
+    const toastId = toast.loading('Saving package...');
     try {
       if (pkg.id) {
         const { error: updateError } = await updatePackage(pkg.id, pkg);
         if (updateError) throw updateError;
 
-        for (const f of featureChanges.filter((x) => x.isChanged)) {
-          if (f.is_included) {
-            const { error } = await updatePackageFeatureMapping(pkg.package_key, f.feature_key, true, f.is_addon);
-            if (error) throw error;
-          } else {
-            const { error } = await removePackageFeatureMapping(pkg.package_key, f.feature_key);
-            if (error) throw error;
-          }
-        }
+        await Promise.all(
+          featureChanges
+            .filter((x) => x.isChanged)
+            .map(async (f) => {
+              if (f.is_included) {
+                const { error } = await updatePackageFeatureMapping(pkg.package_key, f.feature_key, true, f.is_addon);
+                if (error) throw error;
+              } else {
+                const { error } = await removePackageFeatureMapping(pkg.package_key, f.feature_key);
+                if (error) throw error;
+              }
+            })
+        );
       } else {
         const { error: createError } = await createPackageWithFeatures(
           pkg,
@@ -168,11 +170,18 @@ export default function PlatformPackagesPage() {
         if (createError) throw createError;
       }
 
+      toast.dismiss(toastId);
       toast.success(`Package "${pkg.display_name}" saved`);
       setModalPackage(null);
       fetchData();
     } catch (err) {
       logger.error('PlatformPackagesPage save failed:', err);
+      toast.dismiss(toastId);
+      if (err.status === 401 || err.status === 403) {
+        toast.error('Session expired. Please log in again.');
+        window.location.href = '/login';
+        return;
+      }
       toFriendlyToast(toast, err, 'Could not save package.');
     }
   }, [fetchData]);
@@ -284,7 +293,7 @@ export default function PlatformPackagesPage() {
         {packages.length === 0 && (
           <div className="text-center py-16 bg-white rounded-xl border border-slate-200">
             <CubeIcon className="w-12 h-12 text-slate-300 mx-auto" />
-            <p className="text-slate-500 mt-3">No packages found.</p>
+            <p className="text-slate-500 mt-3">No packages found. Create your first package to get started.</p>
           </div>
         )}
       </div>
@@ -300,3 +309,9 @@ export default function PlatformPackagesPage() {
     </div>
   );
 }
+
+PackageCard.propTypes = {
+  pkg: PropTypes.object,
+  catalog: PropTypes.array,
+  onEdit: PropTypes.func,
+};
