@@ -464,3 +464,5 @@ ModulesTab.propTypes = {
 FieldsTab.propTypes = {
   canManage: PropTypes.bool,
 };
+
+TemplateStudio.propTypes = {};

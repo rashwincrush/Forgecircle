@@ -364,3 +364,5 @@ TenantFeatureFlags.propTypes = {
   flags: PropTypes.array,
   onToggle: PropTypes.func,
 };
+
+TenantDetailPage.propTypes = {};

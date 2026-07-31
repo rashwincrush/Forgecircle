@@ -286,3 +286,5 @@ StatCard.propTypes = {
   icon: PropTypes.elementType,
   color: PropTypes.string,
 };
+
+PlatformHealthDashboard.propTypes = {};

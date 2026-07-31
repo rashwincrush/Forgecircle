@@ -315,3 +315,5 @@ PackageCard.propTypes = {
   catalog: PropTypes.array,
   onEdit: PropTypes.func,
 };
+
+PlatformPackagesPage.propTypes = {};

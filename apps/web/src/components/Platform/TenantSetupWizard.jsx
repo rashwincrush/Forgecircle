@@ -426,7 +426,7 @@ export default function TenantSetupWizard() {
           }
         } catch (inviteErr) {
           logger.warn('Owner invitation edge function error (tenant was created)', { tenantId, inviteErr });
-          toast.success('Tenant created. Owner invitation email could not be sent — please resend from the tenant management panel.');
+          toast('Tenant created. Owner invitation email could not be sent — please resend from the tenant management panel.', { icon: '⚠️', duration: 6000 });
         }
       }
 
@@ -556,3 +556,5 @@ Step3OwnerInvite.propTypes = {
   onChange: PropTypes.func,
   errors: PropTypes.object,
 };
+
+TenantSetupWizard.propTypes = {};

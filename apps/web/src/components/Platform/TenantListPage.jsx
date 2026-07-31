@@ -162,3 +162,5 @@ export default function TenantListPage() {
 TenantCard.propTypes = {
   tenant: PropTypes.object,
 };
+
+TenantListPage.propTypes = {};

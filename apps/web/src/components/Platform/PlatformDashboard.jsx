@@ -342,3 +342,5 @@ StatCard.propTypes = {
 PackageBar.propTypes = {
   dist: PropTypes.object,
 };
+
+PlatformDashboard.propTypes = {};
