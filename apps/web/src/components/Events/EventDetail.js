@@ -47,6 +47,7 @@ import EventGroupsLinker from './EventGroupsLinker';
 import { useAlumniGivingItemsForEntity } from '../../hooks/useAlumniGiving';
 import { captureException } from '../../utils/sentry';
 import { trapFocus } from '../../utils/a11y';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 // EVP-009: Multi-currency symbol map
 const CURRENCY_SYMBOLS = {
@@ -110,6 +111,7 @@ const EventDetail = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, isAdmin, getUserRole } = useAuth();
+  const { canExport, blockReason } = useDataActionGuard();
   // eslint-disable-next-line no-unused-vars
   const userRole = typeof getUserRole === 'function' ? getUserRole() : null;
   const { isApproved } = useApproval();
@@ -1451,9 +1453,10 @@ const EventDetail = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={handleExportVolunteers}
-                      disabled={exportingVolunteers}
-                      className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-700 px-3 py-2.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 transition-colors border border-gray-200 disabled:opacity-40"
+                      onClick={canExport ? handleExportVolunteers : undefined}
+                      disabled={exportingVolunteers || !canExport}
+                      title={!canExport ? blockReason : ''}
+                      className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-700 px-3 py-2.5 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 transition-colors border border-gray-200 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Users className="w-4 h-4 text-indigo-500"/> {exportingVolunteers ? 'Exporting…' : 'Export volunteers'}
                     </button>

@@ -17,6 +17,7 @@ import SecurityPasswordForm from '../../components/Profile/SecurityPasswordForm'
 import SecurityQuestionForm from '../../components/Profile/SecurityQuestionForm';
 import SessionManager from '../../components/Settings/SessionManager';
 import { profileAnalytics } from '../../utils/profileAnalytics';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 import { ConfirmationDialog } from '../../components/shared';
 
 const FIELD_CLASS =
@@ -148,6 +149,7 @@ export default function Security() {
 
 function DataExportSection() {
   const { t } = useTranslation();
+  const { canExport, canDownload, blockReason } = useDataActionGuard();
   const [loading, setLoading] = useState(false);
   const [exportData, setExportData] = useState(null);
   const [recentExport, setRecentExport] = useState(null);
@@ -253,8 +255,10 @@ function DataExportSection() {
               </p>
             )}
             <button
-              onClick={handleDownload}
-              className="mt-2 fc-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs min-h-[36px]"
+              onClick={canDownload ? handleDownload : undefined}
+              disabled={!canDownload}
+              title={!canDownload ? blockReason : ''}
+              className="mt-2 fc-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs min-h-[36px] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ArrowDownTrayIcon className="w-4 h-4" />
               {t('security.downloadJSON')}
@@ -269,8 +273,9 @@ function DataExportSection() {
           </div>
         )}
         <button
-          onClick={handleRequestExport}
-          disabled={loading || (recentExport && !canRequestNew)}
+          onClick={canExport ? handleRequestExport : undefined}
+          disabled={loading || (recentExport && !canRequestNew) || !canExport}
+          title={!canExport ? blockReason : ''}
           className="fc-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading ? t('security.creatingExport') : (activeExport?.status === 'ready' ? t('security.generateNewExport') : t('security.requestDataExport'))}

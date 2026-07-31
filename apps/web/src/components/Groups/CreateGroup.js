@@ -12,8 +12,10 @@ import { validateImageFile } from '../../utils/fileValidation';
 import { buildGroupAvatarPath } from '../../utils/storagePath';
 import { stripExifAndResize } from '../../utils/imageProcessing';
 import ErrorBoundary from '../shared/ErrorBoundary';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 const CreateGroup = () => {
+  const { canUpload, blockReason } = useDataActionGuard();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
@@ -90,7 +92,7 @@ const CreateGroup = () => {
           if (!tenantId) throw new Error('Tenant not resolved for group avatar upload');
           const filePath = buildGroupAvatarPath(tenantId, id, 'avatar.jpg');
           const { error: uploadError } = await supabase.storage
-            .from('group-avatars')
+            .from('group_avatars')
             .upload(filePath, avatarFile, {
               cacheControl: '3600',
               upsert: true,
@@ -103,7 +105,7 @@ const CreateGroup = () => {
           } else {
             // Persist URL via RPC so RLS and helper enforce permissions
             const { data: pub } = supabase.storage
-              .from('group-avatars')
+              .from('group_avatars')
               .getPublicUrl(filePath);
             try {
               await updateGroupAvatarRpc(id, pub?.publicUrl || null);
@@ -289,7 +291,8 @@ const CreateGroup = () => {
                   data-testid="group-avatar-input"
                   type="file"
                   accept="image/*"
-                  onChange={async (e) => {
+                  disabled={!canUpload}
+                  onChange={canUpload ? async (e) => {
                     const f = e.target.files?.[0] || null;
                     if (f) {
                       const processed = await stripExifAndResize(f);
@@ -297,10 +300,10 @@ const CreateGroup = () => {
                     } else {
                       setAvatarFile(null);
                     }
-                  }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition"
+                  } : undefined}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
                 />
-                <p className="text-xs text-gray-500 mt-1">PNG or JPG up to 2 MB.</p>
+                <p className="text-xs text-gray-500 mt-1">{!canUpload ? blockReason : 'PNG or JPG up to 2 MB.'}</p>
               </div>
 
               <div className="pt-4">

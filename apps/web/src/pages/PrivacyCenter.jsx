@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
 import { useFeatureFlag } from '../hooks/useFeatureFlag';
+import useDataActionGuard from '../hooks/useDataActionGuard';
 import {
   Shield, Download, Trash2, FileText, AlertCircle,
   Clock, ExternalLink, Cookie, Lock, UserCheck,
@@ -42,6 +43,7 @@ const STATUS_COLORS = {
 
 export default function PrivacyCenter() {
   const { user } = useAuth();
+  const { canExport, blockReason } = useDataActionGuard();
   const privacyCenterEnabled = useFeatureFlag('privacy_center_enabled');
   // gdprRightsEnabled flag reserved for future GDPR-specific UI gating
   const gdprRightsEnabled = useFeatureFlag('gdpr_rights_enabled'); // eslint-disable-line no-unused-vars
@@ -487,8 +489,9 @@ export default function PrivacyCenter() {
               </p>
             </div>
             <button
-              onClick={handleDataExport}
-              disabled={exportLoading}
+              onClick={canExport ? handleDataExport : undefined}
+              disabled={exportLoading || !canExport}
+              title={!canExport ? blockReason : ''}
               className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-ocean-600 rounded-lg hover:bg-ocean-700 disabled:opacity-50"
             >
               <Download className="w-4 h-4" />

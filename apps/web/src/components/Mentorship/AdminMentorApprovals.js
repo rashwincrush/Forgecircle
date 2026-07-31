@@ -14,6 +14,7 @@ import { toast } from 'react-hot-toast';
 import { isAdmin, isAlumni } from '../../utils/roleIdentity';
 import { ROLE_LABELS } from '../../utils/roleLabels';
 import logger from '../../utils/logger';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 const TABS = [
   { key: 'alumni', label: 'Alumni', icon: GraduationCap },
@@ -305,6 +306,7 @@ function ActionBar({ canApprove, mutatingId, applicantId, applicantName, onAppro
 
 const AdminMentorApprovals = () => {
   const { isAdmin: isAdminUser } = usePermissions();
+  const { canExport, blockReason } = useDataActionGuard();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [pending, setPending] = useState([]);
@@ -703,9 +705,10 @@ const AdminMentorApprovals = () => {
           <div className="flex items-center gap-2">
             {filteredQueue.length > 0 && (
               <button
-                onClick={handleExportCSV}
-                className="inline-flex items-center gap-1 text-xs font-medium text-ocean-600 hover:text-ocean-800"
-                title="Export to CSV"
+                onClick={canExport ? handleExportCSV : undefined}
+                disabled={!canExport}
+                className="inline-flex items-center gap-1 text-xs font-medium text-ocean-600 hover:text-ocean-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                title={!canExport ? blockReason : 'Export to CSV'}
               >
                 <FileCheck className="w-4 h-4" />
                 Export CSV

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { format } from 'date-fns';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 const RESOURCE_ICONS = {
   link: Link2,
@@ -38,6 +39,7 @@ const RESOURCE_COLORS = {
 
 export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModerator }) {
   const { user } = useAuth();
+  const { canDownload, blockReason } = useDataActionGuard();
   const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -210,8 +212,10 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
                   <button
-                    onClick={() => handleDownload(resource)}
-                    className="p-1.5 text-gray-500 hover:bg-gray-100 rounded"
+                    onClick={canDownload ? () => handleDownload(resource) : undefined}
+                    disabled={!canDownload}
+                    title={!canDownload ? blockReason : 'Open or download resource'}
+                    className="p-1.5 text-gray-500 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
                     aria-label="Open or download resource"
                   >
                     <ExternalLink className="w-4 h-4" />

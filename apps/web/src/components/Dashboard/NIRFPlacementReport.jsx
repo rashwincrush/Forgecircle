@@ -4,6 +4,7 @@ import {
 } from 'recharts';
 import { getNIRFPlacementReport } from '../../api/dashboard';
 import logger from '../../utils/logger';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 /**
  * Feature M1: NIRF Placement Report
@@ -13,6 +14,7 @@ import logger from '../../utils/logger';
  */
 
 export default function NIRFPlacementReport({ academicYear }) {
+  const { canExport, blockReason } = useDataActionGuard();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -77,7 +79,9 @@ export default function NIRFPlacementReport({ academicYear }) {
           </p>
         </div>
         <button
-          onClick={() => {
+          disabled={!canExport}
+          title={!canExport ? blockReason : ''}
+          onClick={canExport ? () => {
             const csv = [
               'Department,Graduation Year,Total Graduated,Total Placed,Placement %,Employed,Employment %,Higher Studies',
               ...departments.map((d) =>
@@ -91,11 +95,13 @@ export default function NIRFPlacementReport({ academicYear }) {
             a.download = `nirf_placement_${data.report_year}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-          }}
+          } : undefined}
           style={{
             padding: '6px 12px', fontSize: '12px', fontWeight: 600,
             background: '#2563eb', color: '#fff', border: 'none',
-            borderRadius: '6px', cursor: 'pointer',
+            borderRadius: '6px',
+            opacity: canExport ? 1 : 0.5,
+            cursor: canExport ? 'pointer' : 'not-allowed',
           }}
         >
           Export CSV

@@ -4,6 +4,7 @@ import {
 } from 'recharts';
 import { getNAACAlumniOutcomeReport } from '../../api/dashboard';
 import logger from '../../utils/logger';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 /**
  * Feature M2: NAAC Alumni Outcome Report
@@ -13,6 +14,7 @@ import logger from '../../utils/logger';
  */
 
 export default function NAACAlumniOutcomeReport({ academicYear }) {
+  const { canExport, blockReason } = useDataActionGuard();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -78,7 +80,9 @@ export default function NAACAlumniOutcomeReport({ academicYear }) {
           </p>
         </div>
         <button
-          onClick={() => {
+          disabled={!canExport}
+          title={!canExport ? blockReason : ''}
+          onClick={canExport ? () => {
             const csv = [
               'Graduation Year,Total Alumni,Employed,Employment Rate,LinkedIn,LinkedIn Rate,Mentors,Event Participants,Job Contributors,Industries,Locations,Engagement Score',
               ...cohorts.map((c) =>
@@ -92,11 +96,13 @@ export default function NAACAlumniOutcomeReport({ academicYear }) {
             a.download = `naac_alumni_outcome_${data.report_year}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-          }}
+          } : undefined}
           style={{
             padding: '6px 12px', fontSize: '12px', fontWeight: 600,
             background: '#2563eb', color: '#fff', border: 'none',
-            borderRadius: '6px', cursor: 'pointer',
+            borderRadius: '6px',
+            opacity: canExport ? 1 : 0.5,
+            cursor: canExport ? 'pointer' : 'not-allowed',
           }}
         >
           Export CSV

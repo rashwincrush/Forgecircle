@@ -27,6 +27,7 @@ import {
   CheckCircle, XCircle, Ban, ClipboardCheck, Loader2, AlertTriangle, EyeOff, Plus,
   Link as LinkIcon,
 } from 'lucide-react';
+import useDataActionGuard from '../hooks/useDataActionGuard';
 
 const statusFilters = [
   { key: '', label: 'All Queued' },
@@ -74,6 +75,7 @@ const transitionableStatus = {
 export default function AdminAlumniGivingPage() {
   const { user } = useAuth();
   const { isAdmin: isAdminUser } = usePermissions();
+  const { canExport, blockReason } = useDataActionGuard();
   const canAccess = isAdminUser;
   const hubEnabled = useFeatureFlag('alumni_giving_enabled');
   const auditExportEnabled = useFeatureFlag('alumni_giving_audit_siem_export_enabled');
@@ -926,8 +928,9 @@ export default function AdminAlumniGivingPage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <button
-              onClick={handleExportAudit}
-              disabled={exportMutation.isPending}
+              onClick={canExport ? handleExportAudit : undefined}
+              disabled={exportMutation.isPending || !canExport}
+              title={!canExport ? blockReason : ''}
               className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg disabled:opacity-50"
             >
               {exportMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin inline mr-1" /> : null}
@@ -967,8 +970,9 @@ export default function AdminAlumniGivingPage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <button
-              onClick={handleExportAnalytics}
-              disabled={analyticsExportMutation.isPending}
+              onClick={canExport ? handleExportAnalytics : undefined}
+              disabled={analyticsExportMutation.isPending || !canExport}
+              title={!canExport ? blockReason : ''}
               className="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg disabled:opacity-50"
               data-testid="export-analytics-btn"
             >
