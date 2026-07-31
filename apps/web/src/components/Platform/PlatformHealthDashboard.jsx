@@ -1,0 +1,253 @@
+/**
+ * PlatformHealthDashboard — Cross-tenant health metrics + bulk operations.
+ *
+ * CIRCLE-1047: Platform-level dashboard showing cross-tenant health metrics
+ * CIRCLE-1048: Bulk tenant operations (activate/suspend)
+ *
+ * Access: platform_owner / platform_admin
+ * Route: /platform/health
+ */
+
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  ExclamationTriangleIcon,
+  CheckCircleIcon,
+  XCircleIcon,
+  ArrowPathIcon,
+} from '@heroicons/react/24/outline';
+import { supabase } from '../../utils/supabase';
+import { usePermissions } from '../../hooks/usePermissions';
+import logger from '../../utils/logger';
+import toast from 'react-hot-toast';
+
+const HEALTH_BADGE = {
+  healthy: { bg: 'bg-emerald-50', text: 'text-emerald-700', icon: CheckCircleIcon, label: 'Healthy' },
+  warning: { bg: 'bg-amber-50', text: 'text-amber-700', icon: ExclamationTriangleIcon, label: 'Warning' },
+  over_limit: { bg: 'bg-red-50', text: 'text-red-700', icon: XCircleIcon, label: 'Over Limit' },
+  inactive: { bg: 'bg-slate-100', text: 'text-slate-600', icon: XCircleIcon, label: 'Inactive' },
+};
+
+function StatCard({ label, value, sublabel, icon: Icon, color }) {
+  return (
+    <div className="v3-card" style={{ padding: '16px' }}>
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="text-xs text-slate-500 font-medium uppercase tracking-wide">{label}</div>
+          <div className="text-2xl font-bold mt-1" style={{ color: color || '#111827' }}>{value}</div>
+          {sublabel && <div className="text-xs text-slate-400 mt-0.5">{sublabel}</div>}
+        </div>
+        {Icon && <Icon className="w-8 h-8 text-slate-300" />}
+      </div>
+    </div>
+  );
+}
+
+export default function PlatformHealthDashboard() {
+  const { hasPermission } = usePermissions();
+  const canManage = hasPermission('platform.tenants.manage');
+  const [health, setHealth] = useState(null);
+  const [tenants, setTenants] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState(new Set());
+  const [bulkAction, setBulkAction] = useState('');
+
+  const fetchHealth = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [healthRes, tenantsRes] = await Promise.all([
+        supabase.rpc('get_platform_health'),
+        supabase.rpc('get_tenant_health_summary'),
+      ]);
+      if (healthRes.error) throw healthRes.error;
+      if (tenantsRes.error) throw tenantsRes.error;
+      setHealth(healthRes.data?.[0] || null);
+      setTenants(tenantsRes.data || []);
+    } catch (err) {
+      logger.error('PlatformHealthDashboard: fetch failed', err);
+      toast.error('Failed to load platform health data.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { fetchHealth(); }, [fetchHealth]);
+
+  const toggleSelect = (id) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    setSelected((prev) => {
+      if (prev.size === tenants.length) return new Set();
+      return new Set(tenants.map((t) => t.tenant_id));
+    });
+  };
+
+  const handleBulkAction = async () => {
+    if (!bulkAction || selected.size === 0) {
+      toast.error('Select an action and at least one tenant.');
+      return;
+    }
+    const ids = Array.from(selected);
+    try {
+      const { data, error } = await supabase.rpc('bulk_update_tenant_status', {
+        p_tenant_ids: ids,
+        p_action: bulkAction,
+      });
+      if (error) throw error;
+      const successCount = (data || []).filter((r) => r.success).length;
+      toast.success(`${successCount} tenant(s) ${bulkAction}d.`);
+      setSelected(new Set());
+      setBulkAction('');
+      fetchHealth();
+    } catch (err) {
+      logger.error('Bulk action failed', err);
+      toast.error('Bulk action failed.');
+    }
+  };
+
+  if (!canManage) {
+    return (
+      <div className="p-6">
+        <h1 className="text-2xl font-bold text-slate-900">Platform Health</h1>
+        <p className="mt-2 text-sm text-red-700">Platform admin access required.</p>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return <div className="p-6 text-sm text-slate-500">Loading platform health…</div>;
+  }
+
+  return (
+    <div className="p-4 md:p-6 max-w-7xl mx-auto">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Platform Health</h1>
+          <p className="mt-1 text-sm text-slate-600">Cross-tenant health metrics and bulk operations.</p>
+        </div>
+        <button
+          onClick={fetchHealth}
+          className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
+        >
+          <ArrowPathIcon className="w-4 h-4" /> Refresh
+        </button>
+      </div>
+
+      {/* Health stat cards */}
+      {health && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          <StatCard label="Total Tenants" value={health.total_tenants} sublabel={`${health.active_tenants} active`} color="#2563eb" />
+          <StatCard label="Total Users" value={health.total_users} sublabel={`${health.billable_seats} billable`} color="#16a34a" />
+          <StatCard label="Avg Seat Util" value={`${Math.round(health.avg_seat_utilization_pct || 0)}%`} color="#d97706" />
+          <StatCard label="Warnings" value={health.tenants_with_warnings} sublabel={`${health.tenants_with_errors} errors`} color="#dc2626" />
+        </div>
+      )}
+
+      {/* Bulk operations bar */}
+      <div className="flex items-center gap-3 mb-4 p-3 bg-slate-50 rounded-lg">
+        <span className="text-sm font-medium text-slate-700">
+          {selected.size} selected
+        </span>
+        <select
+          value={bulkAction}
+          onChange={(e) => setBulkAction(e.target.value)}
+          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+        >
+          <option value="">Choose action…</option>
+          <option value="activate">Activate</option>
+          <option value="suspend">Suspend</option>
+        </select>
+        <button
+          onClick={handleBulkAction}
+          disabled={!bulkAction || selected.size === 0}
+          className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Apply
+        </button>
+        <button
+          onClick={toggleSelectAll}
+          className="ml-auto text-sm text-slate-500 hover:text-slate-700"
+        >
+          {selected.size === tenants.length ? 'Deselect all' : 'Select all'}
+        </button>
+      </div>
+
+      {/* Tenant health table */}
+      <div className="overflow-x-auto rounded-lg border border-slate-200">
+        <table className="min-w-full divide-y divide-slate-200">
+          <thead className="bg-slate-50">
+            <tr>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">
+                <input
+                  type="checkbox"
+                  checked={selected.size === tenants.length && tenants.length > 0}
+                  onChange={toggleSelectAll}
+                  className="rounded border-slate-300"
+                />
+              </th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Tenant</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Package</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Users</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Seats</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Utilization</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Health</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 bg-white">
+            {tenants.map((t) => {
+              const badge = HEALTH_BADGE[t.health_status] || HEALTH_BADGE.healthy;
+              const Icon = badge.icon;
+              return (
+                <tr key={t.tenant_id} className="hover:bg-slate-50">
+                  <td className="px-4 py-2">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(t.tenant_id)}
+                      onChange={() => toggleSelect(t.tenant_id)}
+                      className="rounded border-slate-300"
+                    />
+                  </td>
+                  <td className="px-4 py-2">
+                    <div className="text-sm font-medium text-slate-700">{t.tenant_name}</div>
+                    <div className="text-xs text-slate-400 font-mono">{t.tenant_slug}</div>
+                  </td>
+                  <td className="px-4 py-2 text-sm text-slate-600">{t.package_name || '—'}</td>
+                  <td className="px-4 py-2 text-sm text-slate-600">{t.user_count}</td>
+                  <td className="px-4 py-2 text-sm text-slate-600">
+                    {t.billable_seats} / {t.seat_limit > 0 ? t.seat_limit : '∞'}
+                  </td>
+                  <td className="px-4 py-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-20 h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${Math.min(100, t.seat_utilization_pct)}%`,
+                            backgroundColor: t.seat_utilization_pct > 90 ? '#dc2626' : t.seat_utilization_pct > 75 ? '#d97706' : '#16a34a',
+                          }}
+                        />
+                      </div>
+                      <span className="text-xs text-slate-500">{Math.round(t.seat_utilization_pct)}%</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-2">
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs ${badge.bg} ${badge.text}`}>
+                      <Icon className="w-3 h-3" />
+                      {badge.label}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

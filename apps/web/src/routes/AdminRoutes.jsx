@@ -47,6 +47,7 @@ const TenantSetupWizard = lazy(() => import('../components/Platform/TenantSetupW
 const TenantListPage = lazy(() => import('../components/Platform/TenantListPage'));
 const TenantDetailPage = lazy(() => import('../components/Platform/TenantDetailPage'));
 const TemplateStudio = lazy(() => import('../components/Platform/TemplateStudio'));
+const PlatformHealthDashboard = lazy(() => import('../components/Platform/PlatformHealthDashboard'));
 
 /**
  * AdminCatchAll — handles unmatched /admin/* routes.
@@ -256,6 +257,21 @@ export default function AdminRoutes() {
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading template studio...</div>}>
                   <TemplateStudio />
+                </Suspense>
+              </ErrorBoundary>
+            </AdminGate>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/platform/health"
+        element={
+          <ProtectedRoute requiredPermission="platform.tenants.manage">
+            <AdminGate>
+              <ErrorBoundary>
+                <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading health dashboard...</div>}>
+                  <PlatformHealthDashboard />
                 </Suspense>
               </ErrorBoundary>
             </AdminGate>

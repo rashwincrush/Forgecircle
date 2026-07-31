@@ -257,7 +257,7 @@ function ModulesTab({ canManage }) {
     try {
       let query = supabase
         .from('module_templates')
-        .select('id, template_key, discipline, module, is_active, version, status')
+        .select('id, template_key, discipline, module, is_active, version, status, module_scope')
         .order('discipline', { ascending: true })
         .order('module', { ascending: true });
       if (disciplineFilter) query = query.eq('discipline', disciplineFilter);
@@ -309,6 +309,7 @@ function ModulesTab({ canManage }) {
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Template Key</th>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Discipline</th>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Module</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Scope</th>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Version</th>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Status</th>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Active</th>
@@ -320,6 +321,15 @@ function ModulesTab({ canManage }) {
                 <td className="px-4 py-2 font-mono text-sm text-slate-700">{m.template_key}</td>
                 <td className="px-4 py-2 text-sm text-slate-600">{m.discipline}</td>
                 <td className="px-4 py-2 text-sm text-slate-700">{m.module}</td>
+                <td className="px-4 py-2">
+                  <div className="flex flex-wrap gap-1">
+                    {(m.module_scope || ['all']).map((s) => (
+                      <span key={s} className="inline-flex px-1.5 py-0.5 rounded text-xs bg-blue-50 text-blue-700 font-mono">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </td>
                 <td className="px-4 py-2 text-sm text-slate-600">v{m.version}</td>
                 <td className="px-4 py-2">
                   <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${STATUS_BADGE[m.status] || 'bg-slate-100 text-slate-600'}`}>

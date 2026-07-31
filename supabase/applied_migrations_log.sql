@@ -18921,3 +18921,10 @@ COMMIT;
 -- CIRCLE-1002: group_roles table (owner, admin, moderator, chapter_leader, member) with module_scope + RLS
 -- CIRCLE-1003: group_capabilities table + group_status_enum + transition_group_status() state machine
 -- Verification: All RPCs tested. group_roles + group_capabilities tables created with RLS. State machine validates transitions.
+
+-- 2026-07-31 16:00:00 — module_scope + cross-tenant health + bulk operations
+-- CIRCLE-999: Added module_scope JSONB column to module_templates (default ["all"]). Seeded 6 mentorship templates with ["mentorship"] scope.
+-- CIRCLE-1047: get_platform_health() RPC — total/active tenants, users, billable seats, revenue, avg utilization
+-- CIRCLE-1047: get_tenant_health_summary() RPC — per-tenant health with utilization % and status (healthy/warning/over_limit/inactive)
+-- CIRCLE-1048: bulk_update_tenant_status() RPC — activate/suspend multiple tenants at once (SECURITY DEFINER, platform admin only)
+-- Verification: All RPCs tested. get_platform_health returns 3 tenants, 88 users, 73 billable. get_tenant_health_summary returns 3 rows.

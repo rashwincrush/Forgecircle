@@ -10,12 +10,14 @@ import {
   KeyIcon,
   BoltIcon,
   ClockIcon,
+  FlagIcon,
 } from '@heroicons/react/24/outline';
 
 const TABS = [
   { key: 'overview', label: 'Overview', icon: BuildingOffice2Icon },
   { key: 'package', label: 'Package', icon: KeyIcon },
   { key: 'members', label: 'Members', icon: UsersIcon },
+  { key: 'feature-flags', label: 'Feature Flags', icon: FlagIcon },
   { key: 'activity', label: 'Activity', icon: ClockIcon },
 ];
 
@@ -184,6 +186,8 @@ export default function TenantDetailPage() {
                   </tbody>
                 </table>
               </div>
+            ) : tab === 'feature-flags' ? (
+              <TenantFeatureFlags tenantId={id} />
             ) : (
               <div className="space-y-3">
                 {(data?.activity || []).length === 0 ? (
@@ -214,6 +218,112 @@ export default function TenantDetailPage() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+// ─── Per-tenant Feature Flags (CIRCLE-1051) ───────────────────────
+function TenantFeatureFlags({ tenantId }) {
+  const [flags, setFlags] = useState([]);
+  const [globalFlags, setGlobalFlags] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetch = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [tenantRes, globalRes] = await Promise.all([
+        supabase.from('tenant_feature_flags').select('*').eq('tenant_id', tenantId),
+        supabase.from('feature_flags').select('*'),
+      ]);
+      if (tenantRes.error) throw tenantRes.error;
+      if (globalRes.error) throw globalRes.error;
+      setFlags(tenantRes.data || []);
+      setGlobalFlags(globalRes.data || []);
+    } catch (err) {
+      logger.error('TenantFeatureFlags fetch failed', err);
+      toast.error('Failed to load feature flags.');
+    } finally {
+      setLoading(false);
+    }
+  }, [tenantId]);
+
+  useEffect(() => { fetch(); }, [fetch]);
+
+  const toggleFlag = async (flagKey, currentEnabled) => {
+    try {
+      const existing = flags.find((f) => f.flag_key === flagKey);
+      if (existing) {
+        const { error } = await supabase
+          .from('tenant_feature_flags')
+          .update({ enabled: !currentEnabled, updated_at: new Date().toISOString() })
+          .eq('id', existing.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('tenant_feature_flags')
+          .insert({
+            tenant_id: tenantId,
+            flag_key: flagKey,
+            enabled: true,
+            overrides_global: true,
+          });
+        if (error) throw error;
+      }
+      toast.success(`Flag "${flagKey}" ${currentEnabled ? 'disabled' : 'enabled'}.`);
+      fetch();
+    } catch (err) {
+      logger.error('Toggle flag failed', err);
+      toast.error('Failed to toggle flag.');
+    }
+  };
+
+  if (loading) return <div className="text-sm text-slate-500">Loading feature flags…</div>;
+
+  const tenantFlagMap = new Map(flags.map((f) => [f.flag_key, f]));
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-slate-500 mb-3">
+        Override global feature flags for this tenant. Enabled flags take precedence over global settings.
+      </p>
+      {globalFlags.length === 0 ? (
+        <p className="text-sm text-slate-500">No global feature flags configured.</p>
+      ) : (
+        <div className="divide-y divide-slate-100">
+          {globalFlags.map((gf) => {
+            const tf = tenantFlagMap.get(gf.key);
+            const isEnabled = tf ? tf.enabled : gf.enabled;
+            const isOverride = tf?.overrides_global || false;
+            return (
+              <div key={gf.key} className="flex items-center justify-between py-3">
+                <div>
+                  <div className="text-sm font-medium text-slate-700 font-mono">{gf.key}</div>
+                  <div className="text-xs text-slate-400">
+                    Global: {gf.enabled ? 'On' : 'Off'}
+                    {isOverride && ' · Tenant override'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isEnabled}
+                  onClick={() => toggleFlag(gf.key, isEnabled)}
+                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                    isEnabled ? 'bg-green-500' : 'bg-gray-300'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition ${
+                      isEnabled ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

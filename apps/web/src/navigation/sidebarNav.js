@@ -330,6 +330,7 @@ export const NAV_GROUPS = [
     platformOnly: true,
     items: [
       { path: '/platform', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-dashboard', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/platform/health', label: 'Platform Health', icon: HeartIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-health', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/platform/tenants', label: 'Tenants', icon: BuildingOffice2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/platform/tenants/new', label: 'Create Tenant', icon: PlusIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants-new', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/platform/packages', label: 'Packages', icon: CubeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-packages', flag: 'admin_console_enabled', adminOnly: true },
