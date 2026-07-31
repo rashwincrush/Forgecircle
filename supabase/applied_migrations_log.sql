@@ -18948,3 +18948,25 @@ COMMIT;
 --    idx_group_capabilities_configured_by, idx_group_roles_assigned_by, idx_group_roles_user_id,
 --    idx_tenant_access_requests_approver_id, idx_group_roles_group_id, idx_group_capabilities_group_id
 -- Verification: db_health_check.sql 24/24 PASS
+
+-- 2026-07-31 13:25:00 — Cron job wrapper functions + missing RPC wrappers
+-- 1. Created 15 wrapper functions in public for cron jobs that were calling public_legacy:
+--    cleanup_old_logs, process_notification_digests, auto_close_expired_drives,
+--    auto_expire_offers, cleanup_expired_data_exports, delete_expired_archived_groups,
+--    send_archive_expiry_warnings, cleanup_old_digests, expire_stale_event_payments,
+--    check_job_deadlines (rewritten with primary_role), check_reunion_reminders (rewritten),
+--    enforce_retention_policies, cleanup_expired_revoked_sessions,
+--    check_dpdp_grievance_sla (rewritten), cleanup_payment_rate_limits (rewritten)
+-- 2. Fixed 3 functions that referenced profiles.role (removed column):
+--    check_job_deadlines, check_reunion_reminders → use primary_role
+--    check_dpdp_grievance_sla → use incident_type instead of grievance_type
+--    cleanup_payment_rate_limits → removed admin auth check (cron runs as service_role)
+-- 3. Created 3 missing RPC wrappers for frontend:
+--    export_admin_metrics (rewritten with is_admin_like + primary_role)
+--    get_user_analytics (rewritten with is_admin_like)
+--    export_table_data (rewritten with is_admin_like + export_audit_logs)
+-- 4. Fixed search_path on all wrappers: 'public', 'auth', 'extensions', 'pg_temp'
+--    (removed public_legacy from search_path — functions use fully-qualified calls)
+-- 5. Unscheduled cron job 21 (purge_old_logs), scheduled job 53 (cleanup_old_logs)
+-- 6. Unscheduled cron job 23 (purge_expired_job_data_monitored), scheduled job 52
+-- Verification: db_health_check 24/24 PASS, pnpm test 499/499 PASS, 14/14 cron functions OK

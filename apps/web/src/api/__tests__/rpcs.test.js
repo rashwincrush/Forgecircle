@@ -19,7 +19,7 @@ const rpcs = [
   "admin_list_invitations",
   "admin_list_reports",
   "admin_pending_counts",
-  "admin_cleanup_user_data",
+  "admin_purge_user_data",
   "admin_reject_event",
   "admin_resend_invitation",
   "admin_resolve_report",
