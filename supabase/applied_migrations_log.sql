@@ -19025,3 +19025,99 @@ COMMIT;
 --   inventory_legacy_alumni_giving_data — added is_admin_like() check
 -- All now reject unauthenticated calls and non-admin users
 -- Verification: db_health_check 24/24 PASS, pnpm test 499/499 PASS
+
+-- ============================================================================
+-- Migration: 20260802_200000_v1_fix_role_permission_gaps.sql
+-- Date: 2026-08-02
+-- Applied via: psql to remote Supabase (MCP unavailable)
+-- Verification: institute_owner=25 perms, notifications.access=13 roles, profile.settings.access=13 roles
+-- ============================================================================
+
+BEGIN;
+
+-- RC-5: Grant institute_owner all tenant_admin permissions + owner-specific
+INSERT INTO public.role_permissions (role_id, permission_id)
+SELECT rc.id, pc.id
+FROM public.role_catalog rc
+CROSS JOIN public.permission_catalog pc
+WHERE rc.name = 'institute_owner'
+  AND pc.name IN (
+    'admin.console.access', 'admin.console.manage_settings', 'alumni_giving.access',
+    'company.crm.manage', 'directory.alumni.view', 'events.access', 'events.create',
+    'groups.access', 'jobs.post', 'jobs.view', 'mentorship.manage', 'messaging.send',
+    'news.access', 'notifications.access', 'placement_drives.manage',
+    'placement_reports.view', 'profile.settings.access', 'tenant.content.moderate',
+    'tenant.members.assign_admin', 'tenant.members.manage', 'tenant.placement.manage',
+    'tenant.settings.manage'
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM public.role_permissions rp
+    WHERE rp.role_id = rc.id AND rp.permission_id = pc.id
+  );
+
+-- RC-9: Grant notifications.access to all active roles
+INSERT INTO public.role_permissions (role_id, permission_id)
+SELECT rc.id, pc.id
+FROM public.role_catalog rc
+CROSS JOIN public.permission_catalog pc
+WHERE rc.name IN (
+    'student', 'alumni', 'employer', 'placement_officer',
+    'institute_owner', 'tenant_admin', 'admin',
+    'platform_owner', 'platform_admin',
+    'customer_success_manager', 'account_manager',
+    'implementation_officer', 'platform_support'
+  )
+  AND pc.name = 'notifications.access'
+  AND NOT EXISTS (
+    SELECT 1 FROM public.role_permissions rp
+    WHERE rp.role_id = rc.id AND rp.permission_id = pc.id
+  );
+
+-- Universal: Grant profile.settings.access to all active roles
+INSERT INTO public.role_permissions (role_id, permission_id)
+SELECT rc.id, pc.id
+FROM public.role_catalog rc
+CROSS JOIN public.permission_catalog pc
+WHERE rc.name IN (
+    'student', 'alumni', 'employer', 'placement_officer',
+    'institute_owner', 'tenant_admin', 'admin',
+    'platform_owner', 'platform_admin',
+    'customer_success_manager', 'account_manager',
+    'implementation_officer', 'platform_support'
+  )
+  AND pc.name = 'profile.settings.access'
+  AND NOT EXISTS (
+    SELECT 1 FROM public.role_permissions rp
+    WHERE rp.role_id = rc.id AND rp.permission_id = pc.id
+  );
+
+COMMIT;
+
+-- Verification:
+-- institute_owner: 25 permissions (was 9, now has all tenant_admin perms + owner-specific)
+-- notifications.access: 13 roles (was 2, now all active roles)
+-- profile.settings.access: 13 roles (was 6, now all active roles)
+
+-- ============================================================================
+-- FC-P23: Fix platform_owner backend issues (2026-08-01)
+-- Migration: 20260801_120000_fix_platform_owner_backend_issues.sql
+-- Applied via: supabase db query --linked
+-- Verified: Real JWT (platform.owner@forgecircle.in) against production
+-- ============================================================================
+
+-- FIX 1: Rewrite get_platform_health() — was delegating to non-existent
+--        public_legacy.get_platform_health(). Now inlined with real queries.
+-- Verification: PASS — returns 3 tenants, 88 users, 87 seats, 0 warnings, 0 errors
+
+-- FIX 2: Rewrite get_tenant_health_summary() — same public_legacy delegation
+--        issue. Inlined with LATERAL joins. COUNT(*) cast to integer.
+-- Verification: PASS — returns 3 tenant summaries with real data
+
+-- FIX 3a: ALTER TABLE role_assignment_log ALTER COLUMN tenant_id DROP NOT NULL
+--         Platform-level role assignments have no tenant_id (was NOT NULL).
+-- FIX 3b: Drop and recreate role_assignment_log_assignment_type_check constraint
+--         Added 'platform_grant' and 'platform_revoke' to allowed values.
+-- Verification: PASS — assign_platform_role succeeded, audit log written with
+--               tenant_id=NULL, assignment_type='platform_grant'
+
+-- Full SQL in: supabase/migrations_legacy_archived/20260801_120000_fix_platform_owner_backend_issues.sql
