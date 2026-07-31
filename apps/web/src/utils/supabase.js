@@ -59,7 +59,19 @@ function fetchWithTimeout(originalFetch = window.fetch) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-    const headers = options?.headers ? { ...options.headers } : {};
+    // Convert Headers object to plain object — { ...headers } does NOT work on
+    // Headers instances because spread uses Object.keys(), not the iterator protocol.
+    // This was the P0 root cause: all RPC headers (apikey, Authorization,
+    // Content-Type, Accept-Profile) were silently stripped, causing PostgREST
+    // to return PGRST202 "Could not find the function" for every RPC call.
+    const headers = {};
+    if (options?.headers) {
+      if (options.headers instanceof Headers) {
+        options.headers.forEach((v, k) => { headers[k] = v; });
+      } else {
+        Object.assign(headers, options.headers);
+      }
+    }
     if (!headers.traceparent) {
       try {
         headers.traceparent = generateTraceparent();
@@ -161,27 +173,48 @@ export async function ensureValidSession(minTtlSeconds = 30) {
  * @returns {Promise<{ data: Array|null, error: object|null }>}
  */
 export async function getFeatureCatalog() {
-  // Fetch feature_catalog with related dependencies and permissions via nested selects.
-  // NOTE: feature_dependencies has TWO FKs to feature_catalog (feature_key + depends_on_feature_key).
-  // We must disambiguate using the !fk_name syntax so PostgREST knows which FK to use for the embed.
-  const { data, error } = await supabase
-    .from('feature_catalog')
-    .select(`
-      *,
-      feature_dependencies!feature_dependencies_feature_key_fkey (
-        depends_on_feature_key,
-        dependency_type,
-        notes
-      ),
-      feature_role_permissions (
-        role,
-        permission_key
-      )
-    `)
-    .order('module', { ascending: true })
-    .order('display_name', { ascending: true });
+  // Fetch feature_catalog and v_feature_dependencies separately, then merge in JS.
+  // The DB table uses parent_feature_id/child_feature_id (UUID FKs), but the
+  // frontend expects feature_key/depends_on_feature_key (text). The view
+  // v_feature_dependencies handles the mapping.
+  const [catalogResult, depsResult] = await Promise.all([
+    supabase
+      .from('feature_catalog')
+      .select(`
+        *,
+        feature_role_permissions (
+          role,
+          permission_key
+        )
+      `)
+      .order('module', { ascending: true })
+      .order('display_name', { ascending: true }),
+    supabase
+      .from('v_feature_dependencies')
+      .select('feature_key, depends_on_feature_key, dependency_type, notes')
+  ]);
 
-  return { data, error };
+  if (catalogResult.error) return { data: null, error: catalogResult.error };
+  if (depsResult.error) return { data: null, error: depsResult.error };
+
+  // Group dependencies by feature_key
+  const depsMap = {};
+  for (const dep of depsResult.data || []) {
+    if (!depsMap[dep.feature_key]) depsMap[dep.feature_key] = [];
+    depsMap[dep.feature_key].push({
+      depends_on_feature_key: dep.depends_on_feature_key,
+      dependency_type: dep.dependency_type,
+      notes: dep.notes,
+    });
+  }
+
+  // Merge dependencies into catalog rows
+  const data = (catalogResult.data || []).map((row) => ({
+    ...row,
+    feature_dependencies: depsMap[row.feature_key] || [],
+  }));
+
+  return { data, error: null };
 }
 
 /**
@@ -1104,7 +1137,7 @@ export const uploadMessageAttachment = async (file, userId) => {
   const fileName = `${userId}/${Date.now()}-${file.name}`;
 
   const { data, error } = await supabase.storage
-    .from('message_attachments')
+    .from('message-attachments')
     .upload(fileName, file);
 
   if (error) {
@@ -1112,10 +1145,10 @@ export const uploadMessageAttachment = async (file, userId) => {
   }
 
   // P1-SEC: Use signed URL instead of public URL for private bucket
-  // message_attachments is a private bucket — getPublicUrl returns a URL
+  // message-attachments is a private bucket — getPublicUrl returns a URL
   // that won't be accessible without auth. Signed URLs provide time-limited access.
   const { data: signedUrlData, error: signedUrlError } = await supabase.storage
-    .from('message_attachments')
+    .from('message-attachments')
     .createSignedUrl(fileName, 3600); // 1 hour expiry
 
   const url = signedUrlData?.signedUrl || null;

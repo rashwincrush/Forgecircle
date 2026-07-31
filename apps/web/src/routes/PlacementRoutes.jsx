@@ -22,6 +22,7 @@ const AdminPlacementAuditTrailPage = lazy(() => import('../components/Admin/plac
 const AdminJobApplicationEditPage = lazy(() => import('../components/Admin/placement/AdminJobApplicationEditPage'));
 const OutcomeEvidenceCenterPage = lazy(() => import('../components/Admin/OutcomeEvidenceCenterPage'));
 const PlacementFunnelChart = lazy(() => import('../components/Dashboard/PlacementFunnelChart'));
+const AccreditationReportsPage = lazy(() => import('../components/Admin/AccreditationReportsPage'));
 
 // Student / Alumni placement portal components
 const StudentPlacementProfileSection = lazy(() => import('../components/Placement/StudentPlacementProfileSection'));
@@ -97,6 +98,7 @@ export default function PlacementRoutes() {
       <Route path="/admin/placement-referrals" element={<ProtectedRoute requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminReferralImpactPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
       <Route path="/admin/placement-audit-trail" element={<ProtectedRoute requiredPermission="view:placement_reports"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementAuditTrailPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
       <Route path="/admin/placement-funnel" element={<ProtectedRoute requiredPermission="view:placement_reports"><FeatureGate flag="placements_enabled"><ErrorBoundary><Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading funnel...</div>}><PlacementFunnelPage /></Suspense></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/accreditation-reports" element={<ProtectedRoute requiredPermission="view:placement_reports"><FeatureGate flag="placements_enabled"><ErrorBoundary><Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading reports...</div>}><AccreditationReportsPage /></Suspense></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
       {/* FC-OUTCOME-3B: Outcome Evidence Center is not gated by admin_console tier; placement officers need direct access */}
       <Route path="/admin/outcomes" element={<ProtectedRoute requiredPermission="view:placement_reports"><FeatureGate flag="outcome_evidence_center_enabled" tierBypassRoles={['admin', 'super_admin', 'placement_officer']}><ErrorBoundary><OutcomeEvidenceCenterPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
