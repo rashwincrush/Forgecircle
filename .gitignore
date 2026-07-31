@@ -110,3 +110,4 @@ reports/FC_OUTCOME_3C_EVIDENCE/
 supabase/functions/.env
 supabase/functions/.env.local
 templates-preview/
+.forge/platform-owner-credentials.local
