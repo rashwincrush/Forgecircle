@@ -24,6 +24,8 @@ import {
   isAdminLevelUser,
   canAccessAdminConsole,
   canPerformSuperAdminActions,
+  isPlatformLevelUser,
+  isPlatformSupportUser,
 } from '../utils/capabilityAdapter';
 import { isEmployer, isStudent, isAlumni } from '../utils/roleIdentity';
 import { ROLE_LABELS } from '../utils/roleLabels';
@@ -40,6 +42,7 @@ import logger from '../utils/logger';
  * @param {boolean} ctx.isAdmin
  * @param {boolean} ctx.isAdminLike
  * @param {boolean} ctx.isSuperAdmin
+ * @param {boolean} ctx.isPlatformLevel
  * @param {boolean} ctx.isPlacementStaff
  * @param {string} ctx.plan
  * @param {Record<string, boolean>} ctx.featureFlags
@@ -59,6 +62,14 @@ export function filterNavItem(item, ctx) {
   if (item.employerOnly && !isEmployer(ctx.role)) return false;
   // Employer-hidden items: hidden for employers (e.g. job-seeker-only pages)
   if (item.employerHidden && isEmployer(ctx.role)) return false;
+
+  // Platform-only items: visible only to platform-level users
+  if (item.platformOnly && !ctx.isPlatformLevel) return false;
+  // Platform-support-only items: visible only to platform_support role
+  if (item.platformSupportOnly && !ctx.isPlatformSupport) return false;
+
+  // Tenant-scoped items: hidden from pure platform-level users (no tenant role)
+  if (item.tenantScoped && ctx.isPlatformLevel && !ctx.hasTenantRole) return false;
 
   // Plan-tier gate (admin/placement staff bypass)
   const requiredPlans = item.flag ? TIER_GATES[item.flag] : undefined;
@@ -113,6 +124,20 @@ export function filterNavGroups(groups, ctx) {
       .filter(Boolean);
   }
 
+  // Platform Support workspace: role-exclusive sidebar
+  // Support agents see only Home (support dashboard) + Support Console.
+  // They do NOT see tenant admin hubs, platform operations, or end-user modules.
+  if (ctx.role === 'platform_support') {
+    const SUPPORT_ALLOWED_GROUPS = new Set(['home', 'platform-support']);
+    return groups
+      .filter((group) => SUPPORT_ALLOWED_GROUPS.has(group.id))
+      .map((group) => {
+        const visibleItems = group.items.filter((item) => filterNavItem(item, ctx));
+        return visibleItems.length > 0 ? { ...group, items: visibleItems } : null;
+      })
+      .filter(Boolean);
+  }
+
   return groups
     .map((group) => {
       // Group-level filters
@@ -123,6 +148,12 @@ export function filterNavGroups(groups, ctx) {
       if (group.employerOnly && ctx.role !== 'employer') return null;
       // Group-level employerHidden: hide entire module for employers
       if (group.employerHidden && ctx.role === 'employer') return null;
+      // Platform-only groups: visible only to platform-level users
+      if (group.platformOnly && !ctx.isPlatformLevel) return null;
+      // Platform-support-only groups: visible only to platform_support role
+      if (group.platformSupportOnly && !ctx.isPlatformSupport) return null;
+      // Tenant-scoped groups: hidden from pure platform-level users (no tenant role)
+      if (group.tenantScoped && ctx.isPlatformLevel && !ctx.hasTenantRole) return null;
 
       const visibleItems = group.items.filter((item) => filterNavItem(item, ctx));
       if (visibleItems.length === 0) return null;
@@ -183,7 +214,7 @@ export function findActiveGroupId(visibleGroups, pathname, search) {
  */
 export function useSidebarNavigation() {
   const location = useLocation();
-  const { getUserRole, hasPermission, permissions, profile } = useAuth();
+  const { getUserRole, hasPermission, permissions, profile, appContext } = useAuth();
   const { data: featureFlags } = useFeatureFlags();
   const { data: entitledFeatures } = useEntitledFeatures();
 
@@ -192,6 +223,11 @@ export function useSidebarNavigation() {
   const isAdminLike = canAccessAdminConsole(permissions);
   const isPlacementStaff = canManagePlacement(permissions);
   const isSuperAdmin = canPerformSuperAdminActions({ permissions });
+  const isPlatformLevel = isPlatformLevelUser(permissions);
+  const isPlatformSupport = isPlatformSupportUser(permissions);
+  // A platform-level user who also has a tenant role should still see tenant-scoped items.
+  // Pure platform users (no tenant role) get the streamlined sidebar.
+  const hasTenantRole = !!(appContext?.tenant_role && appContext.tenant_role !== 'student');
   const plan = profile?.plan || 'alumni_connect';
 
   // Merge: entitlements win over global flags (Phase 3 resolution order)
@@ -252,8 +288,8 @@ export function useSidebarNavigation() {
   }, [profile?.id, allFlags]);
 
   const ctx = useMemo(
-    () => ({ role, isAdmin, isAdminLike, isSuperAdmin, isPlacementStaff, plan, featureFlags: mergedFlags, featureAccess, hasPermission }),
-    [role, isAdmin, isAdminLike, isSuperAdmin, isPlacementStaff, plan, mergedFlags, featureAccess, hasPermission]
+    () => ({ role, isAdmin, isAdminLike, isSuperAdmin, isPlatformLevel, isPlatformSupport, hasTenantRole, isPlacementStaff, plan, featureFlags: mergedFlags, featureAccess, hasPermission }),
+    [role, isAdmin, isAdminLike, isSuperAdmin, isPlatformLevel, isPlatformSupport, hasTenantRole, isPlacementStaff, plan, mergedFlags, featureAccess, hasPermission]
   );
 
   const visibleGroups = useMemo(() => {

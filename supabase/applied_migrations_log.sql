@@ -18668,3 +18668,27 @@ COMMIT;
 -- Archived to: supabase/migrations_legacy_archived/20260731_020000_v1_reconcile_tenant_entitlements.sql
 -- ============================================================================
 
+
+-- ============================================================================
+-- Migration: 20260802_000001_v1_add_platform_support_role.sql
+-- Date Applied: 2026-08-02
+-- Applied via: psql (MCP servers down — direct connection)
+-- Purpose:
+--   Add platform_support as the 6th canonical platform role (13th canonical
+--   role overall). Support agents reproduce tenant issues via consent-based
+--   view-as. No data upload/download/export/import.
+-- Changes:
+--   1. ALTER TYPE platform_role_enum ADD VALUE 'platform_support'
+--   2. INSERT INTO role_catalog — platform_support (priority 36, not deprecated)
+--   3. INSERT INTO permission_catalog — platform.impersonation.start
+--   4. INSERT INTO role_permissions — platform_support gets:
+--      - platform.support.access
+--      - platform.impersonation.start
+-- Verification:
+--   - pg_enum: platform_support added to platform_role_enum (9 rows)
+--   - role_catalog: platform_support row exists (priority 36, is_platform_role=t)
+--   - permission_catalog: platform.impersonation.start exists (is_platform_level=t)
+--   - role_permissions: platform_support has exactly 2 permissions
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260802_000001_v1_add_platform_support_role.sql
+-- ============================================================================

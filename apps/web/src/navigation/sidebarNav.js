@@ -56,6 +56,8 @@ import {
   AdjustmentsHorizontalIcon,
   FlagIcon,
   HomeIcon,
+  LifebuoyIcon,
+  EyeIcon,
 } from '@heroicons/react/24/outline';
 
 export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
@@ -73,6 +75,9 @@ export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
  * @property {boolean} [placementOnly]
  * @property {boolean} [employerOnly]
  * @property {boolean} [employerHidden]
+ * @property {boolean} [platformOnly] — visible only to platform-level users (platform_owner, platform_admin)
+ * @property {boolean} [platformSupportOnly] — visible only to platform_support role
+ * @property {boolean} [tenantScoped] — tenant-scoped item, hidden from platform-level users who don't also have a tenant role
  * @property {boolean} [danger] — P2-3: marks high-risk items for visual danger-zone treatment
  */
 
@@ -88,6 +93,9 @@ export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
  * @property {boolean} [placementOnly]
  * @property {boolean} [employerOnly]
  * @property {boolean} [employerHidden]
+ * @property {boolean} [platformOnly] — entire group visible only to platform-level users
+ * @property {boolean} [platformSupportOnly] — visible only to platform_support role
+ * @property {boolean} [tenantScoped] — group is tenant-scoped, hidden from pure platform-level users
  */
 
 /** @type {NavGroup[]} */
@@ -111,6 +119,7 @@ export const NAV_GROUPS = [
     label: 'Directory',
     icon: UsersIcon,
     employerHidden: true,
+    tenantScoped: true,
     items: [
       { path: '/directory', label: 'Alumni Directory', icon: UsersIcon, permission: 'view:alumni_directory', testId: 'nav-directory', flag: 'directory_enabled' },
     ],
@@ -126,6 +135,7 @@ export const NAV_GROUPS = [
     label: 'Opportunities',
     icon: BriefcaseIcon,
     path: '/jobs',
+    tenantScoped: true,
     items: [
       // Students/Alumni: Campus Placement (drive-linked jobs only)
       { path: '/jobs?source=campus', label: 'Campus Placement', icon: AcademicCapIcon, permission: 'view:jobs', testId: 'nav-jobs-campus', flag: 'jobs_enabled', employerHidden: true },
@@ -160,6 +170,7 @@ export const NAV_GROUPS = [
     icon: BuildingOffice2Icon,
     placementOnly: true,
     employerHidden: true,
+    tenantScoped: true,
     items: [
       { path: '/admin/companies', label: 'Companies', icon: BuildingOffice2Icon, permission: 'manage:company_crm', testId: 'nav-admin-companies', flag: 'placements_enabled', placementOnly: true },
       { path: '/admin/placement-drives', label: 'Drives', icon: RocketLaunchIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-drives', flag: 'placements_enabled', placementOnly: true },
@@ -180,6 +191,7 @@ export const NAV_GROUPS = [
     label: 'Mentorship',
     icon: AcademicCapIcon,
     employerHidden: true,
+    tenantScoped: true,
     items: [
       { path: '/mentorship', label: 'Mentorship', icon: AcademicCapIcon, permission: 'request:mentorship', testId: 'nav-mentorship', flag: 'mentorship_enabled' },
     ],
@@ -196,6 +208,7 @@ export const NAV_GROUPS = [
     id: 'communities',
     label: 'Communities',
     icon: UserGroupIcon,
+    tenantScoped: true,
     items: [
       { path: '/events', label: 'Events', icon: CalendarIcon, permission: 'access:events', testId: 'nav-events', flag: 'events_enabled' },
       { path: '/groups', label: 'Groups', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled', employerHidden: true },
@@ -222,6 +235,7 @@ export const NAV_GROUPS = [
     label: 'People',
     icon: UsersIcon,
     adminOnly: true,
+    tenantScoped: true,
     items: [
       { path: '/admin/users', label: 'Users', icon: UsersIcon, permission: 'access:all', testId: 'nav-admin-users', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/invites', label: 'Invite Users', icon: UserPlusIcon, permission: 'access:all', testId: 'nav-admin-invites', flag: 'admin_console_enabled', adminOnly: true },
@@ -235,6 +249,7 @@ export const NAV_GROUPS = [
     label: 'Content & Approvals',
     icon: DocumentCheckIcon,
     adminOnly: true,
+    tenantScoped: true,
     items: [
       { path: '/admin/worklist', label: 'Worklist', icon: DocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/mentor-approvals', label: 'Mentor Approvals', icon: AcademicCapIcon, permission: 'access:all', testId: 'nav-admin-mentor-approvals', flag: 'admin_console_enabled', adminOnly: true },
@@ -252,6 +267,7 @@ export const NAV_GROUPS = [
     label: 'Analytics',
     icon: ChartBarIcon,
     adminOnly: true,
+    tenantScoped: true,
     items: [
       { path: '/admin/analytics', label: 'Analytics', icon: ChartBarIcon, permission: 'access:all', testId: 'nav-admin-analytics', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/notifications', label: 'Notification Analytics', icon: BellIcon, permission: 'access:all', testId: 'nav-admin-notifications', flag: 'admin_console_enabled', adminOnly: true },
@@ -265,6 +281,7 @@ export const NAV_GROUPS = [
     label: 'Data Tools',
     icon: AdjustmentsHorizontalIcon,
     adminOnly: true,
+    tenantScoped: true,
     items: [
       { path: '/admin/verify', label: 'Data Verification', icon: CheckBadgeIcon, permission: 'access:all', testId: 'nav-admin-verify', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/data-tools', label: 'Data Tools', icon: AdjustmentsHorizontalIcon, permission: 'access:all', testId: 'nav-admin-data-tools', flag: 'admin_console_enabled', adminOnly: true },
@@ -279,34 +296,38 @@ export const NAV_GROUPS = [
     label: 'Platform Settings',
     icon: CogIcon,
     adminOnly: true,
+    tenantScoped: true,
     items: [
       { path: '/admin/settings', label: 'Settings', icon: CogIcon, permission: 'access:all', testId: 'nav-admin-settings', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/email-templates', label: 'Email Templates', icon: EnvelopeIcon, permission: 'access:all', testId: 'nav-admin-email-templates', flag: 'admin_console_enabled', adminOnly: true },
     ],
   },
 
-  // Hub 6: Security & Support (2 items — admin-only, no more mixed permissions)
+  // Hub 6: Security & Support (3 items — admin-only, no more mixed permissions)
   // P1-1: Super-admin-only items (Bugs & Issues, Feedback Reports, Packages) moved to Hub 7.
+  // Note: Breach Report and Support Tickets are platform-relevant, so this group
+  // is NOT marked tenantScoped — individual items handle their own visibility.
   {
     id: 'admin-security',
     label: 'Security & Support',
     adminOnly: true,
     icon: ShieldCheckIcon,
     items: [
-      { path: '/admin/payments', label: 'Payments', icon: CurrencyDollarIcon, permission: 'access:all', testId: 'nav-admin-payments', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/reports', label: 'Content Reports', icon: FlagIcon, permission: 'access:all', testId: 'nav-admin-reports', flag: 'content_reports_enabled', adminOnly: true },
+      { path: '/admin/payments', label: 'Payments', icon: CurrencyDollarIcon, permission: 'access:all', testId: 'nav-admin-payments', flag: 'admin_console_enabled', adminOnly: true, tenantScoped: true },
+      { path: '/admin/reports', label: 'Content Reports', icon: FlagIcon, permission: 'access:all', testId: 'nav-admin-reports', flag: 'content_reports_enabled', adminOnly: true, tenantScoped: true },
       { path: '/admin/breach', label: 'Breach Report', icon: ExclamationTriangleIcon, permission: 'access:all', testId: 'nav-admin-breach', flag: 'admin_console_enabled', adminOnly: true, danger: true },
     ],
   },
 
   // Hub 7: Platform Operations (8 items — platform staff, P1-1)
   // Replaces the buried super-admin-only "Platform Owner" hub.
-  // Visible to any user with platform-level tenant permissions.
+  // Visible to platform-level users (platform_owner, platform_admin).
   {
     id: 'platform-operations',
     label: 'Platform Operations',
     icon: Squares2X2Icon,
     adminOnly: true,
+    platformOnly: true,
     items: [
       { path: '/platform', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-dashboard', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/platform/tenants', label: 'Tenants', icon: BuildingOffice2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants', flag: 'admin_console_enabled', adminOnly: true },
@@ -316,6 +337,21 @@ export const NAV_GROUPS = [
       { path: '/platform/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-feature-coverage', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/platform/access-control', label: 'Access Control', icon: KeyIcon, permission: 'platform.security.alert', testId: 'nav-platform-access-control', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true, danger: true },
       { path: '/admin/support', label: 'Support Tickets', icon: TicketIcon, permission: 'platform.support.access', testId: 'nav-platform-support', flag: 'support_assistant_enabled', adminOnly: true },
+    ],
+  },
+
+  // Hub 8: Platform Support (2 items — platform_support role only)
+  // Support agents see: Support Tickets + Tenant View-As requests.
+  // They do NOT see Platform Operations hub (no platform.tenants.manage permission).
+  // They do NOT see tenant-scoped admin hubs (no admin.console.access permission).
+  {
+    id: 'platform-support',
+    label: 'Support Console',
+    icon: LifebuoyIcon,
+    platformSupportOnly: true,
+    items: [
+      { path: '/admin/support', label: 'Support Tickets', icon: TicketIcon, permission: 'platform.support.access', testId: 'nav-support-tickets', flag: 'support_assistant_enabled' },
+      { path: '/admin/support/view-as', label: 'Tenant View-As', icon: EyeIcon, permission: 'platform.impersonation.start', testId: 'nav-support-view-as', flag: 'support_assistant_enabled' },
     ],
   },
 ];
