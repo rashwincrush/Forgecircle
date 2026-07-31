@@ -8,6 +8,9 @@
 // For permission-based checks, use capabilityAdapter.js.
 //
 // Extracted from roles.js on 2026-07-28.
+// Updated 2026-08-02: Removed toEffectiveRole() collapsing. Identity checks
+// now use the canonical role directly — no more 12→5 alias mapping.
+// `super_admin` is no longer a valid identity; canonical roles are used.
 
 import { ALL_ROLES, TENANT_ROLES, PLATFORM_ROLES } from './roleLabels';
 import { getEffectiveRole } from './roleRouting';
@@ -35,29 +38,14 @@ export const isPlatformRole = (v) => typeof v === 'string' && PLATFORM_ROLES.inc
 
 /**
  * Accept either a role string or an appContext object and return the canonical
- * platform/tenant role string.
- * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} input
+ * role string. Uses getEffectiveRole which returns the canonical role directly
+ * (no more collapsing to UI aliases).
+ * @param {string | { tenant_role?: string, platform_role?: string, active_tenant_id?: string, platform_roles?: Array, tenant_roles?: Array } | null | undefined} input
  * @returns {string | null}
  */
 const toRole = (input) => {
   if (!input) return null;
   if (typeof input === 'string') return input;
-  if (typeof input === 'object' && !Array.isArray(input)) {
-    return input.platform_role || input.tenant_role || null;
-  }
-  return null;
-};
-
-/**
- * Return the effective UI role (legacy label) for a canonical role or appContext.
- * This lets identity checks treat 'platform_owner' / 'institute_owner' etc. as
- * 'super_admin', and 'tenant_admin' / 'implementation_officer' as 'admin'.
- * @param {string | { tenant_role?: string, platform_role?: string, active_tenant_id?: string, platform_roles?: Array, tenant_roles?: Array } | null | undefined} input
- * @returns {string | null}
- */
-const toEffectiveRole = (input) => {
-  if (!input) return null;
-  if (typeof input === 'string') return getEffectiveRole(input);
   if (typeof input === 'object' && !Array.isArray(input)) {
     return getEffectiveRole(input, input?.active_tenant_id);
   }
@@ -82,7 +70,7 @@ export const isEmployer = (roleOrContext) => {
  * @returns {boolean}
  */
 export const isStudent = (roleOrContext) => {
-  const role = toEffectiveRole(roleOrContext);
+  const role = toRole(roleOrContext);
   return role === 'student';
 };
 
@@ -92,26 +80,55 @@ export const isStudent = (roleOrContext) => {
  * @returns {boolean}
  */
 export const isAlumni = (roleOrContext) => {
-  const role = toEffectiveRole(roleOrContext);
+  const role = toRole(roleOrContext);
   return role === 'alumni';
 };
 
 /**
- * Identity check: is the role admin (legacy UI admin or above)?
+ * Identity check: is the role an admin-level role?
+ * Checks canonical admin roles directly (no more super_admin alias).
+ * Admin-level: admin, tenant_admin, institute_owner,
+ *              customer_success_manager, account_manager, implementation_officer
+ * For authorization, use capabilityAdapter.canAccessAdminConsole() instead.
  * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
  * @returns {boolean}
  */
 export const isAdmin = (roleOrContext) => {
-  const role = toEffectiveRole(roleOrContext);
-  return role === 'admin' || role === 'super_admin';
+  const role = toRole(roleOrContext);
+  return role === 'admin' || role === 'tenant_admin' || role === 'institute_owner' ||
+    role === 'customer_success_manager' || role === 'account_manager' ||
+    role === 'implementation_officer';
 };
 
 /**
- * Identity check: is the role super admin (legacy UI super admin or above)?
+ * Identity check: is the role a super-admin-level role?
+ * Checks canonical super-admin roles directly (no more super_admin alias).
+ * Super-admin-level: platform_owner, platform_admin, institute_owner
+ * For authorization, use capabilityAdapter.canPerformSuperAdminActions() instead.
  * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
  * @returns {boolean}
  */
 export const isSuperAdmin = (roleOrContext) => {
-  const role = toEffectiveRole(roleOrContext);
-  return role === 'super_admin';
+  const role = toRole(roleOrContext);
+  return role === 'platform_owner' || role === 'platform_admin' || role === 'institute_owner';
+};
+
+/**
+ * Identity check: is the role platform_support?
+ * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
+ * @returns {boolean}
+ */
+export const isPlatformSupport = (roleOrContext) => {
+  const role = toRole(roleOrContext);
+  return role === 'platform_support';
+};
+
+/**
+ * Identity check: is the role placement_officer?
+ * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
+ * @returns {boolean}
+ */
+export const isPlacementOfficer = (roleOrContext) => {
+  const role = toRole(roleOrContext);
+  return role === 'placement_officer';
 };

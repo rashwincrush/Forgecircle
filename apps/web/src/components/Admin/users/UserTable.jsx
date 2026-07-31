@@ -18,10 +18,11 @@ import {
 } from '@heroicons/react/24/outline';
 
 function getRoleBadgeClass(role) {
-  // Map canonical or legacy roles to legacy badge class names
+  // Map canonical roles to legacy badge class names
   const effective = getEffectiveRole(role) || role;
-  if (effective === 'super_admin') return 'au-role-badge super_admin';
-  if (effective === 'admin') return 'au-role-badge admin';
+  if (effective === 'platform_owner' || effective === 'platform_admin' || effective === 'institute_owner') return 'au-role-badge super_admin';
+  if (effective === 'admin' || effective === 'tenant_admin' || effective === 'customer_success_manager' || effective === 'account_manager' || effective === 'implementation_officer') return 'au-role-badge admin';
+  if (effective === 'platform_support') return 'au-role-badge admin';
   if (effective === 'mentor') return 'au-role-badge mentor';
   if (effective === 'employer' || effective === 'recruiter') return 'au-role-badge employer';
   if (effective === 'alumni') return 'au-role-badge alumni';

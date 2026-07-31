@@ -1,6 +1,6 @@
 // roleRouting.js — Role-based UI routing functions
 //
-// Maps canonical backend roles to dashboard routes and effective UI roles.
+// Maps canonical backend roles to dashboard routes.
 // This is a view-routing adapter — it does NOT authorize server actions.
 // The backend (RLS + protected RPCs) is the sole authority.
 //
@@ -9,18 +9,8 @@
 // For role display labels, use roleLabels.js.
 //
 // Extracted from roles.js on 2026-07-28.
-
-/**
- * Maps canonical backend roles to legacy UI role labels used by routes and components.
- * @param {string} role
- * @returns {string | null}
- */
-const mapCanonicalToUiRole = (role) => {
-  if (!role) return null;
-  if (role === 'platform_owner' || role === 'platform_admin' || role === 'institute_owner') return 'super_admin';
-  if (role === 'implementation_officer' || role === 'tenant_admin' || role === 'customer_success_manager' || role === 'account_manager') return 'admin';
-  return role;
-};
+// Updated 2026-08-02: Removed mapCanonicalToUiRole collapsing (12→5).
+// Each canonical role now routes as itself — no more identity confusion.
 
 /**
  * Returns the effective tenant role from the canonical app context.
@@ -49,23 +39,31 @@ export const getEffectivePlatformRole = (appContext) => {
 };
 
 /**
- * Returns the single effective role for routing and legacy UI checks.
+ * Returns the single effective role for routing and UI display.
  * Platform roles take precedence over tenant roles.
+ *
+ * NOTE: As of 2026-08-02, this returns the CANONICAL role directly —
+ * no more collapsing 12 roles into 5 UI aliases. Each role is its own identity.
+ * `super_admin` is no longer returned; `platform_owner`, `platform_admin`,
+ * and `institute_owner` each route as themselves.
+ *
  * @param {string | { tenant_role?: string, platform_role?: string, active_tenant_id?: string, platform_roles?: Array<{role?: string, is_active?: boolean}>, tenant_roles?: Array<{tenant_id?: string, role?: string, is_default?: boolean, is_active?: boolean}> } | null | undefined} appContextOrRole
  * @returns {string|null}
  */
 export const getEffectiveRole = (appContextOrRole, activeTenantId = null) => {
-  let role = null;
+  if (!appContextOrRole) return null;
   if (typeof appContextOrRole === 'string') {
-    role = appContextOrRole;
-  } else if (appContextOrRole && typeof appContextOrRole === 'object' && !Array.isArray(appContextOrRole)) {
-    role = getEffectivePlatformRole(appContextOrRole) || getEffectiveTenantRole(appContextOrRole, activeTenantId || appContextOrRole?.active_tenant_id);
+    return appContextOrRole;
+  }
+  if (typeof appContextOrRole === 'object' && !Array.isArray(appContextOrRole)) {
+    let role = getEffectivePlatformRole(appContextOrRole) || getEffectiveTenantRole(appContextOrRole, activeTenantId || appContextOrRole?.active_tenant_id);
     // Fallback for legacy effective-role objects
     if (!role) {
       role = appContextOrRole.platform_role || appContextOrRole.tenant_role || null;
     }
+    return role;
   }
-  return mapCanonicalToUiRole(role);
+  return null;
 };
 
 /**
@@ -84,19 +82,20 @@ export const getRoleHomePath = (role) => {
     return getRoleHomePath(effective);
   }
 
-  // Legacy string form
+  // Canonical role → dashboard mapping
   switch (role) {
     case 'platform_owner':
     case 'platform_admin':
-    case 'super_admin':
     case 'institute_owner':
       return '/super-admin-dashboard';
-    case 'implementation_officer':
     case 'customer_success_manager':
     case 'account_manager':
+    case 'implementation_officer':
     case 'tenant_admin':
     case 'admin':
       return '/admin-dashboard';
+    case 'platform_support':
+      return '/admin/support';
     case 'placement_officer':
       return '/placement-dashboard';
     case 'employer':

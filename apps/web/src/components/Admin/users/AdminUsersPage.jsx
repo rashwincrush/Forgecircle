@@ -117,11 +117,13 @@ export default function AdminUsersPage() {
   // Client-side filters for role, status (including deleted), and mentorship statuses.
   // This makes the grid behavior deterministic even if server-side filters change.
   const filteredRows = rows.filter((u) => {
-    // Role filter: "Admin" in the UI should match admin, super_admin, and canonical equivalents.
+    // Role filter: "Admin" matches all admin-level canonical roles.
+    // "Super Admin" matches all super-admin-level canonical roles.
     if (filters.role && filters.role !== 'all') {
       if (filters.role === 'admin') {
         if (!isAdmin(u.role)) return false;
       } else if (filters.role === 'super_admin') {
+        // super_admin filter now matches canonical super-admin-level roles
         if (!isSuperAdminRole(u.role)) return false;
       } else if (u.role !== filters.role) {
         return false;

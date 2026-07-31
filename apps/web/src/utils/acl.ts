@@ -11,7 +11,10 @@ export type AppRole =
   | 'institute_owner'
   | 'platform_owner'
   | 'platform_admin'
-  | 'implementation_officer';
+  | 'customer_success_manager'
+  | 'account_manager'
+  | 'implementation_officer'
+  | 'platform_support';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Permission-based checks (canonical — P0-4 fix 2026-07-28)
@@ -48,13 +51,30 @@ export const canCreateGroupByPerms = (permissions?: string[] | null): boolean =>
 // ─────────────────────────────────────────────────────────────────────────────
 // Role Checks (legacy — prefer permission-based variants above)
 //
-// These functions now accept either a legacy/canonical role string OR a
+// These functions now accept either a canonical role string OR a
 // permissions array / appContext object. When a permissions source is supplied,
 // they delegate to the canonical permission-based variants. When a role string
-// is supplied, they map canonical platform/tenant roles to the legacy UI roles
-// via getEffectiveRole() so that direct 'super_admin' / 'admin' comparisons are
-// no longer the only path. New code should still prefer the ByPerms variants.
+// is supplied, they check canonical roles directly — no more collapsing to
+// legacy 'super_admin' / 'admin' aliases.
+// New code should still prefer the ByPerms variants.
 // ─────────────────────────────────────────────────────────────────────────────
+
+// Canonical admin-level roles (used by legacy role-string checks)
+const ADMIN_LEVEL_ROLES = new Set([
+  'admin',
+  'tenant_admin',
+  'institute_owner',
+  'customer_success_manager',
+  'account_manager',
+  'implementation_officer',
+]);
+
+// Canonical super-admin-level roles
+const SUPER_ADMIN_LEVEL_ROLES = new Set([
+  'platform_owner',
+  'platform_admin',
+  'institute_owner',
+]);
 
 type RoleOrPermissions = AppRole | string[] | { permissions?: string[] } | null | undefined;
 
@@ -66,7 +86,7 @@ const asPermissions = (input: RoleOrPermissions): string[] | null => {
   return null;
 };
 
-const asLegacyRole = (input: RoleOrPermissions): string | null => {
+const asCanonicalRole = (input: RoleOrPermissions): string | null => {
   const perms = asPermissions(input);
   if (perms) return null; // caller should use ByPerms path
   if (typeof input === 'string') return getEffectiveRole(input) || input;
@@ -76,30 +96,32 @@ const asLegacyRole = (input: RoleOrPermissions): string | null => {
 export const isSiteAdmin = (roleOrPermissions?: RoleOrPermissions) => {
   const perms = asPermissions(roleOrPermissions);
   if (perms) return isSiteAdminByPerms(perms);
-  const role = asLegacyRole(roleOrPermissions);
-  return role === 'admin' || role === 'super_admin';
+  const role = asCanonicalRole(roleOrPermissions);
+  if (!role) return false;
+  return ADMIN_LEVEL_ROLES.has(role) || SUPER_ADMIN_LEVEL_ROLES.has(role);
 };
 
 export const isPlacementStaff = (roleOrPermissions?: RoleOrPermissions) => {
   const perms = asPermissions(roleOrPermissions);
   if (perms) return isPlacementStaffByPerms(perms);
-  const role = asLegacyRole(roleOrPermissions);
-  return role === 'admin' || role === 'super_admin' || role === 'placement_officer';
+  const role = asCanonicalRole(roleOrPermissions);
+  if (!role) return false;
+  return ADMIN_LEVEL_ROLES.has(role) || SUPER_ADMIN_LEVEL_ROLES.has(role) || role === 'placement_officer';
 };
 
 export const isEmployer = (roleOrPermissions?: RoleOrPermissions) => {
-  const role = asLegacyRole(roleOrPermissions);
+  const role = asCanonicalRole(roleOrPermissions);
   if (!role) return false;
   return role === 'employer';
 };
 
 export const isStudent = (roleOrPermissions?: RoleOrPermissions) => {
-  const role = asLegacyRole(roleOrPermissions);
+  const role = asCanonicalRole(roleOrPermissions);
   return role === 'student';
 };
 
 export const isAlumni = (roleOrPermissions?: RoleOrPermissions) => {
-  const role = asLegacyRole(roleOrPermissions);
+  const role = asCanonicalRole(roleOrPermissions);
   return role === 'alumni';
 };
 
@@ -111,8 +133,9 @@ export const isAlumni = (roleOrPermissions?: RoleOrPermissions) => {
 export const canCreateGroup = (roleOrPermissions?: RoleOrPermissions) => {
   const perms = asPermissions(roleOrPermissions);
   if (perms) return canCreateGroupByPerms(perms);
-  const role = asLegacyRole(roleOrPermissions);
-  return role === 'alumni' || role === 'admin' || role === 'super_admin';
+  const role = asCanonicalRole(roleOrPermissions);
+  if (!role) return false;
+  return role === 'alumni' || ADMIN_LEVEL_ROLES.has(role) || SUPER_ADMIN_LEVEL_ROLES.has(role);
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

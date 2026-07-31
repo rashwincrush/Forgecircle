@@ -46,6 +46,18 @@ const TENANT_MANAGE_PERMISSIONS = [
   'tenant.members.assign_admin',
 ];
 
+// Platform support permissions — minimal scope: support queue + tenant view-as only
+const PLATFORM_SUPPORT_PERMISSIONS = [
+  'platform.support.access',
+  'platform.impersonation.start',
+];
+
+// Data action permissions — platform_support is NEVER granted these
+const DATA_UPLOAD_PERMISSIONS = ['data.upload'];
+const DATA_DOWNLOAD_PERMISSIONS = ['data.download'];
+const DATA_EXPORT_PERMISSIONS = ['data.export'];
+const DATA_IMPORT_PERMISSIONS = ['data.import'];
+
 /**
  * Check if the app context grants a specific permission.
  * Works with both the full appContext object and a permissions array.
@@ -145,10 +157,105 @@ export const canManageTenants = (appContext) =>
 export const canInvitePlatformUsers = (appContext) =>
   hasPermission(appContext, 'platform.users.invite');
 
+/**
+ * UI capability: is the user a platform-level operator (platform_owner / platform_admin)?
+ * Platform-level users manage tenants, packages, and platform health — they do NOT
+ * need tenant-scoped admin tools (content moderation, data tools, tenant settings)
+ * or end-user features (jobs, mentorship, events).
+ *
+ * @param {{ permissions?: string[] } | string[] | null | undefined} appContext
+ * @returns {boolean}
+ */
+export const isPlatformLevelUser = (appContext) =>
+  hasAnyPermission(appContext, ['platform.tenants.manage', 'platform.users.invite', 'platform.packages.manage']);
+
+/**
+ * UI capability: is the user a platform support agent?
+ * Support agents have access to the support queue and tenant view-as feature.
+ * They do NOT have admin console access, platform management, or data actions.
+ *
+ * @param {{ permissions?: string[] } | string[] | null | undefined} appContext
+ * @returns {boolean}
+ */
+export const isPlatformSupportUser = (appContext) =>
+  hasPermission(appContext, 'platform.support.access');
+
+/**
+ * UI capability: can the user start a tenant view-as (impersonation) session?
+ * Platform support agents and super-admin-level users can start view-as.
+ *
+ * @param {{ permissions?: string[] } | string[] | null | undefined} appContext
+ * @returns {boolean}
+ */
+export const canStartTenantViewAs = (appContext) =>
+  hasAnyPermission(appContext, ['platform.impersonation.start', 'platform.tenants.manage']);
+
+// ─── Data Action Capabilities ─────────────────────────────────────────────
+// These are blocked for platform_support AND during any view-as/preview mode.
+// The isPreviewMode parameter is passed from ViewAsRoleContext to ensure
+// data actions are blocked regardless of role when in preview mode.
+
+/**
+ * UI capability: can the user upload data/files to the system?
+ * Blocked for platform_support and during view-as preview mode.
+ *
+ * @param {{ permissions?: string[] } | string[] | null | undefined} appContext
+ * @param {boolean} isPreviewMode — true when in view-as/impersonation mode
+ * @returns {boolean}
+ */
+export const canUploadData = (appContext, isPreviewMode = false) => {
+  if (isPreviewMode) return false;
+  return hasAnyPermission(appContext, DATA_UPLOAD_PERMISSIONS);
+};
+
+/**
+ * UI capability: can the user download data/files from the system?
+ * Blocked for platform_support and during view-as preview mode.
+ *
+ * @param {{ permissions?: string[] } | string[] | null | undefined} appContext
+ * @param {boolean} isPreviewMode — true when in view-as/impersonation mode
+ * @returns {boolean}
+ */
+export const canDownloadData = (appContext, isPreviewMode = false) => {
+  if (isPreviewMode) return false;
+  return hasAnyPermission(appContext, DATA_DOWNLOAD_PERMISSIONS);
+};
+
+/**
+ * UI capability: can the user export data (CSV, reports, etc.)?
+ * Blocked for platform_support and during view-as preview mode.
+ *
+ * @param {{ permissions?: string[] } | string[] | null | undefined} appContext
+ * @param {boolean} isPreviewMode — true when in view-as/impersonation mode
+ * @returns {boolean}
+ */
+export const canExportData = (appContext, isPreviewMode = false) => {
+  if (isPreviewMode) return false;
+  return hasAnyPermission(appContext, DATA_EXPORT_PERMISSIONS);
+};
+
+/**
+ * UI capability: can the user import data (CSV, files, etc.)?
+ * Blocked for platform_support and during view-as preview mode.
+ *
+ * @param {{ permissions?: string[] } | string[] | null | undefined} appContext
+ * @param {boolean} isPreviewMode — true when in view-as/impersonation mode
+ * @returns {boolean}
+ */
+export const canImportData = (appContext, isPreviewMode = false) => {
+  if (isPreviewMode) return false;
+  return hasAnyPermission(appContext, DATA_IMPORT_PERMISSIONS);
+};
+
 // Export permission arrays for consumers that need to check against AuthContext directly
 export const PERMISSIONS = {
   ADMIN_CONSOLE: ADMIN_CONSOLE_PERMISSIONS,
   SUPER_ADMIN: SUPER_ADMIN_PERMISSIONS,
   PLACEMENT_STAFF: PLACEMENT_STAFF_PERMISSIONS,
   TENANT_MANAGE: TENANT_MANAGE_PERMISSIONS,
+  PLATFORM_SUPPORT: PLATFORM_SUPPORT_PERMISSIONS,
+  DATA_UPLOAD: DATA_UPLOAD_PERMISSIONS,
+  DATA_DOWNLOAD: DATA_DOWNLOAD_PERMISSIONS,
+  DATA_EXPORT: DATA_EXPORT_PERMISSIONS,
+  DATA_IMPORT: DATA_IMPORT_PERMISSIONS,
 };

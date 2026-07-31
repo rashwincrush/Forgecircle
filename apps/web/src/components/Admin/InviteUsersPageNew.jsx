@@ -25,7 +25,8 @@ import logger from '../../utils/logger';
 const INVITE_ROLES = [
   { value: 'placement_officer', label: 'Placement Officer' },
   { value: 'admin', label: 'Program Admin' },
-  { value: 'super_admin', label: 'Super Admin' },
+  { value: 'tenant_admin', label: 'Institute Admin' },
+  { value: 'institute_owner', label: 'Institute Owner' },
 ];
 
 const STATUS_STYLES = {
@@ -54,7 +55,7 @@ const InviteUsersPage = () => {
 
   const availableRoles = isSuperAdmin
     ? INVITE_ROLES
-    : INVITE_ROLES.filter((r) => r.value !== 'super_admin');
+    : INVITE_ROLES.filter((r) => r.value !== 'institute_owner');
 
   const fetchInvitations = useCallback(async () => {
     setLoading(true);
