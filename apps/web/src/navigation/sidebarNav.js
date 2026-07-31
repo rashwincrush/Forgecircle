@@ -333,6 +333,7 @@ export const NAV_GROUPS = [
       { path: '/platform/tenants', label: 'Tenants', icon: BuildingOffice2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/platform/tenants/new', label: 'Create Tenant', icon: PlusIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants-new', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/platform/packages', label: 'Packages', icon: CubeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-packages', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/platform/template-studio', label: 'Template Studio', icon: Squares2X2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-template-studio', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/platform/users', label: 'Platform Users', icon: UsersIcon, permission: 'platform.users.invite', testId: 'nav-platform-users', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/platform/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-feature-coverage', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/platform/access-control', label: 'Access Control', icon: KeyIcon, permission: 'platform.security.alert', testId: 'nav-platform-access-control', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true, danger: true },

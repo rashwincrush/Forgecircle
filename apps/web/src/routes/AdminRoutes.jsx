@@ -46,6 +46,7 @@ const PlatformUsersPage = lazy(() => import('../components/Platform/PlatformUser
 const TenantSetupWizard = lazy(() => import('../components/Platform/TenantSetupWizard'));
 const TenantListPage = lazy(() => import('../components/Platform/TenantListPage'));
 const TenantDetailPage = lazy(() => import('../components/Platform/TenantDetailPage'));
+const TemplateStudio = lazy(() => import('../components/Platform/TemplateStudio'));
 
 /**
  * AdminCatchAll — handles unmatched /admin/* routes.
@@ -102,6 +103,8 @@ export default function AdminRoutes() {
       <Route path="/admin/packages" element={<Navigate to="/platform/packages" replace />} />
       <Route path="/admin/platform-users" element={<Navigate to="/platform/users" replace />} />
       <Route path="/admin/feature-coverage" element={<Navigate to="/platform/feature-coverage" replace />} />
+      <Route path="/admin/package-builder" element={<Navigate to="/platform/packages" replace />} />
+      <Route path="/admin/super-admin" element={<Navigate to="/platform/access-control" replace />} />
 
       {/* Admin Console routes */}
       {isEnabled('admin_console_enabled') && (
@@ -238,6 +241,21 @@ export default function AdminRoutes() {
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading packages...</div>}>
                   <PlatformPackagesPage />
+                </Suspense>
+              </ErrorBoundary>
+            </AdminGate>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/platform/template-studio"
+        element={
+          <ProtectedRoute requiredPermission="platform.tenants.manage">
+            <AdminGate>
+              <ErrorBoundary>
+                <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading template studio...</div>}>
+                  <TemplateStudio />
                 </Suspense>
               </ErrorBoundary>
             </AdminGate>

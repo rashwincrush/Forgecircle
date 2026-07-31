@@ -13,18 +13,19 @@
  * RPCs: provision_tenant_with_package, provision-tenant-owner (edge function)
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 
-const DISCIPLINES = [
+// Fallback disciplines if DB fetch fails — matches canonical disciplines table
+const FALLBACK_DISCIPLINES = [
   { key: 'generic', label: 'Generic / Other' },
   { key: 'engineering', label: 'Engineering' },
-  { key: 'business', label: 'Business / MBA' },
-  { key: 'medicine', label: 'Medicine / Healthcare' },
+  { key: 'management', label: 'Business / Management' },
+  { key: 'medical', label: 'Medicine / Healthcare' },
   { key: 'law', label: 'Law' },
-  { key: 'arts', label: 'Arts & Humanities' },
+  { key: 'marine', label: 'Maritime' },
 ];
 
 const PACKAGES = [
@@ -61,6 +62,26 @@ export default function PlatformTenantSetupPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [created, setCreated] = useState(false);
+  const [disciplines, setDisciplines] = useState(FALLBACK_DISCIPLINES);
+
+  useEffect(() => {
+    let mounted = true;
+    supabase
+      .from('disciplines')
+      .select('discipline_key, display_name')
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true })
+      .then(({ data, error: fetchErr }) => {
+        if (!mounted) return;
+        if (fetchErr || !data || data.length === 0) {
+          logger.warn('Disciplines fetch failed, using fallback', fetchErr);
+          return;
+        }
+        setDisciplines(data.map((d) => ({ key: d.discipline_key, label: d.display_name })));
+      })
+      .catch((err) => logger.warn('Disciplines fetch error, using fallback', err));
+    return () => { mounted = false; };
+  }, []);
 
   const [form, setForm] = useState({
     name: '',
@@ -222,7 +243,7 @@ export default function PlatformTenantSetupPage() {
                 onChange={handleChange}
                 className="mt-1 w-full rounded-md border border-[var(--fc-border)] bg-[var(--fc-surface)] p-2.5 text-[var(--fc-text-body)]"
               >
-                {DISCIPLINES.map((d) => (
+                {disciplines.map((d) => (
                   <option key={d.key} value={d.key}>{d.label}</option>
                 ))}
               </select>

@@ -18887,3 +18887,30 @@ COMMIT;
 -- Result: PASS (after fix)
 -- Archived to: supabase/migrations_legacy_archived/20260802_000007_v1_add_missing_feature_rpcs.sql
 -- ============================================================================
+
+-- ============================================================================
+-- Migration: 20260802_000008_v1_migrate_deprecated_roles.sql
+-- Date Applied: 2026-08-02
+-- Applied via: psql (MCP servers down — direct connection)
+-- Purpose: Migrate 2 profiles with legacy super_admin role to institute_owner (CIRCLE-1064)
+-- Changes:
+--   1. UPDATE profiles SET primary_role = 'institute_owner' WHERE primary_role = 'super_admin'
+--   2. NOTE: tenant_memberships update not needed — super_admin not in tenant_role_enum
+-- Verification: 0 profiles with super_admin remaining, 2 profiles now institute_owner
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260802_000008_v1_migrate_deprecated_roles.sql
+-- ============================================================================
+
+-- 2026-07-31 13:00:00 — 20260731_130000_v1_fix_role_column_references.sql
+-- CIRCLE-1034: Fix non-existent role column references in update_institution_branding and update_tenant
+--   update_institution_branding: tenant_memberships.role → tenant_role, ('admin','super_admin') → ('institute_owner','admin')
+--   update_tenant: profiles.role → has_platform_permission_for_user + is_super_admin()
+-- Verification: Both functions verified to use canonical columns and authorization patterns.
+-- Applied via direct psql to production Supabase.
+
+-- 2026-07-31 14:00:00 — 20260731_140000_v1_create_disciplines_table.sql
+-- CIRCLE-1029: Create disciplines table with 6 canonical disciplines (generic, engineering, management, medical, law, marine)
+--   RLS: SELECT for all, write for platform admins only
+--   Replaces hardcoded discipline lists in PlatformTenantSetupPage, InstitutionSignupPage, ProfileTemplatePreview
+--   Fixed templateService.js getDisciplines() to use sort_order (not display_order) and disciplines table (not discipline_themes)
+-- Verification: 6 rows seeded, RLS policies active, pnpm lint 0 errors, pnpm build PASS.

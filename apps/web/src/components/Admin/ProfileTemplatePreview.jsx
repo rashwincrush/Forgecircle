@@ -44,8 +44,8 @@ export default function ProfileTemplatePreview() {
             className="rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface-soft)] px-3 py-2 text-sm text-[var(--fc-text-heading)] focus:outline-none focus:ring-2 focus:ring-[var(--fc-primary)]"
           >
             {disciplines.map((d) => (
-              <option key={d.code} value={d.code}>
-                {d.discipline_themes?.label || d.name}
+              <option key={d.discipline_key} value={d.discipline_key}>
+                {d.display_name}
               </option>
             ))}
           </select>

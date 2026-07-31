@@ -182,9 +182,9 @@ export async function getDisciplines() {
   try {
     const { data, error } = await supabase
       .from('disciplines')
-      .select('*, discipline_themes(*)')
+      .select('discipline_key, display_name, icon, primary_color, sidebar_background, accent_color, sort_order')
       .eq('is_active', true)
-      .order('display_order', { ascending: true });
+      .order('sort_order', { ascending: true });
 
     if (error) throw error;
     return data || [];
@@ -201,9 +201,10 @@ export async function getDisciplines() {
 export async function getDisciplineTheme(discipline) {
   try {
     const { data, error } = await supabase
-      .from('discipline_themes')
-      .select('discipline_code, primary_color, sidebar_background, accent, icon, label')
-      .eq('discipline_code', discipline)
+      .from('disciplines')
+      .select('discipline_key, display_name, icon, primary_color, sidebar_background, accent_color')
+      .eq('discipline_key', discipline)
+      .eq('is_active', true)
       .maybeSingle();
 
     if (error) throw error;
@@ -211,9 +212,9 @@ export async function getDisciplineTheme(discipline) {
       return {
         primaryColor: data.primary_color,
         sidebarBackground: data.sidebar_background,
-        accent: data.accent,
+        accent: data.accent_color,
         icon: data.icon,
-        label: data.label,
+        label: data.display_name,
       };
     }
   } catch (err) {
