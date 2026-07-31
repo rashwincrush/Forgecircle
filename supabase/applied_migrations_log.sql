@@ -18692,3 +18692,31 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260802_000001_v1_add_platform_support_role.sql
 -- ============================================================================
+
+-- ============================================================================
+-- Migration: 20260802_000002_v1_tenant_access_requests_consent_flow.sql
+-- Date Applied: 2026-08-02
+-- Applied via: psql (MCP servers down — direct connection)
+-- Purpose:
+--   Consent-based access request flow for platform_support role.
+--   Support agents request access → tenant admins notified → approve/deny →
+--   real-time revocation → auto-expiry.
+-- Changes:
+--   1. CREATE TABLE tenant_access_requests (17 columns, 4 indexes, RLS enabled)
+--   2. RLS policies: SELECT (tenant admins + own requester), INSERT (own),
+--      UPDATE (tenant admins), DELETE (deny all — locked)
+--   3. RPC request_tenant_access() — support agent requests, notifies tenant admins
+--   4. RPC approve_tenant_access() — tenant admin approves for 5-120 min (default 60)
+--   5. RPC deny_tenant_access() — tenant admin denies with optional reason
+--   6. RPC revoke_tenant_access() — tenant admin revokes active access, ends impersonation
+--   7. RPC expire_stale_access_requests() — cron cleanup (expired + stale pending >30min)
+--   8. RPC get_my_tenant_access_requests() — tenant admin queue view
+--   9. RPC get_my_access_requests() — support agent own requests view
+--  10. RPC get_active_access_request() — check active access for start_impersonation gate
+-- Verification:
+--   - Table: 17 columns verified
+--   - RLS: 4 policies (select, insert, update, delete-deny) verified
+--   - RPCs: 8 functions verified with correct signatures
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260802_000002_v1_tenant_access_requests_consent_flow.sql
+-- ============================================================================
