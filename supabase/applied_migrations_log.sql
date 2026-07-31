@@ -18720,3 +18720,29 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260802_000002_v1_tenant_access_requests_consent_flow.sql
 -- ============================================================================
+
+-- ============================================================================
+-- Migration: 20260802_000003_v1_start_impersonation_rpc.sql
+-- Date Applied: 2026-08-02
+-- Applied via: psql (MCP servers down — direct connection)
+-- Purpose:
+--   Create start_impersonation RPC that gates on consent-based access approval.
+--   Platform_support agents can only start impersonation if they have an active
+--   (approved, not expired) tenant_access_request for the target tenant.
+-- Changes:
+--   1. CREATE FUNCTION start_impersonation(p_tenant_id uuid, p_requested_role text)
+--      - Verifies caller has platform.impersonation.start permission
+--      - Verifies active access request exists (approved + not expired)
+--      - Creates admin_impersonation_sessions row with tenant_id binding
+--      - Links session to tenant_access_requests via impersonation_session_id
+--      - Session TTL = LEAST(access_expires_at, now + 2 hours)
+--      - Returns session token + expiry + tenant info
+--      - If existing active session for same access request, returns it (idempotent)
+--   2. GRANT EXECUTE to authenticated
+-- Verification:
+--   - RPC exists: start_impersonation(uuid, text) returns jsonb
+--   - Fail-closed test: SELECT without auth returns {"success": false, "error": "Not authenticated"}
+--   - Both start_impersonation + end_impersonation now exist
+-- Result: PASS
+-- Archived to: supabase/migrations_legacy_archived/20260802_000003_v1_start_impersonation_rpc.sql
+-- ============================================================================
