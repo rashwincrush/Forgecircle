@@ -91,12 +91,15 @@ export default function TenantListPage() {
         </div>
 
         <div className="relative mb-6">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" aria-hidden="true" />
+          <label htmlFor="tenant-search" className="sr-only">Search tenants by name or slug</label>
           <input
+            id="tenant-search"
             type="text"
             value={query}
             onChange={(e) => { setQuery(e.target.value); setOffset(0); }}
             placeholder="Search by name or slug"
+            aria-label="Search tenants by name or slug"
             className="w-full rounded-lg border border-slate-300 pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500"
           />
         </div>

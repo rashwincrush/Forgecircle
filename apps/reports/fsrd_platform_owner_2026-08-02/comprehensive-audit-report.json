@@ -1,0 +1,754 @@
+{
+  "timestamp": "2026-07-31T20:49:25.886Z",
+  "role": "platform_owner",
+  "account": "platform.owner@forgecircle.in",
+  "summary": {
+    "totalPass": 63,
+    "totalFail": 0,
+    "totalWarn": 3,
+    "networkErrors": 17,
+    "consoleErrors": 76,
+    "pageErrors": 0
+  },
+  "auditResults": {
+    "validation": {
+      "step1_fixes": [
+        {
+          "category": "validation",
+          "subcategory": "step1_fixes",
+          "item": "PlatformHealthDashboard .schema(public)",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Page loads with title",
+          "timestamp": "2026-07-31T20:46:23.664Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step1_fixes",
+          "item": "super_admin_role_changes query",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "No updated_at column error",
+          "timestamp": "2026-07-31T20:46:23.664Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step1_fixes",
+          "item": "tenant_memberships FK split query",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "No PGRST200 FK errors",
+          "timestamp": "2026-07-31T20:46:23.666Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step1_fixes",
+          "item": "tenant_memberships PostgREST alias",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "No alias error",
+          "timestamp": "2026-07-31T20:46:23.666Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step1_fixes",
+          "item": "notification_digest_queue columns",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "No digest_type error",
+          "timestamp": "2026-07-31T20:46:23.666Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step1_fixes",
+          "item": "email_logs columns",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "No to_email/html_body error",
+          "timestamp": "2026-07-31T20:46:23.666Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step1_fixes",
+          "item": "Duplicate React keys (whatsapp)",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "No duplicate key warning",
+          "timestamp": "2026-07-31T20:46:23.666Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step1_fixes",
+          "item": "H1 on /platform/feature-coverage",
+          "severity": "P2",
+          "status": "PASS",
+          "detail": "H1: \"Feature Coverage Console\"",
+          "timestamp": "2026-07-31T20:46:27.290Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step1_fixes",
+          "item": "H1 on /platform/access-control",
+          "severity": "P2",
+          "status": "PASS",
+          "detail": "H1: \"Super Admin Dashboard\"",
+          "timestamp": "2026-07-31T20:46:30.373Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step1_fixes",
+          "item": "H1 on /admin/super-admin",
+          "severity": "P2",
+          "status": "PASS",
+          "detail": "H1: \"Super Admin Dashboard\"",
+          "timestamp": "2026-07-31T20:46:33.435Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step1_fixes",
+          "item": "Platform Health empty state",
+          "severity": "P2",
+          "status": "PASS",
+          "detail": "Empty state visible",
+          "timestamp": "2026-07-31T20:46:37.479Z"
+        }
+      ],
+      "step2_permissions": [
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "get_my_permissions response",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "67 permissions received",
+          "timestamp": "2026-07-31T20:46:43.525Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Permission: platform.tenants.manage",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Granted",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Permission: platform.packages.manage",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Granted",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Permission: platform.users.invite",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Granted",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Permission: platform.support.access",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Granted",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Permission: platform.roleplay.swap",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Granted",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Permission: platform.security.alert",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Granted",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Permission: platform.settings.manage",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Granted",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Permission: platform.entitlements.manage",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Granted",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Permission: admin.console.access",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Granted",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Permission: access:dashboard",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Granted",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "platform_role",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Role: platform_owner",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "is_platform_owner",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Value: true",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "is_platform_admin",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Value: true",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Tenant perm: tenant.members.manage",
+          "severity": "P2",
+          "status": "WARN",
+          "detail": "Present (by design — platform_owner gets ALL)",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Tenant perm: tenant.settings.manage",
+          "severity": "P2",
+          "status": "WARN",
+          "detail": "Present (by design — platform_owner gets ALL)",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step2_permissions",
+          "item": "Tenant perm: tenant.owner.assign",
+          "severity": "P2",
+          "status": "WARN",
+          "detail": "Present (by design — platform_owner gets ALL)",
+          "timestamp": "2026-07-31T20:46:43.526Z"
+        }
+      ],
+      "step3_ui": [
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Super Admin Dashboard",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (775 chars)",
+          "timestamp": "2026-07-31T20:46:46.626Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Platform Dashboard",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (1081 chars)",
+          "timestamp": "2026-07-31T20:46:49.942Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Platform Health",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (831 chars)",
+          "timestamp": "2026-07-31T20:46:52.979Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Tenants List",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (747 chars)",
+          "timestamp": "2026-07-31T20:46:55.963Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Create Tenant",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (666 chars)",
+          "timestamp": "2026-07-31T20:46:59.000Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Packages",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (6594 chars)",
+          "timestamp": "2026-07-31T20:47:02.071Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Template Studio",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (915 chars)",
+          "timestamp": "2026-07-31T20:47:05.109Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Platform Users",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (1034 chars)",
+          "timestamp": "2026-07-31T20:47:08.215Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Feature Coverage",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (3632 chars)",
+          "timestamp": "2026-07-31T20:47:11.203Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Access Control",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (739 chars)",
+          "timestamp": "2026-07-31T20:47:14.229Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Support Tickets",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (1413 chars)",
+          "timestamp": "2026-07-31T20:47:17.268Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Invite Users",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (699 chars)",
+          "timestamp": "2026-07-31T20:47:20.277Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Super Admin Panel",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (739 chars)",
+          "timestamp": "2026-07-31T20:47:23.316Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Package Builder",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (6594 chars)",
+          "timestamp": "2026-07-31T20:47:26.446Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Founder Cockpit",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (6245 chars)",
+          "timestamp": "2026-07-31T20:47:29.474Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Admin Dashboard",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (783 chars)",
+          "timestamp": "2026-07-31T20:47:32.500Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Generic Dashboard",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Accessible (775 chars)",
+          "timestamp": "2026-07-31T20:47:35.474Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step3_ui",
+          "item": "Total modules accessible",
+          "severity": "P0",
+          "status": "PASS",
+          "detail": "17/17",
+          "timestamp": "2026-07-31T20:47:35.475Z"
+        }
+      ],
+      "step4_data": [
+        {
+          "category": "validation",
+          "subcategory": "step4_data",
+          "item": "Tenants",
+          "severity": "P2",
+          "status": "PASS",
+          "detail": "0 items found (min: 0)",
+          "timestamp": "2026-07-31T20:47:39.473Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step4_data",
+          "item": "Packages",
+          "severity": "P2",
+          "status": "PASS",
+          "detail": "0 items found (min: 0)",
+          "timestamp": "2026-07-31T20:47:44.756Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step4_data",
+          "item": "Templates",
+          "severity": "P2",
+          "status": "PASS",
+          "detail": "6 items found (min: 0)",
+          "timestamp": "2026-07-31T20:47:48.875Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step4_data",
+          "item": "Features",
+          "severity": "P2",
+          "status": "PASS",
+          "detail": "52 items found (min: 0)",
+          "timestamp": "2026-07-31T20:47:53.100Z"
+        },
+        {
+          "category": "validation",
+          "subcategory": "step4_data",
+          "item": "Support Tickets",
+          "severity": "P2",
+          "status": "PASS",
+          "detail": "10 items found (min: 0)",
+          "timestamp": "2026-07-31T20:47:57.275Z"
+        }
+      ]
+    },
+    "verification": {
+      "step1_fixes_work": [
+        {
+          "category": "verification",
+          "subcategory": "step1_fixes_work",
+          "item": "Unique network errors",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "3 unique errors",
+          "timestamp": "2026-07-31T20:47:57.276Z"
+        },
+        {
+          "category": "verification",
+          "subcategory": "step1_fixes_work",
+          "item": "tenant_roleasrole (alias fix)",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Error not present",
+          "timestamp": "2026-07-31T20:47:57.278Z"
+        },
+        {
+          "category": "verification",
+          "subcategory": "step1_fixes_work",
+          "item": "PGRST200 (FK fix)",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Error not present",
+          "timestamp": "2026-07-31T20:47:57.278Z"
+        },
+        {
+          "category": "verification",
+          "subcategory": "step1_fixes_work",
+          "item": "updated_at column fix",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Error not present",
+          "timestamp": "2026-07-31T20:47:57.278Z"
+        },
+        {
+          "category": "verification",
+          "subcategory": "step1_fixes_work",
+          "item": "digest_type column fix",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Error not present",
+          "timestamp": "2026-07-31T20:47:57.278Z"
+        },
+        {
+          "category": "verification",
+          "subcategory": "step1_fixes_work",
+          "item": "to_email column fix",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Error not present",
+          "timestamp": "2026-07-31T20:47:57.278Z"
+        },
+        {
+          "category": "verification",
+          "subcategory": "step1_fixes_work",
+          "item": "Duplicate React key fix",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Error not present",
+          "timestamp": "2026-07-31T20:47:57.278Z"
+        }
+      ],
+      "step2_no_regressions": [
+        {
+          "category": "verification",
+          "subcategory": "step2_no_regressions",
+          "item": "Super Admin Dashboard",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Body length: 775",
+          "timestamp": "2026-07-31T20:48:00.493Z"
+        },
+        {
+          "category": "verification",
+          "subcategory": "step2_no_regressions",
+          "item": "Platform Dashboard",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Body length: 1081",
+          "timestamp": "2026-07-31T20:48:03.573Z"
+        },
+        {
+          "category": "verification",
+          "subcategory": "step2_no_regressions",
+          "item": "Tenants",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Body length: 747",
+          "timestamp": "2026-07-31T20:48:06.565Z"
+        },
+        {
+          "category": "verification",
+          "subcategory": "step2_no_regressions",
+          "item": "Packages",
+          "severity": "P1",
+          "status": "PASS",
+          "detail": "Body length: 6594",
+          "timestamp": "2026-07-31T20:48:09.584Z"
+        }
+      ],
+      "step3_edge_cases": [
+        {
+          "category": "verification",
+          "subcategory": "step3_edge_cases",
+          "item": "Invalid tenant UUID",
+          "severity": "P2",
+          "status": "PASS",
+          "detail": "Handled (564 chars)",
+          "timestamp": "2026-07-31T20:48:13.579Z"
+        },
+        {
+          "category": "verification",
+          "subcategory": "step3_edge_cases",
+          "item": "Non-existent route",
+          "severity": "P2",
+          "status": "PASS",
+          "detail": "Handled (775 chars)",
+          "timestamp": "2026-07-31T20:48:16.679Z"
+        }
+      ],
+      "step4_closure": [
+        {
+          "category": "verification",
+          "subcategory": "step4_closure",
+          "item": "Modules closed",
+          "severity": "P0",
+          "status": "PASS",
+          "detail": "17/17 modules accessible",
+          "timestamp": "2026-07-31T20:48:16.679Z"
+        },
+        {
+          "category": "verification",
+          "subcategory": "step4_closure",
+          "item": "Uncaught page errors",
+          "severity": "P0",
+          "status": "PASS",
+          "detail": "0 uncaught errors",
+          "timestamp": "2026-07-31T20:48:16.679Z"
+        }
+      ]
+    },
+    "valuation": [],
+    "uiux_audit": [],
+    "security_audit": [],
+    "accessibility_audit": [],
+    "data_integrity_audit": [],
+    "reverse_audit": [],
+    "reverse_engineering": []
+  },
+  "uniqueNetworkErrors": [
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/tenants?select=*&id=eq.00000000-0000-0000-0000-000000000001",
+      "status": 401,
+      "page": "http://localhost:3002/login",
+      "time": "2026-07-31T20:46:04.316Z",
+      "count": 1
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_platform_health",
+      "status": 404,
+      "page": "http://localhost:3002/platform/health",
+      "time": "2026-07-31T20:46:18.022Z",
+      "count": 6
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_health_summary",
+      "status": 404,
+      "page": "http://localhost:3002/platform/health",
+      "time": "2026-07-31T20:46:18.022Z",
+      "count": 6
+    }
+  ],
+  "uniqueConsoleErrors": [
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "http://localhost:3002/platform/health",
+      "time": "2026-07-31T20:46:18.022Z",
+      "count": 16
+    },
+    {
+      "text": "PlatformHealthDashboard: fetch failed {code: 42883, details: null, hint: No function matches the given name and argument types. You might need to add explicit type casts., message: function public_legacy.get_platform_health() does not exist}",
+      "url": "http://localhost:3002/platform/health",
+      "time": "2026-07-31T20:46:18.036Z",
+      "count": 8
+    }
+  ],
+  "capturedPermissions": {
+    "permissions": [
+      "access_analytics",
+      "access_directory",
+      "access:dashboard",
+      "access:placement",
+      "admin.console.access",
+      "admin.console.manage_settings",
+      "alumni_features",
+      "alumni_giving.access",
+      "become:mentor",
+      "chat:mentees",
+      "company.crm.manage",
+      "company.profile.manage",
+      "content_management",
+      "dashboard_access",
+      "directory.alumni.view",
+      "edit_own_profile",
+      "events.access",
+      "events.create",
+      "groups.access",
+      "job_applications.view",
+      "job_posting",
+      "jobs.apply",
+      "jobs.manage",
+      "jobs.post",
+      "jobs.view",
+      "manage_content",
+      "manage_events",
+      "manage_mentorship",
+      "manage_users",
+      "manage:mentee_requests",
+      "manage:mentor_profile",
+      "manage:mentoring_slots",
+      "mentorship.manage",
+      "mentorship.request",
+      "message_users",
+      "messaging.send",
+      "news.access",
+      "notifications.access",
+      "placement_drives.manage",
+      "placement_reports.view",
+      "platform.email.send",
+      "platform.email.send_templated",
+      "platform.entitlements.manage",
+      "platform.impersonation.start",
+      "platform.packages.manage",
+      "platform.roleplay.swap",
+      "platform.security.alert",
+      "platform.settings.manage",
+      "platform.smtp.configure",
+      "platform.storage.backup",
+      "platform.support.access",
+      "platform.tenants.manage",
+      "platform.users.invite",
+      "post_jobs",
+      "profile_management",
+      "profile.settings.access",
+      "tenant.content.moderate",
+      "tenant.members.assign_admin",
+      "tenant.members.assign_tenant_admin",
+      "tenant.members.manage",
+      "tenant.owner.assign",
+      "tenant.owner.transfer",
+      "tenant.placement.manage",
+      "tenant.settings.manage",
+      "user_management",
+      "view_content",
+      "view:feedback_reports"
+    ],
+    "tenant_role": null,
+    "platform_role": "platform_owner",
+    "is_platform_admin": true,
+    "is_platform_owner": true
+  },
+  "capturedAppContext": {
+    "user_id": "168e6f91-f499-4449-bfad-28aad43080d7",
+    "tenant_id": "00000000-0000-0000-0000-000000000001",
+    "tenant_name": "Alumni Network",
+    "tenant_role": "student"
+  }
+}

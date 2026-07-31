@@ -45,7 +45,14 @@ export default function TenantDetailPage() {
     setLoading(true);
     setError(null);
     try {
-      const { data: detail, error: rpcError } = await supabase.rpc('get_tenant_detail', { p_tenant_id: id });
+      // Validate UUID format before making the RPC call
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!uuidRegex.test(id || '')) {
+        setError({ message: 'Invalid tenant ID format.' });
+        setLoading(false);
+        return;
+      }
+      const { data: detail, error: rpcError } = await supabase.schema('public').rpc('get_tenant_detail', { p_tenant_id: id });
       if (rpcError) throw rpcError;
       setData(detail);
     } catch (err) {
