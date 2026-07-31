@@ -19016,3 +19016,12 @@ COMMIT;
 -- 2. Rescheduled as job 54 with hardcoded URL (same pattern as jobs 12, 14, 15, 16)
 --    and current_setting('app.service_role_key', true) with safe missing-OK flag
 -- Verification: All 23 active cron jobs now have correct commands
+
+-- 2026-07-31 14:25:00 — Harden 4 admin-only SD functions with auth checks
+-- These functions returned sensitive data (tenant revenue, admin UUIDs) without auth:
+--   get_platform_health — added is_admin_like() check
+--   get_tenant_health_summary — added is_admin_like() check
+--   get_admin_recipient_ids — added is_admin_like() check
+--   inventory_legacy_alumni_giving_data — added is_admin_like() check
+-- All now reject unauthenticated calls and non-admin users
+-- Verification: db_health_check 24/24 PASS, pnpm test 499/499 PASS
