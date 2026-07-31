@@ -23,6 +23,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useViewAsRole } from '../../contexts/ViewAsRoleContext';
 import {
   LifebuoyIcon,
   EyeIcon,
@@ -31,6 +32,7 @@ import {
   XCircleIcon,
   ArrowPathIcon,
   ClockIcon,
+  StopIcon,
 } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 import {
@@ -58,7 +60,8 @@ function formatTimeRemaining(expiresAt) {
 }
 
 export default function SupportViewAsPage() {
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
+  const { tenantViewAs, isTenantViewAsMode, startTenantViewAs, exitTenantViewAs } = useViewAsRole();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -145,7 +148,7 @@ export default function SupportViewAsPage() {
       </div>
 
       {/* Active access banner */}
-      {activeRequest && (
+      {activeRequest && !isTenantViewAsMode && (
         <div className="mb-6 rounded-xl bg-green-50 border border-green-300 p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -161,11 +164,48 @@ export default function SupportViewAsPage() {
             </div>
             <button
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700 transition-colors"
-              // Phase 5 will wire this to ViewAsRoleContext.startTenantViewAs(activeRequest)
-              onClick={() => toast('View-As integration coming in Phase 5', { icon: '🚧' })}
+              onClick={() => {
+                startTenantViewAs({
+                  requestId: activeRequest.id,
+                  tenantId: activeRequest.tenant_id,
+                  tenantName: activeRequest.tenant_name,
+                  role: activeRequest.requested_role || 'admin',
+                  expiresAt: activeRequest.access_expires_at,
+                });
+                toast.success('Tenant view-as started. You are now viewing as ' + (activeRequest.requested_role || 'admin') + ' in ' + activeRequest.tenant_name);
+              }}
             >
               <EyeIcon className="h-4 w-4" />
               Start View-As
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Active view-as session banner */}
+      {isTenantViewAsMode && tenantViewAs && (
+        <div className="mb-6 rounded-xl bg-blue-50 border border-blue-300 p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <EyeIcon className="h-6 w-6 text-blue-600" />
+              <div>
+                <p className="text-sm font-semibold text-blue-900">
+                  Viewing {tenantViewAs.tenantName} as {tenantViewAs.role}
+                </p>
+                <p className="text-xs text-blue-700">
+                  Expires in {formatTimeRemaining(tenantViewAs.expiresAt)} · Read-only · No data export
+                </p>
+              </div>
+            </div>
+            <button
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors"
+              onClick={() => {
+                exitTenantViewAs();
+                toast.success('Tenant view-as exited');
+              }}
+            >
+              <StopIcon className="h-4 w-4" />
+              Exit View-As
             </button>
           </div>
         </div>
