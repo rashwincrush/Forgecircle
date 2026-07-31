@@ -18851,3 +18851,39 @@ COMMIT;
 -- Result: PASS — 22 new RPCs + 4 UI renames = 26/26 resolved
 -- Archived to: supabase/migrations_legacy_archived/20260802_000007_v1_add_missing_feature_rpcs.sql
 -- ============================================================================
+
+-- ============================================================================
+-- Migration: 20260802_000007_v1_add_missing_feature_rpcs.sql
+-- Date Applied: 2026-08-02 (by previous session/agent)
+-- Date Fixed: 2026-08-02 (Live Inspection Round 3)
+-- Applied via: psql (MCP servers down — direct connection)
+-- Purpose: Create 14 missing feature-level RPCs identified in CIRCLE-1062 audit
+--   1.  get_alumni_giving_item_by_id(uuid)
+--   2.  get_alumni_giving_item_stats(uuid)
+--   3.  submit_alumni_giving_contribution(...)
+--   4.  submit_campaign_contribution(...)
+--   5.  get_applicant_profile_for_job(uuid, uuid)
+--   6.  get_directory_public_profile_by_id(uuid)
+--   7.  get_eligible_students_for_drive(uuid, uuid)
+--   8.  get_mentorship_session_history(uuid)
+--   9.  get_referrals_for_job(uuid)
+--  10.  increment_resource_download_count(uuid)
+--  11.  log_group_audit_event(uuid, uuid, text, jsonb)
+--  12.  request_connection_for_event(uuid)
+--  13.  export_news_analytics(text, int) — has is_data_action_blocked guard
+--  14.  update_group_rate_limit_settings(uuid, jsonb)
+--
+-- FIX APPLIED (Live Inspection Round 3):
+--   P22 RECURRING: All 14 functions had REVOKE EXECUTE FROM anon, PUBLIC
+--   which broke PostgREST schema cache. Per AGENTS.md P22 RCA, anon EXECUTE
+--   is required for PostgREST to include functions in its schema cache.
+--   Security is enforced by auth.uid() checks inside function bodies.
+--   Fix: GRANT EXECUTE ON all 14 functions TO anon.
+--   Verification: All 14 functions now have anon_can_execute = true.
+--
+-- Note: get_eligible_students_for_drive uses profiles.role = 'student' (legacy
+-- column). This is a pre-existing pattern issue, not introduced by this migration.
+--
+-- Result: PASS (after fix)
+-- Archived to: supabase/migrations_legacy_archived/20260802_000007_v1_add_missing_feature_rpcs.sql
+-- ============================================================================
