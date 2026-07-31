@@ -19007,3 +19007,12 @@ COMMIT;
 --    Broad GRANT is intentionally correct per P22 RCA revision (PostgREST requirement)
 --    Security enforced by auth.uid() checks inside SD function bodies
 -- Verification: db_health_check 24/24 PASS, pnpm test 499/499 PASS, pnpm lint 0 errors
+
+-- 2026-07-31 14:15:00 — Fix cron job 46 (storage-backup)
+-- Job 46 was failing with "unrecognized configuration parameter app.functions_url"
+-- because current_setting('app.functions_url') doesn't have the 'true' flag
+-- and the setting doesn't exist. Fixed by:
+-- 1. Unscheduled job 46
+-- 2. Rescheduled as job 54 with hardcoded URL (same pattern as jobs 12, 14, 15, 16)
+--    and current_setting('app.service_role_key', true) with safe missing-OK flag
+-- Verification: All 23 active cron jobs now have correct commands
