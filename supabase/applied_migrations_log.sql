@@ -18970,3 +18970,17 @@ COMMIT;
 -- 5. Unscheduled cron job 21 (purge_old_logs), scheduled job 53 (cleanup_old_logs)
 -- 6. Unscheduled cron job 23 (purge_expired_job_data_monitored), scheduled job 52
 -- Verification: db_health_check 24/24 PASS, pnpm test 499/499 PASS, 14/14 cron functions OK
+
+-- 2026-07-31 13:25:00 — Missing RPC wrappers for frontend
+-- Created 14 wrapper functions in public for RPCs called by frontend:
+--   admin_delete_event, approve_super_admin_change, get_admin_registration_chart,
+--   get_alumni_approved_count, get_avg_session_rating, get_avg_time_to_fill,
+--   get_event_satisfaction, get_job_success_rate, get_mentorship_requests_this_month,
+--   get_mentorship_success_rate, get_rsvp_rate, request_super_admin_change
+-- Created 2 new functions (didn't exist anywhere):
+--   get_admin_job_application(p_application_id uuid) — returns jsonb
+--   set_admin_job_application_status(p_application_id, p_status, p_notes) — returns jsonb
+-- Fixed 2 functions referencing profiles.role:
+--   get_admin_registration_chart → use is_admin_like() for auth
+--   get_alumni_approved_count → use primary_role instead of role
+-- Verification: db_health_check 24/24 PASS, pnpm test 499/499 PASS, pnpm lint 0 errors
