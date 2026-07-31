@@ -274,6 +274,27 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
             Deadline: {formatKolkata(coalescedDeadline)}
           </div>
         )}
+
+        {/* Inline deadline urgency banner — CIRCLE-1083 */}
+        {coalescedDeadline && !isClosed && !isEmployer && (() => {
+          const hoursLeft = (new Date(coalescedDeadline).getTime() - Date.now()) / 3600000;
+          if (hoursLeft <= 0 || hoursLeft > 48) return null;
+          const urgency = hoursLeft <= 6 ? 'critical' : hoursLeft <= 24 ? 'urgent' : 'warning';
+          const styles = {
+            critical: { bg: '#fef2f2', border: '#fecaca', color: '#dc2626', label: 'Critical' },
+            urgent:   { bg: '#fffbeb', border: '#fde68a', color: '#d97706', label: 'Urgent' },
+            warning:  { bg: '#eff6ff', border: '#bfdbfe', color: '#2563eb', label: 'Closing soon' },
+          };
+          const s = styles[urgency];
+          const h = Math.round(hoursLeft);
+          const timeLeft = h < 24 ? `${h}h left` : `${Math.floor(h / 24)}d ${h % 24}h left`;
+          return (
+            <div className={`mt-3 rounded-lg border px-3 py-2 text-sm flex items-center justify-between`} style={{ background: s.bg, borderColor: s.border }}>
+              <span style={{ color: s.color, fontWeight: 600 }}>⏰ {s.label}</span>
+              <span style={{ color: s.color }}>{timeLeft}</span>
+            </div>
+          );
+        })()}
       </div>
 
       {/* ─── Employer Workspace Tabs ─── */}

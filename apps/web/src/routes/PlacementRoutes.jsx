@@ -1,4 +1,4 @@
-import React, { lazy } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Route, Navigate, useParams } from 'react-router-dom';
 import { useFeatureFlagChecker } from '../hooks/useFeatureFlag';
 import ProtectedRoute from '../components/Auth/ProtectedRoute';
@@ -21,6 +21,7 @@ const AdminReferralImpactPage = lazy(() => import('../components/Admin/placement
 const AdminPlacementAuditTrailPage = lazy(() => import('../components/Admin/placement/AdminPlacementAuditTrailPage'));
 const AdminJobApplicationEditPage = lazy(() => import('../components/Admin/placement/AdminJobApplicationEditPage'));
 const OutcomeEvidenceCenterPage = lazy(() => import('../components/Admin/OutcomeEvidenceCenterPage'));
+const PlacementFunnelChart = lazy(() => import('../components/Dashboard/PlacementFunnelChart'));
 
 // Student / Alumni placement portal components
 const StudentPlacementProfileSection = lazy(() => import('../components/Placement/StudentPlacementProfileSection'));
@@ -34,6 +35,19 @@ const DriveTabRedirect = ({ tab }) => {
   const { id } = useParams();
   return <Navigate to={`/admin/placement-drives/${id}?tab=${tab}`} replace />;
 };
+
+// CIRCLE-1095: Dedicated placement funnel page wrapper
+function PlacementFunnelPage() {
+  return (
+    <div className="p-4 md:p-6 max-w-5xl mx-auto">
+      <h1 className="text-2xl font-bold text-slate-900 mb-1">Placement Funnel</h1>
+      <p className="text-sm text-slate-600 mb-6">
+        Track conversion rates across the placement pipeline: Applied → Screening → Shortlisted → Interviewed → Offered → Hired.
+      </p>
+      <PlacementFunnelChart />
+    </div>
+  );
+}
 
 /**
  * PlacementRoutes — placement drives, companies, and student placement portal routes.
@@ -82,6 +96,7 @@ export default function PlacementRoutes() {
       <Route path="/admin/placement-drives/:id/reports" element={<DriveTabRedirect tab="reports" />} />
       <Route path="/admin/placement-referrals" element={<ProtectedRoute requiredPermission="manage:placement_drives"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminReferralImpactPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
       <Route path="/admin/placement-audit-trail" element={<ProtectedRoute requiredPermission="view:placement_reports"><FeatureGate flag="placements_enabled"><ErrorBoundary><AdminPlacementAuditTrailPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />
+      <Route path="/admin/placement-funnel" element={<ProtectedRoute requiredPermission="view:placement_reports"><FeatureGate flag="placements_enabled"><ErrorBoundary><Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading funnel...</div>}><PlacementFunnelPage /></Suspense></ErrorBoundary></FeatureGate></ProtectedRoute>} />
 
       {/* FC-OUTCOME-3B: Outcome Evidence Center is not gated by admin_console tier; placement officers need direct access */}
       <Route path="/admin/outcomes" element={<ProtectedRoute requiredPermission="view:placement_reports"><FeatureGate flag="outcome_evidence_center_enabled" tierBypassRoles={['admin', 'super_admin', 'placement_officer']}><ErrorBoundary><OutcomeEvidenceCenterPage /></ErrorBoundary></FeatureGate></ProtectedRoute>} />

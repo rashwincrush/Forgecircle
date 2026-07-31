@@ -20,6 +20,7 @@ import ProfileCompletenessCard from './ProfileCompletenessCard';
 import AlumniAtCompanyCard from './AlumniAtCompanyCard';
 import PeopleYouMayKnowCard from './PeopleYouMayKnowCard';
 import CareerTrajectoryJobs from './CareerTrajectoryJobs';
+import JobDeadlineAlerts from './JobDeadlineAlerts';
 import './alumni-dashboard-v3.css';
 import '../Layout/v3-unified-components.css';
 
@@ -201,6 +202,11 @@ export default function AlumniDashboardV3() {
       {/* Feature A4: Career trajectory jobs */}
       <div style={{ marginBottom: '20px', maxWidth: '500px' }}>
         <CareerTrajectoryJobs />
+      </div>
+
+      {/* Job deadline alerts — closing soon */}
+      <div style={{ marginBottom: '20px', maxWidth: '500px' }}>
+        <JobDeadlineAlerts />
       </div>
 
       <div className="fc-dashboard-content">

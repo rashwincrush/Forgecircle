@@ -18914,3 +18914,10 @@ COMMIT;
 --   Replaces hardcoded discipline lists in PlatformTenantSetupPage, InstitutionSignupPage, ProfileTemplatePreview
 --   Fixed templateService.js getDisciplines() to use sort_order (not display_order) and disciplines table (not discipline_themes)
 -- Verification: 6 rows seeded, RLS policies active, pnpm lint 0 errors, pnpm build PASS.
+
+-- 2026-07-31 15:00:00 — 20260731_150000_v1_upgrade_paths_group_roles_capabilities.sql
+-- CIRCLE-995: validate_package_upgrade() + calculate_bundle_price() RPCs
+-- CIRCLE-997: check_platform_role_activation() RPC (thresholds: 5/10/25/50 tenants)
+-- CIRCLE-1002: group_roles table (owner, admin, moderator, chapter_leader, member) with module_scope + RLS
+-- CIRCLE-1003: group_capabilities table + group_status_enum + transition_group_status() state machine
+-- Verification: All RPCs tested. group_roles + group_capabilities tables created with RLS. State machine validates transitions.

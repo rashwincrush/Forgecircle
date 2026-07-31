@@ -31,14 +31,16 @@ const STAGE_COLORS = [
   '#16a34a', // Hired - green
 ];
 
-export default function PlacementFunnelChart({ academicYear, driveId }) {
+export default function PlacementFunnelChart({ academicYear: initialYear, driveId: initialDrive }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [academicYear, setAcademicYear] = useState(initialYear || '');
+  const [driveId, setDriveId] = useState(initialDrive || '');
 
   const fetchFunnel = useCallback(async () => {
     setLoading(true);
     try {
-      const result = await getPlacementFunnel(academicYear, driveId);
+      const result = await getPlacementFunnel(academicYear || null, driveId || null);
       setData(result);
     } catch (err) {
       logger.error('[PlacementFunnelChart] Error:', err);
@@ -47,6 +49,30 @@ export default function PlacementFunnelChart({ academicYear, driveId }) {
       setLoading(false);
     }
   }, [academicYear, driveId]);
+
+  const handleExportCSV = useCallback(() => {
+    if (!data || !data.funnel_stages) return;
+    const rows = [['Stage', 'Count', 'Conversion %']];
+    data.funnel_stages.forEach((s, i) => {
+      const prev = i > 0 ? data.funnel_stages[i - 1].count : s.count;
+      const conv = i > 0 && prev > 0 ? Math.round((s.count / prev) * 100) : 100;
+      rows.push([s.stage || s.label || `Stage ${i + 1}`, s.count, `${conv}%`]);
+    });
+    if (data.totals) {
+      rows.push([]);
+      rows.push(['Overall Conversion', `${data.totals.overall_conversion_pct || 0}%`]);
+      rows.push(['Total Applied', data.totals.total_applied || 0]);
+      rows.push(['Total Hired', data.totals.total_hired || 0]);
+    }
+    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `placement-funnel-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [data]);
 
   useEffect(() => {
     fetchFunnel();
@@ -109,12 +135,48 @@ export default function PlacementFunnelChart({ academicYear, driveId }) {
             </p>
           )}
         </div>
-        <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: '#16a34a' }}>
-            {totals.overall_conversion_pct || 0}%
-          </div>
-          <div style={{ fontSize: '11px', color: '#6b7280' }}>Overall conversion</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {/* CIRCLE-1096: Filter controls */}
+          <select
+            value={academicYear}
+            onChange={(e) => setAcademicYear(e.target.value)}
+            className="rounded-lg border border-slate-300 px-2 py-1 text-xs"
+            aria-label="Filter by academic year"
+          >
+            <option value="">All years</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+          </select>
+          <input
+            type="text"
+            placeholder="Drive ID"
+            value={driveId}
+            onChange={(e) => setDriveId(e.target.value)}
+            className="rounded-lg border border-slate-300 px-2 py-1 text-xs w-24"
+            aria-label="Filter by drive ID"
+          />
+          <button
+            onClick={fetchFunnel}
+            className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200"
+          >
+            Apply
+          </button>
+          {/* CIRCLE-1097: CSV export */}
+          <button
+            onClick={handleExportCSV}
+            className="rounded-lg bg-ocean-600 px-2 py-1 text-xs font-medium text-white hover:bg-ocean-700"
+          >
+            Export CSV
+          </button>
         </div>
+      </div>
+
+      <div style={{ textAlign: 'right', marginBottom: '12px' }}>
+        <div style={{ fontSize: '24px', fontWeight: 800, color: '#16a34a' }}>
+          {totals.overall_conversion_pct || 0}%
+        </div>
+        <div style={{ fontSize: '11px', color: '#6b7280' }}>Overall conversion</div>
       </div>
 
       {/* Funnel Bar Chart */}
