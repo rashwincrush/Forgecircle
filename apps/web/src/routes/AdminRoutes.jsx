@@ -30,6 +30,8 @@ const EmailTemplateManager = lazy(() => import('../components/Admin/email/EmailT
 const EmailTemplateEditor = lazy(() => import('../components/Admin/email/EmailTemplateEditor'));
 const AdminSupportQueue = lazy(() => import('../components/Admin/support').then(m => ({ default: m.AdminSupportQueue })));
 const AdminSupportTicketDetail = lazy(() => import('../components/Admin/support').then(m => ({ default: m.AdminSupportTicketDetail })));
+const TenantAccessRequestsPage = lazy(() => import('../components/Support/TenantAccessRequestsPage'));
+const SupportViewAsPage = lazy(() => import('../components/Support/SupportViewAsPage'));
 const SupportReportsDashboard = lazy(() => import('../pages/SupportReportsDashboard'));
 const AdminWorklistPage = lazy(() => import('../pages/AdminWorklistPage'));
 const AdminNotificationAnalytics = lazy(() => import('../components/Admin/AdminNotificationAnalytics'));
@@ -130,6 +132,8 @@ export default function AdminRoutes() {
           <Route path="/admin/package-builder" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><PackageBuilder /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/news" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminNewsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/breach" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminBreachWorkflow /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          {/* Tenant admin access requests queue — consent flow for platform_support */}
+          <Route path="/admin/access-requests" element={<ProtectedRoute requiredPermission="tenant.members.manage"><AdminGate><ErrorBoundary><TenantAccessRequestsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
         </>
       )}
 
@@ -154,6 +158,8 @@ export default function AdminRoutes() {
         <>
           <Route path="/admin/support" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/support/:ticketId" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          {/* Platform Support view-as landing — NOT wrapped in AdminGate (platform_support is not admin-level) */}
+          <Route path="/admin/support/view-as" element={<ProtectedRoute requiredPermission="platform.impersonation.start" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><SupportViewAsPage /></ErrorBoundary></ProtectedRoute>} />
         </>
       )}
       {!isEnabled('support_assistant_enabled') && (
