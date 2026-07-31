@@ -18928,3 +18928,9 @@ COMMIT;
 -- CIRCLE-1047: get_tenant_health_summary() RPC — per-tenant health with utilization % and status (healthy/warning/over_limit/inactive)
 -- CIRCLE-1048: bulk_update_tenant_status() RPC — activate/suspend multiple tenants at once (SECURITY DEFINER, platform admin only)
 -- Verification: All RPCs tested. get_platform_health returns 3 tenants, 88 users, 73 billable. get_tenant_health_summary returns 3 rows.
+
+-- 2026-07-31 12:51:00 — detect_security_anomalies() in public schema
+-- CIRCLE-954: Created detect_security_anomalies() function in public schema (was only in public_legacy).
+-- Detects: rapid_ip_switch (5+ IPs/1hr), brute_force_attempt (10+ failures/15min), lockout_storm (5+ lockouts/1hr), admin_action_burst (20+ actions/5min).
+-- pg_cron job id:45 (*/5 * * * *) was failing because function didn't exist in public. Now fixed.
+-- Verification: SELECT * FROM public.detect_security_anomalies() returns 0 rows (no anomalies — correct).
