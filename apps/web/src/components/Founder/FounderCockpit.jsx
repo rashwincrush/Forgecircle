@@ -112,7 +112,7 @@ const EmailOutbox = ({ limit = 20 }) => {
       // Fallback: show empty state with guidance
       const { data, error: queryError } = await supabase
         .from('email_logs')
-        .select('id, to_email, subject, template_key, status, created_at, html_body')
+        .select('id, recipient_email, subject, template_key, status, created_at, body_preview')
         .order('created_at', { ascending: false })
         .limit(limit);
 
@@ -165,11 +165,11 @@ const EmailOutbox = ({ limit = 20 }) => {
                 role="button"
                 tabIndex={0}
                 aria-expanded={expanded === email.id}
-                aria-label={`Toggle email preview for ${email.to_email}`}
+                aria-label={`Toggle email preview for ${email.recipient_email}`}
                 onClick={() => setExpanded(expanded === email.id ? null : email.id)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpanded(expanded === email.id ? null : email.id); } }}
               >
-                <div className="fc-email-item-to">{email.to_email}</div>
+                <div className="fc-email-item-to">{email.recipient_email}</div>
                 <div className="fc-email-item-subject">{email.subject}</div>
                 <div className="fc-email-item-meta">
                   <span className="fc-email-item-template">{email.template_key || 'raw'}</span>
@@ -180,8 +180,8 @@ const EmailOutbox = ({ limit = 20 }) => {
                   </span>
                 </div>
               </div>
-              {expanded === email.id && email.html_body && (
-                <div className="fc-email-preview" dangerouslySetInnerHTML={{ __html: sanitizeRichContent(email.html_body) }} />
+              {expanded === email.id && email.body_preview && (
+                <div className="fc-email-preview" dangerouslySetInnerHTML={{ __html: sanitizeRichContent(email.body_preview) }} />
               )}
             </div>
           ))}
@@ -196,7 +196,6 @@ const NotificationChannelStatus = () => {
   const channels = [
     { id: 'in-app', label: 'In-App', status: 'active', color: '#10b981' },
     { id: 'email', label: 'Email (Resend)', status: 'active', color: '#10b981' },
-    { id: 'whatsapp', label: 'WhatsApp', status: 'active', color: '#10b981' },
     { id: 'whatsapp', label: 'WhatsApp', status: 'not-built', color: '#ef4444' },
     { id: 'slack', label: 'Slack', status: 'not-built', color: '#ef4444' },
   ];

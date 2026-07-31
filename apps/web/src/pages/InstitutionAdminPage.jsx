@@ -21,7 +21,7 @@ export default function InstitutionAdminPage() {
         const [membersResult, invitesResult] = await Promise.all([
           supabase
             .from('tenant_memberships')
-            .select('id, tenant_role, is_active, is_default, created_at, profiles:profiles!tenant_memberships_user_id_fkey(id, full_name, email)')
+            .select('id, tenant_role, user_id, is_active, is_default, created_at')
             .eq('tenant_id', tenant.id)
             .order('created_at', { ascending: false }),
           supabase
@@ -34,7 +34,23 @@ export default function InstitutionAdminPage() {
         if (membersResult.error) throw membersResult.error;
         if (invitesResult.error) throw invitesResult.error;
 
-        setMembers(membersResult.data || []);
+        // Fetch profiles separately to avoid FK schema cache issues
+        let members = membersResult.data || [];
+        if (members.length > 0) {
+          const userIds = [...new Set(members.map(m => m.user_id).filter(Boolean))];
+          if (userIds.length > 0) {
+            const { data: profiles } = await supabase
+              .from('profiles')
+              .select('id, full_name, email')
+              .in('id', userIds);
+            if (profiles) {
+              const profMap = new Map(profiles.map(p => [p.id, p]));
+              members = members.map(m => ({ ...m, profiles: profMap.get(m.user_id) || null }));
+            }
+          }
+        }
+
+        setMembers(members);
         setInvites(invitesResult.data || []);
       } catch (err) {
         logger.error('Institution admin load failed', err);

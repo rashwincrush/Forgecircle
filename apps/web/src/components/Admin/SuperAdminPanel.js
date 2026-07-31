@@ -383,7 +383,7 @@ const SuperAdminPanel = () => {
             <ShieldCheckIcon className="h-8 w-8 text-[var(--fc-primary)]" />
           </div>
           <div>
-            <h2 className="text-3xl font-bold text-[var(--fc-text-body)]">Super Admin Dashboard</h2>
+            <h1 className="text-3xl font-bold text-[var(--fc-text-body)]">Super Admin Dashboard</h1>
             <p className="text-md text-[var(--fc-text-body)] mt-1">
               Oversee critical system settings, user roles, and content approvals.
             </p>

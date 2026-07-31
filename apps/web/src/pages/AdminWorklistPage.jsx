@@ -81,17 +81,18 @@ export default function AdminWorklistPage() {
     try {
       const { data, error } = await supabase
         .from('notification_digest_queue')
-        .select('category, item_count, severity')
+        .select('category, digest_sent')
         .eq('digest_sent', false);
 
-      if (error) throw error;
-
+      // If table doesn't exist or RLS blocks access, fall through to live counts
       const counts = {};
-      (data || []).forEach((row) => {
-        counts[row.category] = (counts[row.category] || 0) + row.item_count;
-      });
+      if (!error && data) {
+        (data || []).forEach((row) => {
+          counts[row.category] = (counts[row.category] || 0) + 1;
+        });
+      }
 
-      // Fallback: if digest queue is empty, do live count queries so admin
+      // Fallback: if digest queue is empty or unavailable, do live count queries so admin
       // never sees a false "0 pending" state when items are actually awaiting review
       const hasAnyDigest = Object.keys(counts).length > 0;
       if (!hasAnyDigest) {
@@ -120,7 +121,7 @@ export default function AdminWorklistPage() {
       const [profileRes, jobRes, eventRes, mentorRes, groupRes] = await Promise.all([
         supabase
           .from('profiles_with_roles')
-          .select('id, full_name, email, effective_role as role, approval_status, created_at')
+          .select('id, full_name, email, role, approval_status, created_at')
           .eq('approval_status', 'pending')
           .order('created_at', { ascending: false })
           .limit(50),

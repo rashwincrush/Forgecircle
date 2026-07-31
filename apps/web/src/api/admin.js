@@ -279,12 +279,11 @@ export async function toggleFeatureFlag(flagKey, enabled) {
  */
 export async function getFeatureFlagDependencies(flagKey) {
 	const { data, error } = await supabase
-		.from('feature_dependencies')
+		.from('v_feature_dependencies')
 		.select(`
 			feature_key,
 			dependency_type,
-			notes,
-			feature_catalog!feature_dependencies_feature_key_fkey ( display_name, module )
+			notes
 		`)
 		.eq('depends_on_feature_key', flagKey);
 	if (error) throw error;
@@ -327,7 +326,7 @@ export async function getAdminUserIds() {
 export async function getAdminUsers() {
 	const { data, error } = await supabase
 		.from('profiles_with_roles')
-		.select('id, first_name, last_name, email, effective_role as role, is_active, approval_status')
+		.select('id, first_name, last_name, email, role, is_active, approval_status')
 		.or('effective_role.eq.admin,effective_role.eq.super_admin')
 		.order('updated_at', { ascending: false });
 	if (error) throw error;
@@ -337,7 +336,7 @@ export async function getAdminUsers() {
 export async function getAdminUserByEmail(email) {
 	const { data, error } = await supabase
 		.from('profiles_with_roles')
-		.select('id, first_name, last_name, email, effective_role as role')
+		.select('id, first_name, last_name, email, role')
 		.eq('email', email.trim().toLowerCase())
 		.maybeSingle();
 	if (error) throw error;
@@ -347,7 +346,7 @@ export async function getAdminUserByEmail(email) {
 export async function searchAdminUserByEmail(email) {
 	const { data, error } = await supabase
 		.from('profiles_with_roles')
-		.select('id, first_name, last_name, email, effective_role as role, is_active')
+		.select('id, first_name, last_name, email, role, is_active')
 		.eq('email', email.trim().toLowerCase())
 		.limit(1)
 		.maybeSingle();
@@ -360,9 +359,9 @@ export async function getPendingSuperAdminRequests(status = 'pending') {
 		.from('super_admin_role_changes')
 		.select(`
 			id, target_user_id, requested_by, old_role, new_role, status, reason,
-			created_at, updated_at, reviewed_by, reviewed_at, rejection_reason,
-			target:target_user_id ( id, first_name, last_name, email, effective_role as role ),
-			requester:requested_by ( id, first_name, last_name, email, effective_role as role )
+			created_at, expires_at,
+			target:target_user_id ( id, first_name, last_name, email ),
+			requester:requested_by ( id, first_name, last_name, email )
 		`);
 	if (status) query = query.eq('status', status);
 	const { data, error } = await query.order('created_at', { ascending: false });
@@ -372,7 +371,7 @@ export async function getPendingSuperAdminRequests(status = 'pending') {
 
 export async function getDataVerificationSnapshot() {
 	const [jobsResp, appsResp, compsResp] = await Promise.all([
-		supabase.from('jobs').select('id,title,created_by,posted_by,company_id,is_active,is_approved,deadline,application_url,apply_url,external_url,created_at,updated_at').limit(200),
+		supabase.from('jobs').select('id,title,created_by,posted_by,company_id,is_active,is_approved,application_deadline,application_url,apply_url,external_url,created_at,updated_at').limit(200),
 		supabase.from('job_applications').select('id,job_id,applicant_id,status,resume_url,created_at').limit(200),
 		supabase.from('companies').select('id,name,created_by').limit(200),
 	]);

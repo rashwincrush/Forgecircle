@@ -45,22 +45,34 @@ export async function getTenants() {
     .select('id, name, slug, status, created_at, updated_at, settings')
     .order('created_at', { ascending: true });
   if (error) throw error;
-  return (data || []).map(t => ({ ...t, display_name: t.name }));
+  return (data || []).map(t => ({ ...t, display_name: t.name, name: t.name }));
 }
 
 export async function getTenantMemberships() {
   const { data, error } = await supabase
     .from('tenant_memberships')
-    .select('id, tenant_id, user_id, tenant_role, created_at, profiles:profiles!tenant_memberships_user_id_fkey(id, full_name)')
+    .select('id, tenant_id, user_id, tenant_role, created_at')
     .order('created_at', { ascending: true });
   if (error) throw error;
+  // Fetch profiles separately to avoid FK schema cache issues
+  if (data && data.length > 0) {
+    const userIds = [...new Set(data.map(m => m.user_id))];
+    const { data: profiles, error: profErr } = await supabase
+      .from('profiles')
+      .select('id, full_name')
+      .in('id', userIds);
+    if (!profErr && profiles) {
+      const profMap = new Map(profiles.map(p => [p.id, p]));
+      data.forEach(m => { m.profiles = profMap.get(m.user_id) || null; });
+    }
+  }
   return data || [];
 }
 
 export async function getTenantMembershipsForUserIds(userIds) {
   const { data, error } = await supabase
     .from('tenant_memberships')
-    .select('id, user_id, tenant_id, tenant_role as role, tenants(display_name, slug)')
+    .select('id, user_id, tenant_id, role:tenant_role, tenants(name, slug)')
     .in('user_id', userIds);
   if (error) throw error;
   return data || [];
