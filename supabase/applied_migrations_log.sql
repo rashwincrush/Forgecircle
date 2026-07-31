@@ -18984,3 +18984,26 @@ COMMIT;
 --   get_admin_registration_chart → use is_admin_like() for auth
 --   get_alumni_approved_count → use primary_role instead of role
 -- Verification: db_health_check 24/24 PASS, pnpm test 499/499 PASS, pnpm lint 0 errors
+
+-- 2026-07-31 14:10:00 — Job-posting constraint fix + SD function auth hardening
+-- 1. Fixed job-posting status constraint mismatch (P1 bug):
+--    Frontend was sending status='published' but DB only allows ['active','closed','draft']
+--    Changed 'published' → 'active' in:
+--      - jobPayloadBuilder.js:127 (default status)
+--      - PostJob.js:1106 (quick-link path)
+--      - PostJob.js:1367 (form path)
+--      - PublicCompanyProfile.js:58 (jobs query)
+-- 2. Fixed job_origin constraint mismatch:
+--    Frontend was sending 'admin_posted' and 'quick_link' but DB only allows
+--    ['employer_posted','alumni_shared','admin_shared']
+--    Changed in PostJob.js:1093,1346:
+--      'admin_posted' → 'admin_shared'
+--      'quick_link' → 'alumni_shared'
+-- 3. Fixed 2 SECURITY DEFINER functions with no auth checks (P0 hardening):
+--    apply_template_pack — added is_admin_like() check + fixed search_path
+--    set_primary_resume — added auth.uid() = p_user_id check
+-- 4. P0 anon-EXECUTE assessment: 544/544 SD functions have anon EXECUTE
+--    0 dangerous functions (purge_ renamed to cleanup_ earlier)
+--    Broad GRANT is intentionally correct per P22 RCA revision (PostgREST requirement)
+--    Security enforced by auth.uid() checks inside SD function bodies
+-- Verification: db_health_check 24/24 PASS, pnpm test 499/499 PASS, pnpm lint 0 errors

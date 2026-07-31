@@ -1090,7 +1090,7 @@ const PostJob = () => {
 
       // Normalize date picker to YYYY-MM-DD
       const isoDate = toISODate(String(cleanData.deadline || '').trim());
-      const jobOrigin = userRole === 'alumni' ? 'alumni_shared' : isAdmin ? 'admin_shared' : 'employer_posted';
+      const jobOrigin = userRole === 'employer' ? 'employer_posted' : isAdmin ? 'admin_shared' : 'alumni_shared';
       const insertPayload = {
         title: cleanData.title.trim(),
         company_name: companyNameTrim || null,
@@ -1103,8 +1103,8 @@ const PostJob = () => {
         logo_url: logoUrl || null,
         // Optional description if provided, but not required in this path
         description: cleanData.description?.trim() || null,
-        status: 'active',
-        is_active: false,
+        status: isAdmin ? 'active' : 'draft', // DB constraint: active, closed, draft
+        is_active: isAdmin,
         is_approved: isAdmin,
         approval_status: isAdmin ? 'approved' : 'pending',
         job_origin: jobOrigin,
@@ -1343,7 +1343,7 @@ const PostJob = () => {
         return;
       }
 
-      const jobOrigin = userRole === 'alumni' ? 'alumni_shared' : isAdmin ? 'admin_shared' : 'employer_posted';
+      const jobOrigin = userRole === 'employer' ? 'employer_posted' : isAdmin ? 'admin_shared' : 'alumni_shared';
       const payload = buildJobPayload({ ...cleanData, logo_url: jobLogoUrl }, 'form');
 
       // Resolve company_name → company_id for non-employer posters (admins/alumni)
@@ -1360,14 +1360,14 @@ const PostJob = () => {
         }
       }
 
-      // Enforce publish-ready status to trigger DB constraints (status='active')
+      const shouldPublish = isAdmin || isApprovedEmployer;
       const insertPayload = {
         ...payload,
         company_id: resolvedCompanyId,
-        status: 'active',
-        is_approved: isAdmin,
-        is_active: jobOrigin === 'employer_posted',
-        approval_status: isAdmin ? 'approved' : 'pending',
+        status: shouldPublish ? 'active' : 'draft', // DB constraint: active, closed, draft
+        is_approved: shouldPublish,
+        is_active: shouldPublish,
+        approval_status: shouldPublish ? 'approved' : 'pending',
         job_origin: jobOrigin,
         shared_by_profile_id: jobOrigin === 'employer_posted' ? null : (profile?.id || session.user.id),
         employer_owner_id: jobOrigin === 'employer_posted' ? (profile?.id || session.user.id) : null,

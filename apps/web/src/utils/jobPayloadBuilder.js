@@ -124,7 +124,7 @@ export function buildJobPayload(form, mode) {
     // Education requirements (enum[])
     education_requirements: educationReq,
 
-    status: 'active', // Default status
+    status: 'active', // Default status (DB constraint allows: active, closed, draft)
 
     // Ensure only one link field is set for quick-links
     ...linkFields,
