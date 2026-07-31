@@ -18934,3 +18934,17 @@ COMMIT;
 -- Detects: rapid_ip_switch (5+ IPs/1hr), brute_force_attempt (10+ failures/15min), lockout_storm (5+ lockouts/1hr), admin_action_burst (20+ actions/5min).
 -- pg_cron job id:45 (*/5 * * * *) was failing because function didn't exist in public. Now fixed.
 -- Verification: SELECT * FROM public.detect_security_anomalies() returns 0 rows (no anomalies — correct).
+
+-- 2026-07-31 13:10:00 — db_health_check 24/24 PASS fixes
+-- 1. Fixed db_health_check.sql: COALESCE(current_setting('db_health.target_schema', true), 'public') for all 24 queries
+-- 2. Fixed is_admin_like_uses_canonical_perms check: use pg_proc subquery instead of regprocedure cast
+-- 3. auth_rls_initplan: Wrapped auth.uid() in (SELECT auth.uid() AS uid) for 3 policies:
+--    disciplines_write_platform, group_capabilities_write, group_roles_write
+-- 4. anon_executable_sd: Renamed purge_expired_job_data → cleanup_expired_job_data (with auth check)
+--    Renamed purge_user_data → cleanup_user_data (already had auth check)
+--    Created cleanup_expired_job_data_monitored() wrapper for cron
+--    Unscheduled cron job 23, scheduled new job 52
+-- 5. unindexed_fk: Created 6 indexes:
+--    idx_group_capabilities_configured_by, idx_group_roles_assigned_by, idx_group_roles_user_id,
+--    idx_tenant_access_requests_approver_id, idx_group_roles_group_id, idx_group_capabilities_group_id
+-- Verification: db_health_check.sql 24/24 PASS

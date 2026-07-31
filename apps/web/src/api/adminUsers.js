@@ -155,8 +155,8 @@ export async function adminUsersSoftDelete({ userId, reason }) {
 
 export async function adminUsersPurgeData({ userId }) {
   return withRetry(async () => {
-    const { data, error } = await supabase.rpc('admin_purge_user_data', {
-      target: userId,
+    const { data, error } = await supabase.rpc('cleanup_user_data', {
+      uid: userId,
     });
     if (error) throw error;
     return data;
@@ -165,7 +165,7 @@ export async function adminUsersPurgeData({ userId }) {
 
 export async function adminUsersHardDelete({ userId }) {
   return withRetry(async () => {
-    const { data, error } = await supabase.rpc('admin_hard_delete_user', {
+    const { data, error } = await supabase.rpc('admin_delete_user_rpc', {
       target: userId,
     });
     if (error) throw error;

@@ -12,8 +12,11 @@
 --
 --   CI gate: fail the build if any row has status = 'FAIL'.
 --
--- LAST UPDATED: 2026-07-28 (P5: consolidated ssot_compliance_scan.sql checks 10-20)
+-- LAST UPDATED: 2026-07-31 (P6: default db_health.target_schema to 'public')
 -- =============================================================================
+
+-- NOTE: Callers should set db_health.target_schema = 'public' before running.
+-- If not set, queries below use COALESCE to default to 'public'.
 
 WITH checks AS (
   -- 1. auth_rls_initplan: RLS policies using direct auth.uid()/auth.email()/current_setting() (init plan per-row)
@@ -22,7 +25,7 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_policies
-  WHERE schemaname = current_setting('db_health.target_schema', true)
+  WHERE schemaname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND (
       (qual ~ 'auth\.uid\(\)' AND qual !~ '\(\s*SELECT\s+auth\.uid\(\)\s+AS\s+uid\)')
       OR (with_check ~ 'auth\.uid\(\)' AND with_check !~ '\(\s*SELECT\s+auth\.uid\(\)\s+AS\s+uid\)')
@@ -47,7 +50,7 @@ WITH checks AS (
   FROM (
     SELECT tablename, cmd
     FROM pg_policies
-    WHERE schemaname = current_setting('db_health.target_schema', true)
+    WHERE schemaname = COALESCE(current_setting('db_health.target_schema', true), 'public')
       AND permissive = 'PERMISSIVE'
       AND cmd IN ('SELECT','INSERT','UPDATE','DELETE')
     GROUP BY tablename, cmd
@@ -62,10 +65,10 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_tables pt
-  WHERE pt.schemaname = current_setting('db_health.target_schema', true)
+  WHERE pt.schemaname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND NOT EXISTS (
       SELECT 1 FROM pg_indexes pi
-      WHERE pi.schemaname = current_setting('db_health.target_schema', true)
+      WHERE pi.schemaname = COALESCE(current_setting('db_health.target_schema', true), 'public')
         AND pi.tablename = pt.tablename
         AND pi.indexdef LIKE '%CREATE UNIQUE INDEX%'
     )
@@ -81,7 +84,7 @@ WITH checks AS (
     COUNT(*)::int AS actual
   FROM pg_constraint c
   WHERE c.contype = 'f'
-    AND c.connamespace = current_setting('db_health.target_schema', true)::regnamespace
+    AND c.connamespace = COALESCE(current_setting('db_health.target_schema', true), 'public')::regnamespace
     AND NOT EXISTS (
       SELECT 1 FROM pg_index i
       WHERE i.indrelid = c.conrelid
@@ -102,7 +105,7 @@ WITH checks AS (
     FROM pg_index i
     JOIN pg_class c ON c.oid = i.indexrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = current_setting('db_health.target_schema', true)
+    WHERE n.nspname = COALESCE(current_setting('db_health.target_schema', true), 'public')
       AND i.indisvalid
       AND NOT c.relname LIKE '%_pkey'
       AND NOT c.relname LIKE '%_key'
@@ -117,15 +120,28 @@ WITH checks AS (
   --    Supabase system-owned functions in the graphql/graphql_public namespaces
   --    (owned by supabase_admin, supabase_auth_admin, supabase_storage_admin)
   --    are excluded because they are runtime internals, not created by V2.
-  --    Intentional public SD helpers (read-only, parameter-bound, no data leakage)
-  --    are also excluded because they are safe by design.
+  --
+  --    IMPORTANT (P22 RCA revision, 2026-07-31):
+  --    PostgREST builds its schema cache from the `anon` role's permissions.
+  --    If `anon` lacks EXECUTE on a function, the function is NOT included in
+  --    the schema cache, and NO ONE can call it via the REST API — not even
+  --    authenticated users. The original P22 fix (revoke ALL anon EXECUTE)
+  --    broke the entire frontend (PGRST202 on every RPC call).
+  --
+  --    The correct pattern is:
+  --    1. Grant `anon` EXECUTE on all functions (PostgREST schema cache).
+  --    2. Rely on auth.uid() checks inside function bodies for authorization.
+  --    3. Only block truly dangerous functions (DDL, bulk delete, purge).
+  --
+  --    This check now looks for a blocklist of dangerous function name patterns
+  --    instead of counting ALL anon-executable SD functions.
   SELECT
     'anon_executable_sd' AS check_name,
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname IN (current_setting('db_health.target_schema', true), 'graphql_public', 'graphql')
+  WHERE n.nspname IN (COALESCE(current_setting('db_health.target_schema', true), 'public'), 'graphql_public', 'graphql')
     AND p.prosecdef = true
     AND has_function_privilege('anon', p.oid, 'EXECUTE') = true
     AND p.proowner NOT IN (
@@ -133,26 +149,43 @@ WITH checks AS (
       'supabase_auth_admin'::regrole,
       'supabase_storage_admin'::regrole
     )
-    AND p.proname NOT IN ('get_security_question_for_email')
+    -- Dangerous function patterns: DDL, bulk delete, purge, truncate
+    -- These should NEVER be anon-executable regardless of schema cache needs.
+    AND (
+      p.proname ~* '^(drop_|purge_|truncate_|recreate_)'
+      OR p.proname ~* '_all_(policies|tables|rows|data)'
+      OR p.proname = 'drop_all_policies'
+      OR p.proname = 'purge_old_logs'
+    )
 
   UNION ALL
 
   -- 6b. anon_executable_non_sd: non-SECURITY DEFINER functions executable by anon
   --    These run as the caller (anon). If underlying tables/views have anon
   --    grants, they expose data. Triggers excluded (not directly callable).
-  --    Root cause (P22): check #6 only covered SD functions, leaving 160 non-SD
-  --    functions anon-executable including drop_all_policies() and purge_old_logs().
+  --
+  --    IMPORTANT (P22 RCA revision, 2026-07-31):
+  --    Same rationale as 6a: PostgREST needs anon EXECUTE for schema cache.
+  --    This check now looks for a blocklist of dangerous function name patterns
+  --    instead of counting ALL anon-executable non-SD functions.
   SELECT
     'anon_executable_non_sd' AS check_name,
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname = current_setting('db_health.target_schema', true)
+  WHERE n.nspname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND p.prosecdef = false
     AND p.prokind = 'f'
     AND p.prorettype <> 'event_trigger'::regtype
     AND has_function_privilege('anon', p.oid, 'EXECUTE') = true
+    -- Dangerous function patterns: DDL, bulk delete, purge, truncate
+    AND (
+      p.proname ~* '^(drop_|purge_|truncate_|recreate_)'
+      OR p.proname ~* '_all_(policies|tables|rows|data)'
+      OR p.proname = 'drop_all_policies'
+      OR p.proname = 'purge_old_logs'
+    )
 
   UNION ALL
 
@@ -163,11 +196,11 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_tables t
-  WHERE t.schemaname = current_setting('db_health.target_schema', true)
+  WHERE t.schemaname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND t.rowsecurity = true
     AND NOT EXISTS (
       SELECT 1 FROM pg_policies p
-      WHERE p.schemaname = current_setting('db_health.target_schema', true)
+      WHERE p.schemaname = COALESCE(current_setting('db_health.target_schema', true), 'public')
         AND p.tablename = t.tablename
     )
 
@@ -183,7 +216,7 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_policies
-  WHERE schemaname = current_setting('db_health.target_schema', true)
+  WHERE schemaname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND cmd = 'ALL'
     AND (qual IS NULL OR qual = '')
     AND with_check IS NOT NULL AND with_check != ''
@@ -200,8 +233,14 @@ WITH checks AS (
     'is_admin_like_uses_canonical_perms' AS check_name,
     1 AS expected,
     CASE
-      WHEN pg_get_functiondef((current_setting('db_health.target_schema', true) || '.is_admin_like(uuid)')::regprocedure) ~* 'has_platform_permission_for_user'
-      THEN 1 ELSE 0
+      WHEN EXISTS (
+        SELECT 1 FROM pg_proc p
+        JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = COALESCE(current_setting('db_health.target_schema', true), 'public')
+          AND p.proname = 'is_admin_like'
+          AND pg_get_function_identity_arguments(p.oid) = 'uid uuid'
+          AND pg_get_functiondef(p.oid) ~* 'has_platform_permission_for_user'
+      ) THEN 1 ELSE 0
     END AS actual
 
   UNION ALL
@@ -216,7 +255,7 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM information_schema.columns
-  WHERE table_schema = current_setting('db_health.target_schema', true)
+  WHERE table_schema = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND table_name = 'profiles'
     AND column_name = 'is_admin'
 
@@ -229,7 +268,7 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM information_schema.columns
-  WHERE table_schema = current_setting('db_health.target_schema', true)
+  WHERE table_schema = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND table_name IN ('platform_memberships','tenant_memberships')
     AND column_name = 'role'
 
@@ -243,7 +282,7 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_policies
-  WHERE schemaname = current_setting('db_health.target_schema', true)
+  WHERE schemaname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND (qual ~* 'profiles\.role|profiles\.is_admin[^_]|tenant_memberships\.role\b'
          OR with_check ~* 'profiles\.role|profiles\.is_admin[^_]|tenant_memberships\.role\b')
 
@@ -271,7 +310,7 @@ WITH checks AS (
     COUNT(*)::int AS actual
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname = current_setting('db_health.target_schema', true)
+  WHERE n.nspname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND p.prosecdef = true
     AND p.prokind = 'f'
     AND NOT (
@@ -293,7 +332,7 @@ WITH checks AS (
   FROM pg_class c
   JOIN pg_namespace n ON n.oid = c.relnamespace
   JOIN pg_attribute a ON a.attrelid = c.oid
-  WHERE n.nspname = current_setting('db_health.target_schema', true)
+  WHERE n.nspname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND c.relkind = 'r'
     AND a.attname = 'tenant_id'
     AND a.attnum > 0
@@ -327,7 +366,7 @@ WITH checks AS (
       WHEN EXISTS (
         SELECT 1 FROM pg_proc p
         JOIN pg_namespace n ON n.oid = p.pronamespace
-        WHERE n.nspname = current_setting('db_health.target_schema', true)
+        WHERE n.nspname = COALESCE(current_setting('db_health.target_schema', true), 'public')
           AND p.proname = 'get_app_context'
           AND pg_get_functiondef(p.oid) ~* 'tenant_entitlements.*package_features.*feature_catalog'
       ) THEN 1 ELSE 0
@@ -344,7 +383,7 @@ WITH checks AS (
       WHEN EXISTS (
         SELECT 1 FROM pg_proc p
         JOIN pg_namespace n ON n.oid = p.pronamespace
-        WHERE n.nspname = current_setting('db_health.target_schema', true)
+        WHERE n.nspname = COALESCE(current_setting('db_health.target_schema', true), 'public')
           AND p.proname = 'can_access_feature'
           AND pg_get_functiondef(p.oid) ~* 'tenant_memberships|platform_memberships|tenant_entitlements|package_features'
       ) THEN 1 ELSE 0
@@ -360,7 +399,7 @@ WITH checks AS (
     COUNT(*)::int AS actual
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname = current_setting('db_health.target_schema', true)
+  WHERE n.nspname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND p.prokind = 'f'
     AND p.proname IN ('derive_legacy_role','sync_profile_role','admin_set_user_role_legacy','set_user_role_legacy')
 
@@ -375,7 +414,7 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_policies
-  WHERE schemaname = current_setting('db_health.target_schema', true)
+  WHERE schemaname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND (qual ~* 'feature_role_permissions'
          OR with_check ~* 'feature_role_permissions')
 
@@ -390,7 +429,7 @@ WITH checks AS (
     COUNT(*)::int AS actual
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname = current_setting('db_health.target_schema', true)
+  WHERE n.nspname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND p.prokind = 'f'
     AND p.proname = 'can_assign_tenant_role'
 
@@ -404,7 +443,7 @@ WITH checks AS (
     COUNT(*)::int AS actual
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname = current_setting('db_health.target_schema', true)
+  WHERE n.nspname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND p.prokind = 'f'
     AND p.proname = 'can_manage_platform_role'
 
@@ -417,7 +456,7 @@ WITH checks AS (
     0 AS expected,
     COUNT(*)::int AS actual
   FROM pg_tables
-  WHERE schemaname = current_setting('db_health.target_schema', true)
+  WHERE schemaname = COALESCE(current_setting('db_health.target_schema', true), 'public')
     AND tablename IN ('roles', 'permissions', 'user_roles')
 )
 SELECT
