@@ -33,6 +33,7 @@ const TenantAccessRequestModal = ({ isOpen, onClose, onSubmitted }) => {
   const [selectedTenantId, setSelectedTenantId] = useState('');
   const [reason, setReason] = useState('');
   const [requestedRole, setRequestedRole] = useState('');
+  const [durationMinutes, setDurationMinutes] = useState(60);
   const [submitting, setSubmitting] = useState(false);
 
   // Fetch tenant list when modal opens
@@ -66,6 +67,7 @@ const TenantAccessRequestModal = ({ isOpen, onClose, onSubmitted }) => {
       setSelectedTenantId('');
       setReason('');
       setRequestedRole('');
+      setDurationMinutes(60);
     }
   }, [isOpen]);
 
@@ -82,7 +84,7 @@ const TenantAccessRequestModal = ({ isOpen, onClose, onSubmitted }) => {
         tenantId: selectedTenantId,
         reason: reason.trim(),
         requestedRole: requestedRole || null,
-        metadata: { requestedDurationMinutes: 60 },
+        metadata: { requestedDurationMinutes: durationMinutes },
       });
       if (result.success) {
         toast.success('Access request submitted. Tenant admins have been notified.');
@@ -180,6 +182,29 @@ const TenantAccessRequestModal = ({ isOpen, onClose, onSubmitted }) => {
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                     />
                     <div className="text-xs text-gray-400 mt-1">{reason.trim().length} characters</div>
+                  </div>
+
+                  {/* Duration selector */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Requested Duration
+                    </label>
+                    <div className="flex gap-2">
+                      {DURATION_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setDurationMinutes(opt.value)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                            durationMinutes === opt.value
+                              ? 'bg-blue-600 text-white'
+                              : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Info banner */}

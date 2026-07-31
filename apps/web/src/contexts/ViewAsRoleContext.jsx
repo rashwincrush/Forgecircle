@@ -40,7 +40,7 @@ const PREVIEW_DURATION_MS = 30 * 60 * 1000; // 30 minutes
 const STORAGE_KEY = 'FC_VIEW_AS_ROLE';
 const TENANT_VIEW_AS_KEY = 'FC_TENANT_VIEW_AS';
 
-const ViewAsRoleContext = createContext(null);
+export const ViewAsRoleContext = createContext(null);
 
 export const useViewAsRole = () => {
   const ctx = useContext(ViewAsRoleContext);
