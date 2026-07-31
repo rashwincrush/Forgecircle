@@ -33,10 +33,12 @@ import AppSettings from './AppSettings';
 import SuperAdminPanel from './SuperAdminPanel';
 import { isSuperAdmin as isSuperAdminRole } from '../../utils/roleIdentity';
 import { ROLE_LABELS } from '../../utils/roleLabels';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 // Reports component that includes CSV Export functionality, Metrics Export, and Feedback Report
 const Reports = () => {
   const { isSuperAdmin: checkIsSuperAdmin } = useAuth();
+  const { canExport, blockReason } = useDataActionGuard();
   const isSuperAdmin = checkIsSuperAdmin();
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(null);
@@ -99,9 +101,10 @@ const Reports = () => {
           </div>
         )}
         <button
-          onClick={handleExportMetrics}
-          disabled={exporting}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-[var(--fc-text-on-primary)] bg-[var(--fc-primary)] hover:bg-[var(--fc-primary-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--fc-primary)] disabled:opacity-50"
+          onClick={canExport ? handleExportMetrics : undefined}
+          disabled={exporting || !canExport}
+          title={!canExport ? blockReason : ''}
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-[var(--fc-text-on-primary)] bg-[var(--fc-primary)] hover:bg-[var(--fc-primary-hover)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--fc-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {exporting ? 'Exporting…' : 'Export Metrics'}
         </button>

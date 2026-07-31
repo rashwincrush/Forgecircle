@@ -20,6 +20,7 @@ import {
   FileDown
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 const SUPPORTED_TABLES = [
   {
@@ -123,6 +124,7 @@ const SUPPORTED_TABLES = [
 
 const CSVExport = () => {
   const { user, isAdmin } = useAuth();
+  const { canExport, blockReason } = useDataActionGuard();
   const [loading, setLoading] = useState({});
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -281,7 +283,8 @@ const CSVExport = () => {
                   color="primary"
                   startIcon={loading[table.value] ? <CircularProgress size={20} /> : <FileDown size={18} />}
                   onClick={() => handleExport(table.value)}
-                  disabled={loading[table.value]}
+                  disabled={loading[table.value] || !canExport}
+                  title={!canExport ? blockReason : ''}
                 >
                   {loading[table.value] ? 'Exporting...' : 'Export CSV'}
                 </Button>

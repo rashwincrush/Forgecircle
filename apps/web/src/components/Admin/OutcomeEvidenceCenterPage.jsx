@@ -7,7 +7,7 @@
  * Source of truth:
  *   - reports/FC_OUTCOME_2A_METRIC_DEFINITION_FREEZE.md
  *   - reports/FC_OUTCOME_3A_PLACEMENT_OUTCOME_DEFINITION_FREEZE.md
- * FADOS V4 — @FounderCTO + @DatabaseRLS + @QAEngineer + @SecurityAudit + @ClaimSafety
+ * ForgeRouter V4 — @FounderCTO + @DatabaseRLS + @QAEngineer + @SecurityAudit + @ClaimSafety
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -16,6 +16,7 @@ import { fetchOutcomeLeadershipSummary } from '../../api/admin';
 import { downloadCSV } from '../../utils/csv';
 import logger from '../../utils/logger';
 import PlacementOutcomesTab from './PlacementOutcomesTab';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 // Frozen metric definitions (FC-OUTCOME-2A Section 2)
 const P0_METRICS = [
@@ -39,6 +40,7 @@ function formatValue(value, format) {
 }
 
 function LeadershipSummaryTab() {
+  const { canExport, blockReason } = useDataActionGuard();
   const [metrics, setMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -137,9 +139,10 @@ function LeadershipSummaryTab() {
         </div>
         <div className="flex gap-2">
           <button
-            onClick={handleExportCSV}
-            disabled={loading}
-            className="px-4 py-2 min-h-[44px] text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700 rounded-lg disabled:opacity-50"
+            onClick={canExport ? handleExportCSV : undefined}
+            disabled={loading || !canExport}
+            title={!canExport ? blockReason : ''}
+            className="px-4 py-2 min-h-[44px] text-sm font-medium text-white bg-ocean-600 hover:bg-ocean-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
             data-testid="outcome-export-csv-btn"
           >
             Export CSV

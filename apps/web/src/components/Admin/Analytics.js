@@ -17,8 +17,10 @@ import { adminRpc, adminTableCount } from '../../api/admin';
 import { downloadCSV } from '../../utils/csv';
 import logger from '../../utils/logger';
 import { useAnalytics } from '../../hooks/useAnalytics';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 const Analytics = () => {
+  const { canExport, blockReason } = useDataActionGuard();
   const [selectedPeriod, setSelectedPeriod] = useState('30d');
   const [selectedTab, setSelectedTab] = useState('overview');
   const [alumniCount, setAlumniCount] = useState(null);
@@ -489,7 +491,10 @@ const Analytics = () => {
             </select>
             <button
               className="btn-ocean px-4 py-2 rounded-lg text-sm"
+              disabled={!canExport}
+              title={!canExport ? blockReason : ''}
               onClick={() => {
+                if (!canExport) return;
                 // Fixed schema export — consistent columns regardless of which RPCs returned data
                 const rows = [];
                 const safeVal = (v) => (v === null || v === undefined ? '' : String(v));

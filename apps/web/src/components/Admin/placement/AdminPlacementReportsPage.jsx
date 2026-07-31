@@ -1,7 +1,7 @@
 /**
  * AdminPlacementReportsPage -- Tabbed placement reports
  * Reuses existing tables (Phase 3B)
- * FADOS V4
+ * ForgeRouter V4
  */
 
 import React, { useEffect, useState, useCallback } from 'react';
@@ -18,6 +18,7 @@ import {
 } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
 import { downloadCSV } from '../../../utils/csv';
+import useDataActionGuard from '../../../hooks/useDataActionGuard';
 import PlacementFeatureGate from '../../Placement/PlacementFeatureGate';
 
 const TABS = [
@@ -33,6 +34,7 @@ const TABS = [
 export default function AdminPlacementReportsPage({ embedded = false }) {
   const { id } = useParams();
   const { showError } = useNotification();
+  const { canExport, blockReason } = useDataActionGuard();
   const [drive, setDrive] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
@@ -291,9 +293,11 @@ export default function AdminPlacementReportsPage({ embedded = false }) {
             <div className="space-x-2 flex items-center">
               <Link to={`/admin/placement-drives/${id}`} className="text-gray-600 hover:text-gray-900">← Back</Link>
               <button
-                onClick={handleExportCSV}
+                onClick={canExport ? handleExportCSV : undefined}
+                disabled={!canExport}
+                title={!canExport ? blockReason : ''}
                 data-testid="export-csv-btn"
-                className="ml-2 px-3 py-1.5 text-sm font-medium text-white bg-ocean-600 rounded hover:bg-ocean-700"
+                className="ml-2 px-3 py-1.5 text-sm font-medium text-white bg-ocean-600 rounded hover:bg-ocean-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Export CSV
               </button>
@@ -312,9 +316,11 @@ export default function AdminPlacementReportsPage({ embedded = false }) {
         {embedded && (
           <div className="flex flex-wrap items-center gap-2 justify-end">
             <button
-              onClick={handleExportCSV}
+              onClick={canExport ? handleExportCSV : undefined}
+              disabled={!canExport}
+              title={!canExport ? blockReason : ''}
               data-testid="export-csv-btn"
-              className="px-3 py-1.5 text-sm font-medium text-white bg-ocean-600 rounded hover:bg-ocean-700"
+              className="px-3 py-1.5 text-sm font-medium text-white bg-ocean-600 rounded hover:bg-ocean-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Export CSV
             </button>

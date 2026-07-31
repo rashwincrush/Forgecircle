@@ -46,6 +46,7 @@ import {
   List
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 import { useTenantConfig, useTenant } from '../../contexts/TenantContext';
 import {
   getProfileFieldTemplates,
@@ -79,6 +80,7 @@ const PII_KEYS = ['email', 'phone', 'mobile', 'contact'];
 
 const CSVImportExport = () => {
   const { isAdmin } = useAuth();
+  const { canExport, canImport, blockReason } = useDataActionGuard();
   const { data: tenantConfig } = useTenantConfig();
   const { tenant } = useTenant();
   const tenantId = tenantConfig?.id || 'default';
@@ -591,7 +593,7 @@ const CSVImportExport = () => {
             }}
           >
             {SUPPORTED_TABLES.map(table => (
-              <MenuItem key={table.value} onClick={() => handleExport(table.value)}>
+              <MenuItem key={table.value} onClick={() => canExport && handleExport(table.value)} disabled={!canExport} title={!canExport ? blockReason : ''}>
                 {table.label}
               </MenuItem>
             ))}
@@ -689,11 +691,12 @@ const CSVImportExport = () => {
                       '&:focus': {
                         outline: '2px solid #1976d2',
                         outlineOffset: '2px'
-                      }
+                      },
+                      ...( !canImport ? { opacity: 0.5, cursor: 'not-allowed', pointerEvents: 'none' } : {} )
                     }}
-                    onClick={triggerFileInput}
-                    onKeyDown={handleDropzoneKeyDown}
-                    tabIndex={0}
+                    onClick={canImport ? triggerFileInput : undefined}
+                    onKeyDown={canImport ? handleDropzoneKeyDown : undefined}
+                    tabIndex={canImport ? 0 : -1}
                     role="button"
                     aria-label="Choose CSV file to upload"
                   >
@@ -711,6 +714,9 @@ const CSVImportExport = () => {
                       or click to browse (max {MAX_FILE_SIZE_MB}MB)
                     </Typography>
                   </Box>
+                  {!canImport && (
+                    <Alert severity="warning" sx={{ mb: 2 }}>{blockReason}</Alert>
+                  )}
                   {selectedFile && (
                     <Alert severity="info" sx={{ mb: 2 }}>
                       Selected file: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(2)} KB) — {recordCount} records found

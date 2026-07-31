@@ -18746,3 +18746,29 @@ COMMIT;
 -- Result: PASS
 -- Archived to: supabase/migrations_legacy_archived/20260802_000003_v1_start_impersonation_rpc.sql
 -- ============================================================================
+
+-- ============================================================================
+-- Migration: 20260802_000004_v1_data_action_guard.sql
+-- Date Applied: 2026-08-02
+-- Applied via: psql (MCP servers down — direct connection)
+-- Purpose: Create is_data_action_blocked() guard function
+--   - Returns true if current user has platform_support role
+--   - Returns true if current user has active impersonation session
+--   - Returns false otherwise (normal users can proceed)
+-- Verification: Function exists, returns true for unauthenticated (fail-closed)
+-- Result: PASS
+-- ============================================================================
+
+-- ============================================================================
+-- Migration: 20260802_000005_v1_guard_export_rpcs.sql
+-- Date Applied: 2026-08-02
+-- Applied via: psql (MCP servers down — direct connection)
+-- Purpose: Add is_data_action_blocked() guard to 5 export/download RPCs
+--   1. export_user_data() — returns jsonb error if blocked
+--   2. admin_get_event_feedback_csv(uuid) — raises exception if blocked
+--   3. export_alumni_giving_analytics(...) — raises exception if blocked
+--   4. export_alumni_giving_audit_events(...) — raises exception if blocked
+--   5. get_my_export_download_url(uuid) — returns jsonb error if blocked
+-- Verification: All 5 functions have is_data_action_blocked in definition (confirmed via query)
+-- Result: PASS
+-- ============================================================================

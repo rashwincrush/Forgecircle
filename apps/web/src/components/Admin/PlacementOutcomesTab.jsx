@@ -3,13 +3,14 @@
  * Cross-drive placement outcome summary (P1).
  *
  * Source of truth: reports/FC_OUTCOME_3A_PLACEMENT_OUTCOME_DEFINITION_FREEZE.md
- * FADOS V4 — @FounderCTO + @DatabaseRLS + @QAEngineer + @SecurityAudit + @ClaimSafety
+ * ForgeRouter V4 — @FounderCTO + @DatabaseRLS + @QAEngineer + @SecurityAudit + @ClaimSafety
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { fetchPlacementOutcomeSummary } from '../../api/admin';
 import { downloadCSV } from '../../utils/csv';
 import logger from '../../utils/logger';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 const EMPTY_SUMMARY = {
   total_eligible_students: 0,
@@ -65,6 +66,7 @@ function SimpleTable({ headers, rows, testId }) {
 }
 
 export default function PlacementOutcomesTab() {
+  const { canExport, blockReason } = useDataActionGuard();
   const [academicYear, setAcademicYear] = useState('');
   const [department, setDepartment] = useState('');
   const [batch, setBatch] = useState('');
@@ -261,9 +263,10 @@ export default function PlacementOutcomesTab() {
               {loading ? 'Running…' : 'Run Report'}
             </button>
             <button
-              onClick={handleExportCSV}
-              disabled={loading || !hasLoaded}
-              className="px-4 py-2 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg disabled:opacity-50"
+              onClick={canExport ? handleExportCSV : undefined}
+              disabled={loading || !hasLoaded || !canExport}
+              title={!canExport ? blockReason : ''}
+              className="px-4 py-2 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
               data-testid="placement-export-csv-btn"
             >
               Export CSV

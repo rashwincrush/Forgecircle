@@ -3,6 +3,7 @@ import { getNotificationAnalytics } from '../../api/admin';
 import { useAuth } from '../../contexts/AuthContext';
 import { DownloadIcon, BarChart3Icon } from 'lucide-react';
 import logger from '../../utils/logger';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 /**
  * AdminNotificationAnalytics
@@ -18,6 +19,7 @@ const TIME_RANGES = [
 
 export default function AdminNotificationAnalytics() {
   const { isAdminLike } = useAuth();
+  const { canExport, blockReason } = useDataActionGuard();
   const [range, setRange] = useState('30d');
   const [loading, setLoading] = useState(false);
   const [stats, setStats] = useState(null);
@@ -92,9 +94,10 @@ export default function AdminNotificationAnalytics() {
             {loading ? 'Loading...' : 'Load'}
           </button>
           <button
-            onClick={exportCSV}
-            disabled={!stats}
-            className="inline-flex items-center gap-2 px-4 py-2 border rounded-md text-sm hover:bg-gray-50 disabled:opacity-50"
+            onClick={canExport ? exportCSV : undefined}
+            disabled={!stats || !canExport}
+            title={!canExport ? blockReason : ''}
+            className="inline-flex items-center gap-2 px-4 py-2 border rounded-md text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <DownloadIcon className="w-4 h-4" />
             Export CSV

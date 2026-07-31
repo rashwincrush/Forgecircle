@@ -29,11 +29,13 @@ import {
 } from '@mui/icons-material';
 import LoadingSpinner from '../common/LoadingSpinner';
 import { formatInIST } from '../../utils/timezone';
+import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 const EventFeedbackDashboard = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
+  const { canExport, blockReason } = useDataActionGuard();
   const [event, setEvent] = useState(null);
   const [attendees, setAttendees] = useState([]);
   const [feedback, setFeedback] = useState([]);
@@ -275,8 +277,9 @@ const EventFeedbackDashboard = () => {
           variant="contained"
           color="secondary"
           startIcon={<FileDownloadIcon />}
-          onClick={exportFeedbackCSV}
-          disabled={feedback.length === 0}
+          onClick={canExport ? exportFeedbackCSV : undefined}
+          disabled={feedback.length === 0 || !canExport}
+          title={!canExport ? blockReason : ''}
         >
           Export feedback CSV
         </Button>
@@ -284,8 +287,9 @@ const EventFeedbackDashboard = () => {
           variant="outlined"
           color="secondary"
           startIcon={<FileDownloadIcon />}
-          onClick={exportAttendeesCSV}
-          disabled={attendees.length === 0}
+          onClick={canExport ? exportAttendeesCSV : undefined}
+          disabled={attendees.length === 0 || !canExport}
+          title={!canExport ? blockReason : ''}
         >
           Export attendees CSV
         </Button>
