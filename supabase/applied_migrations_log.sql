@@ -19121,3 +19121,60 @@ COMMIT;
 --               tenant_id=NULL, assignment_type='platform_grant'
 
 -- Full SQL in: supabase/migrations_legacy_archived/20260801_120000_fix_platform_owner_backend_issues.sql
+
+-- ============================================================================
+-- Migration: 20260801_060000_platform_admin_authz_canonicalization
+-- Date: 2026-08-01
+-- Applied via: Supabase MCP apply_migration
+-- Purpose:
+--   - Canonicalize get_my_permissions() for platform staff (platform_admin,
+--     customer_success_manager, account_manager, implementation_officer,
+--     platform_support) using role_permissions as SSOT.
+--   - Keep platform_owner receiving all permissions by design.
+--   - Allow tenant-role permission merge for hybrid users.
+--   - Add has_platform_permission('platform.entitlements.manage') to
+--     tenant_entitlements RLS so pure platform_admin can manage entitlements.
+-- Verification:
+--   - get_my_permissions() for platform-admin-pure returns 13 canonical perms
+--     (no platform.roleplay.swap / platform.impersonation.start over-grant).
+--   - get_my_permissions() for platform-owner returns 67 perms.
+--   - get_my_permissions() for platform-admin-hybrid returns 28 merged perms.
+-- File: supabase/migrations_legacy_archived/20260801_060000_platform_admin_authz_canonicalization.sql
+-- ============================================================================
+
+-- ============================================================================
+-- Migration: 20260801_070000_can_access_feature_permission_check
+-- Date: 2026-08-01
+-- Applied via: Supabase MCP apply_migration
+-- Purpose:
+--   - Remove platform_admin from can_access_feature admin bypass.
+--   - Keep platform_owner and tenant admin bypass.
+--   - For non-owner platform roles, require at least one permission listed in
+--     feature_permission_requirements for the feature, or allow if no requirements
+--     are defined.
+--   - Prevents platform_admin from accessing all features by role alone.
+-- Verification:
+--   - platform_owner: can_access_feature('jobs_enabled') = true.
+--   - platform_admin (pure): can_access_feature('jobs_enabled') = false.
+--   - platform_admin (hybrid with tenant admin): uses tenant admin bypass => true.
+-- File: supabase/migrations_legacy_archived/20260801_070000_can_access_feature_permission_check.sql
+-- ============================================================================
+
+-- Migration: fix_onboarding_sessions_rls_platform_access
+-- Applied: 2026-08-01T14:00:00Z via Supabase MCP apply_migration
+-- Purpose: Allow platform roles (IO/CSM/AM) with platform.tenants.manage to SELECT onboarding_sessions
+-- Verification: IO test account (ec2ff417) can now see 3 onboarding_sessions rows
+-- FSRD Batch 2 RLS fix
+DROP POLICY IF EXISTS onboarding_sessions_default_select ON public.onboarding_sessions;
+CREATE POLICY onboarding_sessions_default_select ON public.onboarding_sessions
+  FOR SELECT TO authenticated
+  USING (
+    is_service_role()
+    OR EXISTS (
+      SELECT 1 FROM tenant_memberships tm
+      WHERE tm.tenant_id = onboarding_sessions.tenant_id
+        AND tm.user_id = auth.uid()
+        AND tm.is_active = true
+    )
+    OR has_platform_permission('platform.tenants.manage')
+  );
