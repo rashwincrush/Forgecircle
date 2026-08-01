@@ -19178,3 +19178,16 @@ CREATE POLICY onboarding_sessions_default_select ON public.onboarding_sessions
     )
     OR has_platform_permission('platform.tenants.manage')
   );
+
+-- Migration: remove_platform_support_access_from_io_csm
+-- Applied: 2026-08-01T15:00:00Z via Supabase MCP apply_migration
+-- Purpose: Remove leaked platform.support.access from IO and CSM role_permissions
+-- Verification: get_app_context() for both roles no longer includes platform.support.access
+-- Both roles still have platform.tenants.manage for their own dashboards
+-- FSRD Batch 0 Fix 0.6
+DELETE FROM public.role_permissions
+WHERE role_id = (SELECT id FROM public.role_catalog WHERE name = 'implementation_officer')
+  AND permission_id = (SELECT id FROM public.permission_catalog WHERE name = 'platform.support.access');
+DELETE FROM public.role_permissions
+WHERE role_id = (SELECT id FROM public.role_catalog WHERE name = 'customer_success_manager')
+  AND permission_id = (SELECT id FROM public.permission_catalog WHERE name = 'platform.support.access');
