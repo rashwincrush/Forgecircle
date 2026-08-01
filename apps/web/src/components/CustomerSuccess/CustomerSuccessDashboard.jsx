@@ -55,6 +55,8 @@ function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
 export default function CustomerSuccessDashboard() {
   const [tenants, setTenants] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [tenantSearch, setTenantSearch] = useState('');
+  const [tenantStatusFilter, setTenantStatusFilter] = useState('');
   const [error, setError] = useState(null);
 
   const [healthScores, setHealthScores] = useState([]);
@@ -88,6 +90,16 @@ export default function CustomerSuccessDashboard() {
   React.useEffect(() => {
     fetchDashboard();
   }, [fetchDashboard]);
+
+  const filteredTenants = useMemo(() => {
+    let result = tenants;
+    if (tenantStatusFilter) result = result.filter((t) => t.status === tenantStatusFilter);
+    if (tenantSearch) {
+      const q = tenantSearch.toLowerCase();
+      result = result.filter((t) => t.name?.toLowerCase().includes(q) || t.slug?.toLowerCase().includes(q));
+    }
+    return result;
+  }, [tenants, tenantSearch, tenantStatusFilter]);
 
   const stats = useMemo(() => {
     const active = tenants.filter((t) => t.status === 'active').length;
@@ -194,36 +206,66 @@ export default function CustomerSuccessDashboard() {
         )}
 
         {!loading && !error && tenants.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 text-sm">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tenant</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Provisioned</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {tenants.map((tenant) => (
-                  <tr key={tenant.id} className="hover:bg-gray-50 transition">
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <BuildingOffice2Icon className="w-4 h-4 text-gray-400" />
-                        <span className="text-xs font-medium text-gray-900">{tenant.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${tenant.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'}`}>
-                        {tenant.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500" title={dayjs(tenant.created_at).format()}>
-                      {dayjs(tenant.created_at).fromNow()}
-                    </td>
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-2 items-center">
+              <input
+                type="text"
+                value={tenantSearch}
+                onChange={(e) => setTenantSearch(e.target.value)}
+                placeholder="Search tenants…"
+                aria-label="Search tenants"
+                className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-teal-500 min-w-[200px]"
+              />
+              <select
+                value={tenantStatusFilter}
+                onChange={(e) => setTenantStatusFilter(e.target.value)}
+                aria-label="Filter by tenant status"
+                className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-teal-500"
+              >
+                <option value="">All statuses</option>
+                <option value="active">Active</option>
+                <option value="provisioning">Provisioning</option>
+                <option value="suspended">Suspended</option>
+                <option value="churned">Churned</option>
+              </select>
+              {(tenantSearch || tenantStatusFilter) && (
+                <button type="button" onClick={() => { setTenantSearch(''); setTenantStatusFilter(''); }} className="text-xs text-gray-500 hover:text-red-600">
+                  Clear filters
+                </button>
+              )}
+              <span className="ml-auto text-xs text-gray-500">{filteredTenants.length} of {tenants.length}</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200 text-sm">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tenant</th>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Provisioned</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {filteredTenants.map((tenant) => (
+                    <tr key={tenant.id} className="hover:bg-gray-50 transition">
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          <BuildingOffice2Icon className="w-4 h-4 text-gray-400" />
+                          <span className="text-xs font-medium text-gray-900">{tenant.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${tenant.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'}`}>
+                          {tenant.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500" title={dayjs(tenant.created_at).format()}>
+                        {dayjs(tenant.created_at).fromNow()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>

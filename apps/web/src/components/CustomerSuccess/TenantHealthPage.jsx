@@ -10,7 +10,7 @@
  * FSRD Batch 3 — Built 2026-08-01.
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
@@ -30,6 +30,20 @@ export default function TenantHealthPage() {
   const [healthData, setHealthData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [search, setSearch] = useState('');
+  const [scoreFilter, setScoreFilter] = useState('');
+
+  const filteredHealth = useMemo(() => {
+    let result = healthData;
+    if (scoreFilter === 'healthy') result = result.filter((h) => h.score >= 70);
+    else if (scoreFilter === 'at_risk') result = result.filter((h) => h.score < 50);
+    else if (scoreFilter === 'watch') result = result.filter((h) => h.score >= 50 && h.score < 70);
+    if (search) {
+      const q = search.toLowerCase();
+      result = result.filter((h) => h.tenants?.name?.toLowerCase().includes(q));
+    }
+    return result;
+  }, [healthData, search, scoreFilter]);
 
   const fetchHealth = useCallback(async () => {
     setLoading(true);
@@ -79,6 +93,7 @@ export default function TenantHealthPage() {
       {error && (
         <div role="alert" className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
           Could not load tenant health: {error}
+          <button type="button" onClick={fetchHealth} className="ml-3 text-teal-600 hover:text-teal-800 font-medium">Retry</button>
         </div>
       )}
 
@@ -92,7 +107,39 @@ export default function TenantHealthPage() {
 
       {!loading && !error && healthData.length > 0 && (
         <div className="space-y-3">
-          {healthData.map((entry) => {
+          <div className="flex flex-wrap gap-2 items-center">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search tenant…"
+              aria-label="Search tenants"
+              className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-teal-500 min-w-[200px]"
+            />
+            <select
+              value={scoreFilter}
+              onChange={(e) => setScoreFilter(e.target.value)}
+              aria-label="Filter by health score"
+              className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-teal-500"
+            >
+              <option value="">All scores</option>
+              <option value="healthy">Healthy (≥70)</option>
+              <option value="watch">Watch (50-69)</option>
+              <option value="at_risk">At-Risk (&lt;50)</option>
+            </select>
+            {(search || scoreFilter) && (
+              <button type="button" onClick={() => { setSearch(''); setScoreFilter(''); }} className="text-xs text-gray-500 hover:text-red-600">
+                Clear filters
+              </button>
+            )}
+            <span className="ml-auto text-xs text-gray-500">{filteredHealth.length} of {healthData.length}</span>
+          </div>
+          {filteredHealth.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-sm text-gray-500">No tenants match your filters.</p>
+            </div>
+          ) : (
+          filteredHealth.map((entry) => {
             const score = entry.score || 0;
             const isHealthy = score >= 70;
             const isAtRisk = score < 50;
@@ -128,7 +175,8 @@ export default function TenantHealthPage() {
                 </div>
               </div>
             );
-          })}
+          })
+          )}
         </div>
       )}
     </div>

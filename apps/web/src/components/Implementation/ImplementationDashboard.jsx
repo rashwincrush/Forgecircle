@@ -166,6 +166,7 @@ export default function ImplementationDashboard() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filter by session status"
             className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-teal-500"
           >
             <option value="">All statuses</option>

@@ -136,6 +136,7 @@ export default function OnboardingQueue() {
         <select
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); setOffset(0); }}
+          aria-label="Filter by session status"
           className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-teal-500"
         >
           <option value="">All statuses</option>
@@ -148,11 +149,13 @@ export default function OnboardingQueue() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search tenant name, step…"
+          aria-label="Search onboarding sessions"
           className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-teal-500 min-w-[200px]"
         />
         <select
           value={limit}
           onChange={(e) => { setLimit(Number(e.target.value)); setOffset(0); }}
+          aria-label="Select page size"
           className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-teal-500"
           title="Page size"
         >
@@ -225,12 +228,12 @@ export default function OnboardingQueue() {
             <table className="min-w-full divide-y divide-gray-200 text-sm">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tenant</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Step</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Started</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Activity</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tenant</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Step</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Started</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Activity</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">

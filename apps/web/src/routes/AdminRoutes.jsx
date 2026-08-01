@@ -56,6 +56,8 @@ const CustomerSuccessDashboard = lazy(() => import('../components/CustomerSucces
 const TenantHealthPage = lazy(() => import('../components/CustomerSuccess/TenantHealthPage'));
 const AccountManagementDashboard = lazy(() => import('../components/AccountManagement/AccountManagementDashboard'));
 const RenewalsPipeline = lazy(() => import('../components/AccountManagement/RenewalsPipeline'));
+const ExpansionOpportunities = lazy(() => import('../components/AccountManagement/ExpansionOpportunities'));
+const ContractsManagement = lazy(() => import('../components/AccountManagement/ContractsManagement'));
 
 /**
  * AdminCatchAll — handles unmatched /admin/* routes.
@@ -203,8 +205,8 @@ export default function AdminRoutes() {
           FSRD Batch 4 (2026-08-01): Role-exclusive routes for account_manager. */}
       <Route path="/account-management" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AccountManagementDashboard /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/account-management/renewals" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><RenewalsPipeline /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/account-management/expansion" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AccountManagementDashboard /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/account-management/contracts" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AccountManagementDashboard /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/account-management/expansion" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><ExpansionOpportunities /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/account-management/contracts" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><ContractsManagement /></ErrorBoundary></ProtectedRoute>} />
 
       {/* Platform Operations hub — super-admin and platform staff */}
       <Route

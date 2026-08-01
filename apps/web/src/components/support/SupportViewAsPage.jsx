@@ -226,7 +226,11 @@ export default function SupportViewAsPage() {
       <div>
         <h2 className="text-lg font-semibold text-gray-900 mb-3">Your Access Requests</h2>
         {loading ? (
-          <div className="text-center py-8 text-gray-400 text-sm">Loading...</div>
+          <div className="space-y-3 animate-pulse" role="status" aria-live="polite">
+            <div className="h-20 bg-gray-200 rounded-xl w-full" />
+            <div className="h-20 bg-gray-200 rounded-xl w-full" />
+            <div className="h-20 bg-gray-200 rounded-xl w-full" />
+          </div>
         ) : requests.length === 0 ? (
           <div className="text-center py-12 rounded-xl border border-gray-200 bg-gray-50">
             <LifebuoyIcon className="h-12 w-12 text-gray-300 mx-auto mb-3" />
