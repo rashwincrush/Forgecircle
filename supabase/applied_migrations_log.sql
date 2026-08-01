@@ -19203,3 +19203,22 @@ WHERE role_id = (SELECT id FROM public.role_catalog WHERE name = 'customer_succe
 -- Purpose: Create 3 AM backing tables (contract_cycles, expansion_opportunities, nrr_snapshots)
 -- Verification: All 3 tables created with PK, indexes, RLS policies. 3 rows seeded per table.
 -- FSRD Batch 6
+
+-- Migration: kill_super_admin_auth_meta
+-- Applied: 2026-08-01T17:00:00Z via execute_sql (data change)
+-- Purpose: Update 2 auth.users records from super_admin → platform_owner in raw_user_meta_data
+-- Verification: 0 auth.users with super_admin meta_role
+-- Affected: sa1.test@forgecircle.in, ashwinproject2024@gmail.com
+
+-- Migration: deprecate_super_admin_app_role_enum_public
+-- Applied: 2026-08-01T17:01:00Z via apply_migration
+-- Purpose: Rename super_admin → _deprecated_super_admin in public.app_role_enum
+
+-- Migration: deprecate_super_admin_app_role_enum_legacy
+-- Applied: 2026-08-01T17:02:00Z via apply_migration
+-- Purpose: Rename super_admin → _deprecated_super_admin in public_legacy.app_role_enum
+
+-- Migration: deprecate_super_admin_tenant_role_enum_legacy
+-- Applied: 2026-08-01T17:03:00Z via apply_migration
+-- Purpose: Rename super_admin → _deprecated_super_admin in public_legacy.tenant_role_enum
+-- Verification: 0 enum labels with 'super_admin' across all schemas
