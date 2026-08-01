@@ -16,26 +16,27 @@ import {
 } from '../../api/tenants';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePermissions } from '../../hooks/usePermissions';
-import { ROLE_LABELS, TENANT_ROLE_OPTIONS, PLATFORM_ROLE_OPTIONS } from '../../utils/roleLabels';
+import { ROLE_LABELS, TENANT_ROLE_OPTIONS } from '../../utils/roleLabels';
 import logger from '../../utils/logger';
 import { toFriendlyToast } from '../../utils/errors';
 import { isValidEmail } from '../../utils/validators';
 import toast from 'react-hot-toast';
 import '../Layout/v3-unified-components.css';
 
-const PLATFORM_ROLES = PLATFORM_ROLE_OPTIONS;
+const PLATFORM_ROLES = [
+  { value: 'platform_admin', label: 'Platform Admin' },
+  { value: 'platform_owner', label: 'Platform Owner' },
+  { value: 'implementation_officer', label: 'Implementation Officer' },
+  { value: 'customer_success_manager', label: 'Customer Success Manager' },
+  { value: 'account_manager', label: 'Account Manager' },
+];
 
-const PLATFORM_ADMIN_ROLES = new Set([
-  'platform_owner',
-  'platform_admin',
-  'customer_success_manager',
-  'account_manager',
-  'implementation_officer',
-]);
+const PLATFORM_ADMIN_ROLES = new Set(['platform_owner', 'platform_admin', 'admin']);
 
 export default function PlatformUsersPage() {
   const { user: currentUser } = useAuth();
-  const { isSuperAdmin } = usePermissions();
+  const { hasPermission } = usePermissions();
+  const canManagePlatformUsers = hasPermission('platform.tenants.manage');
 
   const [users, setUsers] = useState([]);
   const [tenants, setTenants] = useState([]);
@@ -54,29 +55,28 @@ export default function PlatformUsersPage() {
     try {
       let userList = [];
       let tenantList = [];
-      try {
-        [userList, tenantList] = await Promise.all([
-          getAdminUsers().catch((err) => {
-            logger.error('Failed to fetch users:', err);
-            return [];
-          }),
-          getTenants().catch((err) => {
-            logger.error('Failed to fetch tenants:', err);
-            return [];
-          }),
-        ]);
+
+      // Fetch users and tenants in parallel
+      const [usersResult, tenantsResult] = await Promise.allSettled([
+        getAdminUsers(),
+        getTenants(),
+      ]);
+
+      if (usersResult.status === 'fulfilled') {
+        userList = usersResult.value;
         setUsers(userList);
-        setTenants(
-          (tenantList || []).sort((a, b) => (a.display_name || '').localeCompare(b.display_name || ''))
-        );
-        if (!userList.length) {
-          toFriendlyToast(toast, new Error('No users'), 'Failed to load platform users.');
-        }
-      } catch (err) {
-        logger.error('Platform users load failed', err);
+      } else {
+        logger.error('Failed to fetch users:', usersResult.reason);
         setUsers([]);
+        toFriendlyToast(toast, usersResult.reason, 'Failed to load platform users.');
+      }
+
+      if (tenantsResult.status === 'fulfilled') {
+        tenantList = tenantsResult.value;
+        setTenants(tenantList.sort((a, b) => (a.display_name || '').localeCompare(b.display_name || '')));
+      } else {
+        logger.error('Failed to fetch tenants:', tenantsResult.reason);
         setTenants([]);
-        toFriendlyToast(toast, err, 'Failed to load platform users.');
       }
 
       if (userList.length > 0) {
@@ -105,20 +105,29 @@ export default function PlatformUsersPage() {
 
   const handleFindUser = async () => {
     if (!searchEmail || !isValidEmail(searchEmail)) {
-      toast.error('Enter a valid email.');
+      toast.error('Enter a valid email.', { id: 'find-user-validation' });
       return;
     }
+    const toastId = toast.loading('Searching...', { id: 'find-user-loading' });
     setProcessing(true);
     try {
       const data = await searchAdminUserByEmail(searchEmail);
       if (!data) {
-        toast.error('No user found with this email.');
+        toast.dismiss(toastId);
+        toast.error('No user found with this email.', { id: 'find-user-not-found' });
         setFoundUser(null);
         return;
       }
+      toast.dismiss(toastId);
       setFoundUser(data);
     } catch (err) {
+      toast.dismiss(toastId);
       logger.error('Find user failed', err);
+      if (err.status === 401 || err.status === 403) {
+        toast.error('Session expired. Please log in again.', { id: 'find-user-auth' });
+        window.location.href = '/login';
+        return;
+      }
       toFriendlyToast(toast, err, 'Search failed.');
     } finally {
       setProcessing(false);
@@ -128,24 +137,27 @@ export default function PlatformUsersPage() {
   const handleAssignPlatformRole = async () => {
     if (!foundUser) return;
     if (foundUser.id === currentUser?.id) {
-      toast.error('You cannot change your own role.');
+      toast.error('You cannot change your own role.', { id: 'assign-role-self' });
       return;
     }
+    const toastId = toast.loading('Assigning role...', { id: 'assign-role-loading' });
     setProcessing(true);
     try {
       await assignPlatformRole(foundUser.id, selectedRole);
-      toast.success(`User assigned as ${selectedRole}.`);
+      toast.dismiss(toastId);
+      toast.success(`User assigned as ${selectedRole}.`, { id: 'assign-role-success' });
       setSearchEmail('');
       setFoundUser(null);
       await loadData();
     } catch (err) {
       logger.error('Assign platform role failed', err);
+      toast.dismiss(toastId);
       if (err.status === 401 || err.status === 403) {
-        toast.error('Session expired. Please log in again.');
+        toast.error('Session expired. Please log in again.', { id: 'assign-role-auth' });
         window.location.href = '/login';
         return;
       }
-      toFriendlyToast(toast, err, 'Could not assign platform role.');
+      toast.error('Could not assign platform role.', { id: 'assign-role-error' });
     } finally {
       setProcessing(false);
     }
@@ -154,19 +166,22 @@ export default function PlatformUsersPage() {
   const handleAddToTenant = async (e) => {
     e.preventDefault();
     if (!addMember.userId || !addMember.tenantId || !addMember.role) {
-      toast.error('Select a user, a tenant, and a role.');
+      toast.error('Select a user, a tenant, and a role.', { id: 'add-tenant-validation' });
       return;
     }
+    const toastId = toast.loading('Adding user to tenant...', { id: 'add-tenant-loading' });
     setProcessing(true);
     try {
       await addTenantMember(addMember.tenantId, addMember.userId, addMember.role);
+      toast.dismiss(toastId);
       toast.success('User added to tenant.');
       setAddMember({ userId: '', tenantId: '', role: 'admin' });
       await loadData();
     } catch (err) {
       logger.error('Add tenant member failed', err);
+      toast.dismiss(toastId);
       if (err.status === 401 || err.status === 403) {
-        toast.error('Session expired. Please log in again.');
+        toast.error('Session expired. Please log in again.', { id: 'add-tenant-auth' });
         window.location.href = '/login';
         return;
       }
@@ -177,16 +192,20 @@ export default function PlatformUsersPage() {
   };
 
   const handleRemoveFromTenant = async (tenantId, userId, tenantName) => {
-    if (!window.confirm(`Remove user from ${tenantName}?`)) return;
+    const confirmed = window.confirm(`Remove user from ${tenantName}?\n\nThis will revoke their access to this tenant. They will no longer be able to log in or perform any actions.`);
+    if (!confirmed) return;
+    const toastId = toast.loading('Removing user from tenant...', { id: 'remove-tenant-loading' });
     setProcessing(true);
     try {
       await removeTenantMember(tenantId, userId);
+      toast.dismiss(toastId);
       toast.success('Removed from tenant.');
       await loadData();
     } catch (err) {
       logger.error('Remove tenant member failed', err);
+      toast.dismiss(toastId);
       if (err.status === 401 || err.status === 403) {
-        toast.error('Session expired. Please log in again.');
+        toast.error('Session expired. Please log in again.', { id: 'remove-tenant-auth' });
         window.location.href = '/login';
         return;
       }
@@ -196,12 +215,9 @@ export default function PlatformUsersPage() {
     }
   };
 
-  const membershipsForUser = useCallback(
-    (userId) => memberships.filter((m) => m.user_id === userId),
-    [memberships]
-  );
+  const membershipsForUser = useCallback((userId) => memberships.filter((m) => m.user_id === userId), [memberships]);
 
-  if (!isSuperAdmin) {
+  if (!canManagePlatformUsers) {
     return (
       <div className="min-h-screen bg-slate-50 p-6 md:p-8">
         <div className="max-w-2xl mx-auto bg-red-50 border-l-4 border-red-500 p-6 rounded-lg mt-10">
@@ -273,7 +289,7 @@ export default function PlatformUsersPage() {
               <button
                 type="button"
                 onClick={handleAssignPlatformRole}
-                disabled={processing || !foundUser || !isSuperAdmin}
+                disabled={processing || !foundUser || !canManagePlatformUsers}
                 aria-label="Assign role"
                 className="v3-btn v3-btn-primary"
               >
@@ -292,7 +308,7 @@ export default function PlatformUsersPage() {
               </span>
             </div>
           )}
-          {!isSuperAdmin && (
+          {!canManagePlatformUsers && (
             <p className="mt-2 text-xs text-red-600">Only super admins can assign platform roles.</p>
           )}
         </div>
@@ -370,7 +386,7 @@ export default function PlatformUsersPage() {
               ))}
             </div>
           ) : users.length === 0 ? (
-            <p className="text-slate-500">No platform users found. Use the search above to find and add users.</p>
+            <p className="text-slate-500">No platform users found.</p>
           ) : (
             <div className="divide-y divide-slate-100">
               {users.map((u) => (
@@ -405,8 +421,8 @@ export default function PlatformUsersPage() {
                             <button
                               type="button"
                               onClick={() => handleRemoveFromTenant(m.tenant_id, u.id, m.tenants?.display_name || 'tenant')}
-                              aria-label="Remove user from tenant"
                               disabled={processing}
+                              aria-label="Remove user from tenant"
                               className="text-xs text-red-600 hover:text-red-700 disabled:opacity-50 inline-flex items-center gap-1"
                             >
                               <TrashIcon className="w-3 h-3" />
@@ -426,3 +442,5 @@ export default function PlatformUsersPage() {
     </div>
   );
 }
+
+PlatformUsersPage.propTypes = {};

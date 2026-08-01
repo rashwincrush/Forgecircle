@@ -2,7 +2,7 @@
   "feature_key": "jobs_enabled",
   "module": "jobs",
   "display_name": "Jobs & Opportunities",
-  "description": "Job board, applications, alerts, employer job posting, and offer letters.",
+  "description": "Job board, applications, alerts, alumni referrals, employer ATS posting, and offer letters.",
   "routes": [
     "/jobs",
     "/jobs/saved",
@@ -38,8 +38,8 @@
     { "role": "employer", "permission": "view:job_applications" },
     { "role": "admin", "permission": "view:jobs" },
     { "role": "admin", "permission": "post:jobs" },
-    { "role": "super_admin", "permission": "view:jobs" },
-    { "role": "super_admin", "permission": "post:jobs" },
+    { "role": "institute_owner", "permission": "view:jobs" },
+    { "role": "institute_owner", "permission": "post:jobs" },
     { "role": "placement_officer", "permission": "post:jobs" }
   ],
   "dependencies": [
@@ -50,6 +50,6 @@
     "rpcs": ["get_jobs", "apply_to_job", "post_job"],
     "rls_verified": true
   },
-  "flags": ["jobs_enabled", "job_alerts_enabled", "employer_jobs_enabled", "job_applications_enabled"],
+  "flags": ["jobs_enabled", "job_referrals_enabled", "job_ats_enabled", "job_alerts_enabled", "employer_jobs_enabled", "job_applications_enabled"],
   "readiness_status": "ready"
 }

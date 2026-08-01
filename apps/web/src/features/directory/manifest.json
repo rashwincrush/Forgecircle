@@ -18,7 +18,7 @@
     { "role": "alumni", "permission": "view:alumni_directory" },
     { "role": "student", "permission": "view:alumni_directory" },
     { "role": "admin", "permission": "view:alumni_directory" },
-    { "role": "super_admin", "permission": "view:alumni_directory" }
+    { "role": "platform_owner", "permission": "view:alumni_directory" }
   ],
   "dependencies": [],
   "backend_bindings": {

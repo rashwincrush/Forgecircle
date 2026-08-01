@@ -15,7 +15,7 @@
   },
   "roles_permissions": [
     { "role": "admin", "permission": "access:all" },
-    { "role": "super_admin", "permission": "access:all" }
+    { "role": "platform_owner", "permission": "access:all" }
   ],
   "dependencies": [
     { "depends_on": "admin_console_enabled", "type": "recommends", "notes": "Breach workflow admin route (/admin/breach) is owned by admin_console and gated by admin_console_enabled." }

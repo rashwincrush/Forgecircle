@@ -5,7 +5,7 @@ export type AppRole =
   | 'student'
   | 'employer'
   | 'admin'
-  | 'super_admin'
+  | 'platform_owner'
   | 'placement_officer'
   | 'tenant_admin'
   | 'institute_owner'
@@ -55,7 +55,7 @@ export const canCreateGroupByPerms = (permissions?: string[] | null): boolean =>
 // permissions array / appContext object. When a permissions source is supplied,
 // they delegate to the canonical permission-based variants. When a role string
 // is supplied, they check canonical roles directly — no more collapsing to
-// legacy 'super_admin' / 'admin' aliases.
+// legacy 'platform_owner' / 'admin' aliases.
 // New code should still prefer the ByPerms variants.
 // ─────────────────────────────────────────────────────────────────────────────
 

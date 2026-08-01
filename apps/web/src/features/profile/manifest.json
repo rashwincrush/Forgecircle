@@ -16,12 +16,12 @@
     { "role": "student", "permission": "access:profile_settings" },
     { "role": "employer", "permission": "access:profile_settings" },
     { "role": "admin", "permission": "access:profile_settings" },
-    { "role": "super_admin", "permission": "access:profile_settings" },
+    { "role": "platform_owner", "permission": "access:profile_settings" },
     { "role": "placement_officer", "permission": "access:profile_settings" },
     { "role": "alumni", "permission": "view:alumni_directory" },
     { "role": "student", "permission": "view:alumni_directory" },
     { "role": "admin", "permission": "view:alumni_directory" },
-    { "role": "super_admin", "permission": "view:alumni_directory" }
+    { "role": "platform_owner", "permission": "view:alumni_directory" }
   ],
   "dependencies": [
     { "depends_on": "directory_enabled", "type": "recommends", "notes": "Profile viewing uses directory routes and permissions." },

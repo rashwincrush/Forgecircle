@@ -20,7 +20,7 @@
     { "role": "employer", "permission": "access:news" },
     { "role": "placement_officer", "permission": "access:news" },
     { "role": "admin", "permission": "access:all" },
-    { "role": "super_admin", "permission": "access:all" }
+    { "role": "platform_owner", "permission": "access:all" }
   ],
   "dependencies": [],
   "backend_bindings": {

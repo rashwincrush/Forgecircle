@@ -18,9 +18,9 @@
     { "role": "student", "permission": "access:profile_settings" },
     { "role": "employer", "permission": "access:profile_settings" },
     { "role": "admin", "permission": "access:profile_settings" },
-    { "role": "super_admin", "permission": "access:profile_settings" },
+    { "role": "platform_owner", "permission": "access:profile_settings" },
     { "role": "placement_officer", "permission": "access:profile_settings" },
-    { "role": "super_admin", "permission": "access:all" }
+    { "role": "platform_owner", "permission": "access:all" }
   ],
   "dependencies": [
     { "depends_on": "messaging_enabled", "type": "recommends", "notes": "Support ticket communication is smoother with messaging enabled for follow-up conversations." },

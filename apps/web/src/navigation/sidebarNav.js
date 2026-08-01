@@ -212,7 +212,7 @@ export const NAV_GROUPS = [
     items: [
       { path: '/events', label: 'Events', icon: CalendarIcon, permission: 'access:events', testId: 'nav-events', flag: 'events_enabled' },
       { path: '/groups', label: 'Groups', icon: UserGroupIcon, permission: 'access:groups', testId: 'nav-groups', flag: 'groups_enabled', employerHidden: true },
-      // Contributions: alumni/admin/super_admin only (role-gated via filterNavItem path check)
+      // Contributions: alumni/admin/platform_owner only (role-gated via filterNavItem path check)
       { path: '/alumni-giving', label: 'Contributions', icon: HeartIcon, permission: 'access:profile_settings', testId: 'nav-contributions', flag: 'alumni_giving_enabled' },
     ],
   },
@@ -387,6 +387,7 @@ export const NAV_GROUPS = [
       { path: '/customer-success/health', label: 'Tenant Health', icon: HeartIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-health' },
       { path: '/customer-success/renewals', label: 'Renewals', icon: DocumentCheckIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-renewals' },
       { path: '/customer-success/qbrs', label: 'QBRs', icon: CalendarIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-qbrs' },
+      { path: '/customer-success/engagement', label: 'Engagement', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-engagement' },
     ],
   },
 
@@ -402,6 +403,7 @@ export const NAV_GROUPS = [
       { path: '/account-management/renewals', label: 'Renewals Pipeline', icon: DocumentCheckIcon, permission: 'platform.tenants.manage', testId: 'nav-am-renewals' },
       { path: '/account-management/expansion', label: 'Expansion', icon: RocketLaunchIcon, permission: 'platform.tenants.manage', testId: 'nav-am-expansion' },
       { path: '/account-management/contracts', label: 'Contracts', icon: DocumentTextIcon, permission: 'platform.tenants.manage', testId: 'nav-am-contracts' },
+      { path: '/account-management/nrr', label: 'NRR Snapshots', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-am-nrr' },
     ],
   },
 ];

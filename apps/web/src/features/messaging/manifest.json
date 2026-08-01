@@ -11,7 +11,7 @@
     { "role": "student", "permission": "message:users" },
     { "role": "employer", "permission": "message:users" },
     { "role": "admin", "permission": "message:users" },
-    { "role": "super_admin", "permission": "message:users" },
+    { "role": "platform_owner", "permission": "message:users" },
     { "role": "placement_officer", "permission": "message:users" }
   ],
   "dependencies": [

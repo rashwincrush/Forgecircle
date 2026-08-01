@@ -35,6 +35,9 @@ const RoleQuickAction = ({ userRole }) => {
   if (isBlocked || isReadOnlyAccount) return null;
 
   // Define role-specific quick actions
+  // RC-10 fix (2026-08-02): Added canonical platform role entries (platform_owner,
+  // platform_admin, institute_owner) so they get appropriate quick actions.
+  // Legacy platform_owner alias kept for backward compatibility.
   const quickActions = {
     employer: {
       icon: PlusIcon,
@@ -57,7 +60,37 @@ const RoleQuickAction = ({ userRole }) => {
       onClick: () => navigate('/jobs'),
       show: false // Hidden by default to reduce clutter
     },
-    super_admin: {
+    // Platform roles — canonical entries
+    platform_owner: {
+      icon: PlusIcon,
+      label: 'Create Tenant',
+      ariaLabel: 'Create new tenant',
+      onClick: () => navigate('/platform/tenants/new'),
+      show: true
+    },
+    platform_admin: {
+      icon: PlusIcon,
+      label: 'Create Tenant',
+      ariaLabel: 'Create new tenant',
+      onClick: () => navigate('/platform/tenants/new'),
+      show: true
+    },
+    implementation_officer: {
+      icon: PlusIcon,
+      label: 'Create Tenant',
+      ariaLabel: 'Create new tenant',
+      onClick: () => navigate('/platform/tenants/new'),
+      show: true
+    },
+    // Tenant admin roles
+    institute_owner: {
+      icon: PlusIcon,
+      label: t('header.invite'),
+      ariaLabel: t('header.inviteAria'),
+      onClick: () => navigate('/admin/invites'),
+      show: true
+    },
+    tenant_admin: {
       icon: PlusIcon,
       label: t('header.invite'),
       ariaLabel: t('header.inviteAria'),
@@ -131,7 +164,7 @@ const TwoFactorIndicator = ({ user }) => {
 
 const Header = ({ user }) => {
   const { t } = useTranslation();
-  const { user: authUserFromContext, profile: profileFromContext, signOut, role: userRole } = useAuth();
+  const { user: authUserFromContext, profile: profileFromContext, signOut, role: userRole, hasPermission } = useAuth();
   const { name: displayName, avatarUrl, isLoading } = useCurrentUserIdentity();
   const location = useLocation();
   // Stable user reference - use props first, then context
@@ -215,10 +248,18 @@ const Header = ({ user }) => {
     }
   }, [signOut, navigate, t]);
 
-  // Resolve a stable role label from the normalized userRole (effective legacy label)
+  // Resolve a stable role label from the normalized userRole (canonical role).
+  // RC-10 fix (2026-08-02): Added canonical platform and tenant role labels.
   const resolvedRoleLabel =
     {
-      super_admin: t('roles.superAdmin'),
+      platform_owner: 'Platform Owner',
+      platform_admin: 'Platform Admin',
+      customer_success_manager: 'CSM',
+      account_manager: 'Account Manager',
+      implementation_officer: 'Implementation',
+      platform_support: 'Support',
+      institute_owner: t('roles.instituteOwner') || 'Institute Owner',
+      tenant_admin: t('roles.tenantAdmin') || 'Institute Admin',
       admin: t('roles.admin'),
       employer: t('roles.employer'),
       student: t('roles.student'),
@@ -251,11 +292,17 @@ const Header = ({ user }) => {
           {/* Role-specific Quick Action */}
           <RoleQuickAction userRole={userRole} />
 
-          {/* Messages (header entry point per navigation law) */}
-          <MessagesPopover />
+          {/* Messages (header entry point per navigation law)
+              RC-8 fix (2026-08-02): Gate behind messaging.send permission.
+              Platform roles (platform_owner, platform_admin, CSM, AM, IO, platform_support)
+              and institute_owner do NOT have this permission and should not see DMs. */}
+          {hasPermission('messaging.send') && <MessagesPopover />}
 
-          {/* Notifications */}
-          <Bell />
+          {/* Notifications
+              RC-9 fix (2026-08-02): Gate behind notifications.access permission.
+              Only roles with this permission (admin, tenant_admin) see the bell.
+              Other roles can still access /settings/notifications from the user menu. */}
+          {hasPermission('notifications.access') && <Bell />}
 
           {/* User Menu */}
           <div ref={userMenuRef}>

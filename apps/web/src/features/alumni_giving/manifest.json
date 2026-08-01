@@ -22,8 +22,8 @@
     { "role": "alumni", "permission": "access:profile_settings" },
     { "role": "admin", "permission": "access:profile_settings" },
     { "role": "admin", "permission": "access:all" },
-    { "role": "super_admin", "permission": "access:profile_settings" },
-    { "role": "super_admin", "permission": "access:all" }
+    { "role": "platform_owner", "permission": "access:profile_settings" },
+    { "role": "platform_owner", "permission": "access:all" }
   ],
   "dependencies": [
     { "depends_on": "events_enabled", "type": "recommends", "notes": "Event-linked giving items require events module." },

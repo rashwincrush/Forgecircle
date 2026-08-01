@@ -6,7 +6,7 @@ const ROLE_MANIFESTS = {
   student: '/manifest-student.json',
   employer: '/manifest-employer.json',
   admin: '/manifest-admin.json',
-  super_admin: '/manifest-super_admin.json',
+  platform_owner: '/manifest-platform_owner.json',
   placement_officer: '/manifest-placement_officer.json',
 };
 

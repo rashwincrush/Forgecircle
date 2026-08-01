@@ -62,7 +62,7 @@
         "properties": {
           "role": {
             "type": "string",
-            "enum": ["alumni", "student", "admin", "super_admin", "employer", "placement_officer"]
+            "enum": ["alumni", "student", "admin", "platform_owner", "employer", "placement_officer"]
           },
           "permission": {
             "type": "string",

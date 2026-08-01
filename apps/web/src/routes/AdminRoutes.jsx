@@ -54,10 +54,13 @@ const ImplementationDashboard = lazy(() => import('../components/Implementation/
 const OnboardingQueue = lazy(() => import('../components/Implementation/OnboardingQueue'));
 const CustomerSuccessDashboard = lazy(() => import('../components/CustomerSuccess/CustomerSuccessDashboard'));
 const TenantHealthPage = lazy(() => import('../components/CustomerSuccess/TenantHealthPage'));
+const QBRSessions = lazy(() => import('../components/CustomerSuccess/QBRSessions'));
+const EngagementMetrics = lazy(() => import('../components/CustomerSuccess/EngagementMetrics'));
 const AccountManagementDashboard = lazy(() => import('../components/AccountManagement/AccountManagementDashboard'));
 const RenewalsPipeline = lazy(() => import('../components/AccountManagement/RenewalsPipeline'));
 const ExpansionOpportunities = lazy(() => import('../components/AccountManagement/ExpansionOpportunities'));
 const ContractsManagement = lazy(() => import('../components/AccountManagement/ContractsManagement'));
+const NRRSnapshots = lazy(() => import('../components/AccountManagement/NRRSnapshots'));
 
 /**
  * AdminCatchAll — handles unmatched /admin/* routes.
@@ -92,7 +95,7 @@ function AdminCatchAll() {
     );
   }
 
-  // For admin/super_admin: if admin_console_enabled is true, the specific routes
+  // For admin/platform_owner: if admin_console_enabled is true, the specific routes
   // should have matched. If we're here, either the flag is false or the route doesn't exist.
   // For non-admin: always redirect to dashboard.
   return <Navigate to="/dashboard" replace />;
@@ -198,7 +201,8 @@ export default function AdminRoutes() {
       <Route path="/customer-success" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><CustomerSuccessDashboard /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/customer-success/health" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><TenantHealthPage /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/customer-success/renewals" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><RenewalsPipeline /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/customer-success/qbrs" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><CustomerSuccessDashboard /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/customer-success/qbrs" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><QBRSessions /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/customer-success/engagement" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><EngagementMetrics /></ErrorBoundary></ProtectedRoute>} />
 
       {/* Account Manager hub — gated by platform.tenants.manage.
           AM manages renewals pipeline, expansion, contracts. NOT wrapped in AdminGate.
@@ -207,6 +211,7 @@ export default function AdminRoutes() {
       <Route path="/account-management/renewals" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><RenewalsPipeline /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/account-management/expansion" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><ExpansionOpportunities /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/account-management/contracts" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><ContractsManagement /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/account-management/nrr" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><NRRSnapshots /></ErrorBoundary></ProtectedRoute>} />
 
       {/* Platform Operations hub — super-admin and platform staff */}
       <Route

@@ -24,7 +24,7 @@ const ROLES = [
   { id: 'employer', label: 'Employer', color: 'var(--fc-primary)' },
   { id: 'placement_officer', label: 'Placement', color: '#10b981' },
   { id: 'admin', label: 'Program Admin', color: '#ef4444' },
-  { id: 'super_admin', label: 'Super Admin', color: '#ec4899' },
+  { id: 'platform_owner', label: 'Platform Owner', color: '#ec4899' },
 ];
 
 const DevRoleSwitcher = () => {
@@ -39,7 +39,7 @@ const DevRoleSwitcher = () => {
 
   const currentRole = userRole || (typeof localStorage !== 'undefined'
     ? localStorage.getItem('FC_DEV_BYPASS_ROLE')
-    : 'super_admin');
+    : 'platform_owner');
 
   const handleRoleSwitch = (roleId) => {
     switchDevRole(roleId);

@@ -27,9 +27,9 @@
     { "role": "admin", "permission": "access:events" },
     { "role": "admin", "permission": "events:create" },
     { "role": "admin", "permission": "access:all" },
-    { "role": "super_admin", "permission": "access:events" },
-    { "role": "super_admin", "permission": "events:create" },
-    { "role": "super_admin", "permission": "access:all" },
+    { "role": "platform_owner", "permission": "access:events" },
+    { "role": "platform_owner", "permission": "events:create" },
+    { "role": "platform_owner", "permission": "access:all" },
     { "role": "placement_officer", "permission": "access:events" }
   ],
   "dependencies": [

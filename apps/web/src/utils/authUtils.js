@@ -115,7 +115,7 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'access:events',
     'events:create',
   ],
-  super_admin: [
+  platform_owner: [
     'access:all',
     'access:events',
     'events:create',
@@ -160,11 +160,6 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'view:alumni_directory',
     'access:news',
     'access:profile_settings',
-  ],
-  platform_owner: [
-    'access:all',
-    'view:feedback_reports',
-    'manage_settings',
   ],
   platform_admin: [
     'access:all',

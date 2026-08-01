@@ -27,7 +27,7 @@
     { "role": "alumni", "permission": "request:mentorship" },
     { "role": "student", "permission": "request:mentorship" },
     { "role": "admin", "permission": "manage:mentorship" },
-    { "role": "super_admin", "permission": "manage:mentorship" }
+    { "role": "platform_owner", "permission": "manage:mentorship" }
   ],
   "dependencies": [
     { "depends_on": "directory_enabled", "type": "requires", "notes": "Mentorship needs to look up alumni profiles for mentor matching." },

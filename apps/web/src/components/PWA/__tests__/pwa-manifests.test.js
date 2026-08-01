@@ -19,7 +19,7 @@ const ROLE_MANIFESTS = [
   'manifest-student.json',
   'manifest-employer.json',
   'manifest-admin.json',
-  'manifest-super_admin.json',
+  'manifest-platform_owner.json',
   'manifest-placement_officer.json',
 ];
 

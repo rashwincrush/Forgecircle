@@ -40,8 +40,8 @@
   },
   "roles_permissions": [
     { "role": "admin", "permission": "access:all" },
-    { "role": "super_admin", "permission": "access:all" },
-    { "role": "super_admin", "permission": "manage:settings" }
+    { "role": "platform_owner", "permission": "access:all" },
+    { "role": "platform_owner", "permission": "manage:settings" }
   ],
   "dependencies": [
     { "depends_on": "notifications_enabled", "type": "recommends", "notes": "Notification analytics dashboard." },

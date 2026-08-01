@@ -40,9 +40,9 @@
     { "role": "admin", "permission": "manage:company_crm" },
     { "role": "admin", "permission": "manage:placement_drives" },
     { "role": "admin", "permission": "view:placement_reports" },
-    { "role": "super_admin", "permission": "manage:company_crm" },
-    { "role": "super_admin", "permission": "manage:placement_drives" },
-    { "role": "super_admin", "permission": "view:placement_reports" },
+    { "role": "platform_owner", "permission": "manage:company_crm" },
+    { "role": "platform_owner", "permission": "manage:placement_drives" },
+    { "role": "platform_owner", "permission": "view:placement_reports" },
     { "role": "placement_officer", "permission": "manage:company_crm" },
     { "role": "placement_officer", "permission": "manage:placement_drives" },
     { "role": "placement_officer", "permission": "view:placement_reports" }

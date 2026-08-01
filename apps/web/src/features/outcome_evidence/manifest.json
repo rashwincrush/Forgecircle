@@ -14,7 +14,7 @@
   },
   "roles_permissions": [
     { "role": "admin", "permission": "view:placement_reports" },
-    { "role": "super_admin", "permission": "view:placement_reports" },
+    { "role": "platform_owner", "permission": "view:placement_reports" },
     { "role": "placement_officer", "permission": "view:placement_reports" }
   ],
   "dependencies": [

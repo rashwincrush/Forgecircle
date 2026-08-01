@@ -645,7 +645,7 @@ export const AuthProvider = ({ children }) => {
   // Auto-activates in the development runtime.
   // In production builds, DEV is false so this never runs.
   // To force-disable in dev: set localStorage `FC_DEV_BYPASS_AUTH` = '0'.
-  // Seeds a mock super_admin user + fully-approved profile so all
+  // Seeds a mock platform_owner user + fully-approved profile so all
   // ProtectedRoute gates (auth, approval, onboarding, role) pass without
   // hitting Supabase.
   // ─────────────────────────────────────────────────────────────────────
@@ -672,7 +672,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const getDevMockUser = () => {
-    const role = (localStorage.getItem('FC_DEV_BYPASS_ROLE') || 'super_admin');
+    const role = (localStorage.getItem('FC_DEV_BYPASS_ROLE') || 'platform_owner');
     return {
       id: 'dev-bypass-user-00000000-0000-0000-0000-000000000001',
       email: 'dev.bypass@forgecircle.local',
@@ -685,7 +685,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const getDevMockProfile = () => {
-    const role = (localStorage.getItem('FC_DEV_BYPASS_ROLE') || 'super_admin');
+    const role = (localStorage.getItem('FC_DEV_BYPASS_ROLE') || 'platform_owner');
     return {
       id: 'dev-bypass-user-00000000-0000-0000-0000-000000000001',
       email: 'dev.bypass@forgecircle.local',
@@ -741,10 +741,10 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     // ── Dev bypass short-circuit ──────────────────────────────────────
     if (isDevBypassActive()) {
-      logger.warn('⚠️ DEV AUTH BYPASS ACTIVE — seeding mock super_admin session. Disable by setting localStorage FC_DEV_BYPASS_AUTH = "0".');
+      logger.warn('⚠️ DEV AUTH BYPASS ACTIVE — seeding mock platform_owner session. Disable by setting localStorage FC_DEV_BYPASS_AUTH = "0".');
       const mockUser = getDevMockUser();
       const mockProfile = getDevMockProfile();
-      const devRole = mockUser.user_metadata?.role || localStorage.getItem('FC_DEV_BYPASS_ROLE') || 'super_admin';
+      const devRole = mockUser.user_metadata?.role || localStorage.getItem('FC_DEV_BYPASS_ROLE') || 'platform_owner';
       // Mark dev bypass globally so other effects skip Supabase calls
       window.ALUMNI_AUTH.devBypass = true;
       setDevBypassActive(true);
@@ -1120,7 +1120,7 @@ export const AuthProvider = ({ children }) => {
   );
 
   // SSOT: super-admin status is a canonical platform-level permission check.
-  // Replaces legacy role-string comparison (['super_admin','institute_owner',
+  // Replaces legacy role-string comparison (['platform_owner','institute_owner',
   // 'platform_owner','platform_admin']). Backend RLS remains authoritative.
   const SUPER_ADMIN_PERMISSIONS = useMemo(
     () => [
@@ -1131,7 +1131,7 @@ export const AuthProvider = ({ children }) => {
   );
 
   // SSOT: placement-staff status is a canonical permission check.
-  // Replaces legacy role-string array (['admin','super_admin','institute_owner',
+  // Replaces legacy role-string array (['admin','platform_owner','institute_owner',
   // 'placement_officer','tenant_admin']). Backend RLS remains authoritative.
   const PLACEMENT_STAFF_PERMISSIONS = useMemo(
     () => [

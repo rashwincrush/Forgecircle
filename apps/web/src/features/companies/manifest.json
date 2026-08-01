@@ -18,7 +18,7 @@
   "roles_permissions": [
     { "role": "employer", "permission": "manage:company_profile" },
     { "role": "admin", "permission": "manage:company_crm" },
-    { "role": "super_admin", "permission": "manage:company_crm" },
+    { "role": "platform_owner", "permission": "manage:company_crm" },
     { "role": "placement_officer", "permission": "manage:company_crm" }
   ],
   "dependencies": [

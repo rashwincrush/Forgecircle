@@ -19,8 +19,8 @@
     { "role": "employer", "permission": "access:groups" },
     { "role": "admin", "permission": "access:groups" },
     { "role": "admin", "permission": "access:all" },
-    { "role": "super_admin", "permission": "access:groups" },
-    { "role": "super_admin", "permission": "access:all" },
+    { "role": "platform_owner", "permission": "access:groups" },
+    { "role": "platform_owner", "permission": "access:all" },
     { "role": "placement_officer", "permission": "access:groups" }
   ],
   "dependencies": [
