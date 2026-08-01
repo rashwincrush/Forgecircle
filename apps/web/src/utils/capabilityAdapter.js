@@ -1,3 +1,5 @@
+import { getEffectiveRole } from './roleRouting';
+
 // capabilityAdapter.js — Permission-backed UI capability functions
 //
 // SSOT: These adapters replace legacy roles.js predicates (isAdmin, isAdminLike,
@@ -25,15 +27,17 @@
 // AuthContext as `appContext` or via useAuth() hook.
 
 // Canonical permission keys for admin-level capabilities
+// NOTE: platform.tenants.manage was removed from this list (RC-1 fix, 2026-08-02).
+// It is a PLATFORM-level permission, not a tenant admin console permission.
+// Platform roles (platform_owner, platform_admin, CSM, AM, IO) should NOT pass
+// the admin console gate. They have their own /platform/* routes.
 const ADMIN_CONSOLE_PERMISSIONS = [
   'admin.console.access',
-  'platform.tenants.manage',
   'tenant.members.manage',
 ];
 
 const SUPER_ADMIN_PERMISSIONS = [
-  'platform.tenants.manage',
-  'platform.users.invite',
+  'platform.roleplay.swap',
 ];
 
 const PLACEMENT_STAFF_PERMISSIONS = [
@@ -109,14 +113,19 @@ export const canPerformSuperAdminActions = (appContext) =>
   hasAnyPermission(appContext, SUPER_ADMIN_PERMISSIONS);
 
 /**
- * UI capability: is the user an admin-level user (broader than super-admin)?
+ * UI capability: is the user an admin-level user (tenant admin console access)?
  * Replaces: isAdmin(role)
+ *
+ * NOTE: This was previously [...ADMIN_CONSOLE_PERMISSIONS, ...SUPER_ADMIN_PERMISSIONS]
+ * which caused platform roles (platform_owner, platform_admin, CSM, AM, IO) to
+ * incorrectly pass the admin gate (RC-1 fix, 2026-08-02). Platform super-admin
+ * capabilities are checked separately via canPerformSuperAdminActions().
  *
  * @param {{ permissions?: string[] } | string[] | null | undefined} appContext
  * @returns {boolean}
  */
 export const isAdminLevelUser = (appContext) =>
-  hasAnyPermission(appContext, [...ADMIN_CONSOLE_PERMISSIONS, ...SUPER_ADMIN_PERMISSIONS]);
+  hasAnyPermission(appContext, ADMIN_CONSOLE_PERMISSIONS);
 
 /**
  * UI capability: can the user perform placement staff actions?
@@ -171,14 +180,35 @@ export const isPlatformLevelUser = (appContext) =>
 
 /**
  * UI capability: is the user a platform support agent?
- * Support agents have access to the support queue and tenant view-as feature.
- * They do NOT have admin console access, platform management, or data actions.
+ * Checks role IDENTITY (platform_support), not just the platform.support.access
+ * permission — because implementation_officer and customer_success_manager also
+ * have platform.support.access but are NOT support agents.
  *
- * @param {{ permissions?: string[] } | string[] | null | undefined} appContext
+ * Accepts a role string, an appContext object with role info, or a permissions
+ * array (fallback — less accurate, will check permission only).
+ *
+ * @param {string | { permissions?: string[], platform_role?: string, tenant_role?: string, platform_roles?: Array, tenant_roles?: Array } | string[] | null | undefined} appContextOrRole
  * @returns {boolean}
  */
-export const isPlatformSupportUser = (appContext) =>
-  hasPermission(appContext, 'platform.support.access');
+export const isPlatformSupportUser = (appContextOrRole) => {
+  // If it's a string, check role identity directly
+  if (typeof appContextOrRole === 'string') {
+    return appContextOrRole === 'platform_support';
+  }
+  // If it's an object with role info, use getEffectiveRole for identity check
+  if (appContextOrRole && typeof appContextOrRole === 'object' && !Array.isArray(appContextOrRole)) {
+    const effectiveRole = getEffectiveRole(appContextOrRole);
+    if (effectiveRole) {
+      return effectiveRole === 'platform_support';
+    }
+    // Fallback: if no role info but has permissions, check permission (less accurate)
+    // This maintains backward compatibility for callers passing permission-only objects
+    return hasPermission(appContextOrRole, 'platform.support.access');
+  }
+  // If it's a permissions array (legacy call pattern), we can't check identity
+  // Fall back to permission check — caller should be updated to pass role/appContext
+  return hasPermission(appContextOrRole, 'platform.support.access');
+};
 
 /**
  * UI capability: can the user start a tenant view-as (impersonation) session?

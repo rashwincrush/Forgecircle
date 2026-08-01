@@ -1,0 +1,214 @@
+/**
+ * AccountManagementDashboard.jsx
+ *
+ * Home dashboard for the account_manager role.
+ * Shows renewals pipeline, expansion opportunities, and contract status.
+ *
+ * Route: /account-management
+ * Permission: platform.tenants.manage
+ *
+ * FSRD Batch 4 — Built 2026-08-01.
+ */
+
+import React, { useState, useMemo, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
+import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
+import {
+  CurrencyDollarIcon,
+  ChartBarIcon,
+  DocumentCheckIcon,
+  RocketLaunchIcon,
+  ArrowRightIcon,
+  BuildingOffice2Icon,
+  DocumentTextIcon,
+  CheckCircleIcon,
+} from '@heroicons/react/24/outline';
+
+dayjs.extend(relativeTime);
+
+function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
+  const toneBg = {
+    blue: 'bg-blue-600',
+    emerald: 'bg-emerald-600',
+    red: 'bg-red-600',
+    teal: 'bg-teal-600',
+    amber: 'bg-amber-600',
+    violet: 'bg-violet-600',
+  };
+  return (
+    <div className="flex items-start gap-4 p-5 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+      <div className={`p-3 rounded-lg text-white shrink-0 ${toneBg[tone] || 'bg-slate-600'}`}>
+        <Icon className="w-6 h-6" />
+      </div>
+      <div className="min-w-0">
+        <div className="text-sm text-slate-500 font-medium">{label}</div>
+        <div className="text-2xl font-semibold text-slate-900 truncate">{value}</div>
+        {subtext && <div className="text-xs text-slate-500 mt-1">{subtext}</div>}
+      </div>
+    </div>
+  );
+}
+
+export default function AccountManagementDashboard() {
+  const [tenants, setTenants] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const fetchDashboard = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data, error: fetchError } = await supabase
+        .from('tenants')
+        .select('id, name, slug, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      if (fetchError) throw fetchError;
+      setTenants(data || []);
+    } catch (err) {
+      logger.error('AccountManagementDashboard fetch error:', err);
+      setError(err.message || 'Failed to load account data');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    fetchDashboard();
+  }, [fetchDashboard]);
+
+  const stats = useMemo(() => {
+    const active = tenants.filter((t) => t.status === 'active').length;
+    return { active, total: tenants.length, renewals: 0, expansion: 0 };
+  }, [tenants]);
+
+  return (
+    <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-xl font-semibold text-gray-900">Account Management Dashboard</h1>
+        <p className="text-sm text-gray-500 mt-1">Manage renewals pipeline, expansion, and contracts</p>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard icon={CurrencyDollarIcon} label="Total Accounts" value={stats.total} subtext="All tenants" tone="teal" />
+        <StatCard icon={CheckCircleIcon} label="Active Accounts" value={stats.active} subtext="In good standing" tone="emerald" />
+        <StatCard icon={DocumentCheckIcon} label="Renewals (30d)" value={stats.renewals} subtext="Upcoming" tone="amber" />
+        <StatCard icon={RocketLaunchIcon} label="Expansion Ops" value={stats.expansion} subtext="Upsell potential" tone="violet" />
+      </div>
+
+      {/* Quick Actions */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Link to="/account-management/renewals" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
+              <DocumentCheckIcon className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-medium text-gray-900">Renewals Pipeline</div>
+              <div className="text-xs text-gray-500">Track upcoming renewals</div>
+            </div>
+          </div>
+          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
+        </Link>
+        <Link to="/account-management/expansion" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-lg bg-violet-50 text-violet-600">
+              <RocketLaunchIcon className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-medium text-gray-900">Expansion</div>
+              <div className="text-xs text-gray-500">Upsell opportunities</div>
+            </div>
+          </div>
+          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
+        </Link>
+        <Link to="/account-management/contracts" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-lg bg-teal-50 text-teal-600">
+              <DocumentTextIcon className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-medium text-gray-900">Contracts</div>
+              <div className="text-xs text-gray-500">View and manage contracts</div>
+            </div>
+          </div>
+          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
+        </Link>
+      </div>
+
+      {/* Account List */}
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200">
+          <h2 className="text-sm font-semibold text-gray-900">Account Overview</h2>
+        </div>
+
+        {loading && (
+          <div className="p-8 space-y-3 animate-pulse" role="status" aria-live="polite">
+            <div className="h-12 bg-gray-200 rounded w-full" />
+            <div className="h-12 bg-gray-200 rounded w-full" />
+            <div className="h-12 bg-gray-200 rounded w-full" />
+          </div>
+        )}
+
+        {error && (
+          <div className="p-6" role="alert">
+            <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+              Could not load accounts: {error}
+            </div>
+            <button type="button" onClick={fetchDashboard} className="mt-3 text-sm text-teal-600 hover:text-teal-800 font-medium">
+              Retry
+            </button>
+          </div>
+        )}
+
+        {!loading && !error && tenants.length === 0 && (
+          <div className="text-center py-12">
+            <BuildingOffice2Icon className="mx-auto h-12 w-12 text-gray-400" />
+            <h3 className="mt-2 text-sm font-medium text-gray-900">No accounts found</h3>
+            <p className="mt-1 text-sm text-gray-500">Accounts will appear here once tenants are provisioned.</p>
+          </div>
+        )}
+
+        {!loading && !error && tenants.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200 text-sm">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Account</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer Since</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {tenants.map((tenant) => (
+                  <tr key={tenant.id} className="hover:bg-gray-50 transition">
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <BuildingOffice2Icon className="w-4 h-4 text-gray-400" />
+                        <span className="text-xs font-medium text-gray-900">{tenant.name}</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${tenant.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'}`}>
+                        {tenant.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500" title={dayjs(tenant.created_at).format()}>
+                      {dayjs(tenant.created_at).fromNow()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

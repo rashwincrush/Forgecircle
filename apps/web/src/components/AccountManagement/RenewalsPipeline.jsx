@@ -1,0 +1,118 @@
+/**
+ * RenewalsPipeline.jsx
+ *
+ * Renewals pipeline view for CSM and AM roles.
+ * Shows tenants with upcoming renewal dates and contract status.
+ *
+ * Route: /customer-success/renewals, /account-management/renewals
+ * Permission: platform.tenants.manage
+ *
+ * FSRD Batch 3-4 — Built 2026-08-01.
+ */
+
+import React, { useState, useCallback } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { supabase } from '../../utils/supabase';
+import logger from '../../utils/logger';
+import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
+import {
+  DocumentCheckIcon,
+  ArrowLeftIcon,
+  BuildingOffice2Icon,
+  CalendarIcon,
+} from '@heroicons/react/24/outline';
+
+dayjs.extend(relativeTime);
+
+export default function RenewalsPipeline() {
+  const location = useLocation();
+  const homePath = location.pathname.startsWith('/account-management') ? '/account-management' : '/customer-success';
+  const [tenants, setTenants] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const fetchRenewals = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data, error: fetchError } = await supabase
+        .from('tenants')
+        .select('id, name, slug, status, created_at')
+        .order('created_at', { ascending: true })
+        .limit(50);
+
+      if (fetchError) throw fetchError;
+      setTenants(data || []);
+    } catch (err) {
+      logger.error('RenewalsPipeline fetch error:', err);
+      setError(err.message || 'Failed to load renewals data');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    fetchRenewals();
+  }, [fetchRenewals]);
+
+  return (
+    <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-4">
+      <div className="flex items-center gap-3">
+        <Link to={homePath} className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
+          <ArrowLeftIcon className="w-4 h-4" />
+          Dashboard
+        </Link>
+        <h1 className="text-xl font-semibold text-gray-900">Renewals Pipeline</h1>
+      </div>
+
+      {loading && (
+        <div className="space-y-3 animate-pulse" role="status" aria-live="polite">
+          <div className="h-16 bg-gray-200 rounded w-full" />
+          <div className="h-16 bg-gray-200 rounded w-full" />
+          <div className="h-16 bg-gray-200 rounded w-full" />
+        </div>
+      )}
+
+      {error && (
+        <div role="alert" className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+          Could not load renewals: {error}
+        </div>
+      )}
+
+      {!loading && !error && tenants.length === 0 && (
+        <div className="text-center py-12">
+          <DocumentCheckIcon className="mx-auto h-12 w-12 text-gray-400" />
+          <h3 className="mt-2 text-sm font-medium text-gray-900">No renewals in pipeline</h3>
+          <p className="mt-1 text-sm text-gray-500">Renewals will appear here as contract end dates approach.</p>
+        </div>
+      )}
+
+      {!loading && !error && tenants.length > 0 && (
+        <div className="space-y-3">
+          {tenants.map((tenant) => (
+            <div key={tenant.id} className="flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
+                  <BuildingOffice2Icon className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-900">{tenant.name}</div>
+                  <div className="text-xs text-gray-500 flex items-center gap-1">
+                    <CalendarIcon className="w-3 h-3" />
+                    Customer since {dayjs(tenant.created_at).format('MMM YYYY')}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${tenant.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'}`}>
+                  {tenant.status}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -49,6 +49,14 @@ const TenantDetailPage = lazy(() => import('../components/Platform/TenantDetailP
 const TemplateStudio = lazy(() => import('../components/Platform/TemplateStudio'));
 const PlatformHealthDashboard = lazy(() => import('../components/Platform/PlatformHealthDashboard'));
 
+// Implementation Officer, CSM, AM role dashboards (FSRD Batch 2-4, 2026-08-01)
+const ImplementationDashboard = lazy(() => import('../components/Implementation/ImplementationDashboard'));
+const OnboardingQueue = lazy(() => import('../components/Implementation/OnboardingQueue'));
+const CustomerSuccessDashboard = lazy(() => import('../components/CustomerSuccess/CustomerSuccessDashboard'));
+const TenantHealthPage = lazy(() => import('../components/CustomerSuccess/TenantHealthPage'));
+const AccountManagementDashboard = lazy(() => import('../components/AccountManagement/AccountManagementDashboard'));
+const RenewalsPipeline = lazy(() => import('../components/AccountManagement/RenewalsPipeline'));
+
 /**
  * AdminCatchAll — handles unmatched /admin/* routes.
  * - While auth/flags are loading: show a loading spinner (don't redirect yet)
@@ -176,18 +184,38 @@ export default function AdminRoutes() {
         </>
       )}
 
+      {/* Implementation Officer hub — gated by platform.tenants.manage.
+          IO manages tenant onboarding sessions. NOT wrapped in AdminGate.
+          FSRD Batch 2 (2026-08-01): Role-exclusive routes for implementation_officer. */}
+      <Route path="/implementation" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><ImplementationDashboard /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/implementation/onboarding" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><OnboardingQueue /></ErrorBoundary></ProtectedRoute>} />
+
+      {/* Customer Success Manager hub — gated by platform.tenants.manage.
+          CSM manages tenant health, renewals, QBRs. NOT wrapped in AdminGate.
+          FSRD Batch 3 (2026-08-01): Role-exclusive routes for customer_success_manager. */}
+      <Route path="/customer-success" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><CustomerSuccessDashboard /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/customer-success/health" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><TenantHealthPage /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/customer-success/renewals" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><RenewalsPipeline /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/customer-success/qbrs" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><CustomerSuccessDashboard /></ErrorBoundary></ProtectedRoute>} />
+
+      {/* Account Manager hub — gated by platform.tenants.manage.
+          AM manages renewals pipeline, expansion, contracts. NOT wrapped in AdminGate.
+          FSRD Batch 4 (2026-08-01): Role-exclusive routes for account_manager. */}
+      <Route path="/account-management" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AccountManagementDashboard /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/account-management/renewals" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><RenewalsPipeline /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/account-management/expansion" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AccountManagementDashboard /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/account-management/contracts" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AccountManagementDashboard /></ErrorBoundary></ProtectedRoute>} />
+
       {/* Platform Operations hub — super-admin and platform staff */}
       <Route
         path="/platform"
         element={
           <ProtectedRoute requiredPermission="platform.tenants.manage">
-            <AdminGate>
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading platform dashboard...</div>}>
                   <PlatformDashboard />
                 </Suspense>
               </ErrorBoundary>
-            </AdminGate>
           </ProtectedRoute>
         }
       />
@@ -196,13 +224,11 @@ export default function AdminRoutes() {
         path="/platform/tenants"
         element={
           <ProtectedRoute requiredPermission="platform.tenants.manage">
-            <AdminGate>
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading tenants...</div>}>
                   <TenantListPage />
                 </Suspense>
               </ErrorBoundary>
-            </AdminGate>
           </ProtectedRoute>
         }
       />
@@ -211,13 +237,11 @@ export default function AdminRoutes() {
         path="/platform/tenants/:id"
         element={
           <ProtectedRoute requiredPermission="platform.tenants.manage">
-            <AdminGate>
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading tenant...</div>}>
                   <TenantDetailPage />
                 </Suspense>
               </ErrorBoundary>
-            </AdminGate>
           </ProtectedRoute>
         }
       />
@@ -226,13 +250,11 @@ export default function AdminRoutes() {
         path="/platform/tenants/new"
         element={
           <ProtectedRoute requiredPermission="platform.tenants.manage">
-            <AdminGate>
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading tenant wizard...</div>}>
                   <TenantSetupWizard />
                 </Suspense>
               </ErrorBoundary>
-            </AdminGate>
           </ProtectedRoute>
         }
       />
@@ -241,13 +263,11 @@ export default function AdminRoutes() {
         path="/platform/packages"
         element={
           <ProtectedRoute requiredPermission="platform.packages.manage">
-            <AdminGate>
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading packages...</div>}>
                   <PlatformPackagesPage />
                 </Suspense>
               </ErrorBoundary>
-            </AdminGate>
           </ProtectedRoute>
         }
       />
@@ -256,13 +276,11 @@ export default function AdminRoutes() {
         path="/platform/template-studio"
         element={
           <ProtectedRoute requiredPermission="platform.tenants.manage">
-            <AdminGate>
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading template studio...</div>}>
                   <TemplateStudio />
                 </Suspense>
               </ErrorBoundary>
-            </AdminGate>
           </ProtectedRoute>
         }
       />
@@ -271,13 +289,11 @@ export default function AdminRoutes() {
         path="/platform/health"
         element={
           <ProtectedRoute requiredPermission="platform.tenants.manage">
-            <AdminGate>
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading health dashboard...</div>}>
                   <PlatformHealthDashboard />
                 </Suspense>
               </ErrorBoundary>
-            </AdminGate>
           </ProtectedRoute>
         }
       />
@@ -286,13 +302,11 @@ export default function AdminRoutes() {
         path="/platform/users"
         element={
           <ProtectedRoute requiredPermission="platform.users.invite">
-            <AdminGate>
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading users...</div>}>
                   <PlatformUsersPage />
                 </Suspense>
               </ErrorBoundary>
-            </AdminGate>
           </ProtectedRoute>
         }
       />
@@ -301,13 +315,11 @@ export default function AdminRoutes() {
         path="/platform/feature-coverage"
         element={
           <ProtectedRoute requiredPermission="platform.packages.manage">
-            <AdminGate>
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading feature coverage...</div>}>
                   <FeatureCoverageConsole />
                 </Suspense>
               </ErrorBoundary>
-            </AdminGate>
           </ProtectedRoute>
         }
       />
@@ -316,13 +328,11 @@ export default function AdminRoutes() {
         path="/platform/access-control"
         element={
           <ProtectedRoute requiredPermission="platform.security.alert">
-            <AdminGate>
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading access control...</div>}>
                   <SuperAdminPanel />
                 </Suspense>
               </ErrorBoundary>
-            </AdminGate>
           </ProtectedRoute>
         }
       />

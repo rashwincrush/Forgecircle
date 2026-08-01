@@ -67,6 +67,10 @@ export function filterNavItem(item, ctx) {
   if (item.platformOnly && !ctx.isPlatformLevel) return false;
   // Platform-support-only items: visible only to platform_support role
   if (item.platformSupportOnly && !ctx.isPlatformSupport) return false;
+  // Role-exclusive hub flags: visible only to the specific role
+  if (item.implementationOnly && ctx.role !== 'implementation_officer') return false;
+  if (item.customerSuccessOnly && ctx.role !== 'customer_success_manager') return false;
+  if (item.accountManagerOnly && ctx.role !== 'account_manager') return false;
 
   // Tenant-scoped items: hidden from pure platform-level users (no tenant role)
   if (item.tenantScoped && ctx.isPlatformLevel && !ctx.hasTenantRole) return false;
@@ -86,10 +90,11 @@ export function filterNavItem(item, ctx) {
   }
 
   // Admin-only / super-admin-only
-  if (item.adminOnly) {
-    if (!ctx.isAdmin) return false;
-    if (item.superAdminOnly && !ctx.isSuperAdmin) return false;
-  }
+  // RC-1 fix (2026-08-02): superAdminOnly is now checked independently of adminOnly
+  // so platform-only items (e.g. Access Control) can restrict to platform_owner
+  // without requiring the admin console gate.
+  if (item.adminOnly && !ctx.isAdmin) return false;
+  if (item.superAdminOnly && !ctx.isSuperAdmin) return false;
 
   // Placement-only
   if (item.placementOnly && !ctx.isPlacementStaff) return false;
@@ -138,6 +143,46 @@ export function filterNavGroups(groups, ctx) {
       .filter(Boolean);
   }
 
+  // Implementation Officer workspace: role-exclusive sidebar
+  // IO sees Home (implementation dashboard) + Implementation Console.
+  // Does NOT see Platform Operations, Support Console, or tenant admin hubs.
+  if (ctx.role === 'implementation_officer') {
+    const IO_ALLOWED_GROUPS = new Set(['home', 'implementation-console']);
+    return groups
+      .filter((group) => IO_ALLOWED_GROUPS.has(group.id))
+      .map((group) => {
+        const visibleItems = group.items.filter((item) => filterNavItem(item, ctx));
+        return visibleItems.length > 0 ? { ...group, items: visibleItems } : null;
+      })
+      .filter(Boolean);
+  }
+
+  // Customer Success Manager workspace: role-exclusive sidebar
+  // CSM sees Home (CSM dashboard) + Customer Success hub.
+  if (ctx.role === 'customer_success_manager') {
+    const CSM_ALLOWED_GROUPS = new Set(['home', 'customer-success']);
+    return groups
+      .filter((group) => CSM_ALLOWED_GROUPS.has(group.id))
+      .map((group) => {
+        const visibleItems = group.items.filter((item) => filterNavItem(item, ctx));
+        return visibleItems.length > 0 ? { ...group, items: visibleItems } : null;
+      })
+      .filter(Boolean);
+  }
+
+  // Account Manager workspace: role-exclusive sidebar
+  // AM sees Home (AM dashboard) + Account Management hub.
+  if (ctx.role === 'account_manager') {
+    const AM_ALLOWED_GROUPS = new Set(['home', 'account-management']);
+    return groups
+      .filter((group) => AM_ALLOWED_GROUPS.has(group.id))
+      .map((group) => {
+        const visibleItems = group.items.filter((item) => filterNavItem(item, ctx));
+        return visibleItems.length > 0 ? { ...group, items: visibleItems } : null;
+      })
+      .filter(Boolean);
+  }
+
   return groups
     .map((group) => {
       // Group-level filters
@@ -152,6 +197,10 @@ export function filterNavGroups(groups, ctx) {
       if (group.platformOnly && !ctx.isPlatformLevel) return null;
       // Platform-support-only groups: visible only to platform_support role
       if (group.platformSupportOnly && !ctx.isPlatformSupport) return null;
+      // Role-exclusive hub flags: visible only to the specific role
+      if (group.implementationOnly && ctx.role !== 'implementation_officer') return null;
+      if (group.customerSuccessOnly && ctx.role !== 'customer_success_manager') return null;
+      if (group.accountManagerOnly && ctx.role !== 'account_manager') return null;
       // Tenant-scoped groups: hidden from pure platform-level users (no tenant role)
       if (group.tenantScoped && ctx.isPlatformLevel && !ctx.hasTenantRole) return null;
 
@@ -224,7 +273,7 @@ export function useSidebarNavigation() {
   const isPlacementStaff = canManagePlacement(permissions);
   const isSuperAdmin = canPerformSuperAdminActions({ permissions });
   const isPlatformLevel = isPlatformLevelUser(permissions);
-  const isPlatformSupport = isPlatformSupportUser(permissions);
+  const isPlatformSupport = isPlatformSupportUser(role);
   // A platform-level user who also has a tenant role should still see tenant-scoped items.
   // Pure platform users (no tenant role) get the streamlined sidebar.
   const hasTenantRole = !!(appContext?.tenant_role && appContext.tenant_role !== 'student');

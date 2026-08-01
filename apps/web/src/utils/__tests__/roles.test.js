@@ -221,7 +221,8 @@ describe('authz/RBAC split modules', () => {
     it('isSuperAdmin recognizes super-admin-level canonical roles (not super_admin alias)', () => {
       expect(isSuperAdmin('platform_owner')).toBe(true);
       expect(isSuperAdmin('platform_admin')).toBe(true);
-      expect(isSuperAdmin('institute_owner')).toBe(true);
+      // RC-2 fix: institute_owner is a TENANT role, not a platform super admin
+      expect(isSuperAdmin('institute_owner')).toBe(false);
       // NOT super-admin-level:
       expect(isSuperAdmin('admin')).toBe(false);
       expect(isSuperAdmin('tenant_admin')).toBe(false);
@@ -231,18 +232,19 @@ describe('authz/RBAC split modules', () => {
   });
 
   describe('roleRouting', () => {
-    it('maps platform owner/admin and institute owner to super-admin dashboard', () => {
-      expect(getRoleHomePath('platform_owner')).toBe('/super-admin-dashboard');
-      expect(getRoleHomePath('platform_admin')).toBe('/super-admin-dashboard');
-      expect(getRoleHomePath('institute_owner')).toBe('/super-admin-dashboard');
+    it('maps platform owner/admin to platform dashboard and institute owner to admin dashboard', () => {
+      expect(getRoleHomePath('platform_owner')).toBe('/platform');
+      expect(getRoleHomePath('platform_admin')).toBe('/platform');
+      expect(getRoleHomePath('institute_owner')).toBe('/admin-dashboard');
     });
 
-    it('maps tenant admin and middle platform roles to admin dashboard', () => {
+    it('maps tenant admin roles to admin dashboard, platform middle roles to their own dashboards', () => {
       expect(getRoleHomePath('admin')).toBe('/admin-dashboard');
-      expect(getRoleHomePath('implementation_officer')).toBe('/admin-dashboard');
       expect(getRoleHomePath('tenant_admin')).toBe('/admin-dashboard');
-      expect(getRoleHomePath('customer_success_manager')).toBe('/admin-dashboard');
-      expect(getRoleHomePath('account_manager')).toBe('/admin-dashboard');
+      // Platform middle roles now have their own dashboards (FSRD fix, 2026-08-01)
+      expect(getRoleHomePath('implementation_officer')).toBe('/implementation');
+      expect(getRoleHomePath('customer_success_manager')).toBe('/customer-success');
+      expect(getRoleHomePath('account_manager')).toBe('/account-management');
     });
 
     it('maps platform_support to support dashboard', () => {
@@ -285,10 +287,10 @@ describe('authz/RBAC split modules', () => {
   });
 
   describe('capabilityAdapter', () => {
-    const superAdminCtx = { permissions: ['platform.tenants.manage'] };
+    const superAdminCtx = { permissions: ['platform.roleplay.swap', 'platform.tenants.manage'] };
     const adminCtx = { permissions: ['admin.console.access'] };
     const placementCtx = { permissions: ['placement.manage'] };
-    const supportCtx = { permissions: ['platform.support.access', 'platform.impersonation.start'] };
+    const supportCtx = { permissions: ['platform.support.access', 'platform.impersonation.start'], platform_role: 'platform_support', platform_roles: [{ role: 'platform_support', is_active: true }] };
     const alumniCtx = { permissions: [] };
 
     it('hasPermission checks a single canonical permission', () => {
@@ -303,22 +305,23 @@ describe('authz/RBAC split modules', () => {
 
     it('canAccessAdminConsole requires admin-console permissions', () => {
       expect(canAccessAdminConsole(adminCtx)).toBe(true);
-      expect(canAccessAdminConsole(superAdminCtx)).toBe(true);
+
+      expect(canAccessAdminConsole(superAdminCtx)).toBe(false);
       expect(canAccessAdminConsole(alumniCtx)).toBe(false);
       // Platform support does NOT have admin console access
       expect(canAccessAdminConsole(supportCtx)).toBe(false);
     });
 
-    it('canPerformSuperAdminActions requires platform-level permissions', () => {
+    it('canPerformSuperAdminActions requires platform.roleplay.swap', () => {
       expect(canPerformSuperAdminActions(superAdminCtx)).toBe(true);
       expect(canPerformSuperAdminActions(adminCtx)).toBe(false);
       expect(canPerformSuperAdminActions(alumniCtx)).toBe(false);
       expect(canPerformSuperAdminActions(supportCtx)).toBe(false);
     });
 
-    it('isAdminLevelUser is true for admin or super-admin permissions', () => {
+    it('isAdminLevelUser is true for admin-console permissions', () => {
       expect(isAdminLevelUser(adminCtx)).toBe(true);
-      expect(isAdminLevelUser(superAdminCtx)).toBe(true);
+      expect(isAdminLevelUser(superAdminCtx)).toBe(false);
       expect(isAdminLevelUser(placementCtx)).toBe(false);
       expect(isAdminLevelUser(alumniCtx)).toBe(false);
       expect(isAdminLevelUser(supportCtx)).toBe(false);
@@ -352,11 +355,17 @@ describe('authz/RBAC split modules', () => {
       expect(isPlatformLevelUser(supportCtx)).toBe(false);
     });
 
-    it('isPlatformSupportUser detects platform support role', () => {
+    it('isPlatformSupportUser detects platform support role (identity, not permission)', () => {
       expect(isPlatformSupportUser(supportCtx)).toBe(true);
       expect(isPlatformSupportUser(superAdminCtx)).toBe(false);
       expect(isPlatformSupportUser(adminCtx)).toBe(false);
       expect(isPlatformSupportUser(alumniCtx)).toBe(false);
+      // IO has platform.support.access permission but is NOT a support agent
+      const ioCtx = { permissions: ['platform.support.access', 'platform.tenants.manage'], platform_role: 'implementation_officer', platform_roles: [{ role: 'implementation_officer', is_active: true }] };
+      expect(isPlatformSupportUser(ioCtx)).toBe(false);
+      // String form
+      expect(isPlatformSupportUser('platform_support')).toBe(true);
+      expect(isPlatformSupportUser('implementation_officer')).toBe(false);
     });
 
     it('canStartTenantViewAs allows support agents and super-admins', () => {
@@ -414,7 +423,7 @@ describe('authz/RBAC split modules', () => {
     });
 
     it('PERMISSIONS export contains the expected permission arrays', () => {
-      expect(PERMISSIONS.SUPER_ADMIN).toContain('platform.tenants.manage');
+      expect(PERMISSIONS.SUPER_ADMIN).toContain('platform.roleplay.swap');
       expect(PERMISSIONS.ADMIN_CONSOLE).toContain('admin.console.access');
       expect(PERMISSIONS.PLACEMENT_STAFF).toContain('placement.manage');
       expect(PERMISSIONS.PLATFORM_SUPPORT).toContain('platform.support.access');

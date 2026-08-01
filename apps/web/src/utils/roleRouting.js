@@ -90,9 +90,12 @@ export const getRoleHomePath = (role) => {
     case 'platform_owner':
     case 'platform_admin':
       return '/platform';
-    case 'customer_success_manager':
-    case 'account_manager':
     case 'implementation_officer':
+      return '/implementation';
+    case 'customer_success_manager':
+      return '/customer-success';
+    case 'account_manager':
+      return '/account-management';
     case 'institute_owner':
     case 'tenant_admin':
     case 'admin':

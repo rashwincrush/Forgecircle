@@ -322,23 +322,26 @@ export const NAV_GROUPS = [
   // Hub 7: Platform Operations (8 items — platform staff, P1-1)
   // Replaces the buried super-admin-only "Platform Owner" hub.
   // Visible to platform-level users (platform_owner, platform_admin).
+  // RC-1 fix (2026-08-02): Removed adminOnly flags — platform roles no longer
+  // pass isAdmin after platform.tenants.manage was removed from
+  // ADMIN_CONSOLE_PERMISSIONS. Gating is now via platformOnly (group) +
+  // permission (item). superAdminOnly kept on Access Control for platform_owner.
   {
     id: 'platform-operations',
     label: 'Platform Operations',
     icon: Squares2X2Icon,
-    adminOnly: true,
     platformOnly: true,
     items: [
-      { path: '/platform', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-dashboard', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/platform/health', label: 'Platform Health', icon: HeartIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-health', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/platform/tenants', label: 'Tenants', icon: BuildingOffice2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/platform/tenants/new', label: 'Create Tenant', icon: PlusIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants-new', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/platform/packages', label: 'Packages', icon: CubeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-packages', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/platform/template-studio', label: 'Template Studio', icon: Squares2X2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-template-studio', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/platform/users', label: 'Platform Users', icon: UsersIcon, permission: 'platform.users.invite', testId: 'nav-platform-users', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/platform/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-feature-coverage', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/platform/access-control', label: 'Access Control', icon: KeyIcon, permission: 'platform.security.alert', testId: 'nav-platform-access-control', flag: 'admin_console_enabled', adminOnly: true, superAdminOnly: true, danger: true },
-      { path: '/admin/support', label: 'Support Tickets', icon: TicketIcon, permission: 'platform.support.access', testId: 'nav-platform-support', flag: 'support_assistant_enabled', adminOnly: true },
+      { path: '/platform', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-dashboard', flag: 'admin_console_enabled', platformOnly: true },
+      { path: '/platform/health', label: 'Platform Health', icon: HeartIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-health', flag: 'admin_console_enabled', platformOnly: true },
+      { path: '/platform/tenants', label: 'Tenants', icon: BuildingOffice2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants', flag: 'admin_console_enabled', platformOnly: true },
+      { path: '/platform/tenants/new', label: 'Create Tenant', icon: PlusIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants-new', flag: 'admin_console_enabled', platformOnly: true },
+      { path: '/platform/packages', label: 'Packages', icon: CubeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-packages', flag: 'admin_console_enabled', platformOnly: true },
+      { path: '/platform/template-studio', label: 'Template Studio', icon: Squares2X2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-template-studio', flag: 'admin_console_enabled', platformOnly: true },
+      { path: '/platform/users', label: 'Platform Users', icon: UsersIcon, permission: 'platform.users.invite', testId: 'nav-platform-users', flag: 'admin_console_enabled', platformOnly: true },
+      { path: '/platform/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-feature-coverage', flag: 'admin_console_enabled', platformOnly: true },
+      { path: '/platform/access-control', label: 'Access Control', icon: KeyIcon, permission: 'platform.security.alert', testId: 'nav-platform-access-control', flag: 'admin_console_enabled', platformOnly: true, danger: true },
+      { path: '/admin/support', label: 'Support Tickets', icon: TicketIcon, permission: 'platform.support.access', testId: 'nav-platform-support', flag: 'support_assistant_enabled', platformOnly: true },
     ],
   },
 
@@ -354,6 +357,51 @@ export const NAV_GROUPS = [
     items: [
       { path: '/admin/support', label: 'Support Tickets', icon: TicketIcon, permission: 'platform.support.access', testId: 'nav-support-tickets', flag: 'support_assistant_enabled' },
       { path: '/admin/support/view-as', label: 'Tenant View-As', icon: EyeIcon, permission: 'platform.impersonation.start', testId: 'nav-support-view-as', flag: 'support_assistant_enabled' },
+    ],
+  },
+
+  // Hub 9: Implementation Console (implementation_officer role only)
+  // IO manages tenant onboarding: setup tracking, step progression, completion.
+  // Does NOT see Platform Operations (no platform.tenants.manage in sidebar filter)
+  // or Support Console (not a support agent).
+  {
+    id: 'implementation-console',
+    label: 'Implementation Console',
+    icon: ClipboardDocumentCheckIcon,
+    implementationOnly: true,
+    items: [
+      { path: '/implementation', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-implementation-dashboard' },
+      { path: '/implementation/onboarding', label: 'Onboarding Queue', icon: RocketLaunchIcon, permission: 'platform.tenants.manage', testId: 'nav-implementation-onboarding' },
+    ],
+  },
+
+  // Hub 10: Customer Success (customer_success_manager role only)
+  // CSM manages tenant health, renewals, QBRs, and engagement.
+  {
+    id: 'customer-success',
+    label: 'Customer Success',
+    icon: HeartIcon,
+    customerSuccessOnly: true,
+    items: [
+      { path: '/customer-success', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-dashboard' },
+      { path: '/customer-success/health', label: 'Tenant Health', icon: HeartIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-health' },
+      { path: '/customer-success/renewals', label: 'Renewals', icon: DocumentCheckIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-renewals' },
+      { path: '/customer-success/qbrs', label: 'QBRs', icon: CalendarIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-qbrs' },
+    ],
+  },
+
+  // Hub 11: Account Management (account_manager role only)
+  // AM manages renewals pipeline, expansion, contracts, and NRR.
+  {
+    id: 'account-management',
+    label: 'Account Management',
+    icon: CurrencyDollarIcon,
+    accountManagerOnly: true,
+    items: [
+      { path: '/account-management', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-am-dashboard' },
+      { path: '/account-management/renewals', label: 'Renewals Pipeline', icon: DocumentCheckIcon, permission: 'platform.tenants.manage', testId: 'nav-am-renewals' },
+      { path: '/account-management/expansion', label: 'Expansion', icon: RocketLaunchIcon, permission: 'platform.tenants.manage', testId: 'nav-am-expansion' },
+      { path: '/account-management/contracts', label: 'Contracts', icon: DocumentTextIcon, permission: 'platform.tenants.manage', testId: 'nav-am-contracts' },
     ],
   },
 ];
