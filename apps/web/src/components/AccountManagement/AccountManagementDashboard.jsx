@@ -57,18 +57,26 @@ export default function AccountManagementDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [contracts, setContracts] = useState([]);
+  const [expansion, setExpansion] = useState([]);
+
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: fetchError } = await supabase
-        .from('tenants')
-        .select('id, name, slug, status, created_at')
-        .order('created_at', { ascending: false })
-        .limit(20);
+      const [tenantsRes, contractsRes, expansionRes] = await Promise.all([
+        supabase.from('tenants').select('id, name, slug, status, created_at').order('created_at', { ascending: false }).limit(20),
+        supabase.from('contract_cycles').select('id, tenant_id, status, start_date, end_date, arr, terms').order('end_date', { ascending: true }).limit(50),
+        supabase.from('expansion_opportunities').select('id, tenant_id, type, estimated_value, status, notes').order('created_at', { ascending: false }).limit(50),
+      ]);
 
-      if (fetchError) throw fetchError;
-      setTenants(data || []);
+      if (tenantsRes.error) throw tenantsRes.error;
+      if (contractsRes.error) throw contractsRes.error;
+      if (expansionRes.error) throw expansionRes.error;
+
+      setTenants(tenantsRes.data || []);
+      setContracts(contractsRes.data || []);
+      setExpansion(expansionRes.data || []);
     } catch (err) {
       logger.error('AccountManagementDashboard fetch error:', err);
       setError(err.message || 'Failed to load account data');
@@ -83,8 +91,17 @@ export default function AccountManagementDashboard() {
 
   const stats = useMemo(() => {
     const active = tenants.filter((t) => t.status === 'active').length;
-    return { active, total: tenants.length, renewals: 0, expansion: 0 };
-  }, [tenants]);
+    const now = new Date();
+    const thirtyDaysLater = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const renewals = contracts.filter((c) => {
+      if (!c.end_date) return false;
+      const d = new Date(c.end_date);
+      return d >= now && d <= thirtyDaysLater && c.status !== 'renewed' && c.status !== 'cancelled';
+    }).length;
+    const expansionCount = expansion.filter((e) => e.status === 'identified' || e.status === 'qualified').length;
+    const totalArr = contracts.reduce((sum, c) => sum + (Number(c.arr) || 0), 0);
+    return { active, total: tenants.length, renewals, expansion: expansionCount, totalArr };
+  }, [tenants, contracts, expansion]);
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
@@ -96,10 +113,10 @@ export default function AccountManagementDashboard() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={CurrencyDollarIcon} label="Total Accounts" value={stats.total} subtext="All tenants" tone="teal" />
+        <StatCard icon={CurrencyDollarIcon} label="Total Accounts" value={stats.total} subtext={`$${stats.totalArr?.toLocaleString() || 0} ARR`} tone="teal" />
         <StatCard icon={CheckCircleIcon} label="Active Accounts" value={stats.active} subtext="In good standing" tone="emerald" />
-        <StatCard icon={DocumentCheckIcon} label="Renewals (30d)" value={stats.renewals} subtext="Upcoming" tone="amber" />
-        <StatCard icon={RocketLaunchIcon} label="Expansion Ops" value={stats.expansion} subtext="Upsell potential" tone="violet" />
+        <StatCard icon={DocumentCheckIcon} label="Renewals (30d)" value={stats.renewals} subtext="Expiring soon" tone="amber" />
+        <StatCard icon={RocketLaunchIcon} label="Expansion Ops" value={stats.expansion} subtext="Identified + qualified" tone="violet" />
       </div>
 
       {/* Quick Actions */}

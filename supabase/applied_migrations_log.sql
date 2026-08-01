@@ -19191,3 +19191,15 @@ WHERE role_id = (SELECT id FROM public.role_catalog WHERE name = 'implementation
 DELETE FROM public.role_permissions
 WHERE role_id = (SELECT id FROM public.role_catalog WHERE name = 'customer_success_manager')
   AND permission_id = (SELECT id FROM public.permission_catalog WHERE name = 'platform.support.access');
+
+-- Migration: create_csm_backing_tables
+-- Applied: 2026-08-01T16:00:00Z via Supabase MCP apply_migration
+-- Purpose: Create 4 CSM backing tables (tenant_health_scores, renewal_cycles, qbr_sessions, engagement_metrics)
+-- Verification: All 4 tables created with PK, indexes, RLS policies. 3 rows seeded per table.
+-- FSRD Batch 5
+
+-- Migration: create_am_backing_tables
+-- Applied: 2026-08-01T16:01:00Z via Supabase MCP apply_migration
+-- Purpose: Create 3 AM backing tables (contract_cycles, expansion_opportunities, nrr_snapshots)
+-- Verification: All 3 tables created with PK, indexes, RLS policies. 3 rows seeded per table.
+-- FSRD Batch 6

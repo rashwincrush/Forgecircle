@@ -57,18 +57,26 @@ export default function CustomerSuccessDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [healthScores, setHealthScores] = useState([]);
+  const [renewals, setRenewals] = useState([]);
+
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: fetchError } = await supabase
-        .from('tenants')
-        .select('id, name, slug, status, created_at')
-        .order('created_at', { ascending: false })
-        .limit(20);
+      const [tenantsRes, healthRes, renewalsRes] = await Promise.all([
+        supabase.from('tenants').select('id, name, slug, status, created_at').order('created_at', { ascending: false }).limit(20),
+        supabase.from('tenant_health_scores').select('id, tenant_id, score, components, calculated_at').order('calculated_at', { ascending: false }).limit(50),
+        supabase.from('renewal_cycles').select('id, tenant_id, status, renewal_date, arr, notes').order('renewal_date', { ascending: true }).limit(50),
+      ]);
 
-      if (fetchError) throw fetchError;
-      setTenants(data || []);
+      if (tenantsRes.error) throw tenantsRes.error;
+      if (healthRes.error) throw healthRes.error;
+      if (renewalsRes.error) throw renewalsRes.error;
+
+      setTenants(tenantsRes.data || []);
+      setHealthScores(healthRes.data || []);
+      setRenewals(renewalsRes.data || []);
     } catch (err) {
       logger.error('CustomerSuccessDashboard fetch error:', err);
       setError(err.message || 'Failed to load tenant data');
@@ -84,8 +92,17 @@ export default function CustomerSuccessDashboard() {
   const stats = useMemo(() => {
     const active = tenants.filter((t) => t.status === 'active').length;
     const total = tenants.length;
-    return { active, total, atRisk: 0, upcomingRenewals: 0 };
-  }, [tenants]);
+    const healthy = healthScores.filter((h) => h.score >= 70).length;
+    const atRisk = healthScores.filter((h) => h.score < 50).length;
+    const now = new Date();
+    const thirtyDaysLater = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const upcomingRenewals = renewals.filter((r) => {
+      if (!r.renewal_date) return false;
+      const d = new Date(r.renewal_date);
+      return d >= now && d <= thirtyDaysLater && r.status === 'upcoming';
+    }).length;
+    return { active, total, healthy, atRisk, upcomingRenewals };
+  }, [tenants, healthScores, renewals]);
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
@@ -97,9 +114,9 @@ export default function CustomerSuccessDashboard() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={BuildingOffice2Icon} label="Active Tenants" value={stats.active} subtext="Currently active" tone="blue" />
-        <StatCard icon={HeartIcon} label="Healthy Tenants" value={stats.active} subtext="Good standing" tone="emerald" />
-        <StatCard icon={ExclamationTriangleIcon} label="At-Risk Tenants" value={stats.atRisk} subtext="Needs intervention" tone="red" />
+        <StatCard icon={BuildingOffice2Icon} label="Active Tenants" value={stats.active} subtext={`${stats.total} total`} tone="blue" />
+        <StatCard icon={HeartIcon} label="Healthy Tenants" value={stats.healthy} subtext="Score ≥ 70" tone="emerald" />
+        <StatCard icon={ExclamationTriangleIcon} label="At-Risk Tenants" value={stats.atRisk} subtext="Score < 50" tone="red" />
         <StatCard icon={CalendarIcon} label="Upcoming Renewals" value={stats.upcomingRenewals} subtext="Next 30 days" tone="amber" />
       </div>
 

@@ -27,7 +27,7 @@ import {
 dayjs.extend(relativeTime);
 
 export default function TenantHealthPage() {
-  const [tenants, setTenants] = useState([]);
+  const [healthData, setHealthData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -36,13 +36,16 @@ export default function TenantHealthPage() {
     setError(null);
     try {
       const { data, error: fetchError } = await supabase
-        .from('tenants')
-        .select('id, name, slug, status, created_at')
-        .order('created_at', { ascending: false })
+        .from('tenant_health_scores')
+        .select(`
+          id, tenant_id, score, components, calculated_at,
+          tenants:tenant_id ( id, name, slug, status )
+        `)
+        .order('calculated_at', { ascending: false })
         .limit(50);
 
       if (fetchError) throw fetchError;
-      setTenants(data || []);
+      setHealthData(data || []);
     } catch (err) {
       logger.error('TenantHealthPage fetch error:', err);
       setError(err.message || 'Failed to load tenant health data');
@@ -79,33 +82,43 @@ export default function TenantHealthPage() {
         </div>
       )}
 
-      {!loading && !error && tenants.length === 0 && (
+      {!loading && !error && healthData.length === 0 && (
         <div className="text-center py-12">
           <HeartIcon className="mx-auto h-12 w-12 text-gray-400" />
-          <h3 className="mt-2 text-sm font-medium text-gray-900">No tenants to monitor</h3>
-          <p className="mt-1 text-sm text-gray-500">Tenant health scores will appear here once tenants are provisioned.</p>
+          <h3 className="mt-2 text-sm font-medium text-gray-900">No health scores recorded</h3>
+          <p className="mt-1 text-sm text-gray-500">Tenant health scores will appear here once they are calculated.</p>
         </div>
       )}
 
-      {!loading && !error && tenants.length > 0 && (
+      {!loading && !error && healthData.length > 0 && (
         <div className="space-y-3">
-          {tenants.map((tenant) => {
-            const isHealthy = tenant.status === 'active';
+          {healthData.map((entry) => {
+            const score = entry.score || 0;
+            const isHealthy = score >= 70;
+            const isAtRisk = score < 50;
+            const tenantName = entry.tenants?.name || 'Unknown Tenant';
+            const tenantStatus = entry.tenants?.status || 'unknown';
+            const scoreColor = isHealthy ? 'text-green-600' : isAtRisk ? 'text-red-600' : 'text-amber-600';
+            const iconBg = isHealthy ? 'bg-green-50 text-green-600' : isAtRisk ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600';
             return (
-              <div key={tenant.id} className="flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+              <div key={entry.id} className="flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-3">
-                  <div className={`p-2.5 rounded-lg ${isHealthy ? 'bg-green-50 text-green-600' : 'bg-gray-50 text-gray-400'}`}>
+                  <div className={`p-2.5 rounded-lg ${iconBg}`}>
                     <BuildingOffice2Icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-gray-900">{tenant.name}</div>
-                    <div className="text-xs text-gray-500">Provisioned {dayjs(tenant.created_at).fromNow()}</div>
+                    <div className="text-sm font-medium text-gray-900">{tenantName}</div>
+                    <div className="text-xs text-gray-500">Calculated {dayjs(entry.calculated_at).fromNow()}</div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <div className="text-xs text-gray-500">Status</div>
-                    <div className="text-sm font-medium text-gray-900">{tenant.status}</div>
+                    <div className="text-xs text-gray-500">Health Score</div>
+                    <div className={`text-lg font-bold ${scoreColor}`}>{score}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-xs text-gray-500">Tenant Status</div>
+                    <div className="text-sm font-medium text-gray-900">{tenantStatus}</div>
                   </div>
                   {isHealthy ? (
                     <CheckCircleIcon className="w-5 h-5 text-green-500" />
