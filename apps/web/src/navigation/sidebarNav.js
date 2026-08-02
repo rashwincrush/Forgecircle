@@ -237,9 +237,9 @@ export const NAV_GROUPS = [
     adminOnly: true,
     tenantScoped: true,
     items: [
-      { path: '/admin/users', label: 'Users', icon: UsersIcon, permission: 'access:all', testId: 'nav-admin-users', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/invites', label: 'Invite Users', icon: UserPlusIcon, permission: 'access:all', testId: 'nav-admin-invites', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/activity-logs', label: 'Activity Logs', icon: DocumentTextIcon, permission: 'access:all', testId: 'nav-admin-activity-logs', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/users', label: 'Users', icon: UsersIcon, permission: 'tenant.members.manage', testId: 'nav-admin-users', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/invites', label: 'Invite Users', icon: UserPlusIcon, permission: 'tenant.members.manage', testId: 'nav-admin-invites', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/activity-logs', label: 'Activity Logs', icon: DocumentTextIcon, permission: 'admin.console.access', testId: 'nav-admin-activity-logs', flag: 'admin_console_enabled', adminOnly: true },
     ],
   },
 
@@ -251,13 +251,13 @@ export const NAV_GROUPS = [
     adminOnly: true,
     tenantScoped: true,
     items: [
-      { path: '/admin/worklist', label: 'Worklist', icon: DocumentCheckIcon, permission: 'access:all', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/mentor-approvals', label: 'Mentor Approvals', icon: AcademicCapIcon, permission: 'access:all', testId: 'nav-admin-mentor-approvals', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/groups', label: 'Group Moderation', icon: UserGroupIcon, permission: 'access:all', testId: 'nav-admin-groups', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/news', label: 'News', icon: NewspaperIcon, permission: 'access:all', testId: 'nav-admin-news', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/events/moderation', label: 'Event Moderation', icon: CalendarIcon, permission: 'access:all', testId: 'nav-admin-event-moderation', flag: 'events_enabled', adminOnly: true },
-      { path: '/admin/campaigns', label: 'Campaigns', icon: MegaphoneIcon, permission: 'access:all', testId: 'nav-admin-campaigns', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/alumni-giving', label: 'Contribution Reports', icon: HeartIcon, permission: 'access:all', testId: 'nav-admin-alumni-giving', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/worklist', label: 'Worklist', icon: DocumentCheckIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/mentor-approvals', label: 'Mentor Approvals', icon: AcademicCapIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-mentor-approvals', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/groups', label: 'Group Moderation', icon: UserGroupIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-groups', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/news', label: 'News', icon: NewspaperIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-news', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/events/moderation', label: 'Event Moderation', icon: CalendarIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-event-moderation', flag: 'events_enabled', adminOnly: true },
+      { path: '/admin/campaigns', label: 'Campaigns', icon: MegaphoneIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-campaigns', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/alumni-giving', label: 'Contribution Reports', icon: HeartIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-alumni-giving', flag: 'admin_console_enabled', adminOnly: true },
     ],
   },
 
@@ -269,9 +269,9 @@ export const NAV_GROUPS = [
     adminOnly: true,
     tenantScoped: true,
     items: [
-      { path: '/admin/analytics', label: 'Analytics', icon: ChartBarIcon, permission: 'access:all', testId: 'nav-admin-analytics', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/notifications', label: 'Notification Analytics', icon: BellIcon, permission: 'access:all', testId: 'nav-admin-notifications', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/insights', label: 'Insights', icon: SparklesIcon, permission: 'access:all', testId: 'nav-admin-insights', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/analytics', label: 'Analytics', icon: ChartBarIcon, permission: 'admin.console.access', testId: 'nav-admin-analytics', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/notifications', label: 'Notification Analytics', icon: BellIcon, permission: 'admin.console.access', testId: 'nav-admin-notifications', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/insights', label: 'Insights', icon: SparklesIcon, permission: 'admin.console.access', testId: 'nav-admin-insights', flag: 'admin_console_enabled', adminOnly: true },
     ],
   },
 
@@ -283,9 +283,9 @@ export const NAV_GROUPS = [
     adminOnly: true,
     tenantScoped: true,
     items: [
-      { path: '/admin/verify', label: 'Data Verification', icon: CheckBadgeIcon, permission: 'access:all', testId: 'nav-admin-verify', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/data-tools', label: 'Data Tools', icon: AdjustmentsHorizontalIcon, permission: 'access:all', testId: 'nav-admin-data-tools', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/csv', label: 'CSV Import/Export', icon: DocumentTextIcon, permission: 'access:all', testId: 'nav-admin-csv', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/verify', label: 'Data Verification', icon: CheckBadgeIcon, permission: 'admin.console.access', testId: 'nav-admin-verify', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/data-tools', label: 'Data Tools', icon: AdjustmentsHorizontalIcon, permission: 'admin.console.access', testId: 'nav-admin-data-tools', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/csv', label: 'CSV Import/Export', icon: DocumentTextIcon, permission: 'admin.console.access', testId: 'nav-admin-csv', flag: 'admin_console_enabled', adminOnly: true },
     ],
   },
 
@@ -298,8 +298,8 @@ export const NAV_GROUPS = [
     adminOnly: true,
     tenantScoped: true,
     items: [
-      { path: '/admin/settings', label: 'Settings', icon: CogIcon, permission: 'access:all', testId: 'nav-admin-settings', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/email-templates', label: 'Email Templates', icon: EnvelopeIcon, permission: 'access:all', testId: 'nav-admin-email-templates', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/settings', label: 'Settings', icon: CogIcon, permission: 'admin.console.manage_settings', testId: 'nav-admin-settings', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/email-templates', label: 'Email Templates', icon: EnvelopeIcon, permission: 'admin.console.manage_settings', testId: 'nav-admin-email-templates', flag: 'admin_console_enabled', adminOnly: true },
     ],
   },
 
@@ -313,9 +313,9 @@ export const NAV_GROUPS = [
     adminOnly: true,
     icon: ShieldCheckIcon,
     items: [
-      { path: '/admin/payments', label: 'Payments', icon: CurrencyDollarIcon, permission: 'access:all', testId: 'nav-admin-payments', flag: 'admin_console_enabled', adminOnly: true, tenantScoped: true },
-      { path: '/admin/reports', label: 'Content Reports', icon: FlagIcon, permission: 'access:all', testId: 'nav-admin-reports', flag: 'content_reports_enabled', adminOnly: true, tenantScoped: true },
-      { path: '/admin/breach', label: 'Breach Report', icon: ExclamationTriangleIcon, permission: 'access:all', testId: 'nav-admin-breach', flag: 'admin_console_enabled', adminOnly: true, danger: true },
+      { path: '/admin/payments', label: 'Payments', icon: CurrencyDollarIcon, permission: 'tenant.settings.manage', testId: 'nav-admin-payments', flag: 'admin_console_enabled', adminOnly: true, tenantScoped: true },
+      { path: '/admin/reports', label: 'Content Reports', icon: FlagIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-reports', flag: 'content_reports_enabled', adminOnly: true, tenantScoped: true },
+      { path: '/admin/breach', label: 'Breach Report', icon: ExclamationTriangleIcon, permission: 'admin.console.access', testId: 'nav-admin-breach', flag: 'admin_console_enabled', adminOnly: true, danger: true },
     ],
   },
 

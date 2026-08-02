@@ -394,7 +394,7 @@ const AdminSettings = () => {
           </Link>
         </div>
       ),
-      permission: 'access:all',
+      permission: 'admin.console.manage_settings',
       superAdminOnly: false,
     },
     {
@@ -415,7 +415,7 @@ const AdminSettings = () => {
           </Link>
         </div>
       ),
-      permission: 'access:all',
+      permission: 'tenant.content.moderate',
       superAdminOnly: false,
     },
     {
@@ -457,13 +457,13 @@ const AdminSettings = () => {
     },
   ];
 
-  // Only include Reports tab if user has access:all (admin and platform_owner)
-  if (hasPermission('access:all')) {
+  // Only include Reports tab if user has admin.console.access (admin and platform_owner)
+  if (hasPermission('admin.console.access')) {
     tabs.push({
       name: 'Reports',
       icon: ClipboardDocumentListIcon,
       component: <Reports />,
-      permission: 'access:all',
+      permission: 'admin.console.access',
       superAdminOnly: false,
     });
   }

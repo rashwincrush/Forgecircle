@@ -44,7 +44,7 @@ export default function EventsRoutes() {
           <Route path="/events/new" element={<Navigate to="/events/create" replace />} />
           {/* FC-UI-08: Legacy feedback routes redirect to event workspace ?tab=feedback */}
           <Route path="/events/:id/feedback" element={<EventTabRedirect tab="feedback" />} />
-          <Route path="/admin/events/moderation" element={<ProtectedRoute requiredPermission="access:all"><EventModerationPanel /></ProtectedRoute>} />
+          <Route path="/admin/events/moderation" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><EventModerationPanel /></ProtectedRoute>} />
           {/* Catch-all: must come after specific /events sub-routes */}
           <Route path="/events/*" element={<ProtectedRoute requiredPermission="access:events"><EventsPage /></ProtectedRoute>} />
         </>
