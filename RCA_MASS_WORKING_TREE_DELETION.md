@@ -36,7 +36,7 @@ All 1,261 tracked files were recovered from git with `git restore .`. However, s
 |---|---|
 | 2026-07-21 | Previous session completes Privacy Center, Profile, Support, Platform Gaps audits; creates evidence reports; starts production build. |
 | 2026-07-21 (late) | Build fails with `ENOSPC: no space left on device` (per prior summary). Disk cleanup attempted. |
-| 2026-07-21 → 2026-07-22 | A broad deletion command removes all non-hidden files in the repo root. Hidden dirs (`.git`, `.devin`, `.fados`, `.windsurf`, etc.) survive. |
+| 2026-07-21 → 2026-07-22 | A broad deletion command removes all non-hidden files in the repo root. Hidden dirs (`.git`, `.devin`, `.forgerouter`, `.windsurf`, etc.) survive. |
 | 2026-07-22 (start of session) | User observes 1,261 deletions in `git status`; flags as major repo-health risk. |
 | 2026-07-22 | Agent runs `git restore .`; all 1,261 tracked files restored; working tree becomes clean. |
 | 2026-07-22 | `git fsck --full` run; repository object store intact with expected dangling objects. |
@@ -92,7 +92,7 @@ The following hidden directories survived, which is the exact pattern expected f
 - `.claude/`
 - `.codex/`
 - `.devin/`
-- `.fados/`
+- `.forgerouter/`
 - `.forge/`
 - `.turbo/`
 - `.vscode/`

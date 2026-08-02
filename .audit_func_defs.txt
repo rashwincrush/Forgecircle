@@ -1,0 +1,475 @@
+proname | prosecdef | pg_get_functiondef
+add_tenant_member | t | CREATE OR REPLACE FUNCTION public.add_tenant_member(p_tenant_id uuid, p_user_id uuid, p_tenant_role text DEFAULT 'alumni'::text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_can_manage boolean;
+  v_allowed_roles text[] := ARRAY['institute_owner','tenant_admin','admin','placement_officer','student','alumni','employer'];
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
+  END IF;
+
+  v_can_manage := public.is_super_admin()
+                  OR public.has_platform_permission_for_user(auth.uid(), 'platform.tenants.manage')
+                  OR public.has_tenant_permission(p_tenant_id, 'tenant.members.manage');
+
+  IF NOT v_can_manage THEN
+    RAISE EXCEPTION 'Only platform or tenant admins can add members' USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT (p_tenant_role = ANY(v_allowed_roles)) THEN
+    RAISE EXCEPTION 'Invalid tenant role: %', p_tenant_role;
+  END IF;
+
+  UPDATE public.tenant_memberships
+  SET is_active = false
+  WHERE tenant_id = p_tenant_id
+    AND user_id = p_user_id
+    AND is_active = true;
+
+  INSERT INTO public.tenant_memberships (
+    tenant_id, user_id, tenant_role, is_active, is_default, granted_at
+  ) VALUES (
+    p_tenant_id, p_user_id, p_tenant_role::public.tenant_role_enum, true, false, now()
+  )
+  ON CONFLICT (tenant_id, user_id, tenant_role)
+  DO UPDATE SET
+    is_active = true,
+    granted_at = now();
+END;
+$function$
+
+assign_tenant_role | t | CREATE OR REPLACE FUNCTION public.assign_tenant_role(p_tenant_id uuid, p_target_user_id uuid, p_new_role tenant_role_enum, p_reason text DEFAULT NULL::text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_assignor_id uuid := auth.uid();
+  v_allowed_roles text[] := ARRAY['institute_owner','tenant_admin','admin','placement_officer','student','alumni','employer'];
+BEGIN
+  IF v_assignor_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT (p_new_role::text = ANY(v_allowed_roles)) THEN
+    RAISE EXCEPTION 'Invalid tenant role: %', p_new_role;
+  END IF;
+
+  IF NOT public.is_service_role() AND NOT public.can_assign_tenant_role(p_tenant_id, p_new_role::text) THEN
+    RAISE EXCEPTION 'Cannot assign role % on tenant % — insufficient authority',
+      p_new_role, p_tenant_id USING ERRCODE = '42501';
+  END IF;
+
+  UPDATE public.tenant_memberships
+  SET is_active = false
+  WHERE tenant_id = p_tenant_id
+    AND user_id = p_target_user_id
+    AND is_active = true
+    AND tenant_role <> p_new_role;
+
+  INSERT INTO public.tenant_memberships (
+    tenant_id, user_id, tenant_role, is_active, is_default, granted_by, granted_at
+  ) VALUES (
+    p_tenant_id, p_target_user_id, p_new_role, true, false, v_assignor_id, now()
+  )
+  ON CONFLICT (tenant_id, user_id, tenant_role)
+  DO UPDATE SET
+    is_active = true,
+    granted_by = EXCLUDED.granted_by,
+    granted_at = EXCLUDED.granted_at;
+END;
+$function$
+
+can_access_feature | t | CREATE OR REPLACE FUNCTION public.can_access_feature(p_feature_key text, p_action text DEFAULT 'access'::text, p_tenant_id uuid DEFAULT current_tenant_id())
+ RETURNS boolean
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+    v_feature_id uuid;
+    v_has_entitlement boolean;
+    v_has_permission boolean;
+    v_permission_count int;
+BEGIN
+    IF p_tenant_id IS NULL THEN
+        RETURN false;
+    END IF;
+
+    -- 1. Feature must exist and be active
+    SELECT id INTO v_feature_id
+    FROM public.feature_catalog
+    WHERE feature_key = p_feature_key AND is_active = true;
+
+    IF v_feature_id IS NULL THEN
+        RETURN false;
+    END IF;
+
+    -- 2. Tenant must have an active entitlement (via package) for this feature
+    SELECT EXISTS (
+        SELECT 1
+        FROM public.tenant_entitlements te
+        JOIN public.package_features pf ON pf.package_id = te.package_id
+        WHERE te.tenant_id = p_tenant_id
+          AND pf.feature_id = v_feature_id
+          AND te.is_active = true
+          AND (te.expires_at IS NULL OR te.expires_at > now())
+    ) INTO v_has_entitlement;
+
+    IF NOT v_has_entitlement THEN
+        RETURN false;
+    END IF;
+
+    -- 3. Permission check. If no requirements are defined for this feature/action,
+    --    allow access (entitlement is the only gate). Otherwise, the user must hold
+    --    one of the required permissions through a tenant or platform role.
+    SELECT COUNT(*) INTO v_permission_count
+    FROM public.feature_permission_requirements
+    WHERE feature_id = v_feature_id AND action = p_action;
+
+    IF v_permission_count = 0 THEN
+        RETURN true;
+    END IF;
+
+    SELECT EXISTS (
+        SELECT 1
+        FROM public.feature_permission_requirements fpr
+        JOIN public.tenant_memberships tm
+            ON tm.tenant_id = p_tenant_id
+            AND tm.user_id = auth.uid()
+            AND tm.is_active = true
+        JOIN public.role_permissions rp
+            ON rp.role_id = (SELECT rc.id FROM public.role_catalog rc WHERE rc.name = tm.tenant_role::text)
+        WHERE fpr.feature_id = v_feature_id
+          AND fpr.action = p_action
+          AND rp.permission_id = fpr.permission_id
+    ) INTO v_has_permission;
+
+    IF NOT v_has_permission THEN
+        SELECT EXISTS (
+            SELECT 1
+            FROM public.feature_permission_requirements fpr
+            JOIN public.platform_memberships pm
+                ON pm.user_id = auth.uid()
+                AND pm.is_active = true
+            JOIN public.role_permissions rp
+                ON rp.role_id = (SELECT rc.id FROM public.role_catalog rc WHERE rc.name = pm.platform_role::text)
+            WHERE fpr.feature_id = v_feature_id
+              AND fpr.action = p_action
+              AND rp.permission_id = fpr.permission_id
+        ) INTO v_has_permission;
+    END IF;
+
+    RETURN v_has_permission;
+END;
+$function$
+
+can_assign_tenant_role | t | CREATE OR REPLACE FUNCTION public.can_assign_tenant_role(p_tenant_id uuid, p_target_role text)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'auth', 'extensions', 'pg_temp'
+AS $function$
+  SELECT
+    CASE
+      WHEN public.is_service_role() THEN true
+      ELSE EXISTS (
+        SELECT 1
+        FROM public.tenant_memberships tm
+        WHERE tm.tenant_id = p_tenant_id
+          AND tm.user_id = auth.uid()
+          AND tm.is_active = true
+          AND tm.tenant_role IN ('admin', 'tenant_admin', 'institute_owner')
+          AND public.get_role_priority(p_target_role) IS NOT NULL
+          AND public.get_role_priority(p_target_role) < public.get_role_priority(tm.tenant_role::text)
+          AND (p_target_role <> 'tenant_admin'    OR tm.tenant_role = 'institute_owner')
+          AND (p_target_role <> 'institute_owner' OR tm.tenant_role = 'institute_owner')
+      )
+    END
+$function$
+
+can_manage_platform_role | t | CREATE OR REPLACE FUNCTION public.can_manage_platform_role(p_target_role text)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'auth', 'extensions', 'pg_temp'
+AS $function$
+  SELECT
+    CASE
+      WHEN is_service_role() THEN true
+      ELSE EXISTS (
+        SELECT 1
+        FROM platform_memberships pm
+        WHERE pm.user_id = auth.uid()
+          AND pm.is_active = true
+          AND get_role_priority(p_target_role) IS NOT NULL
+          AND (
+            pm.platform_role = 'platform_owner'
+            OR (pm.platform_role = 'platform_admin'
+                AND get_role_priority(p_target_role) > get_role_priority('platform_admin'))
+          )
+      )
+    END
+$function$
+
+create_tenant_invitation | t | CREATE OR REPLACE FUNCTION public.create_tenant_invitation(p_tenant_id uuid, p_email text, p_role text DEFAULT 'student'::text)
+ RETURNS tenant_invitations
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_user_id uuid;
+  v_is_admin boolean;
+  v_invitation public.tenant_invitations%ROWTYPE;
+  v_allowed_roles text[] := ARRAY['institute_owner','tenant_admin','admin','placement_officer','student','alumni','employer'];
+BEGIN
+  v_user_id := auth.uid();
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT EXISTS (
+    SELECT 1 FROM public.tenant_memberships
+    WHERE user_id = v_user_id
+      AND tenant_id = p_tenant_id
+      AND is_active = true
+      AND tenant_role IN ('institute_owner', 'tenant_admin', 'admin')
+  ) INTO v_is_admin;
+
+  IF NOT v_is_admin THEN
+    RAISE EXCEPTION 'Only institution admins can invite members' USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT (p_role = ANY(v_allowed_roles)) THEN
+    RAISE EXCEPTION 'Invalid invitation role: %', p_role;
+  END IF;
+
+  INSERT INTO public.tenant_invitations (
+    tenant_id, email, role, status, token, invited_by
+  ) VALUES (
+    p_tenant_id,
+    lower(trim(p_email)),
+    p_role,
+    'pending',
+    encode(gen_random_bytes(32), 'hex'),
+    v_user_id
+  )
+  RETURNING * INTO v_invitation;
+
+  RETURN v_invitation;
+END;
+$function$
+
+get_app_context | t | CREATE OR REPLACE FUNCTION public.get_app_context()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_result jsonb;
+  v_uid uuid := auth.uid();
+BEGIN
+  IF v_uid IS NULL THEN
+    RETURN jsonb_build_object('authenticated', false);
+  END IF;
+
+  SELECT jsonb_build_object(
+    'authenticated', true,
+    'user_id', v_uid,
+    'active_tenant_id', public.current_tenant_id(),
+    'platform_roles', (
+      SELECT jsonb_agg(jsonb_build_object(
+        'role', pm.platform_role::text,
+        'is_active', pm.is_active
+      ))
+      FROM public.platform_memberships pm
+      WHERE pm.user_id = v_uid AND pm.is_active = true
+    ),
+    'tenant_roles', (
+      SELECT jsonb_agg(jsonb_build_object(
+        'tenant_id', tm.tenant_id,
+        'role', tm.tenant_role::text,
+        'is_default', tm.is_default,
+        'is_active', tm.is_active
+      ))
+      FROM public.tenant_memberships tm
+      WHERE tm.user_id = v_uid AND tm.is_active = true
+    ),
+    'permissions', (
+      SELECT jsonb_agg(DISTINCT pc.name)
+      FROM (
+        SELECT pc.name
+        FROM public.platform_memberships pm
+        JOIN public.role_permissions rp ON rp.role_id = (
+          SELECT rc.id FROM public.role_catalog rc WHERE rc.name = pm.platform_role::text
+        )
+        JOIN public.permission_catalog pc ON pc.id = rp.permission_id
+        WHERE pm.user_id = v_uid AND pm.is_active = true
+        UNION ALL
+        SELECT pc.name
+        FROM public.tenant_memberships tm
+        JOIN public.role_permissions rp ON rp.role_id = (
+          SELECT rc.id FROM public.role_catalog rc WHERE rc.name = tm.tenant_role::text
+        )
+        JOIN public.permission_catalog pc ON pc.id = rp.permission_id
+        WHERE tm.user_id = v_uid AND tm.is_active = true
+      ) pc
+    ),
+    'entitlements', (
+      SELECT jsonb_agg(DISTINCT jsonb_build_object(
+        'feature_key', fc.feature_key,
+        'is_enabled', true,
+        'is_addon', false,
+        'display_name', fc.display_name
+      ))
+      FROM public.tenant_entitlements te
+      JOIN public.package_features pf ON pf.package_id = te.package_id
+      JOIN public.feature_catalog fc ON fc.id = pf.feature_id
+      WHERE te.is_active = true
+        AND te.tenant_id = public.current_tenant_id()
+        AND (te.expires_at IS NULL OR te.expires_at > now())
+        AND fc.is_active = true
+    )
+  ) INTO v_result;
+
+  RETURN v_result;
+END;
+$function$
+
+has_any_tenant_permission_for_user | t | CREATE OR REPLACE FUNCTION public.has_any_tenant_permission_for_user(p_user_id uuid, p_permission_name text)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$ select exists ( select 1 from public.tenant_memberships tm join public.role_permissions rp on rp.role_id = ( select rc.id from public.role_catalog rc where rc.name = tm.tenant_role::text ) join public.permission_catalog pc on pc.id = rp.permission_id where tm.user_id = p_user_id and tm.is_active = true and pc.name = p_permission_name ); $function$
+
+has_platform_permission_for_user | t | CREATE OR REPLACE FUNCTION public.has_platform_permission_for_user(p_user_id uuid, p_permission_name text)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  select exists (
+    select 1
+    from public.platform_memberships pm
+    join public.role_permissions rp on rp.role_id = (
+      select rc.id from public.role_catalog rc
+      where rc.name = pm.platform_role::text
+    )
+    join public.permission_catalog pc on pc.id = rp.permission_id
+    where pm.user_id = p_user_id
+      and pm.is_active = true
+      and pc.name = p_permission_name
+      and pc.is_platform_level = true
+  );
+$function$
+
+is_admin_like | t | CREATE OR REPLACE FUNCTION public.is_admin_like(p_user_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'auth', 'extensions', 'pg_temp'
+AS $function$ SELECT public.has_platform_permission_for_user(p_user_id, 'platform.tenants.manage') OR public.has_any_tenant_permission_for_user(p_user_id, 'tenant.members.manage') OR public.has_any_tenant_permission_for_user(p_user_id, 'tenant.content.moderate'); $function$
+
+remove_tenant_member | t | CREATE OR REPLACE FUNCTION public.remove_tenant_member(p_tenant_id uuid, p_user_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_can_manage boolean;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
+  END IF;
+
+  v_can_manage := public.is_super_admin()
+                  OR public.has_platform_permission_for_user(auth.uid(), 'platform.tenants.manage')
+                  OR public.has_tenant_permission(p_tenant_id, 'tenant.members.manage');
+
+  IF NOT v_can_manage THEN
+    RAISE EXCEPTION 'Only platform or tenant admins can remove members' USING ERRCODE = '42501';
+  END IF;
+
+  DELETE FROM public.tenant_memberships
+  WHERE tenant_id = p_tenant_id AND user_id = p_user_id;
+END;
+$function$
+
+set_own_role | t | CREATE OR REPLACE FUNCTION public.set_own_role(p_new_role text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_user_id uuid;
+  v_default_tenant_id uuid;
+  v_fallback_tenant_id uuid;
+  v_onboarding_completed timestamptz;
+  v_existing_role text;
+  v_platform_default_tenant uuid := '00000000-0000-0000-0000-000000000001'::uuid;
+BEGIN
+  v_user_id := auth.uid();
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication required';
+  END IF;
+
+  SELECT default_tenant_id, tenant_id, onboarding_completed_at
+  INTO v_default_tenant_id, v_fallback_tenant_id, v_onboarding_completed
+  FROM public.profiles
+  WHERE id = v_user_id;
+
+  IF v_onboarding_completed IS NOT NULL THEN
+    RAISE EXCEPTION 'Role can only be changed during onboarding. Please contact an admin.';
+  END IF;
+
+  IF p_new_role NOT IN ('alumni', 'student', 'employer') THEN
+    RAISE EXCEPTION 'Invalid role. Self-service role selection only allows alumni, student, or employer.';
+  END IF;
+
+  IF v_default_tenant_id IS NULL THEN
+    v_default_tenant_id := COALESCE(v_fallback_tenant_id, v_platform_default_tenant);
+  END IF;
+
+  UPDATE public.profiles
+  SET default_tenant_id = v_default_tenant_id,
+      tenant_id = v_default_tenant_id,
+      role = p_new_role,
+      updated_at = now()
+  WHERE id = v_user_id;
+
+  SELECT tenant_role INTO v_existing_role
+  FROM public.tenant_memberships
+  WHERE user_id = v_user_id AND tenant_id = v_default_tenant_id;
+
+  IF FOUND THEN
+    UPDATE public.tenant_memberships
+    SET tenant_role = p_new_role::public.tenant_role_enum,
+        is_active = true,
+        granted_at = now()
+    WHERE user_id = v_user_id AND tenant_id = v_default_tenant_id;
+  ELSE
+    UPDATE public.tenant_memberships
+    SET is_default = false
+    WHERE user_id = v_user_id AND is_default = true AND is_active = true;
+
+    INSERT INTO public.tenant_memberships (
+      user_id, tenant_id, tenant_role, is_active, is_default, granted_at
+    ) VALUES (
+      v_user_id, v_default_tenant_id, p_new_role::public.tenant_role_enum, true, true, now()
+    );
+  END IF;
+END;
+$function$
+
+(12 rows)

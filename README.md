@@ -10,12 +10,12 @@ ForgeCircle Alumni Standalone is a comprehensive platform designed to connect st
 
 **Current Status:** Core platform features are functional and undergoing hardening. Offer letter candidate UI, analytics real-data wiring, GDPR/DPDP Privacy Center, and mentorship advanced features (session history, goals, notes) are implemented. Remaining gaps: email provider configuration, Google OAuth, AI (Groq) key, custom report builder, multi-tenant architecture.
 
-## FADOS V4 — Persona-Based AI Execution System
+## ForgeRouter V4 — Persona-Based AI Execution System
 
-This project uses **FADOS V4** (Framework for Autonomous Decision & Operation Systems) to structure AI-assisted development workflows.
+This project uses **ForgeRouter V4** (Framework for Autonomous Decision & Operation Systems) to structure AI-assisted development workflows.
 
-- **Primary Reference:** `.windsurfrules/FADOS/00_FADOS_CORE_CONTRACT.md`
-- **Quick Start:** `.windsurfrules/FADOS/FADOS_QUICK_START_5MIN.md`
+- **Primary Reference:** `.windsurfrules/ForgeRouter/00_ForgeRouter_CORE_CONTRACT.md`
+- **Quick Start:** `.windsurfrules/ForgeRouter/ForgeRouter_QUICK_START_5MIN.md`
 - **Config:** `.windsurfrules/config.yml`
 
 ### Persona Syntax
@@ -31,15 +31,15 @@ Activate specialized AI personas using `@PersonaName`:
 
 Use `@Council` for multi-persona decisions (e.g., `@Council: FounderCEO + SaaSArchitect + DebugDeep`).
 
-### FADOS File Structure
+### ForgeRouter File Structure
 
 ```
 .windsurfrules/
-├── config.yml                          # Main FADOS configuration
-└── FADOS/
-    ├── 00_FADOS_CORE_CONTRACT.md         # Single source of truth
+├── config.yml                          # Main ForgeRouter configuration
+└── ForgeRouter/
+    ├── 00_ForgeRouter_CORE_CONTRACT.md         # Single source of truth
     ├── 00_START_HERE_NAVIGATION.md       # Entry point for new users
-    ├── FADOS_QUICK_START_5MIN.md       # 5-minute quick start
+    ├── ForgeRouter_QUICK_START_5MIN.md       # 5-minute quick start
     ├── 01_FOUNDER_LEADERSHIP_OS_MASTER.md
     ├── 02_PRODUCT_DESIGN_UIUX_MASTER.md
     ├── 03_PRODUCT_DEV_ARCHITECTURE_MASTER.md
@@ -54,7 +54,7 @@ Use `@Council` for multi-persona decisions (e.g., `@Council: FounderCEO + SaaSAr
     ├── 12_CREDIBILITY_AUDIT_MASTER.md
     ├── 13_REFERENCE_UTILITIES_MASTER.md
     ├── 14_MCP_LIVE_DATA_WIRING_GUIDE.md
-    ├── 15_FADOS_50_OS_COMPLETE.md        # 50-OS library
+    ├── 15_ForgeRouter_50_OS_COMPLETE.md        # 50-OS library
     ├── 16_VALIDATION_GATE_HANDOFF_PROTOCOL.md
     ├── 17_DEEP_SECURITY_DEBUG_PLAYBOOK.md
     ├── 18_CONTEXT_MEMORY_THREAD_SCANNING_PROTOCOL.md

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "ForgeCircle": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://mcp.supabase.com/mcp?project_ref=sjksibkuxvduuuvakwqx"
+      ]
+    }
+  }
+}

@@ -91,8 +91,8 @@ The script checks 21 invariants directly against `pg_catalog` / `information_sch
 | `no_primary_key` | 0 | `pg_indexes` |
 | `unindexed_fk` | 0 | `pg_constraint` + `pg_index` (array_to_string) |
 | `duplicate_index` | 0 | `pg_index` GROUP BY |
-| `anon_executable_sd` | 0 | `has_function_privilege('anon', ...)` on SECURITY DEFINER functions |
-| `anon_executable_non_sd` | 0 | `has_function_privilege('anon', ...)` on non-SD functions (P22) |
+| `anon_executable_sd` | 0 | No dangerous SD functions (drop/purge/truncate) anon-executable (P22, revised 2026-07-31) |
+| `anon_executable_non_sd` | 0 | No dangerous non-SD functions (drop/purge/truncate) anon-executable (P22, revised 2026-07-31) |
 | `rls_enabled_no_policy` | 0 | `pg_tables` + `pg_policies` |
 | `for_all_missing_using` | 0 | `pg_policies` WHERE cmd='ALL' and qual IS NULL |
 | `is_admin_like_uses_canonical_perms` | 1 | `pg_get_functiondef` contains `has_platform_permission_for_user` |
@@ -126,7 +126,7 @@ The script checks 21 invariants directly against `pg_catalog` / `information_sch
 
 **Pattern lesson:** Broad batch fixes (22 tables at once) are efficient but prone to copy-paste gaps. When creating `FOR ALL` policies, always specify BOTH `USING` and `WITH CHECK` — even if they're identical expressions.
 
-### Non-SD Function Anon Exposure (P22 Incident RCA)
+### Non-SD Function Anon Exposure (P22 Incident RCA — Revised 2026-07-31)
 
 **Root cause:** Check #6 (`anon_security_definer`) only filtered `prosecdef = true` (SECURITY DEFINER) functions. Non-SD functions — which run as the caller (anon) instead of the owner — were invisible to the check. 160 non-SD functions retained default `anon:EXECUTE` and `PUBLIC:EXECUTE` grants, including two catastrophic ones: `drop_all_policies(text)` and `purge_old_logs(integer)`.
 
@@ -134,11 +134,24 @@ The script checks 21 invariants directly against `pg_catalog` / `information_sch
 
 **Additional finding:** `REVOKE FROM PUBLIC` does NOT remove `anon` grants in Postgres. `PUBLIC` is a pseudo-role for all roles, but `anon` is a specific named role with its own grant. Always revoke from BOTH `anon` AND `PUBLIC`.
 
-**Fix (P22):** Revoke `anon, PUBLIC` EXECUTE on all 160 non-SD functions. `authenticated` and `service_role` retain access via their own direct grants (163/163 confirmed).
+**Original fix (P22, 2026-07-29):** Revoke `anon, PUBLIC` EXECUTE on all 160 non-SD functions. `authenticated` and `service_role` retain access via their own direct grants (163/163 confirmed).
 
-**Prevention:** Check #6 split into `anon_executable_sd` (6a, SD functions) and `anon_executable_non_sd` (6b, non-SD functions). Both must be 0.
+**P22 fix was WRONG — broke the entire REST API (P0, 2026-07-31):**
+PostgREST builds its schema cache from the `anon` role's permissions. If `anon` lacks EXECUTE on a function, the function is NOT included in the schema cache, and NO ONE can call it via the REST API — not even authenticated users. The P22 fix revoked anon EXECUTE on ALL functions, causing every RPC call to return `PGRST202 "Could not find the function in the schema cache"`. The entire frontend was broken: login succeeded but all post-login RPCs failed, redirecting every user to `/access-denied`.
 
-**Pattern lesson:** When a check says PASS, ask: "PASS for what scope?" A check that covers 670 of 844 functions is not a complete check — it's a partial check with a misleading name. Always verify that the check's scope matches the full exposure surface, not just the subset you happened to fix.
+**Revised fix (2026-07-31):**
+1. Grant `anon` EXECUTE on ALL functions in the public schema (PostgREST schema cache requirement).
+2. Security is enforced by `auth.uid()` checks inside SECURITY DEFINER function bodies and RLS policies on underlying tables.
+3. The `anon` role has no `auth.uid()` (not authenticated), so any function checking `auth.uid()` returns NULL/empty for anon.
+4. The two dangerous functions (`drop_all_policies`, `purge_old_logs`) do NOT exist in the public schema — verified via `pg_proc` query.
+5. Updated `db_health_check.sql` checks 6a/6b to use a **dangerous function blocklist** (name patterns: `drop_`, `purge_`, `truncate_`, `recreate_`, `_all_policies/tables/rows/data`) instead of counting ALL anon-executable functions.
+
+**Prevention:** Checks 6a/6b now look for dangerous function name patterns rather than counting all anon-executable functions. This correctly allows PostgREST to function while still catching truly dangerous functions.
+
+**Pattern lessons:**
+1. When a check says PASS, ask: "PASS for what scope?" A check that covers 670 of 844 functions is not a complete check — it's a partial check with a misleading name. Always verify that the check's scope matches the full exposure surface, not just the subset you happened to fix.
+2. **PostgREST schema cache requires `anon` EXECUTE.** Revoking `anon` EXECUTE on functions breaks the REST API for ALL users, not just anonymous ones. The `anon` role in PostgREST is the schema cache builder, not just the unauthenticated caller.
+3. **Security through function body checks, not GRANT/REVOKE.** The correct Supabase pattern is: grant `anon` EXECUTE on all functions, then enforce authorization inside the function body via `auth.uid()` checks and RLS policies on underlying tables.
 
 ### Local Verification Commands
 ```bash
@@ -272,6 +285,13 @@ Phase 6, or consolidate the canonical schema into a single `seed.sql`/migration
 and add it to the active chain.
 
 ## Tasks
+
+## Local Supabase Freeze (2026-08-01)
+
+- **Do NOT use local Supabase** (Docker, `supabase start`, `supabase db reset`, or any local Supabase stack) for any ForgeCircle work until Ashwin explicitly confirms the next cutover.
+- The remote ForgeCircle Supabase project (`sjksibkuxvduuuvakwqx.supabase.co`) and the **ForgeCircle MCP** are the canonical targets for all dev/test/audit work.
+- The local schema has diverged and produces false `PGRST202` / `42703` errors; prior local-only walkthroughs are not valid evidence.
+- Test users and live UI/UX verification must be created/run against the remote project only.
 
 For any work on this project:
 1. Verify `Project ID = PROJ-FORGECIRCLE` and git origin match this repo.

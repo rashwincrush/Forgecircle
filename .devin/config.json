@@ -2,22 +2,34 @@
   "mcpServers": {},
   "permissions": {
     "allow": [
-      "mcp__ForgeCircle__*"
+      "mcp__ForgeCircle__*",
+      "mcp__FoundersOS__*"
     ],
     "deny": [
+      "mcp__ForgeBuilder__*",
       "mcp__ForgeEvents MCP__*",
       "mcp__ForgeScope__*",
-      "mcp__ForgeBuilder__*",
-      "mcp__ForgeQA__*",
       "mcp__Forge RCEngine__*",
+      "mcp__ForgeQA__*",
       "mcp__leadops__*",
-      "mcp__FoundersOS__*",
       "mcp__penpot__*",
       "mcp__vercel__*",
       "mcp__netlify__*",
       "mcp__n8n-mcp__*",
+      "mcp__n8n__*",
+      "mcp__atlassian__*",
       "mcp__figma__*",
+      "mcp__notion__*",
       "mcp__devin__*"
     ]
+  },
+  "read_config_from": {
+    "agents_standard": true,
+    "windsurf": true,
+    "claude": false,
+    "cursor": false,
+    "vscode": false,
+    "zed": false,
+    "opencode": false
   }
 }
