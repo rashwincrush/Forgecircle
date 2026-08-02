@@ -5,7 +5,7 @@
  * Blocks interaction with the page behind it (z-index above everything).
  *
  * Two modes:
- * - Role preview (super_admin): amber banner, "Viewing as [Role]"
+ * - Role preview (platform_owner): amber banner, "Viewing as [Role]"
  * - Tenant view-as (platform_support): blue banner, "Viewing [Tenant] as [Role]"
  */
 
@@ -15,7 +15,7 @@ import { useViewAsRole } from '../../contexts/ViewAsRoleContext';
 
 const ROLE_LABELS = {
   admin: 'Program Admin',
-  super_admin: 'Super Admin',
+  institute_owner: 'Institute Owner',
   alumni: 'Alumni',
   student: 'Student',
   employer: 'Employer',

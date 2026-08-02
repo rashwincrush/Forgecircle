@@ -13,6 +13,7 @@ import MentorCapacityPill from '../MentorCapacityPill';
 import { toast } from 'react-hot-toast';
 import { MentorCardSkeleton } from '../MentorshipSkeleton';
 import { EmptyState } from '../../shared/ListStates';
+import FeatureUnavailable from '../../shared/FeatureUnavailable';
 
 /**
  * Panel for browsing and requesting mentors.
@@ -21,6 +22,8 @@ import { EmptyState } from '../../shared/ListStates';
 export default function FindMentorsPanel() {
   const { user } = useAuth();
   const mentorshipEnabled = useFeatureFlag('mentorship_enabled');
+  // VULN-027: Gate alumni-to-student mentorship with alumni_student_mentorship_enabled
+  const alumniStudentMentorshipEnabled = useFeatureFlag('alumni_student_mentorship_enabled');
   const navigate = useNavigate();
   const { openChat, loadingId } = useOpenMentorshipChat();
   const [searchQuery, setSearchQuery] = useState('');
@@ -174,6 +177,16 @@ export default function FindMentorsPanel() {
   };
 
   if (!mentorshipEnabled) return null;
+
+  // VULN-027: Alumni-to-student mentorship sub-feature gate
+  if (!alumniStudentMentorshipEnabled) {
+    return (
+      <FeatureUnavailable
+        title="Alumni Mentorship Unavailable"
+        message="The alumni-to-student mentorship feature is not enabled for your tenant."
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">

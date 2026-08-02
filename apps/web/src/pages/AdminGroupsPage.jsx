@@ -91,7 +91,7 @@ export default function AdminGroupsPage() {
     try {
       // Admin view intentionally uses direct query (not fetchGroupsRpc) so that
       // site admins can see all groups including pending, archived, and private.
-      // Route guard (AdminGate + ProtectedRoute) ensures only admin/super_admin reach this page.
+      // Route guard (AdminGate + ProtectedRoute) ensures only admin/platform_owner reach this page.
       // RLS policy groups_select_non_employer still enforces the final access boundary.
       let query = supabase
         .schema('public')
@@ -472,7 +472,7 @@ export default function AdminGroupsPage() {
                               <Archive className="w-4 h-4" />
                             </button>
                           )}
-                          {/* Delete button (super_admin only) */}
+                          {/* Delete button (platform_owner only) */}
                           {isSuperAdmin && (
                             <button
                               onClick={() => openDeleteDialog(group)}

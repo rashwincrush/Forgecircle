@@ -1,6 +1,6 @@
 /**
  * FeatureUnavailable — Reusable fallback when a feature flag is disabled
- * FADOS V4 — @UIUXAudit + @QAEngineer
+ * ForgeRouter V4 — @UIUXAudit + @QAEngineer
  * Date: 2026-06-16
  */
 

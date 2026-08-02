@@ -39,7 +39,7 @@ export default function SupportRoutes() {
         <Route path="/notifications" element={<FeatureUnavailable />} />
       )}
 
-      {/* FADOS V4: News Module */}
+      {/* ForgeRouter V4: News Module */}
       {isEnabled('news_enabled') && (
         <>
           <Route path="/news" element={<ProtectedRoute requiredPermission="access:news"><NewsPage /></ProtectedRoute>} />
@@ -50,7 +50,7 @@ export default function SupportRoutes() {
         <Route path="/news/*" element={<FeatureUnavailable />} />
       )}
 
-      {/* FADOS V4: Support ticket creation */}
+      {/* ForgeRouter V4: Support ticket creation */}
       {isEnabled('support_assistant_enabled') && (
         <Route path="/support/new" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><CreateSupportTicketPage /></ErrorBoundary></ProtectedRoute>} />
       )}
@@ -58,7 +58,7 @@ export default function SupportRoutes() {
         <Route path="/support/new" element={<FeatureUnavailable />} />
       )}
 
-      {/* FADOS V4: Pricing & Plans */}
+      {/* ForgeRouter V4: Pricing & Plans */}
       <Route path="/pricing" element={<PricingPage />} />
       <Route path="/plan-upgrade" element={<PlanUpgradePage />} />
     </>

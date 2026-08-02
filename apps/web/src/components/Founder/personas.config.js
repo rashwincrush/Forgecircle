@@ -14,7 +14,7 @@
  * SECURITY:
  * - Passwords are NEVER stored in this file or shipped to the client.
  *   Persona swap is handled server-side by the `founder-roleplay-swap`
- *   Edge Function, which verifies the caller is super_admin and mints
+ *   Edge Function, which verifies the caller is platform_owner and mints
  *   a session via the Auth Admin API using the service-role key.
  * - The old approach (client-side signInWithPassword with a hardcoded
  *   fallback password) was a P0 vulnerability — the password was
@@ -36,7 +36,7 @@ const DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001'; // eslint-disable
  * @property {string} id — Unique slug for this persona
  * @property {string} label — Display name in the cockpit
  * @property {string} email — Test account email
- * @property {string} role — ForgeCircle role (student|employer|alumni|admin|super_admin|placement_officer)
+ * @property {string} role — ForgeCircle role (student|employer|alumni|admin|platform_owner|placement_officer)
  * @property {string} tenantId — Tenant/institution ID
  * @property {string} tenantLabel — Human-readable tenant name
  * @property {string} approvalStatus — approved|pending|rejected
@@ -81,7 +81,7 @@ export const SYSTEM_PANELS = [
     route: '/admin/feature-coverage',
     icon: 'flag',
     description: 'DB-backed flags, entitlements, tier gates',
-    roles: ['super_admin'],
+    roles: ['platform_owner'],
   },
   {
     id: 'packages',
@@ -89,7 +89,7 @@ export const SYSTEM_PANELS = [
     route: '/admin/packages',
     icon: 'package',
     description: 'Manage packages, feature mappings, tenant entitlements',
-    roles: ['super_admin'],
+    roles: ['platform_owner'],
   },
   {
     id: 'email-templates',
@@ -97,7 +97,7 @@ export const SYSTEM_PANELS = [
     route: '/admin/email-templates',
     icon: 'mail',
     description: 'CRUD templates, versioning, rollback, test send',
-    roles: ['super_admin', 'admin'],
+    roles: ['platform_owner', 'admin'],
   },
   {
     id: 'notifications',
@@ -105,7 +105,7 @@ export const SYSTEM_PANELS = [
     route: '/settings/notifications',
     icon: 'bell',
     description: '7 categories, 3 channels: in-app, email, WhatsApp',
-    roles: ['super_admin', 'admin', 'student', 'employer', 'alumni', 'placement_officer'],
+    roles: ['platform_owner', 'admin', 'student', 'employer', 'alumni', 'placement_officer'],
   },
   {
     id: 'white-label',
@@ -113,7 +113,7 @@ export const SYSTEM_PANELS = [
     route: '/admin/super-admin',
     icon: 'palette',
     description: 'Branding, custom CSS, tenant colors',
-    roles: ['super_admin'],
+    roles: ['platform_owner'],
   },
   {
     id: 'messages',
@@ -121,7 +121,7 @@ export const SYSTEM_PANELS = [
     route: '/messages',
     icon: 'chat',
     description: 'In-app messaging between users',
-    roles: ['super_admin', 'admin', 'student', 'employer', 'alumni', 'placement_officer'],
+    roles: ['platform_owner', 'admin', 'student', 'employer', 'alumni', 'placement_officer'],
   },
   {
     id: 'users',
@@ -129,7 +129,7 @@ export const SYSTEM_PANELS = [
     route: '/admin/users',
     icon: 'users',
     description: 'Approve, reject, manage all users',
-    roles: ['super_admin', 'admin'],
+    roles: ['platform_owner', 'admin'],
   },
   {
     id: 'activity-logs',
@@ -137,7 +137,7 @@ export const SYSTEM_PANELS = [
     route: '/admin/activity-logs',
     icon: 'list',
     description: 'System-wide audit trail',
-    roles: ['super_admin', 'admin'],
+    roles: ['platform_owner', 'admin'],
   },
 ];
 
@@ -157,7 +157,7 @@ export const UI_RECOVERY_SCREENS = [
     icon: 'check',
     description: 'FC-UI-11: Single workspace with tabs — Discover, Requests, My Mentorship, Sessions, Profile',
     task: 'FC-UI-11',
-    roles: ['student', 'alumni', 'admin', 'super_admin'],
+    roles: ['student', 'alumni', 'admin', 'platform_owner'],
   },
   {
     id: 'fc-ui-12-communities',
@@ -166,7 +166,7 @@ export const UI_RECOVERY_SCREENS = [
     icon: 'users',
     description: 'FC-UI-12: Communities parent with Events, Groups, Contributions (role-gated)',
     task: 'FC-UI-12',
-    roles: ['student', 'alumni', 'employer', 'admin', 'super_admin', 'placement_officer'],
+    roles: ['student', 'alumni', 'employer', 'admin', 'platform_owner', 'placement_officer'],
   },
   {
     id: 'fc-ui-13-groups',
@@ -175,7 +175,7 @@ export const UI_RECOVERY_SCREENS = [
     icon: 'users',
     description: 'FC-UI-13: Group detail with 7 tabs; employers can join/post/comment but not manage',
     task: 'FC-UI-13',
-    roles: ['student', 'alumni', 'employer', 'admin', 'super_admin', 'placement_officer'],
+    roles: ['student', 'alumni', 'employer', 'admin', 'platform_owner', 'placement_officer'],
   },
   {
     id: 'fc-ui-14-directory',
@@ -184,7 +184,7 @@ export const UI_RECOVERY_SCREENS = [
     icon: 'users',
     description: 'FC-UI-14: Directory with view switcher — Directory search + My Connections tab',
     task: 'FC-UI-14',
-    roles: ['student', 'alumni', 'admin', 'super_admin'],
+    roles: ['student', 'alumni', 'admin', 'platform_owner'],
   },
   {
     id: 'fc-ui-14-profile',
@@ -193,7 +193,7 @@ export const UI_RECOVERY_SCREENS = [
     icon: 'list',
     description: 'FC-UI-14: Profile detail — professional summary, connection state, mentorship link, privacy',
     task: 'FC-UI-14',
-    roles: ['student', 'alumni', 'admin', 'super_admin'],
+    roles: ['student', 'alumni', 'admin', 'platform_owner'],
   },
   {
     id: 'fc-ui-15-header',
@@ -202,7 +202,7 @@ export const UI_RECOVERY_SCREENS = [
     icon: 'list',
     description: 'FC-UI-15: Locked header order; connection requests deep-link to Directory',
     task: 'FC-UI-15',
-    roles: ['student', 'alumni', 'employer', 'admin', 'super_admin', 'placement_officer'],
+    roles: ['student', 'alumni', 'employer', 'admin', 'platform_owner', 'placement_officer'],
   },
   {
     id: 'fc-ui-16-sidebar',
@@ -211,7 +211,7 @@ export const UI_RECOVERY_SCREENS = [
     icon: 'list',
     description: 'FC-UI-16: Role-aware sidebar — Placement Officer now has Home + Groups access',
     task: 'FC-UI-16',
-    roles: ['student', 'alumni', 'employer', 'admin', 'super_admin', 'placement_officer'],
+    roles: ['student', 'alumni', 'employer', 'admin', 'platform_owner', 'placement_officer'],
   },
   {
     id: 'fc-ui-16-opportunities',
@@ -220,7 +220,7 @@ export const UI_RECOVERY_SCREENS = [
     icon: 'list',
     description: 'FC-UI-10: Campus Placement / Employer Jobs / Alumni Referrals source filters',
     task: 'FC-UI-10',
-    roles: ['student', 'alumni', 'admin', 'super_admin'],
+    roles: ['student', 'alumni', 'admin', 'platform_owner'],
   },
   {
     id: 'fc-ui-16-employer-postings',
@@ -229,7 +229,7 @@ export const UI_RECOVERY_SCREENS = [
     icon: 'list',
     description: 'Employer job management — drafts, active, applicants, offers tabs',
     task: 'FC-UI-09',
-    roles: ['employer', 'admin', 'super_admin'],
+    roles: ['employer', 'admin', 'platform_owner'],
   },
   {
     id: 'fc-ui-16-placement',
@@ -238,15 +238,15 @@ export const UI_RECOVERY_SCREENS = [
     icon: 'list',
     description: 'FC-UI-16: Placement Officer — Companies, Drives, Reports, Referrals',
     task: 'FC-UI-16',
-    roles: ['placement_officer', 'admin', 'super_admin'],
+    roles: ['placement_officer', 'admin', 'platform_owner'],
   },
   {
     id: 'fc-ui-16-contributions',
     label: 'Contributions (Alumni)',
     route: '/alumni-giving',
     icon: 'flag',
-    description: 'FC-UI-12: Alumni giving/contributions — alumni/admin/super_admin only',
+    description: 'FC-UI-12: Alumni giving/contributions — alumni/admin/platform_owner only',
     task: 'FC-UI-12',
-    roles: ['alumni', 'admin', 'super_admin'],
+    roles: ['alumni', 'admin', 'platform_owner'],
   },
 ];

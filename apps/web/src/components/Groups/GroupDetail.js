@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'react-hot-toast';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, Navigate } from 'react-router-dom';
 import logger from '../../utils/logger';
 import { validateImageFile } from '../../utils/fileValidation';
 import ReportModal from '../common/ReportModal';
@@ -86,10 +86,6 @@ const isValidUUID = (id) => {
 
 const GroupDetail = () => {
   const { id } = useParams();
-  // P3 fix (FE-008): Validate UUID before using in queries
-  if (!isValidUUID(id)) {
-    logger.warn('GroupDetail: invalid or missing group id param', { id });
-  }
   const { user, userRole, permissions } = useAuth();
   const isAdminLike = canAccessAdminConsole(permissions);
   const isSuperAdmin = canPerformSuperAdminActions(permissions);
@@ -510,7 +506,7 @@ const GroupDetail = () => {
     }
   };
 
-  // Delete group (super_admin only) - uses hardened RPC
+  // Delete group (platform_owner only) - uses hardened RPC
   const handleDeleteGroup = async () => {
     try {
       await deleteGroupRpc(id);
@@ -1135,6 +1131,13 @@ const GroupDetail = () => {
   const headerShowJoin = !group.is_archived && !isMember && headerIsApproved && !headerIsPrivate;
   const headerShowLeave = !group.is_archived && isMember && !isAdmin;
   const headerShowRequest = !group.is_archived && !isMember && headerIsPrivate && !isAdmin;
+
+  // P3 fix (FE-008): Validate UUID before rendering — redirect invalid IDs
+  // (e.g. "all" from /groups/all route) to the groups list.
+  // Must be after all hooks to comply with Rules of Hooks.
+  if (!isValidUUID(id)) {
+    return <Navigate to="/groups" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">

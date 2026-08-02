@@ -86,11 +86,11 @@ const PackageBar = React.memo(function PackageBar({ dist }) {
 
 export default function PlatformDashboard() {
   const { user, profile, platformRole } = useAuth();
-  const { isSuperAdmin, isAdmin, hasPermission } = usePermissions();
+  const { isAdmin, hasPermission } = usePermissions();
   const userName = profile?.full_name || user?.email || 'Platform Admin';
   const roleLabel =
     ROLE_LABELS[platformRole] ||
-    (isSuperAdmin ? 'Super Admin' : isAdmin ? 'Platform Admin' : 'Platform User');
+    (isAdmin ? 'Admin' : 'Platform User');
   const hasAnyCta =
     hasPermission('platform.tenants.manage') ||
     hasPermission('platform.packages.manage') ||

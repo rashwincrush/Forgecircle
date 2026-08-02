@@ -1,6 +1,6 @@
 /**
  * Placement Lite API helpers
- * FADOS V4 Phase 1
+ * ForgeRouter V4 Phase 1
  */
 
 import { supabase } from '../utils/supabase';

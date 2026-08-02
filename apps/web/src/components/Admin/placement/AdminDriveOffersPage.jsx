@@ -1,7 +1,7 @@
 /**
  * AdminDriveOffersPage -- Manage placement offers for a drive
  * Reuses offer_letters table (Phase 3B)
- * FADOS V4
+ * ForgeRouter V4
  */
 
 import React, { useEffect, useState, useCallback } from 'react';

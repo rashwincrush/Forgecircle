@@ -30,7 +30,7 @@ export function useAllFeatureDependencies() {
     queryKey: ['featureDependencies', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('feature_dependencies')
+        .from('v_feature_dependencies')
         .select('feature_key, depends_on_feature_key, dependency_type');
       if (error) {
         const status = String(error?.status ?? '');

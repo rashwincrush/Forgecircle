@@ -1,6 +1,6 @@
 /**
  * StudentPlacementProfileSection
- * FADOS V4 Phase 1
+ * ForgeRouter V4 Phase 1
  * Visible to students, alumni, and admins (own profile for admin as a user; admin full management is separate).
  */
 

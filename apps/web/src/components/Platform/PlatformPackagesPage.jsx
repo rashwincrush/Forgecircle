@@ -111,7 +111,7 @@ const PackageCard = React.memo(function PackageCard({ pkg, catalog, onEdit }) {
 });
 
 export default function PlatformPackagesPage() {
-  const { isSuperAdmin } = usePermissions();
+  const { hasPermission } = usePermissions();
   const [packages, setPackages] = useState([]);
   const [catalog, setCatalog] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -195,7 +195,7 @@ export default function PlatformPackagesPage() {
     [packages]
   );
 
-  if (!isSuperAdmin) {
+  if (!hasPermission('platform.packages.manage')) {
     return (
       <div className="min-h-screen bg-slate-50 p-6 md:p-8">
         <div className="max-w-2xl mx-auto bg-red-50 border-l-4 border-red-500 p-6 rounded-lg mt-10">
@@ -203,7 +203,7 @@ export default function PlatformPackagesPage() {
             <ShieldExclamationIcon className="w-6 h-6 text-red-600" />
             <div>
               <h3 className="text-lg font-semibold text-red-800">Access Denied</h3>
-              <p className="text-sm text-red-700 mt-1">Package management requires super admin access.</p>
+              <p className="text-sm text-red-700 mt-1">Package management requires platform packages access.</p>
             </div>
           </div>
         </div>

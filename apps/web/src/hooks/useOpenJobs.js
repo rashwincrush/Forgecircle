@@ -12,7 +12,7 @@ export function useOpenJobs({ role, search }) {
       .from('jobs')
       .select(`
         id, title, description, company_id, company_name, location, job_type,
-        experience_level, department, application_deadline, deadline, expires_at,
+        experience_level, department, application_deadline, expires_at,
         status, is_active, is_approved, posted_by, created_by, created_at,
         placement_drive_id, placement_visibility
       `)

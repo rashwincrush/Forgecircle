@@ -2,7 +2,7 @@
 // Usage: import { PERMISSIONS, can } from '@/lib/permissions';
 
 export const PERMISSIONS = {
-  super_admin: {
+  platform_owner: {
     'groups:create': true,  'groups:approve': true,
     'mentorship:request': true, 'mentorship:accept': true, 'mentorship:availability:update': true,
     'mentors:approve': true, 'mentors:reject': true,

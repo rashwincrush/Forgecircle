@@ -14,7 +14,7 @@ const GroupsPage = () => {
   // Check if user has permission to access groups
   const hasGroupAccess = hasPermission('access:groups');
 
-  // Gate create-permissions to alumni/admin/super_admin as per new rules
+  // Gate create-permissions to alumni/admin/platform_owner as per new rules
   const canCreate = can('groups:create', userRole);
 
   return (

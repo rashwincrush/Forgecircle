@@ -279,6 +279,15 @@
 }
 
 /* ─── Responsive Helpers ─── */
+
+/* Laptop: stat cards reflow to 2 columns */
+@media (max-width: 1100px) and (min-width: 769px) {
+  .v3-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Tablet/mobile: stat cards stack to 1 column, sidebar becomes drawer */
 @media (max-width: 768px) {
   .v3-stats-grid {
     grid-template-columns: 1fr;

@@ -18,7 +18,7 @@ import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import {
   CurrencyDollarIcon,
-  ChartBarIcon,
+  ChartBarSquareIcon,
   DocumentCheckIcon,
   RocketLaunchIcon,
   ArrowRightIcon,
@@ -61,24 +61,28 @@ export default function AccountManagementDashboard() {
 
   const [contracts, setContracts] = useState([]);
   const [expansion, setExpansion] = useState([]);
+  const [renewals, setRenewals] = useState([]);
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [tenantsRes, contractsRes, expansionRes] = await Promise.all([
+      const [tenantsRes, contractsRes, expansionRes, renewalsRes] = await Promise.all([
         supabase.from('tenants').select('id, name, slug, status, created_at').order('created_at', { ascending: false }).limit(20),
         supabase.from('contract_cycles').select('id, tenant_id, status, start_date, end_date, arr, terms').order('end_date', { ascending: true }).limit(50),
         supabase.from('expansion_opportunities').select('id, tenant_id, type, estimated_value, status, notes').order('created_at', { ascending: false }).limit(50),
+        supabase.from('renewal_cycles').select('id, tenant_id, status, renewal_date, arr, notes').order('renewal_date', { ascending: true }).limit(50),
       ]);
 
       if (tenantsRes.error) throw tenantsRes.error;
       if (contractsRes.error) throw contractsRes.error;
       if (expansionRes.error) throw expansionRes.error;
+      if (renewalsRes.error) throw renewalsRes.error;
 
       setTenants(tenantsRes.data || []);
       setContracts(contractsRes.data || []);
       setExpansion(expansionRes.data || []);
+      setRenewals(renewalsRes.data || []);
     } catch (err) {
       logger.error('AccountManagementDashboard fetch error:', err);
       setError(err.message || 'Failed to load account data');
@@ -105,15 +109,15 @@ export default function AccountManagementDashboard() {
     const active = tenants.filter((t) => t.status === 'active').length;
     const now = new Date();
     const thirtyDaysLater = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-    const renewals = contracts.filter((c) => {
-      if (!c.end_date) return false;
-      const d = new Date(c.end_date);
-      return d >= now && d <= thirtyDaysLater && c.status !== 'renewed' && c.status !== 'cancelled';
+    const renewalsDue = renewals.filter((r) => {
+      if (!r.renewal_date) return false;
+      const d = new Date(r.renewal_date);
+      return d >= now && d <= thirtyDaysLater && r.status === 'upcoming';
     }).length;
     const expansionCount = expansion.filter((e) => e.status === 'identified' || e.status === 'qualified').length;
     const totalArr = contracts.reduce((sum, c) => sum + (Number(c.arr) || 0), 0);
-    return { active, total: tenants.length, renewals, expansion: expansionCount, totalArr };
-  }, [tenants, contracts, expansion]);
+    return { active, total: tenants.length, renewals: renewalsDue, expansion: expansionCount, totalArr };
+  }, [tenants, contracts, expansion, renewals]);
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
@@ -132,7 +136,7 @@ export default function AccountManagementDashboard() {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link to="/account-management/renewals" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
@@ -165,6 +169,18 @@ export default function AccountManagementDashboard() {
             <div>
               <div className="text-sm font-medium text-gray-900">Contracts</div>
               <div className="text-xs text-gray-500">View and manage contracts</div>
+            </div>
+          </div>
+          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
+        </Link>
+        <Link to="/account-management/nrr" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-lg bg-blue-50 text-blue-600">
+              <ChartBarSquareIcon className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-medium text-gray-900">NRR Snapshots</div>
+              <div className="text-xs text-gray-500">Net Revenue Retention</div>
             </div>
           </div>
           <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />

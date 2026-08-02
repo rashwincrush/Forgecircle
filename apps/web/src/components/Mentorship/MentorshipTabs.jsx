@@ -81,7 +81,7 @@ export default function MentorshipTabs() {
     // Students: mentee profile only. Alumni/Admin: mentee + mentor profile.
     allTabs.push({ key: 'profile', label: 'Mentorship Profile', icon: Cog6ToothIcon });
 
-    // ─── Mentorship Administration (admin/super_admin only) ───
+    // ─── Mentorship Administration (admin/platform_owner only) ───
     if (isAdmin) {
       allTabs.push({ key: 'admin', label: 'Mentorship Administration', icon: ShieldCheckIcon });
     }

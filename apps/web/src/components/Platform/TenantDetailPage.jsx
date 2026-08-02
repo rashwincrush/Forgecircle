@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
+import { ConfirmationDialog } from '../shared';
 import {
   BuildingOffice2Icon,
   ArrowLeftIcon,
@@ -12,6 +13,12 @@ import {
   BoltIcon,
   ClockIcon,
   FlagIcon,
+  UserPlusIcon,
+  ArrowPathIcon,
+  PauseIcon,
+  TrashIcon,
+  BeakerIcon,
+  CheckCircleIcon,
 } from '@heroicons/react/24/outline';
 
 const TABS = [
@@ -41,6 +48,16 @@ export default function TenantDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState('overview');
+
+  // VULN-022: Owner Transfer modal state
+  const [transferModalOpen, setTransferModalOpen] = useState(false);
+  const [transferSelectedMember, setTransferSelectedMember] = useState(null);
+  const [transferConfirmOpen, setTransferConfirmOpen] = useState(false);
+  const [transferLoading, setTransferLoading] = useState(false);
+
+  // VULN-023: Tenant status change confirmation state
+  const [statusConfirm, setStatusConfirm] = useState(null); // { action, label, rpc, params }
+  const [statusLoading, setStatusLoading] = useState(false);
 
   const fetch = useCallback(async () => {
     setLoading(true);
@@ -73,6 +90,100 @@ export default function TenantDetailPage() {
   useEffect(() => {
     fetch();
   }, [fetch]);
+
+  // ─── VULN-022: Owner Transfer handlers ───────────────────────────
+  const handleOpenTransferModal = () => {
+    setTransferSelectedMember(null);
+    setTransferModalOpen(true);
+  };
+
+  const handleTransferSelectMember = (memberId) => {
+    setTransferSelectedMember(memberId);
+  };
+
+  const handleTransferConfirm = () => {
+    setTransferModalOpen(false);
+    setTransferConfirmOpen(true);
+  };
+
+  const handleTransferOwnership = async () => {
+    if (!transferSelectedMember) {
+      toast.error('Please select a member to transfer ownership to.');
+      return;
+    }
+    setTransferLoading(true);
+    try {
+      const { error: rpcError } = await supabase
+        .schema('public')
+        .rpc('transfer_tenant_ownership', {
+          p_tenant_id: id,
+          p_new_owner_id: transferSelectedMember,
+        });
+      if (rpcError) throw rpcError;
+      toast.success('Ownership transferred successfully.');
+      setTransferConfirmOpen(false);
+      fetch();
+    } catch (err) {
+      logger.error('Transfer ownership failed', err);
+      toast.error('Failed to transfer ownership.');
+    } finally {
+      setTransferLoading(false);
+    }
+  };
+
+  // ─── VULN-023: Tenant status change handlers ─────────────────────
+  const statusActions = [
+    { action: 'activate', label: 'Activate', testId: 'tenant-status-activate', icon: CheckCircleIcon, variant: 'info' },
+    { action: 'suspend', label: 'Suspend', testId: 'tenant-status-suspend', icon: PauseIcon, variant: 'warning' },
+    { action: 'terminate', label: 'Terminate', testId: 'tenant-status-terminate', icon: TrashIcon, variant: 'danger' },
+    { action: 'reactivate', label: 'Reactivate', testId: 'tenant-status-reactivate', icon: ArrowPathIcon, variant: 'info' },
+    { action: 'sandbox', label: 'Sandbox', testId: 'tenant-status-sandbox', icon: BeakerIcon, variant: 'warning' },
+  ];
+
+  const handleStatusChangeClick = (action) => {
+    const actionConfig = statusActions.find((a) => a.action === action);
+    setStatusConfirm({
+      action,
+      label: actionConfig.label,
+      testId: actionConfig.testId,
+      variant: actionConfig.variant,
+    });
+  };
+
+  const handleConfirmStatusChange = async () => {
+    if (!statusConfirm) return;
+    const { action } = statusConfirm;
+    setStatusLoading(true);
+    try {
+      let rpcError;
+      if (action === 'activate' || action === 'suspend') {
+        // Use bulk_update_tenant_status with a single-element array
+        const { error } = await supabase.rpc('bulk_update_tenant_status', {
+          p_tenant_ids: [id],
+          p_action: action,
+        });
+        rpcError = error;
+      } else if (action === 'reactivate') {
+        const { error } = await supabase.rpc('reactivate_tenant', { p_tenant_id: id });
+        rpcError = error;
+      } else if (action === 'terminate') {
+        const { error } = await supabase.rpc('terminate_tenant', { p_tenant_id: id });
+        rpcError = error;
+      } else if (action === 'sandbox') {
+        const { error } = await supabase.rpc('sandbox_tenant', { p_tenant_id: id });
+        rpcError = error;
+      }
+      if (rpcError) throw rpcError;
+      toast.success(`Tenant ${action}d successfully.`);
+      setStatusConfirm(null);
+      fetch();
+    } catch (err) {
+      logger.error(`Tenant status change (${action}) failed`, err);
+      toast.error(`Failed to ${action} tenant.`);
+    } finally {
+      setStatusLoading(false);
+    }
+  };
 
   const tenant = data?.tenant || {};
   const base = data?.entitlements?.find((e) => e.package_type === 'base' && e.status === 'active');
@@ -161,6 +272,27 @@ export default function TenantDetailPage() {
                       <div className="text-xs text-slate-500 uppercase tracking-wide mt-1">Add-ons</div>
                     </div>
                   </div>
+                  {/* VULN-023: Individual tenant status change buttons */}
+                  <div className="mt-4">
+                    <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Status Actions</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {statusActions.map((a) => {
+                        const Icon = a.icon;
+                        return (
+                          <button
+                            key={a.action}
+                            data-testid={a.testId}
+                            onClick={() => handleStatusChangeClick(a.action)}
+                            disabled={loading}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 disabled:opacity-50"
+                          >
+                            <Icon className="w-4 h-4" />
+                            {a.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
             ) : tab === 'package' ? (
@@ -185,8 +317,19 @@ export default function TenantDetailPage() {
               </div>
             ) : tab === 'members' ? (
               <div className="overflow-x-auto">
+                {/* VULN-022: Transfer Ownership button */}
+                <div className="mb-4 flex justify-end">
+                  <button
+                    data-testid="transfer-ownership-button"
+                    onClick={handleOpenTransferModal}
+                    disabled={loading || (data?.members || []).length === 0}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    <UserPlusIcon className="w-4 h-4" />
+                    Transfer Ownership
+                  </button>
+                </div>
                 <table className="min-w-full w-full text-sm text-left">
-                  <caption className="sr-only">Tenant details</caption>
                   <caption className="sr-only">Tenant details</caption>
                   <thead>
                     <tr className="border-b border-slate-100 text-slate-500">
@@ -243,6 +386,94 @@ export default function TenantDetailPage() {
           </div>
         )}
       </div>
+
+      {/* ─── VULN-022: Transfer Ownership Modal ─────────────────────── */}
+      {transferModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30" data-testid="transfer-ownership-modal">
+          <div className="bg-white rounded-xl shadow-xl max-w-lg w-full mx-4 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-slate-900">Transfer Ownership</h2>
+              <button
+                onClick={() => setTransferModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600"
+                aria-label="Close"
+              >
+                <ArrowLeftIcon className="w-5 h-5 rotate-45" />
+              </button>
+            </div>
+            <p className="text-sm text-slate-500 mb-4">
+              Select a tenant member to become the new owner. The current owner will be demoted to admin.
+            </p>
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {(data?.members || []).map((m) => (
+                <label
+                  key={m.id}
+                  className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${
+                    transferSelectedMember === m.id
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="transfer-owner"
+                    value={m.id}
+                    checked={transferSelectedMember === m.id}
+                    onChange={() => handleTransferSelectMember(m.id)}
+                    className="w-4 h-4 text-blue-600"
+                  />
+                  <div className="flex-1">
+                    <div className="text-sm font-medium text-slate-900">{m.full_name || '—'}</div>
+                    <div className="text-xs text-slate-500">{m.email || '—'} · {m.tenant_role}</div>
+                  </div>
+                </label>
+              ))}
+            </div>
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setTransferModalOpen(false)}
+                className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleTransferConfirm}
+                disabled={!transferSelectedMember}
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VULN-022: Transfer Ownership Confirmation */}
+      <ConfirmationDialog
+        isOpen={transferConfirmOpen}
+        onClose={() => setTransferConfirmOpen(false)}
+        onConfirm={handleTransferOwnership}
+        title="Confirm Ownership Transfer"
+        description={`Transfer ownership to ${(() => {
+          const m = (data?.members || []).find((mem) => mem.id === transferSelectedMember);
+          return m ? (m.full_name || m.email || 'selected member') : 'selected member';
+        })()}? This action will demote the current owner to admin.`}
+        confirmText="Transfer Ownership"
+        variant="warning"
+        loading={transferLoading}
+      />
+
+      {/* ─── VULN-023: Status Change Confirmation ──────────────────── */}
+      <ConfirmationDialog
+        isOpen={!!statusConfirm}
+        onClose={() => setStatusConfirm(null)}
+        onConfirm={handleConfirmStatusChange}
+        title={`Confirm ${statusConfirm?.label || 'Status Change'}`}
+        description={`Are you sure you want to ${statusConfirm?.label?.toLowerCase() || 'change the status of'} this tenant (${tenant.name || id})?`}
+        confirmText={statusConfirm?.label || 'Confirm'}
+        variant={statusConfirm?.variant || 'warning'}
+        loading={statusLoading}
+      />
     </div>
   );
 }

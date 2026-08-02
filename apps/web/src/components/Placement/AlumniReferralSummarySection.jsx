@@ -1,7 +1,7 @@
 /**
  * AlumniReferralSummarySection -- Alumni self-view of shared leads and impact
  * Reuses jobs.shared_by_profile_id + alumni_referrals (Phase 3B)
- * FADOS V4
+ * ForgeRouter V4
  */
 
 import React, { useEffect, useState } from 'react';

@@ -8,7 +8,7 @@
  *  - Dropdown/search to link available groups to the event
  *
  * Uses the event_groups table via Supabase.
- * FADOS V4
+ * ForgeRouter V4
  */
 
 import React, { useState, useEffect, useCallback } from 'react';

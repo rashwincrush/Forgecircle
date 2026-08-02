@@ -100,7 +100,7 @@ export default function AlumniRoutes() {
       {/* P0B: Alumni Giving Hub routes */}
       {isEnabled('alumni_giving_enabled') && (
         <>
-          {/* P0D: Mentor removed from Alumni Giving routes (browse-only for admin/super_admin, contributor-only for alumni) */}
+          {/* P0D: Mentor removed from Alumni Giving routes (browse-only for admin/platform_owner, contributor-only for alumni) */}
           <Route path="/alumni-giving" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingPage /></ErrorBoundary></ProtectedRoute>} />
           <Route path="/alumni-giving/:itemId" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingItemDetailPage /></ErrorBoundary></ProtectedRoute>} />
           <Route path="/alumni-giving/my-contributions" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><MyContributionsPage /></ErrorBoundary></ProtectedRoute>} />

@@ -8,7 +8,7 @@
  *  - Referral status badges (pending, applied, offered, hired, etc.)
  *
  * Uses the alumni_referrals table via Supabase.
- * FADOS V4
+ * ForgeRouter V4
  */
 
 import React, { useState, useEffect, useCallback } from 'react';

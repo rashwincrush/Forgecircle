@@ -1,6 +1,6 @@
 /**
  * AdminCompaniesPage — Company CRM list (Company 360 redesign)
- * FADOS V4 Phase 1 / Design System Refresh
+ * ForgeRouter V4 Phase 1 / Design System Refresh
  *
  * Frontend-only redesign. Uses existing backend tables + RLS.
  * No schema, RPC, or migration changes.
@@ -103,7 +103,7 @@ export default function AdminCompaniesPage() {
       }
       const adminOwners = ownersRes.error ? [] : (ownersRes.data || []);
       const poOwners = placementOfficers || [];
-      // Merge and dedupe by id (placement officers + admins/super_admins)
+      // Merge and dedupe by id (placement officers + admins/platform_owners)
       const mergedOwners = [...adminOwners];
       poOwners.forEach((po) => {
         if (!mergedOwners.some((o) => o.id === po.id)) mergedOwners.push(po);

@@ -29,21 +29,50 @@ export function useJobTierAccess() {
   const { profile } = useAuth();
 
   // Phase 6: per-feature unified access checks (fallback to legacy if RPC errors)
-  const { isEnabled: jobsEnabled } = useCanAccessFeature('jobs_enabled');
-  const { isEnabled: applicationsEnabled } = useCanAccessFeature('job_applications_enabled');
-  const { isEnabled: alertsEnabled } = useCanAccessFeature('job_alerts_enabled');
-  const { isEnabled: priorityAlertsEnabled } = useCanAccessFeature('priority_job_alerts_enabled');
-  const { isEnabled: offerLettersEnabled } = useCanAccessFeature('offer_letters_enabled');
-  const { isEnabled: alumniLeadsEnabled } = useCanAccessFeature('alumni_job_leads_enabled');
-  const { isEnabled: employerJobsEnabled } = useCanAccessFeature('employer_jobs_enabled');
-  const { isEnabled: aiAssistantEnabled } = useCanAccessFeature('ai_features_enabled');
+  const { isEnabled: jobsEnabled, isLoading: jobsLoading } = useCanAccessFeature('jobs_enabled');
+  const { isEnabled: jobReferralsEnabled, isLoading: jobReferralsLoading } = useCanAccessFeature('job_referrals_enabled');
+  const { isEnabled: jobAtsEnabled, isLoading: jobAtsLoading } = useCanAccessFeature('job_ats_enabled');
+  const { isEnabled: applicationsEnabled, isLoading: applicationsLoading } = useCanAccessFeature('job_applications_enabled');
+  const { isEnabled: alertsEnabled, isLoading: alertsLoading } = useCanAccessFeature('job_alerts_enabled');
+  const { isEnabled: priorityAlertsEnabled, isLoading: priorityAlertsLoading } = useCanAccessFeature('priority_job_alerts_enabled');
+  const { isEnabled: offerLettersEnabled, isLoading: offerLettersLoading } = useCanAccessFeature('offer_letters_enabled');
+  const { isEnabled: alumniLeadsEnabled, isLoading: alumniLeadsLoading } = useCanAccessFeature('alumni_job_leads_enabled');
+  const { isEnabled: employerJobsEnabled, isLoading: employerJobsLoading } = useCanAccessFeature('employer_jobs_enabled');
+  const { isEnabled: aiAssistantEnabled, isLoading: aiAssistantLoading } = useCanAccessFeature('ai_features_enabled');
 
   const userTier = profile?.plan || profile?.tier || 'starter';
   const userTierValue = tierValue(userTier);
 
+  const isLoading = useMemo(() => (
+    jobsLoading
+    || jobReferralsLoading
+    || jobAtsLoading
+    || applicationsLoading
+    || alertsLoading
+    || priorityAlertsLoading
+    || offerLettersLoading
+    || alumniLeadsLoading
+    || employerJobsLoading
+    || aiAssistantLoading
+  ), [
+    jobsLoading,
+    jobReferralsLoading,
+    jobAtsLoading,
+    applicationsLoading,
+    alertsLoading,
+    priorityAlertsLoading,
+    offerLettersLoading,
+    alumniLeadsLoading,
+    employerJobsLoading,
+    aiAssistantLoading,
+  ]);
+
   return useMemo(() => ({
     // Phase 6: flags gated by unified can_access_feature() (legacy fallback preserved)
+    isLoading,
     jobsEnabled: jobsEnabled && isEnabled('jobs_enabled'),
+    jobReferralsEnabled: jobReferralsEnabled && isEnabled('job_referrals_enabled'),
+    jobAtsEnabled: jobAtsEnabled && isEnabled('job_ats_enabled'),
     jobApplicationsEnabled: applicationsEnabled && isEnabled('job_applications_enabled'),
     jobAlertsEnabled: alertsEnabled && isEnabled('job_alerts_enabled'),
     priorityJobAlertsEnabled: priorityAlertsEnabled && isEnabled('priority_job_alerts_enabled'),
@@ -64,12 +93,19 @@ export function useJobTierAccess() {
     canPostEmployerJob: employerJobsEnabled && isEnabled('employer_jobs_enabled'),
     canUseAiJobAssistant: aiAssistantEnabled && isEnabled('ai_features_enabled'),
 
+    // Phase 6 dual-mode helpers (job portal referral vs ATS) — used by dual-mode UI gates.
+    canAccessAlumniJobReferrals: jobReferralsEnabled && isEnabled('job_referrals_enabled'),
+    canAccessEmployerAtsJobs: jobAtsEnabled && isEnabled('job_ats_enabled'),
+
     // Helpers
     userTier,
     userTierValue,
   }), [
     isEnabled,
+    isLoading,
     jobsEnabled,
+    jobReferralsEnabled,
+    jobAtsEnabled,
     applicationsEnabled,
     alertsEnabled,
     priorityAlertsEnabled,

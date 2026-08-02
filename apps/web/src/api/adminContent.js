@@ -135,7 +135,7 @@ export async function deleteAdminContentItem(item) {
     const { error } = await supabase.rpc('admin_delete_job', { p_job_id: id });
     if (error) throw error;
   } else if (content_type === 'event') {
-    const { error } = await supabase.rpc('admin_delete_event', { p_event_id: id });
+    const { error } = await supabase.rpc('delete_event_safe', { p_event_id: id });
     if (error) throw error;
   } else if (content_type === 'group') {
     // Handled by caller via deleteGroupRpc

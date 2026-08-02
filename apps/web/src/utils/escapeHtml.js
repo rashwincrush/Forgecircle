@@ -1,6 +1,6 @@
 /**
  * HTML Escape Utility
- * FADOS V4 — @SecurityAudit
+ * ForgeRouter V4 — @SecurityAudit
  * Date: 2026-06-16
  *
  * Use for rendering user-generated content safely without dangerouslySetInnerHTML.

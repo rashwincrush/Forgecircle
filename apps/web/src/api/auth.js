@@ -10,7 +10,7 @@ export async function getMyProfileFull() {
 export async function getProfileWithRolesById(userId) {
   const { data, error } = await supabase
     .from('profiles_with_roles')
-    .select('effective_role as role, approval_status, is_profile_complete, first_name, last_name, company_name, expected_graduation_year, graduation_year, degree_program')
+    .select('role, approval_status, is_profile_complete, first_name, last_name, company_name, expected_graduation_year, graduation_year, degree_program')
     .eq('id', userId)
     .single();
   if (error) throw error;

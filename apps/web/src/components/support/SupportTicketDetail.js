@@ -59,7 +59,7 @@ const SENDER_ROLE_COLORS = {
 };
 
 function AttachmentItem({ path, label }) {
-  const signedUrl = useSignedImage('support-attachments', path, 300);
+  const signedUrl = useSignedImage('support_attachments', path, 300);
   const isImage = /\.(png|jpe?g|webp|gif)$/i.test(path || '');
 
   if (isImage && signedUrl) {

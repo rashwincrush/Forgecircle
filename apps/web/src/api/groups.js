@@ -442,7 +442,7 @@ export async function cancelGroupInvite(inviteId) {
   return data;
 }
 
-// Delete a group permanently (super_admin only).
+// Delete a group permanently (platform_owner only).
 export async function deleteGroupRpc(groupId) {
   await requireSuperAdmin();
   await guardEmployers();
@@ -1002,11 +1002,11 @@ export async function getMyGroupMembership(groupId, userId = null) {
 export async function uploadGroupAvatar(file, tenantId, groupId) {
   const path = buildGroupAvatarPath(tenantId, groupId, 'avatar.jpg');
   const { error: uploadError } = await supabase.storage
-    .from('group-avatars')
+    .from('group_avatars')
     .upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg', cacheControl: '3600' });
   if (uploadError) throw uploadError;
 
-  const { data: pub } = supabase.storage.from('group-avatars').getPublicUrl(path);
+  const { data: pub } = supabase.storage.from('group_avatars').getPublicUrl(path);
   return { publicUrl: pub?.publicUrl || '', path };
 }
 

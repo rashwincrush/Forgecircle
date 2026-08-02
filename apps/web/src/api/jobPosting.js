@@ -65,11 +65,11 @@ export async function lookupCompanyByName(companyName) {
 export async function findExistingJob({ createdBy, title, companyName, deadline }) {
   const { data, error } = await supabase
     .from('jobs')
-    .select('id, title, company_name, deadline')
+    .select('id, title, company_name, application_deadline')
     .eq('created_by', createdBy)
     .eq('title', title)
     .eq('company_name', companyName)
-    .eq('deadline', deadline)
+    .eq('application_deadline', deadline)
     .maybeSingle();
   if (error) throw error;
   return data;
@@ -111,7 +111,7 @@ export async function insertQuickLinkJob(insertPayload) {
  * Throws on RPC error.
  */
 export async function createJobSafe(insertPayload) {
-  const { data, error } = await supabase.rpc('create_job_safe', { p_job_data: insertPayload });
+  const { data, error } = await supabase.rpc('create_job_validated', { p_job_data: insertPayload });
   if (error) throw error;
   return data;
 }

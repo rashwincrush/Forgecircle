@@ -1,6 +1,6 @@
 /**
  * EligibilityRuleForm — Create/edit deterministic placement eligibility rule
- * FADOS V4 Phase 2 / Design System Refresh
+ * ForgeRouter V4 Phase 2 / Design System Refresh
  */
 
 import React, { useState, useEffect, useRef } from 'react';

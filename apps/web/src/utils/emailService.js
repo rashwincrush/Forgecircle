@@ -7,7 +7,7 @@ import logger from './logger';
  */
 
 // ─── Roleplay notification guard (P1) ───────────────────────────────────
-// While a super_admin is roleplaying as a test persona, block outbound
+// While a platform_owner is roleplaying as a test persona, block outbound
 // emails to any address that isn't a test persona address.
 // This prevents real emails from firing to real recipients during QA.
 //

@@ -185,9 +185,11 @@ export function mapDmErrorToMessage(error) {
 
 export async function exportDmData(userId = null) {
   const call = async () => {
-    const { data, error } = await supabase.rpc('dm_export_user_data', {
-      p_user_id: userId,
-    });
+    // Self-export (userId null) uses export_user_data() which uses auth.uid()
+    // Admin export of another user's DM data will be handled by dm_export_user_data RPC
+    const rpcName = userId ? 'dm_export_user_data' : 'export_user_data';
+    const rpcParams = userId ? { p_user_id: userId } : {};
+    const { data, error } = await supabase.rpc(rpcName, rpcParams);
     if (error) throw error;
     return data || { threads: [], messages: [], reports_sent: [], reports_received: [] };
   };

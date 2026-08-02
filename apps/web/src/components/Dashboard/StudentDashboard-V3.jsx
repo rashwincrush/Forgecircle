@@ -8,7 +8,6 @@ import {
   recommendEventsForUser,
 } from '../../api/dashboard';
 import logger from '../../utils/logger';
-import { toast } from 'react-hot-toast';
 import {
   UsersIcon,
   BriefcaseIcon,
@@ -55,7 +54,7 @@ export default function StudentDashboardV3() {
         if (!isMounted) return;
         logger.error('StudentDashboardV3 summary error:', err);
         setError(err);
-        toast.error('Failed to load dashboard stats.');
+        // No toast — inline alert is the single error surface
       } finally {
         if (isMounted) setLoading(false);
       }

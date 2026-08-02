@@ -9,7 +9,7 @@ import logger from '../utils/logger';
 /**
  * Tier gates for plan-aware feature flags.
  * Maps flag names to arrays of allowed plans.
- * Admin/super_admin bypass plan checks.
+ * Admin/platform_owner bypass plan checks.
  *
  * NOTE: Tier gates have been REMOVED (set to empty object) as of 2026-07-08.
  * All features are now available to all users regardless of plan.

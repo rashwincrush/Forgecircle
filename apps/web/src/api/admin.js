@@ -246,7 +246,7 @@ export async function getFeatureFlags() {
 
 /**
  * Toggle a feature flag on or off.
- * Admin/super_admin only (RLS policy feature_flags_write_admin_only).
+ * Admin/platform_owner only (RLS policy feature_flags_write_admin_only).
  * @param {string} flagKey
  * @param {boolean} enabled
  * @returns {Promise<{ key: string, enabled: boolean }>}
@@ -318,7 +318,7 @@ export async function getAdminUserIds() {
 	const { data, error } = await supabase
 		.from('profiles_with_roles')
 		.select('id')
-		.or('effective_role.eq.admin,effective_role.eq.super_admin');
+		.or('effective_role.eq.admin,effective_role.eq.platform_owner');
 	if (error) throw error;
 	return data || [];
 }
@@ -327,7 +327,7 @@ export async function getAdminUsers() {
 	const { data, error } = await supabase
 		.from('profiles_with_roles')
 		.select('id, first_name, last_name, email, role, is_active, approval_status')
-		.or('effective_role.eq.admin,effective_role.eq.super_admin')
+		.or('effective_role.eq.admin,effective_role.eq.platform_owner')
 		.order('updated_at', { ascending: false });
 	if (error) throw error;
 	return data || [];
@@ -356,7 +356,7 @@ export async function searchAdminUserByEmail(email) {
 
 export async function getPendingSuperAdminRequests(status = 'pending') {
 	let query = supabase
-		.from('super_admin_role_changes')
+		.from('platform_owner_role_changes')
 		.select(`
 			id, target_user_id, requested_by, old_role, new_role, status, reason,
 			created_at, expires_at,
@@ -422,7 +422,7 @@ export async function adminInvokeFunction(name, body) {
 }
 
 export async function requestSuperAdminChange({ targetUserId, oldRole, newRole }) {
-	return adminRpc('request_super_admin_change', {
+	return adminRpc('request_platform_owner_change', {
 		p_target_user_id: targetUserId,
 		p_old_role: oldRole,
 		p_new_role: newRole,
@@ -430,7 +430,7 @@ export async function requestSuperAdminChange({ targetUserId, oldRole, newRole }
 }
 
 export async function approveSuperAdminChange({ requestId, rejectionReason }) {
-	return adminRpc('approve_super_admin_change', {
+	return adminRpc('approve_platform_owner_change', {
 		p_request_id: requestId,
 		p_rejection_reason: rejectionReason,
 	});

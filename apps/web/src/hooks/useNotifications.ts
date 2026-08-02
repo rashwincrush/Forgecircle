@@ -288,7 +288,7 @@ export function useAdminNotifications(options: UseAdminNotificationsOptions = {}
   const [filterTab, setFilterTab] = useState<NotificationFilterTab>('all');
   const [offset, setOffset] = useState<number>(0);
 
-  // Only enable for admin/super_admin roles
+  // Only enable for admin/platform_owner roles
   const isAdmin = isAdminLike;
 
   const key = useMemo(
@@ -405,7 +405,7 @@ export function useAdminNotifications(options: UseAdminNotificationsOptions = {}
 
 /**
  * Hook for fetching admin unread notification count
- * Only works for admin/super_admin roles
+ * Only works for admin/platform_owner roles
  */
 export function useAdminUnreadCount() {
   const { user, isAdminLike } = useAuth() as any;

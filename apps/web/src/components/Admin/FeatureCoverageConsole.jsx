@@ -225,7 +225,7 @@ const FeatureCoverageConsole = ({ preview = false }) => {
     }
   }, [fetchFeatures, isSuperAdmin]);
 
-  // Access control: super_admin only (matching SuperAdminPanel pattern)
+  // Access control: platform_owner only (matching SuperAdminPanel pattern)
   if (!isSuperAdmin) {
     return (
       <div className="bg-[var(--fc-error-soft)] border-l-4 border-[var(--fc-error)] text-[var(--fc-error-text)] p-6 rounded-md shadow-md mx-auto max-w-2xl my-10">

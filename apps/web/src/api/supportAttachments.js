@@ -6,7 +6,7 @@ import logger from '../utils/logger';
 import { withRetry } from '../utils/withRetry';
 import { buildSupportAttachmentPath } from '../utils/storagePath';
 
-const BUCKET = 'support-attachments';
+const BUCKET = 'support_attachments';
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const ALLOWED_MIME_TYPES = [

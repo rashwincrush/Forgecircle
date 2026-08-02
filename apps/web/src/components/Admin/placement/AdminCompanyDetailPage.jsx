@@ -1,6 +1,6 @@
 /**
  * AdminCompanyDetailPage — Company 360 detail view
- * FADOS V4 Phase 1 / Design System Refresh
+ * ForgeRouter V4 Phase 1 / Design System Refresh
  *
  * Frontend-only redesign. Uses existing backend tables + RLS.
  * No schema, RPC, or migration changes.

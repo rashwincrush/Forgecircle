@@ -36,7 +36,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
     }
   }, [isSuperAdmin]);
 
-  // P1-SEC: Require MFA (AAL2) for super_admin role changes
+  // P1-SEC: Require MFA (AAL2) for platform_owner role changes
   const checkMfaStatus = async () => {
     try {
       const data = await getMfaAal();
@@ -62,9 +62,9 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
   };
 
   const handleSuperAdminAssignment = async (userIdToUpdate, makeSuperAdmin) => {
-    // P1-SEC: Require MFA (AAL2) for super_admin role changes
+    // P1-SEC: Require MFA (AAL2) for platform_owner role changes
     if (!mfaVerified) {
-      toast.error('Two-factor authentication (AAL2) is required to change super_admin roles. Please enable MFA in your account settings.');
+      toast.error('Two-factor authentication (AAL2) is required to change platform_owner roles. Please enable MFA in your account settings.');
       return;
     }
 
@@ -74,9 +74,9 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
         adminUsers.find((u) => u.id === userIdToUpdate) || selectedUserForRoleChange;
 
       const oldRole = target?.role || 'admin';
-      const newRole = makeSuperAdmin ? 'super_admin' : 'admin';
+      const newRole = makeSuperAdmin ? 'platform_owner' : 'admin';
 
-      // P0-SEC: Use two-person approval workflow via request_super_admin_change RPC
+      // P0-SEC: Use two-person approval workflow via request_platform_owner_change RPC
       await requestSuperAdminChange({
         targetUserId: userIdToUpdate,
         oldRole,

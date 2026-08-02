@@ -171,7 +171,7 @@ const SystemAdministration = () => {
         adminUsers.find((u) => u.id === userIdToUpdate) || selectedUserForRoleChange;
 
       const oldRole = target?.role || 'admin';
-      const newRole = makeSuperAdmin ? 'super_admin' : 'admin';
+      const newRole = makeSuperAdmin ? 'institute_owner' : 'admin';
 
       const { success } = await changeUserRole({
         userId: userIdToUpdate,
@@ -358,7 +358,7 @@ const AdminSettings = () => {
       component: <AdminUsersPage />,
       permission: 'approve_users',
       superAdminOnly: false,
-      allowedRoles: ['admin', 'super_admin'],
+      allowedRoles: ['admin', 'institute_owner'],
     },
     {
       name: 'Content',
@@ -435,7 +435,7 @@ const AdminSettings = () => {
       icon: Cog6ToothIcon,
       component: <AppSettings />,
       permission: 'manage_settings',
-      allowedRoles: ['super_admin'],
+      allowedRoles: ['institute_owner'],
       superAdminOnly: true,
     },
     {
@@ -443,12 +443,12 @@ const AdminSettings = () => {
       icon: ShieldCheckIcon,
       component: <SuperAdminPanel />,
       permission: 'manage_settings',
-      allowedRoles: ['super_admin'],
+      allowedRoles: ['institute_owner'],
       superAdminOnly: true,
     },
   ];
 
-  // Only include Reports tab if user has access:all (admin and super_admin)
+  // Only include Reports tab if user has access:all (admin and platform_owner)
   if (hasPermission('access:all')) {
     tabs.push({
       name: 'Reports',

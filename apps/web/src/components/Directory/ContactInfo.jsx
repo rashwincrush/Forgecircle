@@ -15,6 +15,7 @@ function maskEmail(email) {
 }
 
 function maskPhone(phone) {
+  if (!phone) return '';
   if (phone.length <= 4) return phone;
   return phone.slice(0, 3) + '****' + phone.slice(-2);
 }

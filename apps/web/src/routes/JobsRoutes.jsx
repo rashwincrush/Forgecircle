@@ -3,6 +3,7 @@ import { Route, Navigate, useParams } from 'react-router-dom';
 import { useFeatureFlagChecker } from '../hooks/useFeatureFlag';
 import ProtectedRoute from '../components/Auth/ProtectedRoute';
 import { FeatureUnavailable } from '../components/shared';
+import FeatureGate from '../components/shared/FeatureGate';
 
 // Jobs feature components
 const JobListingsPage = lazy(() => import('../components/Jobs/JobListingsPage'));
@@ -52,12 +53,13 @@ export default function JobsRoutes() {
           <Route path="/jobs" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobListingsPage /></JobPortalErrorBoundary></ProtectedRoute>} />
           <Route path="/jobs/alerts" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><JobAlerts /></JobPortalErrorBoundary></ProtectedRoute>} />
           <Route path="/jobs/saved" element={<ProtectedRoute requiredPermission="view:jobs"><JobPortalErrorBoundary><SavedJobsPage /></JobPortalErrorBoundary></ProtectedRoute>} />
-          <Route path="/jobs/post" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJob /></JobPortalErrorBoundary></ProtectedRoute>} />
+          <Route path="/jobs/post" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><FeatureGate flag="job_ats_enabled" title="ATS Job Posting Unavailable" message="Your package does not include full ATS job posting."><PostJob /></FeatureGate></JobPortalErrorBoundary></ProtectedRoute>} />
           <Route path="/jobs/post/select" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobSelection /></JobPortalErrorBoundary></ProtectedRoute>} />
-          <Route path="/jobs/post/link" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobWithLink /></JobPortalErrorBoundary></ProtectedRoute>} />
-          {/* Legacy create routes now redirect to canonical PostJob form mode */}
-          <Route path="/jobs/create" element={<Navigate to="/jobs/post?mode=form" replace />} />
-          <Route path="/jobs/new" element={<Navigate to="/jobs/post?mode=form" replace />} />
+          {/* VULN-027: Alumni job link posting additionally gated by alumni_jobs_for_students_enabled */}
+          <Route path="/jobs/post/link" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><FeatureGate flag="job_referrals_enabled" title="Job Link Posting Unavailable" message="Your package does not include alumni job link posting."><FeatureGate flag="alumni_jobs_for_students_enabled" title="Alumni Jobs for Students Unavailable" message="The alumni jobs for students feature is not enabled for your tenant."><PostJobWithLink /></FeatureGate></FeatureGate></JobPortalErrorBoundary></ProtectedRoute>} />
+          {/* Legacy create routes now redirect to package-aware selection screen */}
+          <Route path="/jobs/create" element={<Navigate to="/jobs/post/select" replace />} />
+          <Route path="/jobs/new" element={<Navigate to="/jobs/post/select" replace />} />
           {/* Canonical manage route for alumni and employers */}
           <Route path="/jobs/manage" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><MyJobPostings /></JobPortalErrorBoundary></ProtectedRoute>} />
           {/* Employer: Kanban candidate pipeline across all jobs */}

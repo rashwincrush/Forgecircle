@@ -10,7 +10,7 @@
 // Extracted from roles.js on 2026-07-28.
 // Updated 2026-08-02: Removed toEffectiveRole() collapsing. Identity checks
 // now use the canonical role directly — no more 12→5 alias mapping.
-// `super_admin` is no longer a valid identity; canonical roles are used.
+// `platform_owner` is no longer a valid identity; canonical roles are used.
 
 import { ALL_ROLES, TENANT_ROLES, PLATFORM_ROLES } from './roleLabels';
 import { getEffectiveRole } from './roleRouting';
@@ -86,7 +86,7 @@ export const isAlumni = (roleOrContext) => {
 
 /**
  * Identity check: is the role an admin-level role?
- * Checks canonical admin roles directly (no more super_admin alias).
+ * Checks canonical admin roles directly (no more platform_owner alias).
  * Admin-level: admin, tenant_admin, institute_owner,
  *              customer_success_manager, account_manager, implementation_officer
  * For authorization, use capabilityAdapter.canAccessAdminConsole() instead.
@@ -102,15 +102,17 @@ export const isAdmin = (roleOrContext) => {
 
 /**
  * Identity check: is the role a super-admin-level role?
- * Checks canonical super-admin roles directly (no more super_admin alias).
- * Super-admin-level: platform_owner, platform_admin, institute_owner
+ * Checks canonical super-admin roles directly (no more platform_owner alias).
+ * Super-admin-level: platform_owner, platform_admin only.
+ * RC-2 fix (2026-08-02): Removed institute_owner — it is a TENANT role (priority 70,
+ * layer 'tenant' in role_catalog) and should NOT be treated as a platform super admin.
  * For authorization, use capabilityAdapter.canPerformSuperAdminActions() instead.
  * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
  * @returns {boolean}
  */
 export const isSuperAdmin = (roleOrContext) => {
   const role = toRole(roleOrContext);
-  return role === 'platform_owner' || role === 'platform_admin' || role === 'institute_owner';
+  return role === 'platform_owner' || role === 'platform_admin';
 };
 
 /**

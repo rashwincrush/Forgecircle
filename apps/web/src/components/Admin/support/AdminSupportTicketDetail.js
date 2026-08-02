@@ -74,7 +74,7 @@ const SENDER_ROLE_COLORS = {
 };
 
 function MessageAttachment({ path }) {
-  const signedUrl = useSignedImage('support-attachments', path, 300);
+  const signedUrl = useSignedImage('support_attachments', path, 300);
   const isImage = /\.(png|jpe?g|webp|gif)$/i.test(path || '');
   const label = path?.split('/').pop() || 'Attachment';
 

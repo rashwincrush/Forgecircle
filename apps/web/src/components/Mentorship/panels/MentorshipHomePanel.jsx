@@ -15,6 +15,8 @@ import {
   ShieldCheckIcon,
   ArrowRightIcon,
 } from '@heroicons/react/24/outline';
+import MentorMatchCard from '../MentorMatchCard';
+import ErrorBoundary from '../../shared/ErrorBoundary';
 
 /**
  * FC-UI-11: Mentorship Home panel.
@@ -442,6 +444,13 @@ export default function MentorshipHomePanel() {
           )}
         </div>
       </div>
+
+      {/* AI Mentor Match — shown for students/mentees looking for a mentor */}
+      {(isMenteeApproved || isStudent) && metrics.activeAsMentee === 0 && (
+        <ErrorBoundary>
+          <MentorMatchCard />
+        </ErrorBoundary>
+      )}
 
       {/* Metrics row (prototype 4-col compact cards) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">

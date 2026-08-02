@@ -8,7 +8,7 @@
  * 4. View email outbox (recent emails sent by the system)
  * 5. View notification channel status
  *
- * ACCESS: super_admin only (hard gate in component + route)
+ * ACCESS: platform_owner only (hard gate in component + route)
  *
  * ARCHITECTURE:
  * - Persona switcher reads from personas.config.js
@@ -235,7 +235,7 @@ const FounderCockpit = () => {
       <div className="fc-gate">
         <Icon name="warning" />
         <h2>Access Denied</h2>
-        <p>Founder QA Cockpit is restricted to super_admin accounts.</p>
+        <p>Founder QA Cockpit is restricted to platform_owner accounts.</p>
         <p>Current role: <strong>{currentRole || 'unknown'}</strong></p>
       </div>
     );
@@ -446,7 +446,7 @@ const FounderCockpit = () => {
       {/* ─── Footer ─────────────────────────────────────────────────── */}
       <div className="fc-cockpit-footer">
         <p>
-          ForgeCircle Founder QA Cockpit · Internal tool · super_admin only ·
+          ForgeCircle Founder QA Cockpit · Internal tool · platform_owner only ·
           Real sessions, real RLS, real data · Do not expose to end users
         </p>
       </div>

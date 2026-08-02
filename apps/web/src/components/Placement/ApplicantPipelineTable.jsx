@@ -1,6 +1,6 @@
 /**
  * ApplicantPipelineTable — Reusable table for drive applicants with actions
- * FADOS V4 Phase 2
+ * ForgeRouter V4 Phase 2
  *
  * Features:
  *  - Bulk multi-select with bulk action bar (Shortlist / Reject / Schedule)

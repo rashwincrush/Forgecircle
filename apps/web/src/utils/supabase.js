@@ -298,7 +298,7 @@ export async function getEntitledFeatures() {
 // --- PHASE 6: ADMIN ENTITLEMENT MANAGEMENT ---
 
 /**
- * Assign a package to a tenant (super_admin only).
+ * Assign a package to a tenant (platform_owner only).
  * @param {string} tenantId - Tenant UUID
  * @param {string} packageKey - Package key (e.g. 'placements', 'complete_campus')
  * @param {string} billingCycle - 'monthly' | 'annual' | 'custom'
@@ -316,7 +316,7 @@ export async function assignTenantEntitlement(tenantId, packageKey, billingCycle
 }
 
 /**
- * Revoke (cancel) a tenant entitlement (super_admin only).
+ * Revoke (cancel) a tenant entitlement (platform_owner only).
  * @param {string} entitlementId - Entitlement UUID
  * @returns {Promise<{ error: object|null }>}
  */
@@ -328,7 +328,7 @@ export async function revokeTenantEntitlement(entitlementId) {
 }
 
 /**
- * Add or update a feature mapping for a package (super_admin only).
+ * Add or update a feature mapping for a package (platform_owner only).
  * @param {string} packageKey - Package key
  * @param {string} featureKey - Feature key
  * @param {boolean} isIncluded - Whether the feature is included
@@ -346,7 +346,7 @@ export async function updatePackageFeatureMapping(packageKey, featureKey, isIncl
 }
 
 /**
- * Remove a feature mapping from a package (super_admin only).
+ * Remove a feature mapping from a package (platform_owner only).
  * @param {string} packageKey - Package key
  * @param {string} featureKey - Feature key
  * @returns {Promise<{ error: object|null }>}
@@ -360,7 +360,7 @@ export async function removePackageFeatureMapping(packageKey, featureKey) {
 }
 
 /**
- * Create a new sellable package via RPC (super_admin only).
+ * Create a new sellable package via RPC (platform_owner only).
  * @param {object} pkg - Package fields
  * @returns {Promise<{ data: object|null, error: object|null }>}
  */
@@ -382,7 +382,7 @@ export async function createPackage(pkg) {
 }
 
 /**
- * Update an existing sellable package via RPC (super_admin only).
+ * Update an existing sellable package via RPC (platform_owner only).
  * @param {string} packageId - Package UUID
  * @param {object} pkg - Package fields to update
  * @returns {Promise<{ data: object|null, error: object|null }>}
@@ -842,7 +842,7 @@ export const getSession = async () => {
 
 // Database helper functions
 // P0 CLS fix: fetchProfiles uses admin RPC to get full profile rows.
-// Callers must be admin/super_admin; non-admins will get empty results.
+// Callers must be admin/platform_owner; non-admins will get empty results.
 export const fetchProfiles = async () => {
   // Note: no admin "list all" RPC exists; callers should use directory_profiles_public view.
   // This helper is retained for backward compat — use explicit non-sensitive columns.
@@ -1029,8 +1029,9 @@ export const createThread = async (userAId, userBId) => {
   try {
     let resp = await supabase.rpc('get_or_create_dm_thread', { p_user1: userAId, p_user2: userBId });
     if (!resp.error && resp.data != null) return { data: resp.data, error: null };
-    // Try alternate param names on the same RPC
-    resp = await supabase.rpc('get_or_create_dm_thread', { user1: userAId, user2: userBId });
+    // VULN-015: DB expects p_user1/p_user2 — the old user1/user2 param names were incorrect.
+    // Retry with the same correct param names in case the first attempt hit a transient error.
+    resp = await supabase.rpc('get_or_create_dm_thread', { p_user1: userAId, p_user2: userBId });
     if (!resp.error && resp.data != null) return { data: resp.data, error: null };
   } catch (_) { /* continue to legacy fallback */ }
 

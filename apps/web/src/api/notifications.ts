@@ -391,7 +391,7 @@ export interface FetchAdminNotificationsOptions {
 
 /**
  * Fetches admin notifications from admin_bell_notifications view
- * Only accessible to admin/super_admin roles
+ * Only accessible to admin/platform_owner roles
  */
 export async function fetchAdminNotifications(options: FetchAdminNotificationsOptions = {}) {
   const { limit = 12, offset = 0, severity, unreadOnly = false } = options;

@@ -20,7 +20,7 @@ import { getFeatureFlags, toggleFeatureFlag, getFeatureFlagDependencies } from '
 /*  - Lists all feature flags with enabled/disabled state              */
 /*  - Toggle switch for each flag with confirmation dialog             */
 /*  - Shows flag metadata + dependency warnings                        */
-/*  - Restricted to super_admin (gated by parent FeatureCoverageConsole) */
+/*  - Restricted to platform_owner (gated by parent FeatureCoverageConsole) */
 /* ------------------------------------------------------------------ */
 
 function ToggleSwitch({ enabled, onToggle, disabled }) {

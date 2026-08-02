@@ -118,7 +118,7 @@ const CreateGroup = () => {
         }
       }
 
-      // Auto-approve group if creator is admin/super_admin (prevents self-approval deadlock)
+      // Auto-approve group if creator is admin/platform_owner (prevents self-approval deadlock)
       if (id && isSiteAdminByPerms(permissions)) {
         try {
           await approveGroupRpc(id);

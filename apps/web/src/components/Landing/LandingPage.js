@@ -549,6 +549,13 @@ const LandingPage = () => {
                     <ArrowRightIcon className="w-5 h-5" />
                   </Link>
                   <Link
+                    to="/explore"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-semibold text-white bg-gradient-to-r from-purple-600 to-blue-600 rounded-xl hover:from-purple-700 hover:to-blue-700 shadow-lg shadow-purple-600/20 focus-ring transition-all"
+                  >
+                    Explore ForgeCircle
+                    <span className="text-xs bg-white/20 rounded-full px-2 py-0.5">15 min</span>
+                  </Link>
+                  <Link
                     to="/contact"
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 hover:border-gray-300 focus-ring transition-all"
                   >

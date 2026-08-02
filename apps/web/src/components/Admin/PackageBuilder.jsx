@@ -1,7 +1,7 @@
 /**
  * PackageBuilder — Drag-and-Drop Package Builder UI
  *
- * Allows super_admins to:
+ * Allows platform_owners to:
  *   - Define a new package (key, name, description, tier, pricing)
  *   - Drag features from the catalog into the package (or drag out to remove)
  *   - See real-time dependency validation warnings

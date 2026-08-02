@@ -103,7 +103,7 @@ export default function InstitutionSetupPage() {
     const email = inviteInput.trim().toLowerCase();
     if (!email || !email.includes('@')) return;
     if (invites.find((i) => i.email === email)) return;
-    setInvites((prev) => [...prev, { email, role: 'member' }]);
+    setInvites((prev) => [...prev, { email, role: 'admin' }]);
     setInviteInput('');
   };
 
@@ -169,6 +169,11 @@ export default function InstitutionSetupPage() {
     } else if (step === 2) {
       try {
         await saveBranding();
+        const { error: applyError } = await supabase.rpc('apply_template_pack', {
+          p_tenant_id: tenant.id,
+          p_discipline: selectedDiscipline,
+        });
+        if (applyError) throw applyError;
         setStep(3);
       } catch (err) {
         setError(err?.message || 'Could not save branding');
@@ -417,9 +422,8 @@ export default function InstitutionSetupPage() {
                           className="rounded-lg border border-[var(--fc-border)] bg-[var(--fc-surface)] px-2 py-1 text-xs"
                         >
                           <option value="admin">Admin</option>
-                          <option value="member">Member</option>
                           <option value="placement_officer">Placement Officer</option>
-                          <option value="mentor">Mentor</option>
+                          <option value="alumni">Alumni</option>
                         </select>
                         <button
                           type="button"

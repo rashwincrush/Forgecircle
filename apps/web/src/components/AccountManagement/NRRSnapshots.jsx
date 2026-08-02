@@ -20,6 +20,9 @@ import {
   ChartBarSquareIcon,
   ArrowLeftIcon,
   BuildingOffice2Icon,
+  DocumentCheckIcon,
+  RocketLaunchIcon,
+  DocumentTextIcon,
 } from '@heroicons/react/24/outline';
 
 dayjs.extend(relativeTime);
@@ -101,6 +104,19 @@ export default function NRRSnapshots() {
           Dashboard
         </Link>
         <h1 className="text-xl font-semibold text-gray-900">NRR Snapshots</h1>
+      </div>
+
+      {/* Cross-module navigation */}
+      <div className="flex flex-wrap gap-2 text-xs">
+        <Link to="/account-management/renewals" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <DocumentCheckIcon className="w-3.5 h-3.5" /> Renewals
+        </Link>
+        <Link to="/account-management/expansion" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <RocketLaunchIcon className="w-3.5 h-3.5" /> Expansion
+        </Link>
+        <Link to="/account-management/contracts" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <DocumentTextIcon className="w-3.5 h-3.5" /> Contracts
+        </Link>
       </div>
 
       {/* Summary */}

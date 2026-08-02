@@ -1,5 +1,5 @@
 import logger from '../../utils/logger';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
@@ -19,8 +19,22 @@ import './authV2.css';
 
 const Login = () => {
   const { t } = useTranslation();
-  const { user, role, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, appContext, getUserRole } = useAuth();
   const navigate = useNavigate();
+
+  // Canonical post-login redirect: wait for AuthContext to load get_app_context(),
+  // then use getUserRole() (which uses canonical platform_role / tenant_role).
+  // This fixes hybrid platform_admin users landing on /admin-dashboard because
+  // user_metadata.role was the tenant role.
+  useEffect(() => {
+    if (user && !authLoading && appContext) {
+      const canonicalRole = getUserRole();
+      const homePath = getRoleHomePath(canonicalRole);
+      if (homePath && homePath !== window.location.pathname) {
+        navigate(homePath, { replace: true });
+      }
+    }
+  }, [user, authLoading, appContext, getUserRole, navigate]);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -128,13 +142,9 @@ const Login = () => {
           logger.warn('Failed to clear failed login attempts:', clearErr);
         }
 
-        // Use route navigation instead of full page reload.
-        // ProtectedRoute will handle approval/onboarding gating.
-        // Prefer user_metadata role at sign-in time (auth context role may not have loaded yet).
-        // If user_metadata is empty, fall back to the canonical auth role.
-        const effectiveRole = data.user?.user_metadata?.role || role || 'alumni';
-        const homePath = getRoleHomePath(effectiveRole);
-        navigate(homePath, { replace: true });
+        // AuthContext will load get_app_context() and trigger the useEffect above.
+        // That effect uses getUserRole() (canonical platform/tenant role) and getRoleHomePath().
+        setIsLoading(false);
         return;
       }
     } catch (err) {
@@ -183,8 +193,8 @@ const Login = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  if (user && !authLoading && !isTestMode) {
-    const homePath = getRoleHomePath(user?.user_metadata?.role || role);
+  if (user && !authLoading && appContext && !isTestMode) {
+    const homePath = getRoleHomePath(getUserRole());
     return <Navigate to={homePath} replace />;
   }
 

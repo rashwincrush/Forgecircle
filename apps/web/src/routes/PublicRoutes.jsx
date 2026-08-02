@@ -17,7 +17,7 @@ const PrivacyCenter = lazy(() => import('../pages/PrivacyCenter'));
 const AboutPage = lazy(() => import('../pages/AboutPage'));
 const HelpCenter = lazy(() => import('../pages/HelpCenter'));
 const ContactUs = lazy(() => import('../pages/ContactUs'));
-const InstitutionSignupPage = lazy(() => import('../pages/InstitutionSignupPage'));
+const ExplorePage = lazy(() => import('../pages/ExplorePage'));
 
 /**
  * PublicRoutes — rendered when the user is NOT authenticated.
@@ -39,6 +39,8 @@ export default function PublicRoutes() {
       <Route path="/privacy-center" element={<PrivacyCenter />} />
       <Route path="/help" element={<HelpCenter />} />
       <Route path="/contact" element={<ContactUs />} />
+      {/* Explore ForgeCircle sandbox — public, no auth required */}
+      <Route path="/explore" element={<ExplorePage />} />
       {/* Legacy networking group routes removed; use /groups instead */}
       <Route path="/update-password" element={<UpdatePassword />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
@@ -56,7 +58,8 @@ export default function PublicRoutes() {
       <Route path="/dashboard/*" element={<Navigate to="/logged-out" replace />} />
       {/* Preview routes removed — security: were public without auth */}
       <Route path="/about" element={<AboutPage />} />
-      <Route path="/institution/signup" element={<InstitutionSignupPage />} />
+      {/* Self-serve institution signup blocked — redirect to /explore sandbox */}
+      <Route path="/institution/signup" element={<Navigate to="/explore" replace />} />
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
   );

@@ -1,6 +1,6 @@
 /**
  * AdminCompanyCreatePage — Create a new company in the CRM
- * FADOS V4 Phase 1
+ * ForgeRouter V4 Phase 1
  */
 
 import React, { useState } from 'react';

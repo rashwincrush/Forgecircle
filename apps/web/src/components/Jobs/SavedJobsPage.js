@@ -67,7 +67,7 @@ const SavedJobsPage = () => {
         // Fetch the actual job data
         const { data: jobRows, error: jobErr } = await supabase
           .from('jobs')
-          .select('id, title, company_name, location, job_type, is_active, is_approved, is_rejected, deadline, application_deadline, expires_at, application_url, external_url, status, source_type')
+          .select('id, title, company_name, location, job_type, is_active, is_approved, is_rejected, application_deadline, expires_at, application_url, external_url, status, source_type')
           .in('id', jobIds)
           .order('created_at', { ascending: false });
 

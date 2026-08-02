@@ -10,7 +10,7 @@
  * FSRD Batch 3-4 — Built 2026-08-01.
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
@@ -21,9 +21,16 @@ import {
   ArrowLeftIcon,
   BuildingOffice2Icon,
   CalendarIcon,
+  MagnifyingGlassIcon,
+  XCircleIcon,
+  HeartIcon,
+  ClipboardDocumentListIcon,
+  ChartBarSquareIcon,
 } from '@heroicons/react/24/outline';
 
 dayjs.extend(relativeTime);
+
+const STATUS_OPTIONS = ['upcoming', 'in_review', 'renewed', 'churned'];
 
 export default function RenewalsPipeline() {
   const location = useLocation();
@@ -31,12 +38,14 @@ export default function RenewalsPipeline() {
   const [renewals, setRenewals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
 
   const fetchRenewals = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: fetchError } = await supabase
+      let query = supabase
         .from('renewal_cycles')
         .select(`
           id, tenant_id, status, renewal_date, arr, notes, created_at,
@@ -44,6 +53,10 @@ export default function RenewalsPipeline() {
         `)
         .order('renewal_date', { ascending: true })
         .limit(50);
+
+      if (statusFilter) query = query.eq('status', statusFilter);
+
+      const { data, error: fetchError } = await query;
 
       if (fetchError) throw fetchError;
       setRenewals(data || []);
@@ -53,11 +66,23 @@ export default function RenewalsPipeline() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [statusFilter]);
 
   React.useEffect(() => {
     fetchRenewals();
   }, [fetchRenewals]);
+
+  const filteredRenewals = useMemo(() => {
+    if (!search) return renewals;
+    const q = search.toLowerCase();
+    return renewals.filter((r) =>
+      r.tenants?.name?.toLowerCase().includes(q) ||
+      r.tenants?.slug?.toLowerCase().includes(q) ||
+      r.notes?.toLowerCase().includes(q)
+    );
+  }, [renewals, search]);
+
+  const hasFilters = search || statusFilter;
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-4">
@@ -68,6 +93,21 @@ export default function RenewalsPipeline() {
         </Link>
         <h1 className="text-xl font-semibold text-gray-900">Renewals Pipeline</h1>
       </div>
+
+      {/* Cross-module navigation (CSM context only) */}
+      {homePath === '/customer-success' && (
+        <div className="flex flex-wrap gap-2 text-xs">
+          <Link to="/customer-success/health" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+            <HeartIcon className="w-3.5 h-3.5" /> Tenant Health
+          </Link>
+          <Link to="/customer-success/qbrs" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+            <ClipboardDocumentListIcon className="w-3.5 h-3.5" /> QBR Sessions
+          </Link>
+          <Link to="/customer-success/engagement" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+            <ChartBarSquareIcon className="w-3.5 h-3.5" /> Engagement
+          </Link>
+        </div>
+      )}
 
       {loading && (
         <div className="space-y-3 animate-pulse" role="status" aria-live="polite">
@@ -84,17 +124,59 @@ export default function RenewalsPipeline() {
         </div>
       )}
 
-      {!loading && !error && renewals.length === 0 && (
-        <div className="text-center py-12">
-          <DocumentCheckIcon className="mx-auto h-12 w-12 text-gray-400" />
-          <h3 className="mt-2 text-sm font-medium text-gray-900">No renewals in pipeline</h3>
-          <p className="mt-1 text-sm text-gray-500">Renewals will appear here as contract end dates approach.</p>
+      {!loading && !error && (
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search by tenant or notes..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search renewals"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filter by status"
+            className="px-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+          >
+            <option value="">All statuses</option>
+            {STATUS_OPTIONS.map((s) => (
+              <option key={s} value={s}>{s.replace('_', ' ')}</option>
+            ))}
+          </select>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => { setSearch(''); setStatusFilter(''); }}
+              className="inline-flex items-center gap-1 px-3 py-2 text-sm text-gray-500 hover:text-gray-700"
+            >
+              <XCircleIcon className="w-4 h-4" />
+              Clear
+            </button>
+          )}
         </div>
       )}
 
-      {!loading && !error && renewals.length > 0 && (
+      {!loading && !error && filteredRenewals.length === 0 && (
+        <div className="text-center py-12">
+          <DocumentCheckIcon className="mx-auto h-12 w-12 text-gray-400" />
+          <h3 className="mt-2 text-sm font-medium text-gray-900">
+            {hasFilters ? 'No renewals match your filters' : 'No renewals in pipeline'}
+          </h3>
+          <p className="mt-1 text-sm text-gray-500">
+            {hasFilters ? 'Try adjusting your search or filter.' : 'Renewals will appear here as contract end dates approach.'}
+          </p>
+        </div>
+      )}
+
+      {!loading && !error && filteredRenewals.length > 0 && (
         <div className="space-y-3">
-          {renewals.map((entry) => {
+          <div className="text-xs text-gray-500">{filteredRenewals.length} of {renewals.length} renewals</div>
+          {filteredRenewals.map((entry) => {
             const tenantName = entry.tenants?.name || 'Unknown Tenant';
             const statusColor = entry.status === 'renewed' ? 'bg-green-100 text-green-800'
               : entry.status === 'churned' ? 'bg-red-100 text-red-800'

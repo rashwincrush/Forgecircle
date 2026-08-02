@@ -5,13 +5,13 @@
  *   tenant-logos:        {tenant_id}/logo/{filename}
  *   company-logos:       {tenant_id}/companies/{company_id}/{filename}
  *   avatars:             {tenant_id}/users/{user_id}/{filename}
- *   group-avatars:       {tenant_id}/groups/{group_id}/{filename}
+ *   group_avatars:       {tenant_id}/groups/{group_id}/{filename}
  *   event-images:        {tenant_id}/events/{event_id}/{filename}
  *   news-images:         {tenant_id}/news/{news_id}/{filename}
  *   resumes:             {tenant_id}/users/{user_id}/resumes/{filename}
  *   message-attachments: {tenant_id}/conversations/{conversation_id}/{filename}
  *   offer-letters:       {tenant_id}/applications/{job_application_id}/offer-letter/{filename}
- *   support-attachments: {tenant_id}/support/{ticket_id}/{filename}
+ *   support_attachments: {tenant_id}/support/{ticket_id}/{filename}
  *   csv_files:           {tenant_id}/imports/{import_batch_id}/{filename}
  */
 

@@ -1,11 +1,11 @@
 /**
- * ViewAsRoleContext — Production-safe role preview for super_admins
+ * ViewAsRoleContext — Production-safe role preview for platform_owners
  *                         + consent-based tenant view-as for platform_support
  *
  * Two modes:
  *
- * 1. ROLE PREVIEW (super_admin only):
- *    Allows a super_admin to temporarily preview the app as a different role
+ * 1. ROLE PREVIEW (platform_owner only):
+ *    Allows a platform_owner to temporarily preview the app as a different role
  *    WITHOUT minting a new session or changing their JWT. The admin stays
  *    logged in as themselves — only the frontend rendering changes.
  *
@@ -113,7 +113,7 @@ export function ViewAsRoleProvider({ children }) {
       if (!user?.id) return;
       // Log to admin_impersonation_sessions for audit trail
       // Using the table directly since we're in the browser with the admin's anon-key session
-      // The RLS policy allows admin/super_admin to write
+      // The RLS policy allows admin/platform_owner to write
       await supabase.from('admin_impersonation_sessions').insert({
         admin_id: user.id,
         target_user_id: user.id, // same user — it's a role preview, not user impersonation
@@ -134,7 +134,7 @@ export function ViewAsRoleProvider({ children }) {
 
   const startPreview = useCallback((role) => {
     if (!isSuperAdmin) {
-      logger.warn('View-as-role: only super_admin can start preview');
+      logger.warn('View-as-role: only platform_owner can start preview');
       return;
     }
     const now = Date.now();
@@ -318,7 +318,7 @@ export function ViewAsRoleProvider({ children }) {
   const effectiveRole = tenantViewAs?.role || previewRole || realRole;
 
   const value = useMemo(() => ({
-    // Role preview (super_admin)
+    // Role preview (platform_owner)
     previewRole,
     isPreviewMode,
     previewStartedAt,

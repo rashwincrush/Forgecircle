@@ -200,6 +200,7 @@ export async function fetchProfileBookmarks(limit = 50, offset = 0) {
  * @returns {Promise<boolean>}
  */
 export async function isProfileBookmarked(profileId) {
+  if (!profileId) return false;
   const { data, error } = await withTimeout(
     supabase.rpc('is_profile_bookmarked', { p_profile_id: profileId }),
     10000

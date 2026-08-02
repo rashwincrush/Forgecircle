@@ -1,6 +1,6 @@
 /**
  * Placement Lite form validation helpers
- * FADOS V4 Phase 1
+ * ForgeRouter V4 Phase 1
  */
 
 export const VERIFICATION_STATUS = ['pending', 'verified', 'rejected'];

@@ -2,7 +2,7 @@
  * ViewAsRoleSelector — Admin UI to start a role preview
  *
  * Shows a dropdown of 7 roles. When a role is selected, starts preview mode.
- * Only visible to super_admin. Shown in the Founder Cockpit.
+ * Only visible to platform_owner. Shown in the Founder Cockpit.
  */
 
 import React, { useState } from 'react';

@@ -665,9 +665,17 @@ export async function logNewsAnalyticsAccess(rpcName, extra = {}) {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
+    const { data: profileData } = await supabase
+      .from('profiles')
+      .select('tenant_id')
+      .eq('id', user.id)
+      .maybeSingle();
+    const tenantId = profileData?.tenant_id;
+    if (!tenantId) return;
     const { error } = await supabase.from('admin_analytics_audit_log').insert({
       admin_id: user.id,
       function_name: rpcName,
+      tenant_id: tenantId,
       parameters: {
         action: 'news_analytics_view',
         rpc: rpcName,

@@ -18,7 +18,6 @@ import '../Auth/authV2.css';
 import OnboardingStep1Welcome from './OnboardingStep1Welcome';
 import DynamicProfileForm from '../Profile/DynamicProfileForm';
 import OnboardingStep3Work from './OnboardingStep3Work';
-import OnboardingStep4Mentorship from './OnboardingStep4Mentorship';
 import OnboardingStep5Social from './OnboardingStep5Social';
 import OnboardingStepAlumniAchievements from './OnboardingStepAlumniAchievements';
 import OnboardingStepStudentAcademics from './OnboardingStepStudentAcademics';
@@ -29,11 +28,13 @@ import ProfileGenieStep from './ProfileGenieStep';
 const STORAGE_KEY = 'onboarding_state';
 
 // Role → step count (matches prototype V2)
+// Only self-service selectable roles appear here. invite-only/admin-assigned
+// roles (placement_officer) keep their own short path. Deprecated roles such
+// as mentor are normalized to alumni in the effect below.
 const STEPS_BY_ROLE = {
   alumni: 5,            // Welcome → Basics → Work → Achievements → Social
   student: 4,           // Welcome → Basics → Academics → Social
   employer: 4,          // Welcome → Company Info → Your Role → Review
-  mentor: 4,            // Welcome → Basics → Mentorship → Social
   placement_officer: 3, // Welcome → Basics → Social
 };
 
@@ -139,7 +140,9 @@ export default function OnboardingWizard() {
       }
       setUserId(user.id);
 
-      const effectiveRole = role || 'alumni';
+      // Map any legacy/deprecated DB role to the nearest self-service role.
+      const deprecatedRoles = ['mentor', 'moderator', 'staff', 'faculty', 'recruiter', 'viewer'];
+      const effectiveRole = deprecatedRoles.includes(role) ? 'alumni' : (role || 'alumni');
       setUserRole(effectiveRole);
       setTotalSteps(STEPS_BY_ROLE[effectiveRole] || 5);
     };
@@ -274,16 +277,13 @@ export default function OnboardingWizard() {
           // Employer step 3 = Your Role (employer-specific, NOT company info)
           return <OnboardingStepEmployerRole onNext={handleNext} onBack={handleBack} formData={formData} />;
         }
-        if (userRole === 'mentor') {
-          return <OnboardingStep4Mentorship onNext={handleNext} onBack={handleBack} userRole={userRole} formData={formData} />;
-        }
         return <ProfileGenieStep onNext={handleNext} onBack={handleBack} formData={formData} />;
 
       case 4:
         if (userRole === 'alumni') {
           return <OnboardingStepAlumniAchievements onNext={handleNext} onBack={handleBack} formData={formData} />;
         }
-        if (userRole === 'student' || userRole === 'employer' || userRole === 'mentor') {
+        if (userRole === 'student' || userRole === 'employer') {
           return <OnboardingStep5Social onNext={handleNext} onBack={handleBack} userRole={userRole} formData={formData} />;
         }
         return null;

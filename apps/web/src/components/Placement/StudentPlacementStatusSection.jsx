@@ -1,6 +1,6 @@
 /**
  * StudentPlacementStatusSection — Own application status, eligibility, and interviews
- * FADOS V4 Phase 2
+ * ForgeRouter V4 Phase 2
  */
 
 import React, { useEffect, useState, useRef } from 'react';

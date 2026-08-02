@@ -160,7 +160,7 @@ const TenantAccessRequestModal = ({ isOpen, onClose, onSubmitted }) => {
                     >
                       <option value="">Default tenant role</option>
                       <option value="admin">Admin</option>
-                      <option value="super_admin">Super Admin</option>
+                      <option value="institute_owner">Institute Owner</option>
                       <option value="placement_officer">Placement Officer</option>
                       <option value="student">Student</option>
                       <option value="alumni">Alumni</option>

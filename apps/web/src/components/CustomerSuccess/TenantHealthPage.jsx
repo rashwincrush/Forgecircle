@@ -22,6 +22,9 @@ import {
   BuildingOffice2Icon,
   CheckCircleIcon,
   ExclamationTriangleIcon,
+  CalendarIcon,
+  ClipboardDocumentListIcon,
+  ChartBarSquareIcon,
 } from '@heroicons/react/24/outline';
 
 dayjs.extend(relativeTime);
@@ -80,6 +83,19 @@ export default function TenantHealthPage() {
           Dashboard
         </Link>
         <h1 className="text-xl font-semibold text-gray-900">Tenant Health</h1>
+      </div>
+
+      {/* Cross-module navigation */}
+      <div className="flex flex-wrap gap-2 text-xs">
+        <Link to="/customer-success/renewals" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <CalendarIcon className="w-3.5 h-3.5" /> Renewals
+        </Link>
+        <Link to="/customer-success/qbrs" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <ClipboardDocumentListIcon className="w-3.5 h-3.5" /> QBR Sessions
+        </Link>
+        <Link to="/customer-success/engagement" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <ChartBarSquareIcon className="w-3.5 h-3.5" /> Engagement
+        </Link>
       </div>
 
       {loading && (

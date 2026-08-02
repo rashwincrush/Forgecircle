@@ -1,6 +1,6 @@
 /**
  * StudentPlacementDrivesSection — Browse open placement drives and apply
- * FADOS V4 Phase 1
+ * ForgeRouter V4 Phase 1
  *
  * PLM-01: Added 5s timeout on eligibility check with accessible fallback
  */

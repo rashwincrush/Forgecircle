@@ -3,7 +3,7 @@
  *
  * ARCHITECTURE (adapter pattern for future productization):
  * - Session swap uses the `founder-roleplay-swap` Edge Function (server-side)
- * - The Edge Function verifies the caller is super_admin, then mints a
+ * - The Edge Function verifies the caller is platform_owner, then mints a
  *   session for the target persona via the Auth Admin API
  * - No passwords are ever sent to the client
  * - Original session stored in JS memory only (never persisted)
@@ -11,25 +11,25 @@
  * - Persona definitions read from personas.config.js (not hardcoded)
  *
  * FLOW:
- * 1. Founder logs in normally as super_admin (their real account)
+ * 1. Founder logs in normally as platform_owner (their real account)
  * 2. Opens Founder Cockpit → sees persona switcher
  * 3. Clicks a persona → startRoleplay(personaId)
  *    a. Save current session (access_token + refresh_token) in memory
  *    b. Call founder-roleplay-swap Edge Function with action='start'
- *    c. Edge Function verifies super_admin server-side, mints session
+ *    c. Edge Function verifies platform_owner server-side, mints session
  *    d. setSession() with returned tokens → app re-renders as test user
  *    e. Log activity: "Switched to [persona]"
  * 4. Founder tests workflows as that persona (real RLS, real data)
  * 5. Clicks "Exit Roleplay" → exitRoleplay()
  *    a. Call founder-roleplay-swap Edge Function with action='exit'
  *       (or restore locally from memory)
- *    b. setSession() with original tokens → app re-renders as super_admin
+ *    b. setSession() with original tokens → app re-renders as platform_owner
  *    c. Discard test account tokens
  *    d. Log activity: "Exited roleplay"
  * 6. Activity feed shows full timeline of switches + actions
  *
  * SECURITY:
- * - Only super_admin can start roleplay (checked in cockpit + context + Edge Function)
+ * - Only platform_owner can start roleplay (checked in cockpit + context + Edge Function)
  * - Tokens held in a ref (memory only), never in localStorage/sessionStorage
  * - No passwords in client code — swap is server-side via service-role key
  * - RLS enforces naturally for the test account
@@ -105,7 +105,7 @@ export function RoleplayProvider({ children }) {
 
     // Security: only platform super-admin can roleplay
     if (!isSuperAdmin) {
-      setError('Only super_admin can use Founder Roleplay');
+      setError('Only platform_owner can use Founder Roleplay');
       return;
     }
 

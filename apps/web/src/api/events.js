@@ -88,7 +88,6 @@ export async function getEvents({ isAdmin, activeCategory, sortBy, nowIso }) {
       is_virtual,
       event_type,
       venue,
-      address,
       location,
       is_published,
       approval_status
@@ -198,7 +197,7 @@ export async function getEventAttendeesWithProfiles(eventId, { attendanceStatus 
   if (missing.length > 0) {
     const { data: profs, error: pErr } = await supabase
       .from('profiles_with_roles')
-      .select('id, full_name, first_name, last_name, avatar_url, effective_role as role, current_position')
+      .select('id, full_name, first_name, last_name, avatar_url, role, current_position')
       .in('id', Array.from(new Set(missing)));
     if (!pErr && Array.isArray(profs)) {
       const pMap = new Map(profs.map(p => [p.id, p]));

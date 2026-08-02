@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDashboardSummaryForUser, getLatestActiveJob } from '../../api/dashboard';
 import logger from '../../utils/logger';
-import { toast } from 'react-hot-toast';
 import {
   BuildingOffice2Icon,
   RocketLaunchIcon,
@@ -48,7 +47,7 @@ export default function PlacementDashboardV3() {
         if (!isMounted) return;
         logger.error('PlacementDashboardV3 summary error:', err);
         setError(err);
-        toast.error('Failed to load dashboard stats.');
+        // No toast — inline alert is the single error surface
       } finally {
         if (isMounted) setLoading(false);
       }

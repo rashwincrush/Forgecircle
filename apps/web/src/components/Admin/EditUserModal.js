@@ -6,15 +6,16 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 const EditUserModal = ({ user, isOpen, onClose, onSave, isSuperAdminActor = false }) => {
   const [selectedRole, setSelectedRole] = useState('');
 
-  const BASE_ROLES = [
+  // VULN-025: All 7 canonical tenant roles must be available for assignment.
+  const ALL_ROLES = [
+    { name: 'institute_owner', description: 'Institute Owner' },
+    { name: 'tenant_admin', description: 'Tenant Admin' },
+    { name: 'admin', description: 'Program Admin' },
+    { name: 'placement_officer', description: 'Placement Officer' },
+    { name: 'student', description: 'Mentee/Student' },
     { name: 'alumni', description: 'Alumni' },
     { name: 'employer', description: 'Employer' },
-    { name: 'student', description: 'Mentee/Student' },
-    { name: 'admin', description: 'Program Admin' },
   ];
-  const ALL_ROLES = isSuperAdminActor
-    ? [...BASE_ROLES, { name: 'super_admin', description: 'Super Admin' }]
-    : BASE_ROLES;
 
   useEffect(() => {
     // When the modal opens, reset the selected role.
@@ -57,11 +58,11 @@ const EditUserModal = ({ user, isOpen, onClose, onSave, isSuperAdminActor = fals
                 </Dialog.Title>
                 <div className="mt-4 space-y-4">
                   <p className="text-sm text-gray-500">Current Role: <span className="font-semibold text-gray-800">{user.role}</span></p>
-                  <div className="space-y-2 pt-2">
+                  <div className="space-y-2 pt-2" data-testid="role-selection-group">
                     <p className="text-sm font-medium text-gray-700">Assign New Role</p>
-                    <div className="space-y-2">
+                    <div className="space-y-2" data-testid="role-options">
                       {availableRoles.map(role => (
-                        <div key={role.name} className="flex items-center">
+                        <div key={role.name} className="flex items-center" data-testid={`role-option-${role.name}`}>
                           <input
                             id={role.name}
                             name="role"
@@ -69,9 +70,10 @@ const EditUserModal = ({ user, isOpen, onClose, onSave, isSuperAdminActor = fals
                             value={role.name}
                             checked={selectedRole === role.name}
                             onChange={handleRoleChange}
+                            data-testid={`role-radio-${role.name}`}
                             className="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500"
                           />
-                          <label htmlFor={role.name} className="ml-3 block text-sm font-medium text-gray-700">
+                          <label htmlFor={role.name} className="ml-3 block text-sm font-medium text-gray-700" data-testid={`role-label-${role.name}`}>
                             {role.description}
                           </label>
                         </div>

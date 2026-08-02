@@ -18,13 +18,13 @@ import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import {
   HeartIcon,
-  ChartBarIcon,
-  CheckCircleIcon,
+  ChartBarSquareIcon,
   ExclamationTriangleIcon,
   ArrowRightIcon,
   BuildingOffice2Icon,
   CalendarIcon,
   DocumentCheckIcon,
+  ClipboardDocumentListIcon,
 } from '@heroicons/react/24/outline';
 
 dayjs.extend(relativeTime);
@@ -61,24 +61,28 @@ export default function CustomerSuccessDashboard() {
 
   const [healthScores, setHealthScores] = useState([]);
   const [renewals, setRenewals] = useState([]);
+  const [qbrSessions, setQbrSessions] = useState([]);
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [tenantsRes, healthRes, renewalsRes] = await Promise.all([
+      const [tenantsRes, healthRes, renewalsRes, qbrRes] = await Promise.all([
         supabase.from('tenants').select('id, name, slug, status, created_at').order('created_at', { ascending: false }).limit(20),
         supabase.from('tenant_health_scores').select('id, tenant_id, score, components, calculated_at').order('calculated_at', { ascending: false }).limit(50),
         supabase.from('renewal_cycles').select('id, tenant_id, status, renewal_date, arr, notes').order('renewal_date', { ascending: true }).limit(50),
+        supabase.from('qbr_sessions').select('id, tenant_id, scheduled_at, status').order('scheduled_at', { ascending: false }).limit(50),
       ]);
 
       if (tenantsRes.error) throw tenantsRes.error;
       if (healthRes.error) throw healthRes.error;
       if (renewalsRes.error) throw renewalsRes.error;
+      if (qbrRes.error) throw qbrRes.error;
 
       setTenants(tenantsRes.data || []);
       setHealthScores(healthRes.data || []);
       setRenewals(renewalsRes.data || []);
+      setQbrSessions(qbrRes.data || []);
     } catch (err) {
       logger.error('CustomerSuccessDashboard fetch error:', err);
       setError(err.message || 'Failed to load tenant data');
@@ -113,8 +117,9 @@ export default function CustomerSuccessDashboard() {
       const d = new Date(r.renewal_date);
       return d >= now && d <= thirtyDaysLater && r.status === 'upcoming';
     }).length;
-    return { active, total, healthy, atRisk, upcomingRenewals };
-  }, [tenants, healthScores, renewals]);
+    const upcomingQbrs = qbrSessions.filter((s) => s.status === 'scheduled').length;
+    return { active, total, healthy, atRisk, upcomingRenewals, upcomingQbrs };
+  }, [tenants, healthScores, renewals, qbrSessions]);
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
@@ -125,15 +130,16 @@ export default function CustomerSuccessDashboard() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <StatCard icon={BuildingOffice2Icon} label="Active Tenants" value={stats.active} subtext={`${stats.total} total`} tone="blue" />
         <StatCard icon={HeartIcon} label="Healthy Tenants" value={stats.healthy} subtext="Score ≥ 70" tone="emerald" />
         <StatCard icon={ExclamationTriangleIcon} label="At-Risk Tenants" value={stats.atRisk} subtext="Score < 50" tone="red" />
         <StatCard icon={CalendarIcon} label="Upcoming Renewals" value={stats.upcomingRenewals} subtext="Next 30 days" tone="amber" />
+        <StatCard icon={ClipboardDocumentListIcon} label="Scheduled QBRs" value={stats.upcomingQbrs} subtext="Upcoming sessions" tone="violet" />
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link to="/customer-success/health" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-lg bg-rose-50 text-rose-600">
@@ -161,11 +167,23 @@ export default function CustomerSuccessDashboard() {
         <Link to="/customer-success/qbrs" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-lg bg-teal-50 text-teal-600">
-              <CalendarIcon className="w-5 h-5" />
+              <ClipboardDocumentListIcon className="w-5 h-5" />
             </div>
             <div>
               <div className="text-sm font-medium text-gray-900">QBRs</div>
               <div className="text-xs text-gray-500">Quarterly business reviews</div>
+            </div>
+          </div>
+          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
+        </Link>
+        <Link to="/customer-success/engagement" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-lg bg-violet-50 text-violet-600">
+              <ChartBarSquareIcon className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-medium text-gray-900">Engagement</div>
+              <div className="text-xs text-gray-500">Usage metrics</div>
             </div>
           </div>
           <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />

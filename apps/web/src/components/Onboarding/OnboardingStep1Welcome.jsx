@@ -1,19 +1,17 @@
 import React, { useState } from 'react';
 
+// Self-service selectable roles only. invite-only/admin-assigned roles such as
+// placement_officer are not offered here.
 const ROLE_ICONS = {
   alumni: '\uD83C\uDF93',
   student: '\uD83D\uDCDA',
   employer: '\uD83D\uDCBC',
-  mentor: '\uD83D\uDC65',
-  placement_officer: '\uD83C\uDFE2',
 };
 
 const ROLE_CONFIG = {
   alumni: { title: 'Alumni', description: 'Connect with fellow graduates, mentor students, and grow your network' },
   student: { title: 'Student', description: 'Find mentors, discover opportunities, and prepare for your career' },
   employer: { title: 'Employer', description: 'Post jobs, connect with talent, and build your employer brand' },
-  mentor: { title: 'Mentor', description: 'Share your experience, guide others, and make an impact' },
-  placement_officer: { title: 'Placement Officer', description: 'Manage placements, track outcomes, and support students' },
 };
 
 export default function OnboardingStep1Welcome({ onNext, userRole }) {
@@ -55,7 +53,9 @@ export default function OnboardingStep1Welcome({ onNext, userRole }) {
       {selectedRole && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: 'var(--fc-primary)', marginBottom: '16px' }}>
           <span style={{ fontSize: '18px' }}>{'\u2713'}</span>
-          <span style={{ fontWeight: 600, fontSize: '14px' }}>Selected: {ROLE_CONFIG[selectedRole]?.title}</span>
+          <span style={{ fontWeight: 600, fontSize: '14px' }}>
+            Selected: {ROLE_CONFIG[selectedRole]?.title || selectedRole}
+          </span>
         </div>
       )}
 

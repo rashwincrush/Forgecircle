@@ -1,7 +1,7 @@
 /**
  * OfferDetailsForm -- Modal for creating a placement offer
  * Reuses offer_letters table (Phase 3B)
- * FADOS V4
+ * ForgeRouter V4
  */
 
 import React, { useState } from 'react';

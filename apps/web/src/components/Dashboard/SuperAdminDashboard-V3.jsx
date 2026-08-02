@@ -1,16 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDashboardSummaryForUser } from '../../api/dashboard';
 import logger from '../../utils/logger';
-import { toast } from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import {
   UsersIcon,
   KeyIcon,
   ShieldCheckIcon,
-  ArrowUpIcon,
-  ArrowDownIcon,
-  MinusIcon,
+  ArrowPathIcon,
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
 import './alumni-dashboard-v3.css';
@@ -18,75 +15,131 @@ import '../Layout/v3-unified-components.css';
 
 export default function SuperAdminDashboardV3() {
   const { user, profile } = useAuth();
-  const userName = profile?.full_name || user?.email || 'Super Admin';
+  const userName = profile?.full_name || user?.email || 'Platform Owner';
 
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [lastUpdated, setLastUpdated] = useState(null);
 
-  useEffect(() => {
-    let isMounted = true;
-    async function fetchSummary() {
-      if (!user?.id) return;
-      setLoading(true);
-      setError(null);
-      try {
-        const rpcPromise = getDashboardSummaryForUser(user.id);
-        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000));
-        const data = await Promise.race([rpcPromise, timeoutPromise]);
-        if (!isMounted) return;
-        setSummary(data || {});
-      } catch (err) {
-        if (!isMounted) return;
-        logger.error('SuperAdminDashboardV3 summary error:', err);
-        setError(err);
-        toast.error('Failed to load dashboard stats.');
-      } finally {
-        if (isMounted) setLoading(false);
-      }
+  const fetchSummary = useCallback(async () => {
+    if (!user?.id) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const rpcPromise = getDashboardSummaryForUser(user.id);
+      const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000));
+      const data = await Promise.race([rpcPromise, timeoutPromise]);
+      setSummary(data || {});
+      setLastUpdated(new Date());
+    } catch (err) {
+      logger.error('SuperAdminDashboardV3 summary error:', err);
+      setError(err);
+      // No toast — the inline alert with retry button is the single error surface
+    } finally {
+      setLoading(false);
     }
-    fetchSummary();
-    return () => { isMounted = false; };
   }, [user?.id]);
 
+  useEffect(() => {
+    fetchSummary();
+  }, [fetchSummary]);
+
   const counts = summary?.counts || {};
+  const dataUnavailable = error && !loading;
+  const timeStr = lastUpdated ? lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+
+  // Helper: show "Unavailable" when data failed, "—" when loading, real value otherwise
+  const displayValue = (val, formatter = (v) => v) => {
+    if (loading) return '—';
+    if (dataUnavailable) return 'Unavailable';
+    return formatter(val ?? 0);
+  };
 
   return (
     <div>
       <header className="v3-dashboard-page-header">
-        <h1>{`Welcome back, ${userName.split(' ')[0] || 'Super Admin'}`}</h1>
+        <h1>{`Welcome back, ${userName.split(' ')[0] || 'Platform Owner'}`}</h1>
         <p>Platform-level access control and health.</p>
       </header>
-      {error && !loading && (
-        <div className="fc-error-banner">
+
+      {/* Single error surface with retry button — no duplicate toast */}
+      {dataUnavailable && (
+        <div className="fc-error-banner" role="alert" aria-live="assertive">
           <ExclamationCircleIcon className="fc-error-icon" />
-          <span>Some dashboard data could not load. Please refresh.</span>
+          <span>Some dashboard data could not load.</span>
+          <button
+            onClick={fetchSummary}
+            className="ml-auto text-sm font-medium underline hover:no-underline flex items-center gap-1"
+            aria-label="Retry loading dashboard data"
+          >
+            <ArrowPathIcon className="w-4 h-4" />
+            Retry
+          </button>
         </div>
       )}
 
       <section className="v3-stats-grid">
-        <div className="v3-stat-card">
+        {/* Total Users — no decorative arrow, shows Unavailable on error */}
+        <div className="v3-stat-card" data-testid="stat-card">
           <div className="v3-stat-icon teal"><UsersIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Total Users</div>
-            <div className="v3-stat-value">{loading ? '—' : (counts.total_users ?? counts.total_alumni ?? 0).toLocaleString()}</div>
-            <div className="v3-stat-change up"><ArrowUpIcon /> Platform</div>
+            <div className="v3-stat-value" data-testid="stat-value">
+              {displayValue(counts.total_users ?? counts.total_alumni, (v) => v.toLocaleString())}
+            </div>
+            {timeStr && !dataUnavailable && (
+              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                Last updated {timeStr}
+              </div>
+            )}
+            {dataUnavailable && (
+              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#ef4444' }}>
+                Data could not be retrieved
+              </div>
+            )}
           </div>
         </div>
-        <div className="v3-stat-card">
+
+        {/* Security Alerts — no decorative arrow, shows Unavailable on error */}
+        <div className="v3-stat-card" data-testid="stat-card">
           <div className="v3-stat-icon purple"><ShieldCheckIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Security Alerts</div>
-            <div className="v3-stat-value">{loading ? '—' : (counts.security_alerts ?? 0)}</div>
-            <div className="v3-stat-change down"><ArrowDownIcon /> Monitor</div>
+            <div className="v3-stat-value" data-testid="stat-value">
+              {displayValue(counts.security_alerts)}
+            </div>
+            {timeStr && !dataUnavailable && (
+              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                Last updated {timeStr}
+              </div>
+            )}
+            {dataUnavailable && (
+              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#ef4444' }}>
+                Data could not be retrieved
+              </div>
+            )}
           </div>
         </div>
-        <div className="v3-stat-card">
+
+        {/* Access Control — shows evidence (timestamp), not just "Live" */}
+        <div className="v3-stat-card" data-testid="stat-card">
           <div className="v3-stat-icon amber"><KeyIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Access Control</div>
-            <div className="v3-stat-value">{loading ? '—' : 'Live'}</div>
-            <div className="v3-stat-change neutral"><MinusIcon /> Active</div>
+            <div className="v3-stat-value" data-testid="stat-value">
+              {loading ? '—' : dataUnavailable ? 'Unavailable' : 'Live'}
+            </div>
+            {timeStr && !dataUnavailable && (
+              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                Last checked {timeStr}
+              </div>
+            )}
+            {dataUnavailable && (
+              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#ef4444' }}>
+                Status could not be verified
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -96,6 +149,22 @@ export default function SuperAdminDashboardV3() {
           <div className="v3-card-header"><h2>Platform Health</h2></div>
           {loading ? (
             <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
+          ) : dataUnavailable ? (
+            /* Contradiction fix: don't say "All systems operational" when data failed */
+            <div className="fc-empty-state">
+              <ExclamationCircleIcon className="fc-empty-icon" style={{ color: '#f59e0b' }} />
+              <div className="fc-empty-title">Partially available</div>
+              <div className="fc-empty-text">
+                Core access control is operational, but some dashboard statistics could not be loaded.
+                <button
+                  onClick={fetchSummary}
+                  className="ml-2 text-sm font-medium underline hover:no-underline"
+                  aria-label="Retry loading dashboard data"
+                >
+                  Retry
+                </button>
+              </div>
+            </div>
           ) : (counts.security_alerts ?? 0) > 0 ? (
             <div className="fc-job-list">
               <Link to="/admin/activity-logs" className="fc-job-row fc-clickable-row">
@@ -110,7 +179,10 @@ export default function SuperAdminDashboardV3() {
             <div className="fc-empty-state">
               <ShieldCheckIcon className="fc-empty-icon" />
               <div className="fc-empty-title">All systems operational</div>
-              <div className="fc-empty-text">No critical alerts right now.</div>
+              <div className="fc-empty-text">
+                No critical alerts right now.
+                {timeStr && <span style={{ display: 'block', marginTop: '0.25rem', fontSize: '0.75rem', color: '#64748b' }}>Last checked {timeStr}</span>}
+              </div>
             </div>
           )}
         </section>

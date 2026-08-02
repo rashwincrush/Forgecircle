@@ -6,7 +6,7 @@
  *   - List of all 14 available languages with pricing
  *   - Which languages the tenant has active entitlements for
  *   - Button to set/change the institution's second language
- *   - Button to request provisioning of a new language (super_admin flow)
+ *   - Button to request provisioning of a new language (platform_owner flow)
  *
  * This is embedded inside TenantManagementPanel's expanded tenant card.
  */
