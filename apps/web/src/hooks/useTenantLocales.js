@@ -34,8 +34,10 @@ const RTL_LOCALES = ['ar', 'ur', 'fa'];
 
 export function useTenantLocales() {
   const { profile } = useAuth();
-  const { tenant } = useTenant();
+  const { tenant, resolutionState } = useTenant();
   const queryClient = useQueryClient();
+  // Only consider tenant "resolved" (not fallback default) when resolutionState is 'resolved'
+  const tenantResolved = resolutionState === 'resolved' && !!tenant?.id;
 
   // Fetch available locales for the tenant
   const {
@@ -90,7 +92,7 @@ export function useTenantLocales() {
       return data;
     },
     staleTime: 10 * 60 * 1000,
-    enabled: !!profile?.id && !!effectiveLocale,
+    enabled: !!profile?.id && !!effectiveLocale && tenantResolved,
   });
 
   // When the tenant language pack arrives, deep-merge it over the static bundle
