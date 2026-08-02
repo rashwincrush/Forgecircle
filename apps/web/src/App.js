@@ -19,16 +19,17 @@ import ViewAsRoleBanner from './components/shared/ViewAsRoleBanner';
 import RoleplayBanner from './components/Founder/RoleplayBanner';
 import { NotificationProvider } from './components/common/NotificationCenter';
 import { ThemeProvider } from './hooks/useTheme';
-import SupportWidget from './components/support/SupportWidget';
 import V3DashboardShell from './components/Layout/V3DashboardShell';
-import DevRoleSwitcher from './components/Layout/DevRoleSwitcher';
 import AuthListener from './components/Auth/AuthListener';
 import SessionExpiryWatcher from './components/Auth/SessionExpiryWatcher';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
-import CookieConsentBanner from './components/Privacy/CookieConsentBanner';
-import PWAInstallPrompt from './components/PWA/PWAInstallPrompt';
-import PWAMetaManager from './components/PWA/PWAMetaManager';
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
+// Lazy-loaded non-critical components (reduces initial bundle)
+const SupportWidget = lazy(() => import('./components/support/SupportWidget'));
+const DevRoleSwitcher = lazy(() => import('./components/Layout/DevRoleSwitcher'));
+const CookieConsentBanner = lazy(() => import('./components/Privacy/CookieConsentBanner'));
+const PWAInstallPrompt = lazy(() => import('./components/PWA/PWAInstallPrompt'));
+const PWAMetaManager = lazy(() => import('./components/PWA/PWAMetaManager'));
 import { getRoleHomePath } from './utils/roleRouting';
 
 // Route modules (each owns its own lazy imports and feature-flag gating).
@@ -254,7 +255,7 @@ function AppContent() {
   return user ? (
     <>
       <V3DashboardShell>
-        <DevRoleSwitcher />
+        <Suspense fallback={null}><DevRoleSwitcher /></Suspense>
         <RoleplayBanner />
         {showReadOnlyBanner && !isBlocked && (
           <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -301,11 +302,11 @@ function App() {
                       aria-label="Floating actions"
                       role="region"
                     >
-                      <SupportWidgetGate />
+                      <Suspense fallback={null}><SupportWidgetGate /></Suspense>
                     </div>
-                    <CookieConsentBanner />
-                    <PWAMetaManager />
-                    <PWAInstallPrompt />
+                    <Suspense fallback={null}><CookieConsentBanner /></Suspense>
+                    <Suspense fallback={null}><PWAMetaManager /></Suspense>
+                    <Suspense fallback={null}><PWAInstallPrompt /></Suspense>
                     <Toaster
                     position="top-right"
                     ariaLive="polite"

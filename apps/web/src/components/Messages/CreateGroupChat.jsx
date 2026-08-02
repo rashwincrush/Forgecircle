@@ -187,7 +187,7 @@ const CreateGroupChat = ({ open, onClose, onCreated, currentUser }) => {
                   >
                     <span className="w-5 h-5 rounded-full bg-ocean-200 flex items-center justify-center text-[10px] font-bold text-ocean-800 overflow-hidden">
                       {u.avatar_url ? (
-                        <img src={u.avatar_url} alt={`${u.full_name || 'User'} avatar`} className="w-full h-full object-cover" />
+                        <img src={u.avatar_url} alt={`${u.full_name || 'User'} avatar`} className="w-full h-full object-cover" loading="lazy" />
                       ) : (
                         (u.full_name || 'U').charAt(0).toUpperCase()
                       )}
@@ -254,7 +254,7 @@ const CreateGroupChat = ({ open, onClose, onCreated, currentUser }) => {
                     >
                       <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
                         {user.avatar_url ? (
-                          <img src={user.avatar_url} alt={name} className="w-full h-full object-cover" />
+                          <img src={user.avatar_url} alt={name} className="w-full h-full object-cover" loading="lazy" />
                         ) : (
                           <span className="text-sm font-medium text-gray-500">{(name || 'U').charAt(0).toUpperCase()}</span>
                         )}
