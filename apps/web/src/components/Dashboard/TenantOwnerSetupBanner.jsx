@@ -2,7 +2,9 @@
  * TenantOwnerSetupBanner — Shows a setup checklist for new tenant owners.
  *
  * Appears at the top of the admin dashboard for institute_owner role users
- * who haven't completed their initial setup. Dismissible via localStorage.
+ * who haven't completed their initial setup. Dismissal is session-only
+ * ("Hide until later") — the banner reappears on next login until setup
+ * is actually complete. This prevents permanent abandonment.
  *
  * Checklist items:
  *   1. Brand your portal (set custom color/name)
@@ -23,7 +25,9 @@ import {
   SparklesIcon,
 } from '@heroicons/react/24/outline';
 
-const DISMISS_KEY = 'fc_tenant_owner_setup_dismissed';
+// Session-only dismissal key — cleared on page reload / new session.
+// This is NOT a permanent dismissal. The banner reappears until setup is complete.
+const HIDE_KEY = 'fc_tenant_owner_setup_hidden_session';
 
 export default function TenantOwnerSetupBanner() {
   const { user, appContext } = useAuth();
@@ -41,7 +45,8 @@ export default function TenantOwnerSetupBanner() {
 
   useEffect(() => {
     if (!isInstituteOwner) return;
-    setDismissed(localStorage.getItem(DISMISS_KEY) === 'true');
+    // Session-only hide — banner reappears on next login/session
+    setDismissed(sessionStorage.getItem(HIDE_KEY) === 'true');
   }, [isInstituteOwner]);
 
   useEffect(() => {
@@ -69,7 +74,10 @@ export default function TenantOwnerSetupBanner() {
         const hasCustomBranding =
           tenantData?.primary_color && tenantData.primary_color !== '#2563EB';
         const hasTeamMembers = (memberCount || 0) > 1;
-        const hasExplored = localStorage.getItem('fc_tenant_owner_explored') === 'true';
+        // "Explore" is marked complete only when the user has actually visited
+        // a feature page — tracked via sessionStorage so it persists within the
+        // session but resets on new login (re-encouraging exploration).
+        const hasExplored = sessionStorage.getItem('fc_tenant_owner_explored') === 'true';
 
         setSetupState({
           hasBranding: !!hasCustomBranding,
@@ -93,7 +101,8 @@ export default function TenantOwnerSetupBanner() {
   if (allComplete) return null;
 
   const handleDismiss = () => {
-    localStorage.setItem(DISMISS_KEY, 'true');
+    // Session-only hide — banner reappears on next session/login
+    sessionStorage.setItem(HIDE_KEY, 'true');
     setDismissed(true);
   };
 
@@ -143,7 +152,8 @@ export default function TenantOwnerSetupBanner() {
         <button
           onClick={handleDismiss}
           className="text-blue-400 hover:text-blue-600"
-          aria-label="Dismiss setup banner"
+          aria-label="Hide setup banner until later"
+          title="Hide until later — will reappear on your next login"
         >
           <XMarkIcon className="w-5 h-5" />
         </button>
@@ -175,7 +185,7 @@ export default function TenantOwnerSetupBanner() {
                   to={item.link}
                   onClick={() => {
                     if (item.label === 'Explore key features') {
-                      localStorage.setItem('fc_tenant_owner_explored', 'true');
+                      sessionStorage.setItem('fc_tenant_owner_explored', 'true');
                     }
                   }}
                   className="text-sm font-medium text-blue-600 hover:text-blue-700 flex-shrink-0"

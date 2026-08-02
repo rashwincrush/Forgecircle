@@ -19341,3 +19341,12 @@ WHERE role_id = (SELECT id FROM public.role_catalog WHERE name = 'customer_succe
 --          - Updated check_sandbox_eligibility to warn on approaching rate limits
 --          - pg_cron job for 7-day attempt log cleanup
 -- Verification: Migration applied successfully, RPCs exist with new signatures
+
+-- 2026-08-02: fix_onboarding_sessions_rls_allow_platform_tenants_manage
+--   Aligned UPDATE/INSERT/DELETE RLS policies on public.onboarding_sessions
+--   to allow has_platform_permission('platform.tenants.manage') in addition
+--   to has_tenant_permission(tenant_id, 'tenant.members.manage').
+--   SELECT policy already allowed it; UPDATE/INSERT/DELETE did not, blocking
+--   implementation_officer and other platform roles from managing sessions.
+--   Verified: all 4 policies now consistently allow platform.tenants.manage.
+

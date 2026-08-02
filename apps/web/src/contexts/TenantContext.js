@@ -6,6 +6,17 @@
  * separate from AuthContext so tenant state can refresh independently and
  * be consumed by layout components (V3DashboardShell / V3Sidebar) without
  * coupling to auth lifecycle.
+ *
+ * P1 fix (2026-08-02): No longer silently substitutes a default tenant on
+ * error. Instead, exposes a `resolutionState` field so consumers can
+ * differentiate between:
+ *   - 'loading'      — still resolving
+ *   - 'resolved'     — tenant successfully resolved
+ *   - 'no_membership' — user has no tenant membership
+ *   - 'error'        — tenant lookup failed (network/RPC error)
+ * The default tenant is kept as a backward-compatible fallback for
+ * consumers that don't yet check `resolutionState`, but the error state
+ * is now visible rather than hidden.
  */
 
 import React, { createContext, useContext, useMemo } from 'react';
@@ -27,26 +38,42 @@ const defaultTenant = {
 };
 
 async function fetchCurrentTenant() {
+  let resolutionState = 'loading';
   try {
     const { data: tenantId, error: idError } = await supabase.schema('public').rpc('current_tenant_id');
     if (idError) throw idError;
-    const resolvedId = tenantId || DEFAULT_TENANT_ID;
+
+    // No tenant ID returned — user has no active tenant membership
+    if (!tenantId) {
+      resolutionState = 'no_membership';
+      return { ...defaultTenant, resolutionState };
+    }
 
     const { data: tenant, error: tenantError } = await supabase
       .schema('public')
       .from('tenants')
       .select('*')
-      .eq('id', resolvedId)
+      .eq('id', tenantId)
       .single();
 
     if (tenantError || !tenant) {
-      // Safe fallback if the tenant row is missing / RLS blocks read
-      return { ...defaultTenant, id: resolvedId };
+      // Tenant row is missing or RLS blocks read — this is an error state,
+      // not a silent fallback. Expose the state so the UI can show an
+      // appropriate message rather than generic default branding.
+      resolutionState = 'error';
+      return {
+        ...defaultTenant,
+        id: tenantId,
+        resolutionState,
+        resolutionError: tenantError?.message || 'Tenant record not found or access denied.',
+      };
     }
 
+    resolutionState = 'resolved';
     return {
       ...defaultTenant,
       ...tenant,
+      resolutionState,
       // Ensure required fields are never undefined
       name: tenant.name || defaultTenant.name,
       slug: tenant.slug || defaultTenant.slug,
@@ -54,7 +81,13 @@ async function fetchCurrentTenant() {
       primary_color: tenant.primary_color || defaultTenant.primary_color,
     };
   } catch (err) {
-    return defaultTenant;
+    // Network or RPC error — expose as error state, not silent default
+    resolutionState = 'error';
+    return {
+      ...defaultTenant,
+      resolutionState,
+      resolutionError: err?.message || 'Failed to resolve tenant context.',
+    };
   }
 }
 
@@ -94,6 +127,10 @@ export function TenantProvider({ children }) {
       tenant: tenant || defaultTenant,
       isLoading,
       error: error || null,
+      // resolutionState: 'loading' | 'resolved' | 'no_membership' | 'error'
+      // Consumers should check this to show appropriate UI states.
+      resolutionState: tenant?.resolutionState || (isLoading ? 'loading' : 'error'),
+      resolutionError: tenant?.resolutionError || null,
       isTenantAdmin: isTenantAdmin ?? false,
     }),
     [tenant, isLoading, error, isTenantAdmin]

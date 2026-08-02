@@ -4,6 +4,8 @@ import Header from './Header';
 import BlockedUserBanner from '../common/BlockedUserBanner';
 import WarningBanner from '../common/WarningBanner';
 import { TenantProvider, useTenant } from '../../contexts/TenantContext';
+import { useAuth } from '../../contexts/AuthContext';
+import { PLATFORM_ROLES } from '../../utils/roleLabels';
 import './v3-dashboard-shell.css';
 
 /**
@@ -35,7 +37,14 @@ export default function V3DashboardShell({ children }) {
 
 function V3DashboardShellInner({ children }) {
   const headerUser = null; // Header resolves user from AuthContext internally
-  const { tenant } = useTenant();
+  const { tenant, resolutionState, resolutionError, isLoading: tenantLoading } = useTenant();
+  const { userRole } = useAuth();
+
+  // Platform roles legitimately have no tenant — don't show error states for them.
+  // Only tenant roles (alumni, student, employer, admin, institute_owner, etc.)
+  // should see the no-membership / error banners.
+  const isPlatformRole = PLATFORM_ROLES.includes(userRole);
+  const showTenantError = !isPlatformRole && (resolutionState === 'error' || resolutionState === 'no_membership');
 
   const handleSkip = (e) => {
     e.preventDefault();
@@ -80,6 +89,32 @@ function V3DashboardShellInner({ children }) {
         <div className="v3-dashboard-banners">
           <BlockedUserBanner />
           <WarningBanner />
+          {showTenantError && (
+            <div
+              role="alert"
+              className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+              data-testid="tenant-resolution-error"
+            >
+              {resolutionState === 'no_membership' ? (
+                <>
+                  <strong>No institution membership.</strong> You are not currently a member of any institution.
+                  Contact your institution administrator or platform support if you believe this is an error.
+                </>
+              ) : (
+                <>
+                  <strong>Could not load your institution.</strong>{' '}
+                  {resolutionError || 'An unexpected error occurred while resolving your tenant context.'}
+                  {' '}
+                  <button
+                    onClick={() => window.location.reload()}
+                    className="font-medium text-amber-900 underline hover:no-underline"
+                  >
+                    Retry
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
         <Header user={headerUser} />
         <main

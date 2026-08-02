@@ -11,6 +11,7 @@ import {
   CheckCircleIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ExclamationTriangleIcon,
   PlusIcon,
   SwatchIcon,
   TagIcon,
@@ -247,6 +248,7 @@ function Step3OwnerInvite({ form, onChange, errors }) {
           onChange={(v) => onChange('ownerEmail', v)}
           placeholder="owner@institution.edu"
           error={errors.ownerEmail}
+          required
         />
         <Input
           label="Owner First Name"
@@ -299,7 +301,7 @@ function Step4ReviewCreate({ packages, addons, form }) {
         </div>
         <div className="flex justify-between py-2">
           <dt className="text-slate-500">Owner</dt>
-          <dd className="font-medium text-slate-900">{form.ownerEmail}</dd>
+          <dd className="font-medium text-slate-900">{form.ownerEmail || <span className="text-red-600">Not set — required</span>}</dd>
         </div>
       </dl>
     </div>
@@ -312,6 +314,9 @@ export default function TenantSetupWizard() {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState(false);
+  const [createdTenantId, setCreatedTenantId] = useState(null);
+  const [inviteFailed, setInviteFailed] = useState(false);
+  const [resending, setResending] = useState(false);
   const [packages, setPackages] = useState([]);
   const [addons, setAddons] = useState([]);
   const [form, setForm] = useState({
@@ -370,7 +375,11 @@ export default function TenantSetupWizard() {
       if (!form.packageKey) nextErrors.packageKey = 'Select a base package.';
     }
     if (targetStep >= 3) {
-      if (form.ownerEmail?.trim() && !isValidEmail(form.ownerEmail)) nextErrors.ownerEmail = 'Invalid email.';
+      if (!form.ownerEmail?.trim()) {
+        nextErrors.ownerEmail = 'Owner email is required to provision a tenant.';
+      } else if (!isValidEmail(form.ownerEmail)) {
+        nextErrors.ownerEmail = 'Invalid email.';
+      }
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -407,34 +416,42 @@ export default function TenantSetupWizard() {
       if (!tenantId) throw new Error('Tenant creation did not return an ID.');
 
       logger.info('Tenant provisioned via wizard', { tenantId, package: form.packageKey });
+      setCreatedTenantId(tenantId);
 
       // Send owner invitation email via edge function
       // The RPC creates the tenant_invitations row; the edge function sends the actual email
-      if (form.ownerEmail?.trim()) {
-        try {
-          const { error: inviteError } = await supabase.functions.invoke('provision-tenant-owner', {
-            body: {
-              tenant_id: tenantId,
-              owner_email: form.ownerEmail.trim().toLowerCase(),
-              owner_first_name: form.ownerFirstName.trim() || null,
-              owner_last_name: form.ownerLastName.trim() || null,
-            },
-          });
-          if (inviteError) {
-            logger.warn('Owner invitation email failed (tenant was created)', { tenantId, inviteError });
-            toast.dismiss(toastId);
-            toast('Tenant created. Owner invitation email could not be sent — please resend from the tenant management panel.', { icon: '⚠️', duration: 6000 });
-          } else {
-            logger.info('Owner invitation email sent', { tenantId, email: form.ownerEmail });
-          }
-        } catch (inviteErr) {
-          logger.warn('Owner invitation edge function error (tenant was created)', { tenantId, inviteErr });
-          toast('Tenant created. Owner invitation email could not be sent — please resend from the tenant management panel.', { icon: '⚠️', duration: 6000 });
+      // Owner email is now required — this block always runs
+      let inviteSucceeded = false;
+      try {
+        const { error: inviteError } = await supabase.functions.invoke('provision-tenant-owner', {
+          body: {
+            tenant_id: tenantId,
+            owner_email: form.ownerEmail.trim().toLowerCase(),
+            owner_first_name: form.ownerFirstName.trim() || null,
+            owner_last_name: form.ownerLastName.trim() || null,
+          },
+        });
+        if (inviteError) {
+          logger.warn('Owner invitation email failed (tenant was created)', { tenantId, inviteError });
+        } else {
+          logger.info('Owner invitation email sent', { tenantId, email: form.ownerEmail });
+          inviteSucceeded = true;
         }
+      } catch (inviteErr) {
+        logger.warn('Owner invitation edge function error (tenant was created)', { tenantId, inviteErr });
+      }
+
+      setInviteFailed(!inviteSucceeded);
+      if (!inviteSucceeded) {
+        toast.dismiss(toastId);
+        toast('Owner invitation email could not be sent — use the Resend button below.', { icon: '⚠️', duration: 6000 });
       }
 
       setCreated(true);
-      setTimeout(() => navigate('/platform/tenants', { replace: true }), 1500);
+      // Only auto-redirect if invite succeeded; otherwise stay on success screen for manual resend
+      if (inviteSucceeded) {
+        setTimeout(() => navigate('/platform/tenants', { replace: true }), 1500);
+      }
     } catch (err) {
       logger.error('Tenant wizard submit failed', err);
       toast.dismiss(toastId);
@@ -459,12 +476,66 @@ export default function TenantSetupWizard() {
   }
 
   if (created) {
+    const handleResendInvite = async () => {
+      if (!createdTenantId || !form.ownerEmail?.trim()) return;
+      setResending(true);
+      try {
+        const { error: inviteError } = await supabase.functions.invoke('provision-tenant-owner', {
+          body: {
+            tenant_id: createdTenantId,
+            owner_email: form.ownerEmail.trim().toLowerCase(),
+            owner_first_name: form.ownerFirstName.trim() || null,
+            owner_last_name: form.ownerLastName.trim() || null,
+          },
+        });
+        if (inviteError) throw inviteError;
+        setInviteFailed(false);
+        toast.success('Owner invitation email sent successfully.');
+        setTimeout(() => navigate('/platform/tenants', { replace: true }), 1500);
+      } catch (err) {
+        logger.error('Resend owner invite failed', err);
+        toast.error('Failed to resend invitation. You can retry or resend from the tenant management panel.');
+      } finally {
+        setResending(false);
+      }
+    };
+
     return (
       <div className="min-h-screen bg-slate-50 p-8 flex items-center justify-center">
         <div className="text-center max-w-md">
           <CheckCircleIcon className="w-16 h-16 text-emerald-600 mx-auto mb-4" />
           <h2 className="text-2xl font-semibold text-slate-900">Tenant created.</h2>
-          <p className="text-slate-500 mt-2">The owner will receive an invitation email. Redirecting...</p>
+          {inviteFailed ? (
+            <>
+              <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-left">
+                <div className="flex items-center gap-2 text-amber-800 font-medium text-sm">
+                  <ExclamationTriangleIcon className="w-5 h-5 flex-shrink-0" />
+                  Owner invite pending
+                </div>
+                <p className="text-xs text-amber-700 mt-1">
+                  The invitation email to <strong>{form.ownerEmail}</strong> could not be sent.
+                  The tenant is operational but has no active owner yet.
+                </p>
+              </div>
+              <div className="mt-4 flex items-center justify-center gap-3">
+                <button
+                  onClick={handleResendInvite}
+                  disabled={resending}
+                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {resending ? 'Sending...' : 'Resend owner invite'}
+                </button>
+                <button
+                  onClick={() => navigate(`/platform/tenants/${createdTenantId}`, { replace: true })}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Go to tenant details
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="text-slate-500 mt-2">The owner will receive an invitation email. Redirecting...</p>
+          )}
         </div>
       </div>
     );

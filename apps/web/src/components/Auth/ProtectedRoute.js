@@ -12,6 +12,7 @@ import { PREVIEW_MOCK_PERMISSIONS } from '../../utils/authUtils';
 const ProtectedRoute = ({
   children,
   requiredPermission,
+  requiredAnyPermission,
   requireVerifiedEmail = true,
   skipApprovalCheck = false,
   skipOnboardingCheck = false,
@@ -90,6 +91,20 @@ const ProtectedRoute = ({
   if (requiredPermission && !effectiveHasPermission(requiredPermission)) {
     queueMicrotask(() => permissionMismatchToast(requiredPermission));
     return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;
+  }
+
+  // Any-of permission gate (user must have at least one of the listed permissions).
+  if (requiredAnyPermission && Array.isArray(requiredAnyPermission) && requiredAnyPermission.length > 0) {
+    const effectiveHasAny = isPreviewMode
+      ? (perm) => {
+          const previewPerms = PREVIEW_MOCK_PERMISSIONS[previewRole] || [];
+          return previewPerms.includes('access:all') || requiredAnyPermission.some((p) => previewPerms.includes(p));
+        }
+      : () => hasAnyPermission(requiredAnyPermission);
+    if (!effectiveHasAny()) {
+      queueMicrotask(() => permissionMismatchToast(requiredAnyPermission.join(' OR ')));
+      return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;
+    }
   }
 
   // Approval check: redirect to approval-pending if not approved.

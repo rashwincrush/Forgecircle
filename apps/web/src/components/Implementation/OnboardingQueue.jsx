@@ -234,6 +234,7 @@ export default function OnboardingQueue() {
                   <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
                   <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Started</th>
                   <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Activity</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
@@ -245,7 +246,7 @@ export default function OnboardingQueue() {
                   const progressPct = Math.round((completedSteps.length / totalSteps) * 100);
                   const hasBlocker = session.step_state?.blocker;
                   return (
-                    <tr key={session.id} className="hover:bg-gray-50 transition">
+                    <tr key={session.id} className="hover:bg-gray-50 transition cursor-pointer" onClick={() => window.location.href = `/implementation/onboarding/${session.id}`}>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <BuildingOffice2Icon className="w-4 h-4 text-gray-400" />
@@ -279,6 +280,15 @@ export default function OnboardingQueue() {
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500" title={session.last_advanced_at ? dayjs(session.last_advanced_at).format() : ''}>
                         {session.last_advanced_at ? dayjs(session.last_advanced_at).fromNow() : '—'}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-right">
+                        <Link
+                          to={`/implementation/onboarding/${session.id}`}
+                          className="text-xs font-medium text-teal-600 hover:text-teal-800"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          Open →
+                        </Link>
                       </td>
                     </tr>
                   );

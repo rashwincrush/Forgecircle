@@ -23,21 +23,21 @@ test.describe('Cross-functional: Invitation Flow', () => {
 
   test('admin can access invitation management', async ({ page }) => {
     await loginV2(page, 'acme.admin@forgecircle.test');
-    await page.goto(`${BASE_URL}/admin/invitations`);
+    await page.goto(`${BASE_URL}/admin/invites`);
     await expectNoFatalError(page);
     await expect(page.locator('body')).toBeVisible();
   });
 
   test('owner can access invitation management', async ({ page }) => {
     await loginV2(page, 'acme.owner@forgecircle.test');
-    await page.goto(`${BASE_URL}/admin/invitations`);
+    await page.goto(`${BASE_URL}/admin/invites`);
     await expectNoFatalError(page);
     await expect(page.locator('body')).toBeVisible();
   });
 
   test('invitation page shows invite button or list', async ({ page }) => {
     await loginV2(page, 'acme.admin@forgecircle.test');
-    await page.goto(`${BASE_URL}/admin/invitations`);
+    await page.goto(`${BASE_URL}/admin/invites`);
     await expectNoFatalError(page);
     // The page should render some content (either invite form or list)
     await expect(page.locator('body')).toBeVisible();
@@ -47,14 +47,14 @@ test.describe('Cross-functional: Invitation Flow', () => {
     await loginV2(page, 'acme.owner@forgecircle.test');
     await page.goto(`${BASE_URL}/dashboard`);
     await expectNoFatalError(page);
-    await page.goto(`${BASE_URL}/admin/invitations`);
+    await page.goto(`${BASE_URL}/admin/invites`);
     await expectNoFatalError(page);
     await expect(page.locator('body')).toBeVisible();
   });
 
   test('beta tenant admin can access invitations', async ({ page }) => {
     await loginV2(page, 'beta.admin@forgecircle.test');
-    await page.goto(`${BASE_URL}/admin/invitations`);
+    await page.goto(`${BASE_URL}/admin/invites`);
     await expectNoFatalError(page);
     await expect(page.locator('body')).toBeVisible();
   });

@@ -52,6 +52,7 @@ const PlatformHealthDashboard = lazy(() => import('../components/Platform/Platfo
 // Implementation Officer, CSM, AM role dashboards (FSRD Batch 2-4, 2026-08-01)
 const ImplementationDashboard = lazy(() => import('../components/Implementation/ImplementationDashboard'));
 const OnboardingQueue = lazy(() => import('../components/Implementation/OnboardingQueue'));
+const OnboardingCaseDetail = lazy(() => import('../components/Implementation/OnboardingCaseDetail'));
 const CustomerSuccessDashboard = lazy(() => import('../components/CustomerSuccess/CustomerSuccessDashboard'));
 const TenantHealthPage = lazy(() => import('../components/CustomerSuccess/TenantHealthPage'));
 const QBRSessions = lazy(() => import('../components/CustomerSuccess/QBRSessions'));
@@ -119,6 +120,8 @@ export default function AdminRoutes() {
       <Route path="/admin/feature-coverage" element={<Navigate to="/platform/feature-coverage" replace />} />
       <Route path="/admin/package-builder" element={<Navigate to="/platform/packages" replace />} />
       <Route path="/admin/super-admin" element={<Navigate to="/platform/access-control" replace />} />
+      {/* Legacy invitation route — redirect to canonical /admin/invites */}
+      <Route path="/admin/invitations" element={<Navigate to="/admin/invites" replace />} />
 
       {/* Admin Console routes */}
       {isEnabled('admin_console_enabled') && (
@@ -128,7 +131,7 @@ export default function AdminRoutes() {
           <Route path="/admin/users" element={<ProtectedRoute requiredPermission="tenant.members.manage"><AdminGate><ErrorBoundary><AdminUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/activity-logs" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><ActivityLogs /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/settings" element={<ProtectedRoute requiredPermission="tenant.settings.manage"><AdminGate><ErrorBoundary><AdminSettings /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/invites" element={<ProtectedRoute requiredPermission="platform.users.invite"><AdminGate><ErrorBoundary><InviteUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/invites" element={<ProtectedRoute requiredAnyPermission={['platform.users.invite', 'tenant.members.manage']}><AdminGate><ErrorBoundary><InviteUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/csv" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><CSVImportExport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/profile-template/:discipline" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><ProfileTemplatePreview /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/data-tools" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><DataTools /></ErrorBoundary></AdminGate></ProtectedRoute>} />
@@ -194,6 +197,7 @@ export default function AdminRoutes() {
           FSRD Batch 2 (2026-08-01): Role-exclusive routes for implementation_officer. */}
       <Route path="/implementation" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><ImplementationDashboard /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/implementation/onboarding" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><OnboardingQueue /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/implementation/onboarding/:sessionId" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><OnboardingCaseDetail /></ErrorBoundary></ProtectedRoute>} />
 
       {/* Customer Success Manager hub — gated by platform.tenants.manage.
           CSM manages tenant health, renewals, QBRs. NOT wrapped in AdminGate.

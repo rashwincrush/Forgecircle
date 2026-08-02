@@ -105,6 +105,9 @@ export default function OnboardingWizard() {
   const [userRole, setUserRole] = useState(null);
   const [userId, setUserId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  // Track partial setup failures so we can show them to the user
+  // instead of silently completing onboarding with missing role-specific data.
+  const [partialFailures, setPartialFailures] = useState([]);
 
   // Load persisted state
   useEffect(() => {
@@ -197,6 +200,7 @@ export default function OnboardingWizard() {
   const completeOnboarding = async (allData) => {
     if (submitting) return;
     setSubmitting(true);
+    const failures = [];
     try {
       // 1. Update profiles with snake_case mapped fields + durable completion marker
       const profileUpdate = mapToProfileColumns(allData);
@@ -215,9 +219,12 @@ export default function OnboardingWizard() {
               location: allData.companyLocation || allData.location || null,
               linkedin_url: allData.companyLinkedinUrl || null,
             });
+          } else {
+            failures.push({ step: 'company', message: 'Company profile could not be created. You will need to set it up before posting jobs.' });
           }
         } catch (companyErr) {
           logger.warn('Company update failed during onboarding:', companyErr);
+          failures.push({ step: 'company', message: `Company setup failed: ${companyErr.message || 'Unknown error'}. You can complete this from your dashboard.` });
         }
       }
 
@@ -232,12 +239,22 @@ export default function OnboardingWizard() {
           });
         } catch (sppErr) {
           logger.warn('student_placement_profiles upsert failed:', sppErr);
+          failures.push({ step: 'placement_profile', message: `Placement profile could not be saved: ${sppErr.message || 'Unknown error'}. You may not appear in placement searches until this is completed.` });
         }
       }
 
       localStorage.removeItem(STORAGE_KEY);
-      toast.success('Onboarding complete!');
-      navigate(getRoleHomePath(role || userRole));
+
+      if (failures.length > 0) {
+        // Partial completion — profile is saved but role-specific setup has gaps.
+        // Show the user what failed and where to fix it, rather than claiming
+        // full success.
+        setPartialFailures(failures);
+        toast('Profile saved, but some setup steps need attention.', { icon: '⚠️', duration: 6000 });
+      } else {
+        toast.success('Onboarding complete!');
+        navigate(getRoleHomePath(role || userRole));
+      }
     } catch (err) {
       logger.error('Onboarding completion failed:', err);
       toast.error(`Failed to complete onboarding: ${err.message || 'Unknown error'}`);
@@ -320,6 +337,62 @@ export default function OnboardingWizard() {
 
         {/* Step Content */}
         {renderStep()}
+
+        {/* Partial failures — shown when onboarding completed but role-specific
+            setup (company profile, placement profile) failed. Instead of
+            silently completing, show the user what needs attention. */}
+        {partialFailures.length > 0 && (
+          <div className="partial-failures-banner" style={{
+            background: '#FEF3C7',
+            border: '1px solid #F59E0B',
+            borderRadius: '8px',
+            padding: '16px',
+            marginTop: '16px',
+          }}>
+            <div style={{ fontWeight: 600, color: '#92400E', fontSize: '14px', marginBottom: '8px' }}>
+              Your profile is saved, but some setup needs attention:
+            </div>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0, spaceY: '4px' }}>
+              {partialFailures.map((f, i) => (
+                <li key={i} style={{ fontSize: '13px', color: '#78350F', marginBottom: '4px' }}>
+                  • {f.message}
+                </li>
+              ))}
+            </ul>
+            <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
+              <button
+                onClick={() => navigate(getRoleHomePath(role || userRole))}
+                style={{
+                  background: 'var(--fc-primary, #0D9488)',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '6px',
+                  padding: '8px 16px',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Go to dashboard →
+              </button>
+              <button
+                onClick={() => setPartialFailures([])}
+                style={{
+                  background: 'transparent',
+                  color: '#78350F',
+                  border: '1px solid #F59E0B',
+                  borderRadius: '6px',
+                  padding: '8px 16px',
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                Stay and review
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Submitting overlay */}
         {submitting && (

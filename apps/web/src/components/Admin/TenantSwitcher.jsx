@@ -21,6 +21,8 @@ export default function TenantSwitcher({ onTenantChange }) {
   const [currentTenantName, setCurrentTenantName] = useState('');
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [switching, setSwitching] = useState(false);
+  const [switchError, setSwitchError] = useState(null);
   const dropdownRef = useRef(null);
 
   // Load accessible tenants
@@ -71,18 +73,18 @@ export default function TenantSwitcher({ onTenantChange }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // CIRCLE-814: Switch tenant by setting the tenant_id claim
+  // CIRCLE-814: Switch tenant by setting the tenant_id claim.
+  // P1 fix (2026-08-02): Do NOT update UI state on failure. Show a clear error
+  // and keep the user in their current tenant context. Only reload on success.
   async function handleSwitch(tenant) {
+    setSwitching(true);
+    setSwitchError(null);
     try {
       // The current_tenant_id() function reads from a session setting.
       // We set it via an RPC call that updates the JWT claim or session var.
-      // This requires a set_current_tenant() RPC (or similar mechanism).
-      try {
-        await setCurrentTenant(tenant.id);
-      } catch (error) {
-        // Fallback: use local state and reload
-        logger.warn('TenantSwitcher: set_current_tenant RPC not available:', error);
-      }
+      await setCurrentTenant(tenant.id);
+
+      // Success — update UI state and reload to refresh all tenant-scoped data
       setCurrentTenantId(tenant.id);
       setCurrentTenantName(tenant.name);
       setOpen(false);
@@ -90,7 +92,13 @@ export default function TenantSwitcher({ onTenantChange }) {
       // Reload to refresh all data with new tenant context
       window.location.reload();
     } catch (err) {
-      logger.error('TenantSwitcher switch error:', err);
+      // Failure — do NOT update UI state. Show a clear error so the user
+      // knows they are still in their previous tenant context.
+      logger.error('TenantSwitcher switch failed:', err);
+      setSwitchError(`Failed to switch to ${tenant.name}. You are still in ${currentTenantName}.`);
+      setOpen(false);
+    } finally {
+      setSwitching(false);
     }
   }
 
@@ -121,14 +129,33 @@ export default function TenantSwitcher({ onTenantChange }) {
     <div ref={dropdownRef} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors border border-gray-200"
+        disabled={switching}
+        className="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors border border-gray-200 disabled:opacity-50"
       >
         <Building2 className="h-4 w-4 text-gray-400" />
-        <span className="max-w-[160px] truncate">{currentTenantName}</span>
-        <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
+        <span className="max-w-[160px] truncate">{switching ? 'Switching…' : currentTenantName}</span>
+        {!switching && <ChevronDown className="h-3.5 w-3.5 text-gray-400" />}
       </button>
 
-      {open && (
+      {switchError && (
+        <div
+          role="alert"
+          className="absolute right-0 mt-1 w-72 bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700 z-50 shadow-sm"
+        >
+          <div className="flex items-start gap-2">
+            <span className="font-medium">Switch failed</span>
+          </div>
+          <p className="mt-1">{switchError}</p>
+          <button
+            onClick={() => setSwitchError(null)}
+            className="mt-2 text-xs text-red-600 hover:text-red-800 font-medium"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {open && !switching && (
         <div className="absolute right-0 mt-1 w-64 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-80 overflow-y-auto">
           <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide border-b border-gray-100">
             Switch Tenant

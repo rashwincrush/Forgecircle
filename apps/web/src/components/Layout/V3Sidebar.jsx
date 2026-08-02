@@ -13,7 +13,7 @@ import { useTenant } from '../../contexts/TenantContext';
 import { useSidebarNavigation } from '../../hooks/useSidebarNavigation';
 import { useMobileNav } from './MobileNavContext';
 import { SIDEBAR_COLLAPSE_KEY } from '../../navigation/sidebarNav';
-import { ROLE_LABELS } from '../../utils/roleLabels';
+import { ROLE_LABELS, PLATFORM_ROLES } from '../../utils/roleLabels';
 import './v3-sidebar.css';
 
 /**
@@ -34,9 +34,26 @@ import './v3-sidebar.css';
  *   - Mobile drawer mode (controlled by MobileNavContext)
  */
 export default function V3Sidebar() {
-  const { signOut } = useAuth();
-  const { tenant } = useTenant();
+  const { signOut, userRole } = useAuth();
+  const { tenant, resolutionState } = useTenant();
   const { visibleGroups, activeGroupId, isActive, role } = useSidebarNavigation();
+
+  // Platform roles legitimately have no tenant — show "Platform" as the brand name.
+  // Tenant roles with resolution issues show an error indicator.
+  const isPlatformRole = PLATFORM_ROLES.includes(userRole);
+  const tenantDisplayName = useMemo(() => {
+    if (isPlatformRole) return 'ForgeCircle';
+    if (resolutionState === 'no_membership') return 'No Institution';
+    if (resolutionState === 'error') return 'Institution Error';
+    return tenant?.name || 'ForgeCircle';
+  }, [isPlatformRole, resolutionState, tenant?.name]);
+
+  const tenantBrandInitials = useMemo(() => {
+    if (isPlatformRole) return 'FC';
+    if (resolutionState === 'no_membership') return '—';
+    if (resolutionState === 'error') return '!';
+    return (tenant?.name || 'FC').slice(0, 2).toUpperCase();
+  }, [isPlatformRole, resolutionState, tenant?.name]);
   const [search, setSearch] = useState('');
   // Groups start open so existing role workflows remain visible, but each
   // multi-item group can be collapsed independently for a shorter sidebar.
@@ -211,10 +228,10 @@ export default function V3Sidebar() {
         <div className="v3-sidebar-header">
           <div
             className="v3-brand-mark"
-            aria-label={`${tenant?.name || 'ForgeCircle'} logo`}
-            style={{ fontSize: (tenant?.name || '').length > 1 ? '12px' : '16px' }}
+            aria-label={`${tenantDisplayName} logo`}
+            style={{ fontSize: tenantDisplayName.length > 1 ? '12px' : '16px' }}
           >
-            {tenant?.logo_url ? (
+            {tenant?.logo_url && resolutionState === 'resolved' ? (
               <img
                 src={tenant.logo_url}
                 alt=""
@@ -222,11 +239,17 @@ export default function V3Sidebar() {
                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }}
               />
             ) : (
-              (tenant?.name || 'ForgeCircle').slice(0, 2).toUpperCase()
+              tenantBrandInitials
             )}
           </div>
           <div className="v3-brand-text">
-            <div className="v3-brand-name">{tenant?.name || 'ForgeCircle'}</div>
+            <div
+              className="v3-brand-name"
+              style={resolutionState === 'error' || resolutionState === 'no_membership' ? { color: '#b45309' } : undefined}
+              title={resolutionState === 'error' ? 'Could not load your institution' : resolutionState === 'no_membership' ? 'You have no institution membership' : undefined}
+            >
+              {tenantDisplayName}
+            </div>
             <div className="v3-brand-subtitle">{subtitle}</div>
           </div>
         </div>
