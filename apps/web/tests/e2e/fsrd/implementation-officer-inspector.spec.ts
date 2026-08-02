@@ -4,7 +4,7 @@
 import { test, expect, type Page, type ConsoleMessage } from '@playwright/test';
 
 const BASE_URL = process.env.INSPECTOR_BASE_URL || 'http://localhost:3173';
-const EMAIL = 'platform.owner@forgecircle.in';
+const EMAIL = 'implementation-officer@forgecircle.test';
 const PASSWORD = 'ForgeP1lot2026!';
 
 interface Telemetry {
