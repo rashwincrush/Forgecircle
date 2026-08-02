@@ -3,7 +3,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@9805c95c1fb0e6ebdca905c84d93a266"
+        "_guid": "page@dd73e5ed79df9c60a607161fe92bfcd5"
       },
       "_worker": null,
       "_event": {
@@ -210,7 +210,7 @@
             },
             "_object": {
               "_type": "JSHandle",
-              "_guid": "handle@a97e4259d64efc06a507164be99f74b6"
+              "_guid": "handle@41579165d3263d9ff3dafa1713650afd"
             }
           }
         ],
@@ -219,7 +219,7 @@
           "lineNumber": 33976,
           "columnNumber": 10
         },
-        "timestamp": 1785683513330.286,
+        "timestamp": 1785683796985.745,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -420,7 +420,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@9805c95c1fb0e6ebdca905c84d93a266"
+            "_guid": "page@dd73e5ed79df9c60a607161fe92bfcd5"
           }
         }
       }
@@ -428,7 +428,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@9805c95c1fb0e6ebdca905c84d93a266"
+        "_guid": "page@dd73e5ed79df9c60a607161fe92bfcd5"
       },
       "_worker": null,
       "_event": {
@@ -635,7 +635,7 @@
             },
             "_object": {
               "_type": "JSHandle",
-              "_guid": "handle@7271d766af622a2ffd2217cc42c0e0e1"
+              "_guid": "handle@bae7946833c3a8311ccce80acf13f625"
             }
           }
         ],
@@ -644,7 +644,7 @@
           "lineNumber": 33976,
           "columnNumber": 10
         },
-        "timestamp": 1785683516890.15,
+        "timestamp": 1785683801850.137,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -845,7 +845,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@9805c95c1fb0e6ebdca905c84d93a266"
+            "_guid": "page@dd73e5ed79df9c60a607161fe92bfcd5"
           }
         }
       }
@@ -853,7 +853,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@9805c95c1fb0e6ebdca905c84d93a266"
+        "_guid": "page@dd73e5ed79df9c60a607161fe92bfcd5"
       },
       "_worker": null,
       "_event": {
@@ -1060,7 +1060,7 @@
             },
             "_object": {
               "_type": "JSHandle",
-              "_guid": "handle@5338b5bcf23d8b97932bb3ed93c927ea"
+              "_guid": "handle@2acdf349b792d6af46ddb750215f3fb8"
             }
           }
         ],
@@ -1069,7 +1069,7 @@
           "lineNumber": 33976,
           "columnNumber": 10
         },
-        "timestamp": 1785683522909.771,
+        "timestamp": 1785683807050.313,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -1270,7 +1270,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@9805c95c1fb0e6ebdca905c84d93a266"
+            "_guid": "page@dd73e5ed79df9c60a607161fe92bfcd5"
           }
         }
       }
@@ -1278,7 +1278,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@9805c95c1fb0e6ebdca905c84d93a266"
+        "_guid": "page@dd73e5ed79df9c60a607161fe92bfcd5"
       },
       "_worker": null,
       "_event": {
@@ -1485,7 +1485,7 @@
             },
             "_object": {
               "_type": "JSHandle",
-              "_guid": "handle@1d9b1aa0f2d3633fb60290d8df190a76"
+              "_guid": "handle@17cba73807856629d8096d590c556b0c"
             }
           }
         ],
@@ -1494,7 +1494,7 @@
           "lineNumber": 33976,
           "columnNumber": 10
         },
-        "timestamp": 1785683527201.113,
+        "timestamp": 1785683815575.746,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -1695,7 +1695,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@9805c95c1fb0e6ebdca905c84d93a266"
+            "_guid": "page@dd73e5ed79df9c60a607161fe92bfcd5"
           }
         }
       }
@@ -1740,19 +1740,13 @@
       "body": ""
     },
     {
-      "url": "get_app_context",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "clear_failed_logins",
       "status": 204,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "get_entitled_features",
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -1765,738 +1759,6 @@
     },
     {
       "url": "get_current_user_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_profile_full",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_feature_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_current_user_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_app_context",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_permissions",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "current_tenant_id",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_profile_full",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "is_tenant_admin",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_unread_notification_count",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_tenant_language_pack",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_current_user_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_tenant_available_locales",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_app_context",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -2508,19 +1770,13 @@
       "body": ""
     },
     {
+      "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "get_feature_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -2664,558 +1920,6 @@
       "body": ""
     },
     {
-      "url": "current_tenant_id",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_unread_notification_count",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "is_tenant_admin",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_profile_full",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_tenant_language_pack",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_tenant_available_locales",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_app_context",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_current_user_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_feature_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_entitled_features",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_profile_full",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_current_user_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_app_context",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_permissions",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "can_access_feature",
       "status": 200,
       "method": "POST",
@@ -3264,102 +1968,6 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "is_tenant_admin",
       "status": 200,
       "method": "POST",
@@ -3384,49 +1992,37 @@
       "body": ""
     },
     {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "get_job_deadline_alerts",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
+      "url": "get_my_profile_full",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3444,60 +2040,6 @@
       "body": ""
     },
     {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "get_dashboard_summary_for_user",
       "status": 200,
       "method": "POST",
@@ -3510,7 +2052,7 @@
       "body": ""
     },
     {
-      "url": "predict_placement_outcome",
+      "url": "recommend_mentors_for_user",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3522,7 +2064,13 @@
       "body": ""
     },
     {
-      "url": "predict_placement_outcome",
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3540,24 +2088,6 @@
       "body": ""
     },
     {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "calculate_profile_completeness_score",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "calculate_profile_completeness_score",
       "status": 200,
       "method": "POST",
@@ -3570,13 +2100,7 @@
       "body": ""
     },
     {
-      "url": "get_job_deadline_alerts",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
+      "url": "recommend_mentors_for_user",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3588,25 +2112,7 @@
       "body": ""
     },
     {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
+      "url": "recommend_events_for_user",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3618,7 +2124,241 @@
       "body": ""
     },
     {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3636,43 +2376,7 @@
       "body": ""
     },
     {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_jobs_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_profile_full",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_job_deadline_alerts",
+      "url": "get_dashboard_summary_for_user",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3684,37 +2388,7 @@
       "body": ""
     },
     {
-      "url": "predict_placement_outcome",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_dashboard_summary_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_mentors_for_user",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "recommend_events_for_user",
+      "url": "get_job_deadline_alerts",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3726,7 +2400,19 @@
       "body": ""
     },
     {
-      "url": "predict_placement_outcome",
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3750,49 +2436,43 @@
       "body": ""
     },
     {
-      "url": "get_drives_matching_profile",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "recommend_jobs_for_user",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "recommend_events_for_user",
+      "url": "recommend_mentors_for_user",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "get_feature_flags",
+      "url": "get_drives_matching_profile",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "can_access_feature",
+      "url": "get_drives_matching_profile",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "get_app_context",
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
       "url": "get_current_user_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_entitled_features",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3816,7 +2496,1327 @@
       "body": ""
     },
     {
+      "url": "get_feature_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_entitled_features",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_my_profile_full",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_current_user_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_my_permissions",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "current_tenant_id",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_unread_notification_count",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "is_tenant_admin",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_my_profile_full",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_tenant_language_pack",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_tenant_available_locales",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_current_user_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_feature_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_entitled_features",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_my_profile_full",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_current_user_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_my_permissions",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "is_tenant_admin",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_unread_notification_count",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "current_tenant_id",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_my_profile_full",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_tenant_language_pack",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "calculate_profile_completeness_score",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_jobs_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_job_deadline_alerts",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_drives_matching_profile",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "predict_placement_outcome",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_events_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_dashboard_summary_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "recommend_mentors_for_user",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_current_user_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_tenant_available_locales",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_feature_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_entitled_features",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3918,7 +3918,25 @@
       "body": ""
     },
     {
-      "url": "is_tenant_admin",
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3990,43 +4008,13 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_unread_notification_count",
+      "url": "is_tenant_admin",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
       "url": "get_my_profile_full",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_tenant_language_pack",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4044,7 +4032,7 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
+      "url": "get_tenant_language_pack",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4056,13 +4044,19 @@
       "body": ""
     },
     {
-      "url": "get_tenant_available_locales",
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "get_current_user_flags",
+      "url": "get_unread_notification_count",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4086,13 +4080,7 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
+      "url": "get_current_user_flags",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4104,7 +4092,19 @@
       "body": ""
     },
     {
+      "url": "get_tenant_available_locales",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "get_feature_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4212,13 +4212,61 @@
       "body": ""
     },
     {
-      "url": "is_tenant_admin",
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
       "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "is_tenant_admin",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4248,61 +4296,13 @@
       "body": ""
     },
     {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "get_unread_notification_count",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
