@@ -4,7 +4,7 @@
 **Repository:** `/Users/ashwin/Desktop/AI Projects/ForgeCircle`
 **Date:** 2026-07-15
 **Mode:** Discovery Mode only — no edits, no deploy, no DB mutation
-**Persona Council:** ModuleWalkerOS, FadosDiscovery, ReverseEngineeringOS, SystemArchaeologist, TechnicalDebtAuditor, DatabaseRLS, SecurityAudit, QAEngineer, ObservabilityAuditOS, MissingLayersOS, ClaimSafety
+**Persona Council:** ModuleWalkerOS, ForgeRouterDiscovery, ReverseEngineeringOS, SystemArchaeologist, TechnicalDebtAuditor, DatabaseRLS, SecurityAudit, QAEngineer, ObservabilityAuditOS, MissingLayersOS, ClaimSafety
 
 ---
 

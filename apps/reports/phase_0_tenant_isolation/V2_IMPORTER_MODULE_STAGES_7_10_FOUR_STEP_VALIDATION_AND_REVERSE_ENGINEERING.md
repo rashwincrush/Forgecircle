@@ -3,7 +3,7 @@
 **Date:** 2026-07-19  
 **Scope:** CSV importer (`CSVImportExport.js`, `import-processor` Edge Function, `csv_import_history` / `import_batches` / `import_batch_rows` / `csv_files` / `get_table_columns`)  
 **Environment:** Local V2 target (`postgres` on `127.0.0.1:54322`) + live source (`forgecircle_live`)  
-**Interpretation:** Continuing the Stage 6 migration-stub validation with a code-to-schema reverse-engineering pass for the importer module. If you meant the FADOS Gate 3 autopilot instead, reply and I will switch context.
+**Interpretation:** Continuing the Stage 6 migration-stub validation with a code-to-schema reverse-engineering pass for the importer module. If you meant the ForgeRouter Gate 3 autopilot instead, reply and I will switch context.
 
 ---
 

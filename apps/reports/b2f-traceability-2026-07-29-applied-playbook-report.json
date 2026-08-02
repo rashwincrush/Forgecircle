@@ -1,0 +1,2210 @@
+{
+  "summary": {
+    "db_functions_total_unique": 991,
+    "db_tables_total": 256,
+    "frontend_rpc_call_sites": 430,
+    "unique_rpcs_called_frontend": 336,
+    "frontend_from_call_sites": 564,
+    "unique_tables_called_frontend": 126,
+    "frontend_mutation_call_sites": 39,
+    "unique_mutating_tables": 24,
+    "feature_catalog_features": 30,
+    "feature_catalog_rpc_count": 106,
+    "feature_catalog_table_count": 87,
+    "feature_catalog_route_count": 117,
+    "rpcs_in_catalog_not_called_by_frontend": 12,
+    "db_functions_not_called_by_frontend": 681,
+    "tables_not_called_by_frontend": 159,
+    "frontend_rpc_calls_not_in_feature_catalog": 242,
+    "frontend_from_calls_not_in_feature_catalog": 74,
+    "tables_with_rls_enabled": 255,
+    "tables_with_rls_disabled": 1,
+    "rls_enabled_tables_without_policies": 0,
+    "total_rls_policies": 1010
+  },
+  "feature_traceability": {
+    "admin_console_enabled": {
+      "module": "admin_console",
+      "routes": [
+        "/admin/worklist",
+        "/admin/analytics",
+        "/admin/users",
+        "/admin/activity-logs",
+        "/admin/settings",
+        "/admin/invites",
+        "/admin/csv",
+        "/admin/data-tools",
+        "/admin/mentor-approvals",
+        "/admin/verify",
+        "/admin/groups",
+        "/admin/email-templates",
+        "/admin/email-templates/new",
+        "/admin/email-templates/:id",
+        "/admin/payments",
+        "/admin/campaigns",
+        "/admin/reports",
+        "/admin/messaging",
+        "/admin/feedback",
+        "/admin/insights",
+        "/admin/super-admin",
+        "/admin/feature-coverage",
+        "/admin/packages",
+        "/admin/package-builder",
+        "/admin/breach",
+        "/founder-cockpit",
+        "/billing"
+      ],
+      "rpcs": [
+        "admin_update_profile_approval",
+        "admin_list_profiles_for_approval",
+        "admin_count_profiles_for_approval",
+        "admin_list_users_with_last_login",
+        "admin_toggle_active",
+        "admin_soft_delete_user",
+        "admin_purge_user_data",
+        "admin_create_invitation",
+        "admin_list_invitations",
+        "admin_warn_user",
+        "admin_block_user",
+        "admin_list_reports",
+        "admin_resolve_report",
+        "get_activity_logs"
+      ],
+      "tables": [
+        "admin_actions",
+        "admin_analytics_audit_log",
+        "admin_deletion_audit_log",
+        "admin_impersonation_sessions",
+        "admin_narratives",
+        "profiles",
+        "user_invitations",
+        "email_templates",
+        "email_template_versions",
+        "reports"
+      ],
+      "rpc_call_files": [
+        "/api/warnings.js",
+        "/api/warnings.js",
+        "/api/warnings.js",
+        "/api/adminUsers.js",
+        "/api/adminUsers.js",
+        "/api/adminUsers.js",
+        "/api/adminUsers.js",
+        "/api/adminUsers.js",
+        "/api/adminUsers.js",
+        "/api/admin.js",
+        "/api/admin.js",
+        "/api/admin.js",
+        "/api/admin.js",
+        "/api/admin.js",
+        "/api/reports.js",
+        "/api/reports.js"
+      ],
+      "from_call_files": [
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/ViewAsRoleContext.jsx",
+        "/utils/changeUserRole.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/shared/utils/saveEventImage.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/ProfileCompletion.jsx",
+        "/components/Mentorship/panels/MentorshipSettingsPanel.jsx",
+        "/hooks/useProfileById.js",
+        "/hooks/useHealthCheck.js",
+        "/lib/hydrateIdentity.ts",
+        "/api/groups.js",
+        "/api/dm.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/tenants.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/emailTemplates.js",
+        "/api/emailTemplates.js",
+        "/api/emailTemplates.js",
+        "/api/emailTemplates.js",
+        "/api/emailTemplates.js",
+        "/api/emailTemplates.js",
+        "/api/profiles.js",
+        "/api/profiles.js",
+        "/api/news.js",
+        "/api/news.js",
+        "/api/reports.js",
+        "/api/jobApplications.js",
+        "/api/placementApi.js",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/services/profile.js",
+        "/services/profile.js",
+        "/services/profile.js",
+        "/services/avatar.js",
+        "/services/avatar.js"
+      ],
+      "mutation_files": [
+        "/contexts/AuthContext.js",
+        "/contexts/ViewAsRoleContext.jsx",
+        "/api/auth.js",
+        "/api/emailTemplates.js",
+        "/api/emailTemplates.js",
+        "/api/emailTemplates.js",
+        "/api/news.js"
+      ]
+    },
+    "alumni_giving_enabled": {
+      "module": "alumni_giving",
+      "routes": [
+        "/alumni-giving",
+        "/alumni-giving/:itemId",
+        "/alumni-giving/my-contributions",
+        "/alumni-giving/recurring",
+        "/alumni-giving/leaderboard",
+        "/admin/alumni-giving",
+        "/admin/alumni-giving/verification"
+      ],
+      "rpcs": [
+        "create_alumni_giving_item",
+        "submit_alumni_giving_contribution",
+        "verify_alumni_giving_contribution",
+        "confirm_alumni_giving_contribution",
+        "get_alumni_giving_leaderboard",
+        "create_recurring_schedule",
+        "cancel_recurring_schedule",
+        "export_alumni_giving_audit_events"
+      ],
+      "tables": [
+        "alumni_giving_items",
+        "alumni_giving_item_links",
+        "alumni_giving_contributions",
+        "alumni_giving_audit_events",
+        "alumni_giving_recurring_schedules",
+        "institution_settings"
+      ],
+      "rpc_call_files": [
+        "/api/alumniGiving.js",
+        "/api/alumniGiving.js",
+        "/api/alumniGiving.js",
+        "/api/alumniGiving.js",
+        "/api/alumniGiving.js",
+        "/api/alumniGiving.js",
+        "/api/alumniGiving.js",
+        "/api/alumniGiving.js"
+      ],
+      "from_call_files": [
+        "/api/alumniGiving.js",
+        "/api/alumniGiving.js",
+        "/api/alumniGiving.js"
+      ],
+      "mutation_files": []
+    },
+    "companies_enabled": {
+      "module": "companies",
+      "routes": [
+        "/companies/:id",
+        "/company",
+        "/company/edit",
+        "/company/team"
+      ],
+      "rpcs": [
+        "ensure_employer_company"
+      ],
+      "tables": [
+        "companies"
+      ],
+      "rpc_call_files": [
+        "/api/jobPosting.js",
+        "/api/companies.js"
+      ],
+      "from_call_files": [
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Companies/PublicCompanyProfile.js",
+        "/api/jobPosting.js",
+        "/api/companies.js",
+        "/api/companies.js",
+        "/api/companies.js",
+        "/api/admin.js",
+        "/api/search.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js"
+      ],
+      "mutation_files": [
+        "/api/companies.js"
+      ]
+    },
+    "directory_enabled": {
+      "module": "directory",
+      "routes": [
+        "/directory"
+      ],
+      "rpcs": [
+        "search_alumni",
+        "get_profile_by_id"
+      ],
+      "tables": [
+        "profiles",
+        "profile_bookmarks",
+        "profile_connections"
+      ],
+      "rpc_call_files": [],
+      "from_call_files": [
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/utils/changeUserRole.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/shared/utils/saveEventImage.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/ProfileCompletion.jsx",
+        "/components/Mentorship/panels/MentorshipSettingsPanel.jsx",
+        "/hooks/useProfileById.js",
+        "/hooks/useHealthCheck.js",
+        "/lib/hydrateIdentity.ts",
+        "/api/groups.js",
+        "/api/dm.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/tenants.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/profiles.js",
+        "/api/profiles.js",
+        "/api/news.js",
+        "/api/jobApplications.js",
+        "/api/placementApi.js",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/services/profile.js",
+        "/services/profile.js",
+        "/services/profile.js",
+        "/services/avatar.js",
+        "/services/avatar.js"
+      ],
+      "mutation_files": [
+        "/contexts/AuthContext.js",
+        "/api/auth.js"
+      ]
+    },
+    "events_enabled": {
+      "module": "events",
+      "routes": [
+        "/events",
+        "/events/my-registrations",
+        "/events/hosted",
+        "/events/create",
+        "/events/edit/:id",
+        "/events/:id/feedback",
+        "/admin/events/moderation",
+        "/admin/events/:id/feedback"
+      ],
+      "rpcs": [
+        "create_event_safe",
+        "update_event_safe",
+        "delete_event_safe",
+        "get_event_attendance_counts",
+        "admin_approve_event",
+        "admin_reject_event",
+        "admin_get_event_feedback_csv",
+        "admin_delete_event",
+        "confirm_event_payment",
+        "can_submit_event_feedback"
+      ],
+      "tables": [
+        "events",
+        "event_attendees",
+        "event_rsvps",
+        "event_feedback",
+        "event_groups",
+        "event_payment_settings",
+        "event_payment_records"
+      ],
+      "rpc_call_files": [
+        "/utils/moderationApi.js",
+        "/utils/moderationApi.js",
+        "/components/Events/EditEvent.js",
+        "/components/Events/CreateEvent.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/payments.js",
+        "/api/adminContent.js",
+        "/api/adminContent.js",
+        "/api/adminContent.js"
+      ],
+      "from_call_files": [
+        "/utils/moderationApi.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/shared/utils/saveEventImage.js",
+        "/components/Messages/ConnectionsPanel.jsx",
+        "/components/Admin/PaymentVerificationQueue.jsx",
+        "/components/Events/EmployerHostedEvents.jsx",
+        "/components/Events/EmployerHostedEvents.jsx",
+        "/components/Events/EditEvent.js",
+        "/components/Events/EventFeedbackDashboard.js",
+        "/components/Events/EventFeedbackDashboard.js",
+        "/components/Events/EventFeedbackDashboard.js",
+        "/hooks/usePublicEvents.js",
+        "/hooks/usePublicStats.js",
+        "/hooks/useEventData.js",
+        "/hooks/useEventData.js",
+        "/hooks/useEventData.js",
+        "/hooks/usePayments.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/payments.js",
+        "/api/payments.js",
+        "/api/payments.js",
+        "/api/payments.js",
+        "/api/adminContent.js",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminAlumniGivingPage.js"
+      ],
+      "mutation_files": []
+    },
+    "groups_enabled": {
+      "module": "groups",
+      "routes": [
+        "/groups",
+        "/groups/:id/manage"
+      ],
+      "rpcs": [
+        "create_group_and_add_admin",
+        "list_groups_for_current_user",
+        "join_group",
+        "leave_group",
+        "invite_member_by_email",
+        "approve_group_member",
+        "reject_group_member",
+        "set_member_role",
+        "remove_member",
+        "approve_group",
+        "reject_group",
+        "archive_group",
+        "delete_group_secure"
+      ],
+      "tables": [
+        "groups",
+        "group_members",
+        "group_posts",
+        "group_comments",
+        "group_post_reactions",
+        "group_post_reports",
+        "group_invitations",
+        "group_audit_log",
+        "group_polls",
+        "group_poll_options",
+        "group_poll_votes",
+        "group_resources",
+        "group_documents",
+        "group_campaigns"
+      ],
+      "rpc_call_files": [
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js"
+      ],
+      "from_call_files": [
+        "/utils/groupPrivacyExport.js",
+        "/utils/groupPrivacyExport.js",
+        "/utils/groupPrivacyExport.js",
+        "/utils/groupPrivacyExport.js",
+        "/utils/groupPrivacyExport.js",
+        "/utils/groupPrivacyExport.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/memberships.js",
+        "/utils/memberships.js",
+        "/utils/membershipPresence.js",
+        "/components/Groups/GroupPollsTab.jsx",
+        "/components/Groups/GroupPollsTab.jsx",
+        "/components/Groups/GroupPollsTab.jsx",
+        "/components/Groups/GroupPollsTab.jsx",
+        "/components/Groups/GroupPollsTab.jsx",
+        "/components/Groups/GroupPollsTab.jsx",
+        "/lib/membership.js",
+        "/api/events.js",
+        "/api/campaigns.js",
+        "/api/campaigns.js",
+        "/api/campaigns.js",
+        "/api/campaigns.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/comments.js",
+        "/api/comments.js",
+        "/api/comments.js",
+        "/api/comments.js",
+        "/api/news.js",
+        "/api/news.js",
+        "/api/adminContent.js",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminGroupsPage.jsx",
+        "/pages/AdminAlumniGivingPage.js",
+        "/routes/RequireGroupAdmin.jsx"
+      ],
+      "mutation_files": [
+        "/components/Groups/GroupPollsTab.jsx",
+        "/components/Groups/GroupPollsTab.jsx",
+        "/components/Groups/GroupPollsTab.jsx",
+        "/components/Groups/GroupPollsTab.jsx",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/groups.js",
+        "/api/comments.js"
+      ]
+    },
+    "jobs_enabled": {
+      "module": "jobs",
+      "routes": [
+        "/jobs",
+        "/jobs/saved",
+        "/jobs/alerts",
+        "/jobs/post",
+        "/jobs/post/select",
+        "/jobs/post/link",
+        "/jobs/manage",
+        "/jobs/applicants",
+        "/jobs/offers",
+        "/jobs/drafts",
+        "/jobs/:id",
+        "/jobs/:id/edit",
+        "/jobs/:jobId/manage",
+        "/jobs/:id/applications",
+        "/my-applications",
+        "/jobs/:jobId/applicants/:id"
+      ],
+      "rpcs": [
+        "get_jobs",
+        "apply_to_job",
+        "post_job"
+      ],
+      "tables": [
+        "jobs",
+        "job_applications",
+        "job_alerts"
+      ],
+      "rpc_call_files": [],
+      "from_call_files": [
+        "/utils/jobPrivacyExport.js",
+        "/utils/jobPrivacyExport.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/jobApplications.js",
+        "/utils/jobApplications.js",
+        "/components/Messages/ConnectionsPanel.jsx",
+        "/components/Jobs/MyJobPostings.js",
+        "/components/Jobs/PostJobWithLink.js",
+        "/components/Jobs/SavedJobsPage.js",
+        "/components/Jobs/JobDetails.js",
+        "/components/Companies/PublicCompanyProfile.js",
+        "/hooks/usePublicStats.js",
+        "/hooks/useOpenJobs.js",
+        "/hooks/usePublicJobs.js",
+        "/api/jobPosting.js",
+        "/api/jobPosting.js",
+        "/api/admin.js",
+        "/api/admin.js",
+        "/api/dashboard.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobApplications.js",
+        "/api/jobApplications.js",
+        "/api/jobApplications.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/adminContent.js",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminWorklistPage.jsx",
+        "/services/jobService.js"
+      ],
+      "mutation_files": []
+    },
+    "lang_ar": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_bn": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_fa": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_fil": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_gu": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_hi": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_kn": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_ml": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_mr": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_or": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_pa": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_ta": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_te": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "lang_ur": {
+      "module": "i18n",
+      "routes": [],
+      "rpcs": [],
+      "tables": [],
+      "rpc_call_files": [],
+      "from_call_files": [],
+      "mutation_files": []
+    },
+    "mentorship_enabled": {
+      "module": "mentorship",
+      "routes": [
+        "/mentorship",
+        "/mentorship/info",
+        "/mentorship/find",
+        "/mentorship/my-requests",
+        "/mentorship/requests-to-me",
+        "/mentorship/requests",
+        "/mentorship/me",
+        "/mentorship/my-mentorships",
+        "/mentorship/become-mentor",
+        "/mentorship/become-mentee",
+        "/mentorship/mentor/:id",
+        "/mentorship/mentor-settings"
+      ],
+      "rpcs": [
+        "request_mentor",
+        "accept_mentorship",
+        "schedule_session"
+      ],
+      "tables": [
+        "mentorship_relationships",
+        "mentorship_sessions",
+        "mentorship_plans"
+      ],
+      "rpc_call_files": [],
+      "from_call_files": [
+        "/components/Messages/ConnectionsPanel.jsx",
+        "/components/Mentorship/MentorContactPanel.js",
+        "/components/Mentorship/panels/MentorshipAppointmentsPanel.jsx",
+        "/components/Mentorship/panels/MentorshipPlansPanel.jsx",
+        "/components/Mentorship/panels/MentorshipPlansPanel.jsx",
+        "/components/Mentorship/panels/MentorshipPlansPanel.jsx",
+        "/hooks/useMentorshipRoleContext.ts",
+        "/hooks/useMentorshipRoleContext.ts",
+        "/api/mentorship.js",
+        "/api/mentorship.js",
+        "/api/mentorship.js"
+      ],
+      "mutation_files": []
+    },
+    "messaging_enabled": {
+      "module": "messaging",
+      "routes": [
+        "/messages"
+      ],
+      "rpcs": [
+        "ensure_dm_thread_with",
+        "send_dm_message",
+        "dm_mark_thread_read",
+        "dm_export_user_data",
+        "are_users_connected"
+      ],
+      "tables": [
+        "dm_threads",
+        "dm_messages",
+        "dm_participants",
+        "connections",
+        "profiles"
+      ],
+      "rpc_call_files": [
+        "/utils/supabase.js",
+        "/api/dm.js",
+        "/api/dm.js",
+        "/api/dm.js",
+        "/api/dm.js"
+      ],
+      "from_call_files": [
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/utils/changeUserRole.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/shared/utils/saveEventImage.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/ProfileCompletion.jsx",
+        "/components/Mentorship/panels/MentorshipSettingsPanel.jsx",
+        "/hooks/useGlobalBadges.js",
+        "/hooks/useProfileById.js",
+        "/hooks/useHealthCheck.js",
+        "/hooks/useConnectionsPanel.js",
+        "/hooks/useConnectionsPanel.js",
+        "/hooks/useConnectionsPanel.js",
+        "/hooks/useConnectionsPanel.js",
+        "/hooks/useConnectionsPanel.js",
+        "/hooks/useConnectionsPanel.js",
+        "/hooks/useConnectionsPanel.js",
+        "/hooks/useConnectionsPanel.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnectionStatus.js",
+        "/lib/hydrateIdentity.ts",
+        "/api/connections.js",
+        "/api/connections.js",
+        "/api/connections.js",
+        "/api/connections.js",
+        "/api/connections.js",
+        "/api/connections.js",
+        "/api/connections.js",
+        "/api/connections.js",
+        "/api/connections.js",
+        "/api/connections.js",
+        "/api/groups.js",
+        "/api/dm.js",
+        "/api/dm.js",
+        "/api/dm.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/tenants.js",
+        "/api/directory.js",
+        "/api/directory.js",
+        "/api/directory.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/profiles.js",
+        "/api/profiles.js",
+        "/api/news.js",
+        "/api/jobApplications.js",
+        "/api/placementApi.js",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/services/profile.js",
+        "/services/profile.js",
+        "/services/profile.js",
+        "/services/avatar.js",
+        "/services/avatar.js"
+      ],
+      "mutation_files": [
+        "/contexts/AuthContext.js",
+        "/hooks/useConnectionsPanel.js",
+        "/hooks/useConnectionsPanel.js",
+        "/hooks/useConnectionsPanel.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/hooks/useConnections.js",
+        "/api/connections.js",
+        "/api/auth.js"
+      ]
+    },
+    "news_enabled": {
+      "module": "news",
+      "routes": [
+        "/news",
+        "/news/:slug",
+        "/admin/news"
+      ],
+      "rpcs": [
+        "publish_scheduled_news",
+        "check_news_comment_rate_limit",
+        "get_news_views_over_time",
+        "get_popular_news",
+        "get_news_category_stats",
+        "get_news_admin_stats",
+        "export_news_analytics"
+      ],
+      "tables": [
+        "news",
+        "news_categories",
+        "news_views",
+        "news_comments"
+      ],
+      "rpc_call_files": [
+        "/api/news.js",
+        "/api/news.js",
+        "/api/news.js",
+        "/api/news.js",
+        "/api/news.js",
+        "/api/news.js",
+        "/api/news.js"
+      ],
+      "from_call_files": [
+        "/api/news.js",
+        "/api/news.js",
+        "/api/news.js",
+        "/api/news.js",
+        "/pages/AdminNewsPage.jsx",
+        "/pages/AdminNewsPage.jsx"
+      ],
+      "mutation_files": [
+        "/api/news.js",
+        "/pages/AdminNewsPage.jsx"
+      ]
+    },
+    "notifications_enabled": {
+      "module": "notifications",
+      "routes": [
+        "/notifications",
+        "/settings/notifications",
+        "/admin/notifications"
+      ],
+      "rpcs": [
+        "get_notifications_paginated",
+        "mark_notification_read",
+        "mark_notification_unread",
+        "mark_all_notifications_read",
+        "get_unread_notification_count",
+        "get_admin_unread_count"
+      ],
+      "tables": [
+        "notifications",
+        "notification_preferences",
+        "admin_notifications",
+        "profiles"
+      ],
+      "rpc_call_files": [
+        "/api/notifications.ts",
+        "/api/notifications.ts",
+        "/api/notifications.ts",
+        "/api/notifications.ts",
+        "/api/notifications.ts",
+        "/api/notifications.ts",
+        "/api/notifications.js",
+        "/api/notifications.js"
+      ],
+      "from_call_files": [
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/utils/changeUserRole.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/shared/utils/saveEventImage.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/ProfileCompletion.jsx",
+        "/components/Mentorship/panels/MentorshipSettingsPanel.jsx",
+        "/hooks/useProfileById.js",
+        "/hooks/useHealthCheck.js",
+        "/lib/hydrateIdentity.ts",
+        "/api/groups.js",
+        "/api/dm.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/mentorshipApi.js",
+        "/api/mentorshipApi.js",
+        "/api/tenants.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/profiles.js",
+        "/api/profiles.js",
+        "/api/news.js",
+        "/api/notifications.js",
+        "/api/notifications.js",
+        "/api/jobApplications.js",
+        "/api/placementApi.js",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/services/profile.js",
+        "/services/profile.js",
+        "/services/profile.js",
+        "/services/avatar.js",
+        "/services/avatar.js"
+      ],
+      "mutation_files": [
+        "/contexts/AuthContext.js",
+        "/api/auth.js",
+        "/api/mentorshipApi.js",
+        "/api/mentorshipApi.js",
+        "/api/notifications.js"
+      ]
+    },
+    "outcome_evidence_center_enabled": {
+      "module": "outcome_evidence",
+      "routes": [
+        "/admin/outcomes"
+      ],
+      "rpcs": [
+        "get_outcome_leadership_summary",
+        "get_placement_outcome_summary"
+      ],
+      "tables": [
+        "profiles",
+        "mentorship_relationships",
+        "mentorship_sessions",
+        "jobs",
+        "events",
+        "alumni_giving_contributions",
+        "placement_drives",
+        "job_applications"
+      ],
+      "rpc_call_files": [
+        "/api/admin.js",
+        "/api/admin.js",
+        "/api/placementApi.js"
+      ],
+      "from_call_files": [
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/utils/jobPrivacyExport.js",
+        "/utils/changeUserRole.js",
+        "/utils/moderationApi.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/utils/jobApplications.js",
+        "/utils/jobApplications.js",
+        "/shared/utils/saveEventImage.js",
+        "/shared/utils/saveEventImage.js",
+        "/components/Messages/ConnectionsPanel.jsx",
+        "/components/Messages/ConnectionsPanel.jsx",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/ProfileCompletion.jsx",
+        "/components/Admin/PaymentVerificationQueue.jsx",
+        "/components/Mentorship/MentorContactPanel.js",
+        "/components/Mentorship/panels/MentorshipAppointmentsPanel.jsx",
+        "/components/Mentorship/panels/MentorshipSettingsPanel.jsx",
+        "/components/Jobs/MyJobPostings.js",
+        "/components/Jobs/PostJobWithLink.js",
+        "/components/Jobs/SavedJobsPage.js",
+        "/components/Jobs/JobDetails.js",
+        "/components/Events/EmployerHostedEvents.jsx",
+        "/components/Events/EditEvent.js",
+        "/components/Events/EventFeedbackDashboard.js",
+        "/components/Companies/PublicCompanyProfile.js",
+        "/hooks/usePublicEvents.js",
+        "/hooks/usePublicStats.js",
+        "/hooks/usePublicStats.js",
+        "/hooks/useOpenJobs.js",
+        "/hooks/usePublicJobs.js",
+        "/hooks/useProfileById.js",
+        "/hooks/useHealthCheck.js",
+        "/hooks/useMentorshipRoleContext.ts",
+        "/hooks/useMentorshipRoleContext.ts",
+        "/hooks/useEventData.js",
+        "/lib/hydrateIdentity.ts",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/events.js",
+        "/api/jobPosting.js",
+        "/api/jobPosting.js",
+        "/api/groups.js",
+        "/api/dm.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/tenants.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/mentorship.js",
+        "/api/mentorship.js",
+        "/api/mentorship.js",
+        "/api/profiles.js",
+        "/api/profiles.js",
+        "/api/news.js",
+        "/api/admin.js",
+        "/api/admin.js",
+        "/api/dashboard.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/search.js",
+        "/api/jobApplications.js",
+        "/api/jobApplications.js",
+        "/api/jobApplications.js",
+        "/api/jobApplications.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/adminContent.js",
+        "/api/adminContent.js",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/AdminAlumniGivingPage.js",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/services/profile.js",
+        "/services/profile.js",
+        "/services/profile.js",
+        "/services/avatar.js",
+        "/services/avatar.js"
+      ],
+      "mutation_files": [
+        "/contexts/AuthContext.js",
+        "/api/auth.js"
+      ]
+    },
+    "placements_enabled": {
+      "module": "placement",
+      "routes": [
+        "/placement",
+        "/placement/drives",
+        "/placement/drives/:id",
+        "/placement/profile",
+        "/placement/status",
+        "/admin/companies",
+        "/admin/companies/new",
+        "/admin/companies/:id",
+        "/admin/companies/:id/edit",
+        "/admin/placement-drives",
+        "/admin/placement-drives/new",
+        "/admin/placement-drives/:id",
+        "/admin/placement-drives/:id/edit",
+        "/admin/placement-drives/:id/jobs/new",
+        "/admin/placement-drives/:id/link-jobs",
+        "/admin/placement-drives/:id/eligibility",
+        "/admin/placement-drives/:id/applicants",
+        "/admin/placement-drives/:id/interviews",
+        "/admin/placement-drives/:id/offers",
+        "/admin/placement-drives/:id/reports",
+        "/admin/placement-referrals",
+        "/admin/placement-audit-trail"
+      ],
+      "rpcs": [
+        "apply_to_placement_drive_secure",
+        "check_student_eligibility",
+        "get_eligible_students_for_drive",
+        "update_placement_drive_status",
+        "get_placement_drive_summary",
+        "get_drive_applicants",
+        "update_application_pipeline_status",
+        "schedule_interview",
+        "record_interview_feedback",
+        "create_placement_offer",
+        "respond_to_placement_offer",
+        "get_placement_outcome_summary",
+        "get_my_referral_impact"
+      ],
+      "tables": [
+        "placement_drives",
+        "placement_eligibility_rules",
+        "placement_eligibility_overrides",
+        "student_placement_profiles",
+        "companies",
+        "company_team_members",
+        "alumni_referrals",
+        "offer_letters"
+      ],
+      "rpc_call_files": [
+        "/api/admin.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js"
+      ],
+      "from_call_files": [
+        "/utils/jobPrivacyExport.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Companies/PublicCompanyProfile.js",
+        "/api/jobPosting.js",
+        "/api/auth.js",
+        "/api/companies.js",
+        "/api/companies.js",
+        "/api/companies.js",
+        "/api/companies.js",
+        "/api/admin.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/jobs.js",
+        "/api/search.js",
+        "/api/search.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js",
+        "/api/placementApi.js"
+      ],
+      "mutation_files": [
+        "/api/companies.js",
+        "/api/jobs.js"
+      ]
+    },
+    "privacy_center_enabled": {
+      "module": "privacy_center",
+      "routes": [
+        "/privacy-center",
+        "/privacy-policy"
+      ],
+      "rpcs": [
+        "log_cookie_consent",
+        "get_my_cookie_consent_history",
+        "submit_data_subject_request",
+        "get_my_data_subject_requests",
+        "get_data_subject_requests_for_admin",
+        "update_data_subject_request",
+        "request_my_data_export",
+        "get_my_export_download_url"
+      ],
+      "tables": [
+        "export_requests",
+        "export_audit_logs",
+        "cookie_consent_logs",
+        "data_subject_requests",
+        "privacy_consents",
+        "consent_versions",
+        "sub_processors",
+        "retention_policies",
+        "privacy_incidents",
+        "account_deletion_requests"
+      ],
+      "rpc_call_files": [
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/pages/Profile/Security.jsx",
+        "/pages/Profile/Security.jsx"
+      ],
+      "from_call_files": [
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/privacy.js"
+      ],
+      "mutation_files": []
+    },
+    "profiles_enabled": {
+      "module": "profile",
+      "routes": [
+        "/profile",
+        "/profile/security",
+        "/profile/resume",
+        "/profile/:userId",
+        "/complete-profile",
+        "/directory/:id"
+      ],
+      "rpcs": [
+        "admin_update_profile_approval",
+        "admin_list_profiles_for_approval",
+        "get_directory_profile",
+        "get_directory_profiles_secure",
+        "can_employer_view_profile"
+      ],
+      "tables": [
+        "profiles",
+        "profile_achievements",
+        "profile_degrees",
+        "profile_views",
+        "profile_approval_log",
+        "resume_profiles",
+        "mentor_profiles",
+        "mentee_profiles"
+      ],
+      "rpc_call_files": [
+        "/hooks/useDirectorySecure.js",
+        "/hooks/useDirectorySecure.js",
+        "/api/dm.js",
+        "/api/dm.js",
+        "/api/adminUsers.js",
+        "/api/adminUsers.js",
+        "/api/admin.js",
+        "/api/admin.js",
+        "/services/directoryApi.js",
+        "/services/directoryApi.js"
+      ],
+      "from_call_files": [
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/contexts/AuthContext.js",
+        "/utils/changeUserRole.js",
+        "/utils/supabase.js",
+        "/utils/supabase.js",
+        "/shared/utils/saveEventImage.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/Profile.js",
+        "/components/Auth/ProfileCompletion.jsx",
+        "/components/Mentorship/panels/MentorshipSettingsPanel.jsx",
+        "/hooks/useProfileById.js",
+        "/hooks/useHealthCheck.js",
+        "/lib/hydrateIdentity.ts",
+        "/api/groups.js",
+        "/api/dm.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/auth.js",
+        "/api/tenants.js",
+        "/api/privacy.js",
+        "/api/privacy.js",
+        "/api/mentorship.js",
+        "/api/mentorship.js",
+        "/api/profiles.js",
+        "/api/profiles.js",
+        "/api/news.js",
+        "/api/jobApplications.js",
+        "/api/placementApi.js",
+        "/pages/AdminWorklistPage.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Settings/NotificationSettings.jsx",
+        "/pages/Profile/ResumeProfileSettings.jsx",
+        "/pages/Profile/ResumeProfileSettings.jsx",
+        "/pages/Profile/ResumeProfileSettings.jsx",
+        "/services/profile.js",
+        "/services/profile.js",
+        "/services/profile.js",
+        "/services/avatar.js",
+        "/services/avatar.js"
+      ],
+      "mutation_files": [
+        "/contexts/AuthContext.js",
+        "/api/auth.js"
+      ]
+    },
+    "support_assistant_enabled": {
+      "module": "support",
+      "routes": [
+        "/admin/support",
+        "/admin/support/:ticketId"
+      ],
+      "rpcs": [
+        "create_support_ticket",
+        "list_my_support_tickets",
+        "get_support_ticket_detail",
+        "add_support_ticket_message",
+        "search_support_articles",
+        "record_support_search",
+        "admin_list_support_tickets",
+        "admin_update_support_ticket_status",
+        "admin_assign_support_ticket"
+      ],
+      "tables": [
+        "support_tickets",
+        "support_ticket_messages",
+        "support_ticket_status_history",
+        "support_articles",
+        "support_search_logs",
+        "support_article_feedback"
+      ],
+      "rpc_call_files": [
+        "/api/support.js",
+        "/api/support.js",
+        "/api/support.js",
+        "/api/support.js",
+        "/api/support.js",
+        "/api/support.js",
+        "/api/support.js",
+        "/api/support.js",
+        "/api/support.js",
+        "/api/support.js"
+      ],
+      "from_call_files": [],
+      "mutation_files": []
+    }
+  },
+  "orphan_rpc_calls_top50": [
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 139,
+      "name": "get_app_context"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 150,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 206,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 223,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 266,
+      "name": "get_app_context"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 276,
+      "name": "get_my_permissions"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 325,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 391,
+      "name": "get_current_user_flags"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 448,
+      "name": "revoke_my_session"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 545,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 588,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 877,
+      "name": "is_session_revoked"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 904,
+      "name": "register_user_session"
+    },
+    {
+      "file": "/contexts/TenantContext.js",
+      "line": 31,
+      "name": "current_tenant_id"
+    },
+    {
+      "file": "/contexts/TenantContext.js",
+      "line": 63,
+      "name": "is_tenant_admin"
+    },
+    {
+      "file": "/utils/changeUserRole.js",
+      "line": 97,
+      "name": "get_app_context"
+    },
+    {
+      "file": "/utils/changeUserRole.js",
+      "line": 106,
+      "name": "assign_tenant_role"
+    },
+    {
+      "file": "/utils/circuitBreaker.js",
+      "line": 9,
+      "name": "get_app_context"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 208,
+      "name": "get_entitled_features"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 223,
+      "name": "assign_tenant_entitlement"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 238,
+      "name": "revoke_tenant_entitlement"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 253,
+      "name": "update_package_feature_mapping"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 269,
+      "name": "remove_package_feature_mapping"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 742,
+      "name": "get_profile_by_id_admin"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 777,
+      "name": "get_profile_by_id_admin"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 856,
+      "name": "get_user_conversations_v2"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 912,
+      "name": "get_or_create_dm_thread"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 915,
+      "name": "get_or_create_dm_thread"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 921,
+      "name": "dm_get_or_create_thread"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1054,
+      "name": "mentorship_request_create"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1353,
+      "name": "app_role_of"
+    },
+    {
+      "file": "/utils/bookmarks.js",
+      "line": 3,
+      "name": "toggle_job_bookmark"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 522,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 774,
+      "name": "check_phone_taken"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 827,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 962,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/components/Admin/PermissionMatrixViewer.jsx",
+      "line": 46,
+      "name": "get_app_context"
+    },
+    {
+      "file": "/components/Jobs/JobAlerts.js",
+      "line": 202,
+      "name": "get_alert_performance_stats"
+    },
+    {
+      "file": "/components/Jobs/JobAlerts.js",
+      "line": 231,
+      "name": "get_pending_transition_suggestions"
+    },
+    {
+      "file": "/components/Jobs/JobAlerts.js",
+      "line": 250,
+      "name": "accept_transition_suggestion"
+    },
+    {
+      "file": "/components/Jobs/JobAlerts.js",
+      "line": 276,
+      "name": "reject_transition_suggestion"
+    },
+    {
+      "file": "/components/Jobs/JobDetails.js",
+      "line": 68,
+      "name": "get_job_details"
+    },
+    {
+      "file": "/hooks/useSSOAuth.js",
+      "line": 26,
+      "name": "resolve_sso_provider"
+    },
+    {
+      "file": "/hooks/useSidebarNavigation.js",
+      "line": 229,
+      "name": "can_access_feature"
+    },
+    {
+      "file": "/hooks/useRoleCounts.js",
+      "line": 21,
+      "name": "get_role_counts_for_user"
+    },
+    {
+      "file": "/hooks/useRoleCounts.js",
+      "line": 22,
+      "name": "get_all_profiles_count_by_role_admin"
+    },
+    {
+      "file": "/hooks/useRoleCounts.js",
+      "line": 23,
+      "name": "get_directory_role_counts"
+    },
+    {
+      "file": "/hooks/useFeatureFlag.js",
+      "line": 132,
+      "name": "can_access_feature"
+    },
+    {
+      "file": "/hooks/useTenantLocales.js",
+      "line": 48,
+      "name": "get_tenant_available_locales"
+    },
+    {
+      "file": "/hooks/useTenantLocales.js",
+      "line": 83,
+      "name": "get_tenant_language_pack"
+    }
+  ],
+  "orphan_from_calls_top50": [
+    {
+      "file": "/contexts/TenantContext.js",
+      "line": 37,
+      "name": "tenants"
+    },
+    {
+      "file": "/utils/jobPrivacyExport.js",
+      "line": 44,
+      "name": "job_bookmarks"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 138,
+      "name": "feature_catalog"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 163,
+      "name": "packages"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 183,
+      "name": "tenant_entitlements"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 283,
+      "name": "packages"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 310,
+      "name": "package_features"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 863,
+      "name": "conversation_participants"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 881,
+      "name": "conversation_participants"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1022,
+      "name": "message_attachments"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1033,
+      "name": "message_attachments"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1043,
+      "name": "mentors"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1549,
+      "name": "v_my_mentorship_requests"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1553,
+      "name": "v_my_mentorship_dashboard"
+    },
+    {
+      "file": "/utils/bookmarks.js",
+      "line": 12,
+      "name": "job_bookmarks"
+    },
+    {
+      "file": "/utils/activityLogger.js",
+      "line": 34,
+      "name": "user_activity_logs"
+    },
+    {
+      "file": "/components/Founder/FounderCockpit.jsx",
+      "line": 114,
+      "name": "email_logs"
+    },
+    {
+      "file": "/components/forms/DegreeComboBox.jsx",
+      "line": 52,
+      "name": "degree_programs"
+    },
+    {
+      "file": "/components/Auth/RequestAlumniStatusButton.jsx",
+      "line": 39,
+      "name": "admin_worklist"
+    },
+    {
+      "file": "/components/Auth/RequestAlumniStatusButton.jsx",
+      "line": 53,
+      "name": "admin_worklist"
+    },
+    {
+      "file": "/components/Auth/RequestAlumniStatusButton.jsx",
+      "line": 66,
+      "name": "activity_logs"
+    },
+    {
+      "file": "/components/Admin/AppSettings.js",
+      "line": 28,
+      "name": "app_settings"
+    },
+    {
+      "file": "/components/Admin/AppSettings.js",
+      "line": 62,
+      "name": "app_settings"
+    },
+    {
+      "file": "/components/Admin/AppSettings.js",
+      "line": 119,
+      "name": "app_settings"
+    },
+    {
+      "file": "/components/Admin/AppSettings.js",
+      "line": 141,
+      "name": "app_settings"
+    },
+    {
+      "file": "/components/Admin/PermissionMatrixViewer.jsx",
+      "line": 54,
+      "name": "role_catalog"
+    },
+    {
+      "file": "/components/Admin/PermissionMatrixViewer.jsx",
+      "line": 65,
+      "name": "permission_catalog"
+    },
+    {
+      "file": "/components/Admin/PermissionMatrixViewer.jsx",
+      "line": 75,
+      "name": "role_permissions"
+    },
+    {
+      "file": "/components/Admin/placement/AdminDriveOffersPage.jsx",
+      "line": 90,
+      "name": "offer-letters"
+    },
+    {
+      "file": "/components/Admin/placement/AdminDriveOffersPage.jsx",
+      "line": 160,
+      "name": "offer-letters"
+    },
+    {
+      "file": "/components/Groups/CreateGroup.js",
+      "line": 93,
+      "name": "group-avatars"
+    },
+    {
+      "file": "/components/Groups/CreateGroup.js",
+      "line": 106,
+      "name": "group-avatars"
+    },
+    {
+      "file": "/components/Directory/DirectoryCardSplit.jsx",
+      "line": 47,
+      "name": "v_profile_degrees_education"
+    },
+    {
+      "file": "/components/Profile/PublicProfilePreview.jsx",
+      "line": 35,
+      "name": "directory_profiles_public"
+    },
+    {
+      "file": "/components/Mentorship/MentorshipCalendar.jsx",
+      "line": 43,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/components/Mentorship/MentorshipCalendar.jsx",
+      "line": 88,
+      "name": "sessions_history"
+    },
+    {
+      "file": "/components/Mentorship/MentorshipStatus.js",
+      "line": 32,
+      "name": "v_my_mentorship_requests"
+    },
+    {
+      "file": "/components/Mentorship/MentorshipStatus.js",
+      "line": 37,
+      "name": "v_my_mentorship_dashboard"
+    },
+    {
+      "file": "/components/Mentorship/MentorshipStatus.js",
+      "line": 124,
+      "name": "mentors"
+    },
+    {
+      "file": "/components/Mentorship/AdminMentorApprovals.js",
+      "line": 326,
+      "name": "mentors"
+    },
+    {
+      "file": "/components/Mentorship/MentorContactPanel.js",
+      "line": 22,
+      "name": "mentors"
+    },
+    {
+      "file": "/components/Mentorship/MentorContactPanel.js",
+      "line": 35,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/components/Mentorship/panels/MyMentorsPanel.jsx",
+      "line": 29,
+      "name": "v_my_mentorship_relationships"
+    },
+    {
+      "file": "/components/Mentorship/panels/SessionsPanel.jsx",
+      "line": 47,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipProgramsPanel.jsx",
+      "line": 33,
+      "name": "mentorship_programs"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipProgramsPanel.jsx",
+      "line": 46,
+      "name": "mentorship_programs"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipProgramsPanel.jsx",
+      "line": 69,
+      "name": "mentorship_programs"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipHomePanel.jsx",
+      "line": 58,
+      "name": "v_my_mentorship_relationships"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipHomePanel.jsx",
+      "line": 85,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipHomePanel.jsx",
+      "line": 115,
+      "name": "mentorship_requests"
+    }
+  ],
+  "feature_catalog_dead_rpcs_top50": [
+    "accept_mentorship",
+    "apply_to_job",
+    "can_employer_view_profile",
+    "can_submit_event_feedback",
+    "get_activity_logs",
+    "get_directory_profile",
+    "get_jobs",
+    "get_profile_by_id",
+    "post_job",
+    "request_mentor",
+    "schedule_session",
+    "search_alumni"
+  ],
+  "db_uncalled_functions_top50": [
+    "_check_sq_rate_limit",
+    "_conn_max",
+    "_conn_min",
+    "_http_request_compat",
+    "_is_admin",
+    "_ja_fill_resume_path",
+    "_record_sq_attempt",
+    "_safe_delete_user_where",
+    "_touch_updated_at",
+    "accept_group_invitation",
+    "accept_job_offer",
+    "accumulate_notification_digest",
+    "add_creator_to_group_members",
+    "admin_approve_user_with_notification",
+    "admin_delete_group_post",
+    "admin_delete_user_fallback",
+    "admin_moderate_group",
+    "admin_pending_feed",
+    "admin_set_group_approval",
+    "admin_toggle_job_verification",
+    "admin_total_profiles",
+    "admin_unblock_user",
+    "admin_update_profile_approval_temp",
+    "admin_update_user_role",
+    "advance_onboarding_step",
+    "app_can_manage_job_applications",
+    "app_is_admin",
+    "app_is_admin_of",
+    "app_is_placement_officer_of",
+    "app_profile_is_approved",
+    "app_profile_is_deleted_or_inactive",
+    "app_profile_is_rejected",
+    "apply_default_link_to_upcoming_sessions",
+    "apply_job_ratelimited",
+    "approve_event",
+    "approve_export_request",
+    "approve_job",
+    "are_connected",
+    "assert_no_bypass_rls_grants_anon",
+    "attach_user_to_batch_group",
+    "audit_offer_letter_change",
+    "audit_rbac_change",
+    "audit_sensitive_config_change",
+    "auto_assign_batch_group_for_profile",
+    "auto_assign_batch_group_for_profile_trg",
+    "auto_close_expired_drives",
+    "auto_confirm_email",
+    "auto_conversation_on_match",
+    "auto_expire_invitations",
+    "auto_expire_offer_letters"
+  ],
+  "uncalled_tables_top50": [
+    "_migration_staging",
+    "_phase_d_cutover_manifest",
+    "achievements",
+    "activity_log",
+    "admin_actions",
+    "admin_deletion_audit_log",
+    "admin_invalid_degree_programs_audit",
+    "admin_narratives",
+    "admin_notifications",
+    "ai_rate_limit_windows",
+    "ai_usage_logs",
+    "alert_transition_suggestions",
+    "alumni_giving_audit_events",
+    "alumni_giving_contributions",
+    "alumni_giving_items",
+    "alumni_giving_recurring_schedules",
+    "api_versions",
+    "application_insights",
+    "auth_config",
+    "auth_deletion_queue",
+    "avatar_oauth_backup",
+    "avatar_upload_log",
+    "blocked_user_actions_log",
+    "breach_access_audit",
+    "calendar_consent_audit",
+    "clarification_requests",
+    "consent_versions",
+    "conversation_members",
+    "cookie_consent_logs",
+    "cron_execution_log",
+    "dashboard_preferences",
+    "dashboard_rate_limits",
+    "data_access_log",
+    "data_classifications",
+    "data_protection_officers",
+    "data_subject_requests",
+    "data_transfer_assessment",
+    "data_validation_runs",
+    "degrees",
+    "deletion_queue",
+    "departments",
+    "directory_audit_logs",
+    "dm_participants",
+    "dpa_execution_records",
+    "education_history",
+    "email_action_tokens",
+    "email_consent_audit",
+    "email_queue",
+    "email_rate_limits",
+    "email_suppression"
+  ],
+  "mutating_tables_with_rls_status": {
+    "admin_analytics_audit_log": true,
+    "admin_impersonation_sessions": true,
+    "alumni_referrals": true,
+    "companies": true,
+    "connections": true,
+    "contact_submissions": true,
+    "content_approvals": true,
+    "conversation_participants": true,
+    "conversations": true,
+    "email_templates": true,
+    "group_comments": true,
+    "group_poll_options": true,
+    "group_poll_votes": true,
+    "group_polls": true,
+    "group_resources": true,
+    "groups": true,
+    "news_comments": true,
+    "notifications": true,
+    "package_features": true,
+    "profiles": true,
+    "security_events": true,
+    "user_2fa_settings": true,
+    "user_activity_logs": true,
+    "user_resumes": true
+  },
+  "storage_buckets_called": [
+    "avatars",
+    "company-logos",
+    "csv_files",
+    "event-images",
+    "group-avatars",
+    "resumes"
+  ],
+  "edge_functions_called": [
+    "check-job-fit",
+    "find-mentor-match",
+    "founder-roleplay-swap",
+    "import-processor",
+    "send-event-broadcast",
+    "send-job-notification",
+    "send-mentorship-notification",
+    "send-templated-email",
+    "set-role",
+    "tone-rewrite"
+  ]
+}

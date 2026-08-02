@@ -8,8 +8,8 @@
 | Section | Files | Description |
 |---------|-------|-------------|
 | [Project Index](#project-index) | 1 | Master navigation and documentation index for the entire project |
-| [FADOS Master Artifacts](#fados-master-artifacts) | 18 | Cross-module gap reports, migration plans, schema maps, and enterprise readiness handoffs |
-| [FADOS Run Artifacts](#fados-run-artifacts) | 1 | Auto-generated discovery, scorecard, hardening plan, and claim-safety artifacts from FADOS sessions |
+| [ForgeRouter Master Artifacts](#forgerouter-master-artifacts) | 18 | Cross-module gap reports, migration plans, schema maps, and enterprise readiness handoffs |
+| [ForgeRouter Run Artifacts](#forgerouter-run-artifacts) | 1 | Auto-generated discovery, scorecard, hardening plan, and claim-safety artifacts from ForgeRouter sessions |
 | [Module Docs — Alumni Giving](#module-docs--alumni-giving) | 20 | Alumni Giving module documentation, evidence, and artifacts |
 | [Module Docs — Audits](#module-docs--audits) | 20 | Audits module documentation, evidence, and artifacts |
 | [Module Docs — Compliance](#module-docs--compliance) | 6 | Compliance module documentation, evidence, and artifacts |
@@ -29,7 +29,7 @@
 | [Module Docs — AI Features](#module-docs--ai-features) | 1 | AI Features module documentation, evidence, and artifacts |
 | [Module Docs — Release & Changelog](#module-docs--release-and-changelog) | 19 | Release & Changelog module documentation, evidence, and artifacts |
 | [Repo Consolidation Audit](#repo-consolidation-audit) | 21 | Repository consolidation audit artifacts and findings |
-| [Archive — Previous Sessions](#archive--previous-sessions) | 329 | Historical audit reports, remediation plans, and session artifacts from earlier FADOS runs |
+| [Archive — Previous Sessions](#archive--previous-sessions) | 329 | Historical audit reports, remediation plans, and session artifacts from earlier ForgeRouter runs |
 
 ---
 
@@ -41,34 +41,34 @@
 
 ---
 
-## FADOS Master Artifacts
+## ForgeRouter Master Artifacts
 
 *Cross-module gap reports, migration plans, schema maps, and enterprise readiness handoffs*
 
-- `fados-master/ACTUAL_DB_SCHEMA_MODULE_MAP_2026-06-16.md`
-- `fados-master/COMPREHENSIVE_FEATURE_FLAG_AUDIT_2026-06-16.md`
-- `fados-master/FADOS_COMPLETE_LAYERS_INVENTORY_ALL_MODULES.md`
-- `fados-master/FADOS_CURRENT_WORK_COMMIT_READINESS.md`
-- `fados-master/FADOS_GENERIC_LAYER_AND_TEST_MASTER.md`
-- `fados-master/FADOS_LAYERS_AND_TESTS_EXTRACT.md`
-- `fados-master/FADOS_ROOT_ARTIFACT_LEGACY_REGISTRY.md`
-- `fados-master/FADOS_UNIVERSAL_LAYERS_AND_TESTS_TAXONOMY.md`
-- `fados-master/FEATURE_FLAG_ENTERPRISE_READINESS_HANDOFF_2026-06-16.md`
-- `fados-master/FINAL_DEFINITIVE_GAP_REPORT_2026-06-16.md`
-- `fados-master/MESSAGING_HARDENING_PLAN_2026-06-16.md`
-- `fados-master/MESSAGING_RELEASE_EVIDENCE_2026-06-16.md`
-- `fados-master/PROFILE_SETTINGS_ENTERPRISE_READINESS_HANDOFF_2026-06-16.md`
-- `fados-master/REACT_NATIVE_DEEP_AUDIT_AND_PLAN.md`
-- `fados-master/REVERSE_AUDIT_MISSING_OBJECTS_VERIFIED_2026-06-16.md`
-- `fados-master/SUPABASE_MIGRATION_DEEP_PLANNING_AND_BLAST_RADIUS_2026-06-16.md`
-- `fados-master/SUPABASE_MIGRATION_SECURITY_AUDIT_2026-06-16.md`
-- `fados-master/SUPPORT_QUEUE_ENTERPRISE_READINESS_HANDOFF_2026-06-16.md`
+- `forgerouter-master/ACTUAL_DB_SCHEMA_MODULE_MAP_2026-06-16.md`
+- `forgerouter-master/COMPREHENSIVE_FEATURE_FLAG_AUDIT_2026-06-16.md`
+- `forgerouter-master/ForgeRouter_COMPLETE_LAYERS_INVENTORY_ALL_MODULES.md`
+- `forgerouter-master/ForgeRouter_CURRENT_WORK_COMMIT_READINESS.md`
+- `forgerouter-master/ForgeRouter_GENERIC_LAYER_AND_TEST_MASTER.md`
+- `forgerouter-master/ForgeRouter_LAYERS_AND_TESTS_EXTRACT.md`
+- `forgerouter-master/ForgeRouter_ROOT_ARTIFACT_LEGACY_REGISTRY.md`
+- `forgerouter-master/ForgeRouter_UNIVERSAL_LAYERS_AND_TESTS_TAXONOMY.md`
+- `forgerouter-master/FEATURE_FLAG_ENTERPRISE_READINESS_HANDOFF_2026-06-16.md`
+- `forgerouter-master/FINAL_DEFINITIVE_GAP_REPORT_2026-06-16.md`
+- `forgerouter-master/MESSAGING_HARDENING_PLAN_2026-06-16.md`
+- `forgerouter-master/MESSAGING_RELEASE_EVIDENCE_2026-06-16.md`
+- `forgerouter-master/PROFILE_SETTINGS_ENTERPRISE_READINESS_HANDOFF_2026-06-16.md`
+- `forgerouter-master/REACT_NATIVE_DEEP_AUDIT_AND_PLAN.md`
+- `forgerouter-master/REVERSE_AUDIT_MISSING_OBJECTS_VERIFIED_2026-06-16.md`
+- `forgerouter-master/SUPABASE_MIGRATION_DEEP_PLANNING_AND_BLAST_RADIUS_2026-06-16.md`
+- `forgerouter-master/SUPABASE_MIGRATION_SECURITY_AUDIT_2026-06-16.md`
+- `forgerouter-master/SUPPORT_QUEUE_ENTERPRISE_READINESS_HANDOFF_2026-06-16.md`
 
 ---
 
-## FADOS Run Artifacts
+## ForgeRouter Run Artifacts
 
-*Auto-generated discovery, scorecard, hardening plan, and claim-safety artifacts from FADOS sessions*
+*Auto-generated discovery, scorecard, hardening plan, and claim-safety artifacts from ForgeRouter sessions*
 
 - `runs/MANIFEST.md`
 
@@ -262,7 +262,7 @@
 
 - `modules/news/20260614_ENTERPRISE_READINESS_REPORT.md`
 - `modules/news/20260614_NEWS_ANNOUNCEMENTS_UAT_VERIFICATION_REPORT.md`
-- `modules/news/FADOS_NEWS_ENTERPRISE_HARDENING_HANDOFF_2026-06-16.md`
+- `modules/news/ForgeRouter_NEWS_ENTERPRISE_HARDENING_HANDOFF_2026-06-16.md`
 - `modules/news/NEWS_ANNOUNCEMENTS_LIFECYCLE_AUDIT_REPORT.md`
 
 ---
@@ -271,9 +271,9 @@
 
 *Notifications module documentation, evidence, and artifacts*
 
-- `modules/notifications/FADOS_V4_IMPLEMENTATION_HANDOFF.md`
-- `modules/notifications/FADOS_V4_NOTIFICATION_OVERHAUL_DISCOVERY_REPORT.md`
-- `modules/notifications/FADOS_V4_QA_EVIDENCE_REPORT.md`
+- `modules/notifications/ForgeRouter_V4_IMPLEMENTATION_HANDOFF.md`
+- `modules/notifications/ForgeRouter_V4_NOTIFICATION_OVERHAUL_DISCOVERY_REPORT.md`
+- `modules/notifications/ForgeRouter_V4_QA_EVIDENCE_REPORT.md`
 - `modules/notifications/NOTIFICATION_SYSTEM_COMPLETE_AUDIT.md`
 
 ---
@@ -442,7 +442,7 @@
 
 ## Archive — Previous Sessions
 
-*Historical audit reports, remediation plans, and session artifacts from earlier FADOS runs*
+*Historical audit reports, remediation plans, and session artifacts from earlier ForgeRouter runs*
 
 - `archive/previous-sessions/01_audit_reports/ADR_001_MESSAGING_ARCHITECTURE.md`
 - `archive/previous-sessions/01_audit_reports/ADR_002_NAVIGATION_CONTRACTS.md`

@@ -1,0 +1,5791 @@
+{
+  "generated_at": "2026-07-31T17:22:54.801388Z",
+  "source_note": "Built from canonical seed/migrations, sidebarNav.js, capabilityAdapter.js, and the b2f-traceability feature catalog. Assumes all feature flags and complete_campus plan (no tier gating).",
+  "caveats": [],
+  "roles": [
+    {
+      "role": "platform_owner",
+      "display_label": "Platform Owner",
+      "abbreviation": "PO-P",
+      "home_path": "/super-admin-dashboard",
+      "permissions": [
+        "access:dashboard",
+        "platform.email.send",
+        "platform.email.send_templated",
+        "platform.entitlements.manage",
+        "platform.packages.manage",
+        "platform.roleplay.swap",
+        "platform.security.alert",
+        "platform.settings.manage",
+        "platform.smtp.configure",
+        "platform.storage.backup",
+        "platform.support.access",
+        "platform.tenants.manage",
+        "platform.users.invite"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "support_assistant_enabled",
+          "module_label": "Support Console",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Support Console",
+              "group_id": "platform-support",
+              "label": "Support Tickets",
+              "path": "/admin/support",
+              "permission": "platform.support.access",
+              "flag": "support_assistant_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "support_assistant_enabled",
+            "module": "support",
+            "routes": [
+              "/admin/support",
+              "/admin/support/:ticketId"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_support_ticket",
+                "list_my_support_tickets",
+                "get_support_ticket_detail",
+                "add_support_ticket_message",
+                "search_support_articles",
+                "record_support_search",
+                "admin_list_support_tickets",
+                "admin_update_support_ticket_status",
+                "admin_assign_support_ticket"
+              ],
+              "tables": [
+                "support_tickets",
+                "support_ticket_messages",
+                "support_ticket_status_history",
+                "support_articles",
+                "support_search_logs",
+                "support_article_feedback"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "admin_console_enabled",
+          "module_label": "Admin Console",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Breach Report",
+              "path": "/admin/breach",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "admin_console_enabled",
+            "module": "admin_console",
+            "routes": [
+              "/admin/worklist",
+              "/admin/analytics",
+              "/admin/users",
+              "/admin/activity-logs",
+              "/admin/settings",
+              "/admin/invites",
+              "/admin/csv",
+              "/admin/data-tools",
+              "/admin/mentor-approvals",
+              "/admin/verify",
+              "/admin/groups",
+              "/admin/email-templates",
+              "/admin/email-templates/new",
+              "/admin/email-templates/:id",
+              "/admin/payments",
+              "/admin/campaigns",
+              "/admin/reports",
+              "/admin/messaging",
+              "/admin/feedback",
+              "/admin/insights",
+              "/admin/super-admin",
+              "/admin/feature-coverage",
+              "/admin/packages",
+              "/admin/package-builder",
+              "/admin/breach",
+              "/founder-cockpit",
+              "/billing"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "admin_update_profile_approval",
+                "admin_list_profiles_for_approval",
+                "admin_count_profiles_for_approval",
+                "admin_list_users_with_last_login",
+                "admin_toggle_active",
+                "admin_soft_delete_user",
+                "admin_purge_user_data",
+                "admin_create_invitation",
+                "admin_list_invitations",
+                "admin_warn_user",
+                "admin_block_user",
+                "admin_list_reports",
+                "admin_resolve_report",
+                "get_activity_logs"
+              ],
+              "tables": [
+                "admin_actions",
+                "admin_analytics_audit_log",
+                "admin_deletion_audit_log",
+                "admin_impersonation_sessions",
+                "admin_narratives",
+                "profiles",
+                "user_invitations",
+                "email_templates",
+                "email_template_versions",
+                "reports"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "platform_operations",
+          "module_label": "Platform Operations",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Dashboard",
+              "path": "/platform",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Platform Health",
+              "path": "/platform/health",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Tenants",
+              "path": "/platform/tenants",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Create Tenant",
+              "path": "/platform/tenants/new",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Packages",
+              "path": "/platform/packages",
+              "permission": "platform.packages.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Template Studio",
+              "path": "/platform/template-studio",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Platform Users",
+              "path": "/platform/users",
+              "permission": "platform.users.invite",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Feature Coverage",
+              "path": "/platform/feature-coverage",
+              "permission": "platform.packages.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Access Control",
+              "path": "/platform/access-control",
+              "permission": "platform.security.alert",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Support Tickets",
+              "path": "/admin/support",
+              "permission": "platform.support.access",
+              "flag": "support_assistant_enabled"
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": true,
+        "super_admin_actions": true,
+        "platform_level_user": true,
+        "platform_support_user": true,
+        "manage_placement": false,
+        "manage_tenants": true,
+        "manage_tenant_members": false,
+        "invite_platform_users": true,
+        "view_as_impersonation": true,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    },
+    {
+      "role": "platform_admin",
+      "display_label": "Platform Admin",
+      "abbreviation": "PA-P",
+      "home_path": "/super-admin-dashboard",
+      "permissions": [
+        "access:dashboard",
+        "platform.email.send",
+        "platform.email.send_templated",
+        "platform.entitlements.manage",
+        "platform.packages.manage",
+        "platform.security.alert",
+        "platform.settings.manage",
+        "platform.smtp.configure",
+        "platform.storage.backup",
+        "platform.support.access",
+        "platform.tenants.manage",
+        "platform.users.invite"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "support_assistant_enabled",
+          "module_label": "Support Console",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Support Console",
+              "group_id": "platform-support",
+              "label": "Support Tickets",
+              "path": "/admin/support",
+              "permission": "platform.support.access",
+              "flag": "support_assistant_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "support_assistant_enabled",
+            "module": "support",
+            "routes": [
+              "/admin/support",
+              "/admin/support/:ticketId"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_support_ticket",
+                "list_my_support_tickets",
+                "get_support_ticket_detail",
+                "add_support_ticket_message",
+                "search_support_articles",
+                "record_support_search",
+                "admin_list_support_tickets",
+                "admin_update_support_ticket_status",
+                "admin_assign_support_ticket"
+              ],
+              "tables": [
+                "support_tickets",
+                "support_ticket_messages",
+                "support_ticket_status_history",
+                "support_articles",
+                "support_search_logs",
+                "support_article_feedback"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "admin_console_enabled",
+          "module_label": "Admin Console",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Breach Report",
+              "path": "/admin/breach",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "admin_console_enabled",
+            "module": "admin_console",
+            "routes": [
+              "/admin/worklist",
+              "/admin/analytics",
+              "/admin/users",
+              "/admin/activity-logs",
+              "/admin/settings",
+              "/admin/invites",
+              "/admin/csv",
+              "/admin/data-tools",
+              "/admin/mentor-approvals",
+              "/admin/verify",
+              "/admin/groups",
+              "/admin/email-templates",
+              "/admin/email-templates/new",
+              "/admin/email-templates/:id",
+              "/admin/payments",
+              "/admin/campaigns",
+              "/admin/reports",
+              "/admin/messaging",
+              "/admin/feedback",
+              "/admin/insights",
+              "/admin/super-admin",
+              "/admin/feature-coverage",
+              "/admin/packages",
+              "/admin/package-builder",
+              "/admin/breach",
+              "/founder-cockpit",
+              "/billing"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "admin_update_profile_approval",
+                "admin_list_profiles_for_approval",
+                "admin_count_profiles_for_approval",
+                "admin_list_users_with_last_login",
+                "admin_toggle_active",
+                "admin_soft_delete_user",
+                "admin_purge_user_data",
+                "admin_create_invitation",
+                "admin_list_invitations",
+                "admin_warn_user",
+                "admin_block_user",
+                "admin_list_reports",
+                "admin_resolve_report",
+                "get_activity_logs"
+              ],
+              "tables": [
+                "admin_actions",
+                "admin_analytics_audit_log",
+                "admin_deletion_audit_log",
+                "admin_impersonation_sessions",
+                "admin_narratives",
+                "profiles",
+                "user_invitations",
+                "email_templates",
+                "email_template_versions",
+                "reports"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "platform_operations",
+          "module_label": "Platform Operations",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Dashboard",
+              "path": "/platform",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Platform Health",
+              "path": "/platform/health",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Tenants",
+              "path": "/platform/tenants",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Create Tenant",
+              "path": "/platform/tenants/new",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Packages",
+              "path": "/platform/packages",
+              "permission": "platform.packages.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Template Studio",
+              "path": "/platform/template-studio",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Platform Users",
+              "path": "/platform/users",
+              "permission": "platform.users.invite",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Feature Coverage",
+              "path": "/platform/feature-coverage",
+              "permission": "platform.packages.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Access Control",
+              "path": "/platform/access-control",
+              "permission": "platform.security.alert",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Support Tickets",
+              "path": "/admin/support",
+              "permission": "platform.support.access",
+              "flag": "support_assistant_enabled"
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": true,
+        "super_admin_actions": true,
+        "platform_level_user": true,
+        "platform_support_user": true,
+        "manage_placement": false,
+        "manage_tenants": true,
+        "manage_tenant_members": false,
+        "invite_platform_users": true,
+        "view_as_impersonation": true,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    },
+    {
+      "role": "customer_success_manager",
+      "display_label": "CSM",
+      "abbreviation": "CSM",
+      "home_path": "/admin-dashboard",
+      "permissions": [
+        "access:dashboard",
+        "platform.email.send",
+        "platform.email.send_templated",
+        "platform.support.access",
+        "platform.tenants.manage"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "support_assistant_enabled",
+          "module_label": "Support Console",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Support Console",
+              "group_id": "platform-support",
+              "label": "Support Tickets",
+              "path": "/admin/support",
+              "permission": "platform.support.access",
+              "flag": "support_assistant_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "support_assistant_enabled",
+            "module": "support",
+            "routes": [
+              "/admin/support",
+              "/admin/support/:ticketId"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_support_ticket",
+                "list_my_support_tickets",
+                "get_support_ticket_detail",
+                "add_support_ticket_message",
+                "search_support_articles",
+                "record_support_search",
+                "admin_list_support_tickets",
+                "admin_update_support_ticket_status",
+                "admin_assign_support_ticket"
+              ],
+              "tables": [
+                "support_tickets",
+                "support_ticket_messages",
+                "support_ticket_status_history",
+                "support_articles",
+                "support_search_logs",
+                "support_article_feedback"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "admin_console_enabled",
+          "module_label": "Admin Console",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Breach Report",
+              "path": "/admin/breach",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "admin_console_enabled",
+            "module": "admin_console",
+            "routes": [
+              "/admin/worklist",
+              "/admin/analytics",
+              "/admin/users",
+              "/admin/activity-logs",
+              "/admin/settings",
+              "/admin/invites",
+              "/admin/csv",
+              "/admin/data-tools",
+              "/admin/mentor-approvals",
+              "/admin/verify",
+              "/admin/groups",
+              "/admin/email-templates",
+              "/admin/email-templates/new",
+              "/admin/email-templates/:id",
+              "/admin/payments",
+              "/admin/campaigns",
+              "/admin/reports",
+              "/admin/messaging",
+              "/admin/feedback",
+              "/admin/insights",
+              "/admin/super-admin",
+              "/admin/feature-coverage",
+              "/admin/packages",
+              "/admin/package-builder",
+              "/admin/breach",
+              "/founder-cockpit",
+              "/billing"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "admin_update_profile_approval",
+                "admin_list_profiles_for_approval",
+                "admin_count_profiles_for_approval",
+                "admin_list_users_with_last_login",
+                "admin_toggle_active",
+                "admin_soft_delete_user",
+                "admin_purge_user_data",
+                "admin_create_invitation",
+                "admin_list_invitations",
+                "admin_warn_user",
+                "admin_block_user",
+                "admin_list_reports",
+                "admin_resolve_report",
+                "get_activity_logs"
+              ],
+              "tables": [
+                "admin_actions",
+                "admin_analytics_audit_log",
+                "admin_deletion_audit_log",
+                "admin_impersonation_sessions",
+                "admin_narratives",
+                "profiles",
+                "user_invitations",
+                "email_templates",
+                "email_template_versions",
+                "reports"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "platform_operations",
+          "module_label": "Platform Operations",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Dashboard",
+              "path": "/platform",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Platform Health",
+              "path": "/platform/health",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Tenants",
+              "path": "/platform/tenants",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Create Tenant",
+              "path": "/platform/tenants/new",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Template Studio",
+              "path": "/platform/template-studio",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Support Tickets",
+              "path": "/admin/support",
+              "permission": "platform.support.access",
+              "flag": "support_assistant_enabled"
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": true,
+        "super_admin_actions": true,
+        "platform_level_user": true,
+        "platform_support_user": true,
+        "manage_placement": false,
+        "manage_tenants": true,
+        "manage_tenant_members": false,
+        "invite_platform_users": false,
+        "view_as_impersonation": true,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    },
+    {
+      "role": "account_manager",
+      "display_label": "AM",
+      "abbreviation": "AM",
+      "home_path": "/admin-dashboard",
+      "permissions": [
+        "access:dashboard",
+        "platform.email.send",
+        "platform.email.send_templated",
+        "platform.entitlements.manage",
+        "platform.packages.manage",
+        "platform.tenants.manage"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "admin_console_enabled",
+          "module_label": "Admin Console",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Breach Report",
+              "path": "/admin/breach",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "admin_console_enabled",
+            "module": "admin_console",
+            "routes": [
+              "/admin/worklist",
+              "/admin/analytics",
+              "/admin/users",
+              "/admin/activity-logs",
+              "/admin/settings",
+              "/admin/invites",
+              "/admin/csv",
+              "/admin/data-tools",
+              "/admin/mentor-approvals",
+              "/admin/verify",
+              "/admin/groups",
+              "/admin/email-templates",
+              "/admin/email-templates/new",
+              "/admin/email-templates/:id",
+              "/admin/payments",
+              "/admin/campaigns",
+              "/admin/reports",
+              "/admin/messaging",
+              "/admin/feedback",
+              "/admin/insights",
+              "/admin/super-admin",
+              "/admin/feature-coverage",
+              "/admin/packages",
+              "/admin/package-builder",
+              "/admin/breach",
+              "/founder-cockpit",
+              "/billing"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "admin_update_profile_approval",
+                "admin_list_profiles_for_approval",
+                "admin_count_profiles_for_approval",
+                "admin_list_users_with_last_login",
+                "admin_toggle_active",
+                "admin_soft_delete_user",
+                "admin_purge_user_data",
+                "admin_create_invitation",
+                "admin_list_invitations",
+                "admin_warn_user",
+                "admin_block_user",
+                "admin_list_reports",
+                "admin_resolve_report",
+                "get_activity_logs"
+              ],
+              "tables": [
+                "admin_actions",
+                "admin_analytics_audit_log",
+                "admin_deletion_audit_log",
+                "admin_impersonation_sessions",
+                "admin_narratives",
+                "profiles",
+                "user_invitations",
+                "email_templates",
+                "email_template_versions",
+                "reports"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "platform_operations",
+          "module_label": "Platform Operations",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Dashboard",
+              "path": "/platform",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Platform Health",
+              "path": "/platform/health",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Tenants",
+              "path": "/platform/tenants",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Create Tenant",
+              "path": "/platform/tenants/new",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Packages",
+              "path": "/platform/packages",
+              "permission": "platform.packages.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Template Studio",
+              "path": "/platform/template-studio",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Feature Coverage",
+              "path": "/platform/feature-coverage",
+              "permission": "platform.packages.manage",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": true,
+        "super_admin_actions": true,
+        "platform_level_user": true,
+        "platform_support_user": false,
+        "manage_placement": false,
+        "manage_tenants": true,
+        "manage_tenant_members": false,
+        "invite_platform_users": false,
+        "view_as_impersonation": true,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    },
+    {
+      "role": "implementation_officer",
+      "display_label": "IO",
+      "abbreviation": "IO-P",
+      "home_path": "/admin-dashboard",
+      "permissions": [
+        "access:dashboard",
+        "platform.settings.manage",
+        "platform.support.access",
+        "platform.tenants.manage"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "support_assistant_enabled",
+          "module_label": "Support Console",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Support Console",
+              "group_id": "platform-support",
+              "label": "Support Tickets",
+              "path": "/admin/support",
+              "permission": "platform.support.access",
+              "flag": "support_assistant_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "support_assistant_enabled",
+            "module": "support",
+            "routes": [
+              "/admin/support",
+              "/admin/support/:ticketId"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_support_ticket",
+                "list_my_support_tickets",
+                "get_support_ticket_detail",
+                "add_support_ticket_message",
+                "search_support_articles",
+                "record_support_search",
+                "admin_list_support_tickets",
+                "admin_update_support_ticket_status",
+                "admin_assign_support_ticket"
+              ],
+              "tables": [
+                "support_tickets",
+                "support_ticket_messages",
+                "support_ticket_status_history",
+                "support_articles",
+                "support_search_logs",
+                "support_article_feedback"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "admin_console_enabled",
+          "module_label": "Admin Console",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Breach Report",
+              "path": "/admin/breach",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "admin_console_enabled",
+            "module": "admin_console",
+            "routes": [
+              "/admin/worklist",
+              "/admin/analytics",
+              "/admin/users",
+              "/admin/activity-logs",
+              "/admin/settings",
+              "/admin/invites",
+              "/admin/csv",
+              "/admin/data-tools",
+              "/admin/mentor-approvals",
+              "/admin/verify",
+              "/admin/groups",
+              "/admin/email-templates",
+              "/admin/email-templates/new",
+              "/admin/email-templates/:id",
+              "/admin/payments",
+              "/admin/campaigns",
+              "/admin/reports",
+              "/admin/messaging",
+              "/admin/feedback",
+              "/admin/insights",
+              "/admin/super-admin",
+              "/admin/feature-coverage",
+              "/admin/packages",
+              "/admin/package-builder",
+              "/admin/breach",
+              "/founder-cockpit",
+              "/billing"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "admin_update_profile_approval",
+                "admin_list_profiles_for_approval",
+                "admin_count_profiles_for_approval",
+                "admin_list_users_with_last_login",
+                "admin_toggle_active",
+                "admin_soft_delete_user",
+                "admin_purge_user_data",
+                "admin_create_invitation",
+                "admin_list_invitations",
+                "admin_warn_user",
+                "admin_block_user",
+                "admin_list_reports",
+                "admin_resolve_report",
+                "get_activity_logs"
+              ],
+              "tables": [
+                "admin_actions",
+                "admin_analytics_audit_log",
+                "admin_deletion_audit_log",
+                "admin_impersonation_sessions",
+                "admin_narratives",
+                "profiles",
+                "user_invitations",
+                "email_templates",
+                "email_template_versions",
+                "reports"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "platform_operations",
+          "module_label": "Platform Operations",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Dashboard",
+              "path": "/platform",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Platform Health",
+              "path": "/platform/health",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Tenants",
+              "path": "/platform/tenants",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Create Tenant",
+              "path": "/platform/tenants/new",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Template Studio",
+              "path": "/platform/template-studio",
+              "permission": "platform.tenants.manage",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Operations",
+              "group_id": "platform-operations",
+              "label": "Support Tickets",
+              "path": "/admin/support",
+              "permission": "platform.support.access",
+              "flag": "support_assistant_enabled"
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": true,
+        "super_admin_actions": true,
+        "platform_level_user": true,
+        "platform_support_user": true,
+        "manage_placement": false,
+        "manage_tenants": true,
+        "manage_tenant_members": false,
+        "invite_platform_users": false,
+        "view_as_impersonation": true,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    },
+    {
+      "role": "platform_support",
+      "display_label": "Platform Support",
+      "abbreviation": "PS",
+      "home_path": "/admin/support",
+      "permissions": [
+        "access:dashboard",
+        "platform.impersonation.start",
+        "platform.support.access"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "support_assistant_enabled",
+          "module_label": "Support Console",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Support Console",
+              "group_id": "platform-support",
+              "label": "Support Tickets",
+              "path": "/admin/support",
+              "permission": "platform.support.access",
+              "flag": "support_assistant_enabled"
+            },
+            {
+              "group": "Support Console",
+              "group_id": "platform-support",
+              "label": "Tenant View-As",
+              "path": "/admin/support/view-as",
+              "permission": "platform.impersonation.start",
+              "flag": "support_assistant_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "support_assistant_enabled",
+            "module": "support",
+            "routes": [
+              "/admin/support",
+              "/admin/support/:ticketId"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_support_ticket",
+                "list_my_support_tickets",
+                "get_support_ticket_detail",
+                "add_support_ticket_message",
+                "search_support_articles",
+                "record_support_search",
+                "admin_list_support_tickets",
+                "admin_update_support_ticket_status",
+                "admin_assign_support_ticket"
+              ],
+              "tables": [
+                "support_tickets",
+                "support_ticket_messages",
+                "support_ticket_status_history",
+                "support_articles",
+                "support_search_logs",
+                "support_article_feedback"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": false,
+        "super_admin_actions": false,
+        "platform_level_user": false,
+        "platform_support_user": true,
+        "manage_placement": false,
+        "manage_tenants": false,
+        "manage_tenant_members": false,
+        "invite_platform_users": false,
+        "view_as_impersonation": true,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    },
+    {
+      "role": "student",
+      "display_label": "Student",
+      "abbreviation": "STU",
+      "home_path": "/student-dashboard",
+      "permissions": [
+        "access:dashboard",
+        "directory.alumni.view",
+        "events.access",
+        "groups.access",
+        "jobs.apply",
+        "jobs.view",
+        "messaging.send",
+        "news.access",
+        "profile.settings.access"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "directory_enabled",
+          "module_label": "Directory",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Directory",
+              "group_id": "directory",
+              "label": "Alumni Directory",
+              "path": "/directory",
+              "permission": "view:alumni_directory",
+              "flag": "directory_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "directory_enabled",
+            "module": "directory",
+            "routes": [
+              "/directory"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "search_alumni",
+                "get_profile_by_id"
+              ],
+              "tables": [
+                "profiles",
+                "profile_bookmarks",
+                "profile_connections"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "jobs_enabled",
+          "module_label": "Jobs & Opportunities",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Campus Placement",
+              "path": "/jobs?source=campus",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Employer Jobs",
+              "path": "/jobs?source=employer",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Alumni / Referrals",
+              "path": "/jobs?source=alumni",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Saved Jobs",
+              "path": "/jobs/saved",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Job Alerts",
+              "path": "/jobs/alerts",
+              "permission": "view:jobs",
+              "flag": "job_alerts_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "jobs_enabled",
+            "module": "jobs",
+            "routes": [
+              "/jobs",
+              "/jobs/saved",
+              "/jobs/alerts",
+              "/jobs/post",
+              "/jobs/post/select",
+              "/jobs/post/link",
+              "/jobs/manage",
+              "/jobs/applicants",
+              "/jobs/offers",
+              "/jobs/drafts",
+              "/jobs/:id",
+              "/jobs/:id/edit",
+              "/jobs/:jobId/manage",
+              "/jobs/:id/applications",
+              "/my-applications",
+              "/jobs/:jobId/applicants/:id"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_jobs",
+                "apply_to_job",
+                "post_job"
+              ],
+              "tables": [
+                "jobs",
+                "job_applications",
+                "job_alerts"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "events_enabled",
+          "module_label": "Events",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Events",
+              "path": "/events",
+              "permission": "access:events",
+              "flag": "events_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "events_enabled",
+            "module": "events",
+            "routes": [
+              "/events",
+              "/events/my-registrations",
+              "/events/hosted",
+              "/events/create",
+              "/events/edit/:id",
+              "/events/:id/feedback",
+              "/admin/events/moderation",
+              "/admin/events/:id/feedback"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_event_safe",
+                "update_event_safe",
+                "delete_event_safe",
+                "get_event_attendance_counts",
+                "admin_approve_event",
+                "admin_reject_event",
+                "admin_get_event_feedback_csv",
+                "admin_delete_event",
+                "confirm_event_payment",
+                "can_submit_event_feedback"
+              ],
+              "tables": [
+                "events",
+                "event_attendees",
+                "event_rsvps",
+                "event_feedback",
+                "event_groups",
+                "event_payment_settings",
+                "event_payment_records"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "groups_enabled",
+          "module_label": "Groups",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Groups",
+              "path": "/groups",
+              "permission": "access:groups",
+              "flag": "groups_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "groups_enabled",
+            "module": "groups",
+            "routes": [
+              "/groups",
+              "/groups/:id/manage"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_group_and_add_admin",
+                "list_groups_for_current_user",
+                "join_group",
+                "leave_group",
+                "invite_member_by_email",
+                "approve_group_member",
+                "reject_group_member",
+                "set_member_role",
+                "remove_member",
+                "approve_group",
+                "reject_group",
+                "archive_group",
+                "delete_group_secure"
+              ],
+              "tables": [
+                "groups",
+                "group_members",
+                "group_posts",
+                "group_comments",
+                "group_post_reactions",
+                "group_post_reports",
+                "group_invitations",
+                "group_audit_log",
+                "group_polls",
+                "group_poll_options",
+                "group_poll_votes",
+                "group_resources",
+                "group_documents",
+                "group_campaigns"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "messaging_enabled",
+          "module_label": "Messaging",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Messages",
+              "path": "/messages",
+              "permission": "message:users",
+              "flag": "messaging_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "messaging_enabled",
+            "module": "messaging",
+            "routes": [
+              "/messages"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "ensure_dm_thread_with",
+                "send_dm_message",
+                "dm_mark_thread_read",
+                "dm_export_user_data",
+                "are_users_connected"
+              ],
+              "tables": [
+                "dm_threads",
+                "dm_messages",
+                "dm_participants",
+                "connections",
+                "profiles"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "news_enabled",
+          "module_label": "News",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "News Feed",
+              "group_id": "news",
+              "label": "News",
+              "path": "/news",
+              "permission": "access:news",
+              "flag": "news_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "news_enabled",
+            "module": "news",
+            "routes": [
+              "/news",
+              "/news/:slug",
+              "/admin/news"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "publish_scheduled_news",
+                "check_news_comment_rate_limit",
+                "get_news_views_over_time",
+                "get_popular_news",
+                "get_news_category_stats",
+                "get_news_admin_stats",
+                "export_news_analytics"
+              ],
+              "tables": [
+                "news",
+                "news_categories",
+                "news_views",
+                "news_comments"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "notifications_enabled",
+          "module_label": "Notifications",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Notifications",
+              "path": "/notifications",
+              "permission": "access:profile_settings",
+              "flag": "notifications_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "notifications_enabled",
+            "module": "notifications",
+            "routes": [
+              "/notifications",
+              "/settings/notifications",
+              "/admin/notifications"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_notifications_paginated",
+                "mark_notification_read",
+                "mark_notification_unread",
+                "mark_all_notifications_read",
+                "get_unread_notification_count",
+                "get_admin_unread_count"
+              ],
+              "tables": [
+                "notifications",
+                "notification_preferences",
+                "admin_notifications",
+                "profiles"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "profile_enabled",
+          "module_label": "Profile",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Profile",
+              "path": "/profile",
+              "permission": "access:profile_settings",
+              "flag": "profile_enabled"
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "privacy_center_enabled",
+          "module_label": "Privacy Center",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Footer / Settings",
+              "group_id": "footer",
+              "label": "Privacy Center",
+              "path": "/privacy-center",
+              "permission": "access:profile_settings",
+              "flag": "privacy_center_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "privacy_center_enabled",
+            "module": "privacy_center",
+            "routes": [
+              "/privacy-center",
+              "/privacy-policy"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "log_cookie_consent",
+                "get_my_cookie_consent_history",
+                "submit_data_subject_request",
+                "get_my_data_subject_requests",
+                "get_data_subject_requests_for_admin",
+                "update_data_subject_request",
+                "request_my_data_export",
+                "get_my_export_download_url"
+              ],
+              "tables": [
+                "export_requests",
+                "export_audit_logs",
+                "cookie_consent_logs",
+                "data_subject_requests",
+                "privacy_consents",
+                "consent_versions",
+                "sub_processors",
+                "retention_policies",
+                "privacy_incidents",
+                "account_deletion_requests"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": false,
+        "super_admin_actions": false,
+        "platform_level_user": false,
+        "platform_support_user": false,
+        "manage_placement": false,
+        "manage_tenants": false,
+        "manage_tenant_members": false,
+        "invite_platform_users": false,
+        "view_as_impersonation": false,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    },
+    {
+      "role": "alumni",
+      "display_label": "Alumni",
+      "abbreviation": "ALU",
+      "home_path": "/alumni-dashboard",
+      "permissions": [
+        "access:dashboard",
+        "directory.alumni.view",
+        "events.access",
+        "groups.access",
+        "jobs.apply",
+        "jobs.view",
+        "mentorship.request",
+        "messaging.send",
+        "news.access",
+        "profile.settings.access"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "directory_enabled",
+          "module_label": "Directory",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Directory",
+              "group_id": "directory",
+              "label": "Alumni Directory",
+              "path": "/directory",
+              "permission": "view:alumni_directory",
+              "flag": "directory_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "directory_enabled",
+            "module": "directory",
+            "routes": [
+              "/directory"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "search_alumni",
+                "get_profile_by_id"
+              ],
+              "tables": [
+                "profiles",
+                "profile_bookmarks",
+                "profile_connections"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "jobs_enabled",
+          "module_label": "Jobs & Opportunities",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Campus Placement",
+              "path": "/jobs?source=campus",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Employer Jobs",
+              "path": "/jobs?source=employer",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Alumni / Referrals",
+              "path": "/jobs?source=alumni",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Saved Jobs",
+              "path": "/jobs/saved",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Job Alerts",
+              "path": "/jobs/alerts",
+              "permission": "view:jobs",
+              "flag": "job_alerts_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "jobs_enabled",
+            "module": "jobs",
+            "routes": [
+              "/jobs",
+              "/jobs/saved",
+              "/jobs/alerts",
+              "/jobs/post",
+              "/jobs/post/select",
+              "/jobs/post/link",
+              "/jobs/manage",
+              "/jobs/applicants",
+              "/jobs/offers",
+              "/jobs/drafts",
+              "/jobs/:id",
+              "/jobs/:id/edit",
+              "/jobs/:jobId/manage",
+              "/jobs/:id/applications",
+              "/my-applications",
+              "/jobs/:jobId/applicants/:id"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_jobs",
+                "apply_to_job",
+                "post_job"
+              ],
+              "tables": [
+                "jobs",
+                "job_applications",
+                "job_alerts"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "mentorship_enabled",
+          "module_label": "Mentorship",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Mentorship",
+              "group_id": "mentorship",
+              "label": "Mentorship",
+              "path": "/mentorship",
+              "permission": "request:mentorship",
+              "flag": "mentorship_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "mentorship_enabled",
+            "module": "mentorship",
+            "routes": [
+              "/mentorship",
+              "/mentorship/info",
+              "/mentorship/find",
+              "/mentorship/my-requests",
+              "/mentorship/requests-to-me",
+              "/mentorship/requests",
+              "/mentorship/me",
+              "/mentorship/my-mentorships",
+              "/mentorship/become-mentor",
+              "/mentorship/become-mentee",
+              "/mentorship/mentor/:id",
+              "/mentorship/mentor-settings"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "request_mentor",
+                "accept_mentorship",
+                "schedule_session"
+              ],
+              "tables": [
+                "mentorship_relationships",
+                "mentorship_sessions",
+                "mentorship_plans"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "events_enabled",
+          "module_label": "Events",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Events",
+              "path": "/events",
+              "permission": "access:events",
+              "flag": "events_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "events_enabled",
+            "module": "events",
+            "routes": [
+              "/events",
+              "/events/my-registrations",
+              "/events/hosted",
+              "/events/create",
+              "/events/edit/:id",
+              "/events/:id/feedback",
+              "/admin/events/moderation",
+              "/admin/events/:id/feedback"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_event_safe",
+                "update_event_safe",
+                "delete_event_safe",
+                "get_event_attendance_counts",
+                "admin_approve_event",
+                "admin_reject_event",
+                "admin_get_event_feedback_csv",
+                "admin_delete_event",
+                "confirm_event_payment",
+                "can_submit_event_feedback"
+              ],
+              "tables": [
+                "events",
+                "event_attendees",
+                "event_rsvps",
+                "event_feedback",
+                "event_groups",
+                "event_payment_settings",
+                "event_payment_records"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "groups_enabled",
+          "module_label": "Groups",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Groups",
+              "path": "/groups",
+              "permission": "access:groups",
+              "flag": "groups_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "groups_enabled",
+            "module": "groups",
+            "routes": [
+              "/groups",
+              "/groups/:id/manage"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_group_and_add_admin",
+                "list_groups_for_current_user",
+                "join_group",
+                "leave_group",
+                "invite_member_by_email",
+                "approve_group_member",
+                "reject_group_member",
+                "set_member_role",
+                "remove_member",
+                "approve_group",
+                "reject_group",
+                "archive_group",
+                "delete_group_secure"
+              ],
+              "tables": [
+                "groups",
+                "group_members",
+                "group_posts",
+                "group_comments",
+                "group_post_reactions",
+                "group_post_reports",
+                "group_invitations",
+                "group_audit_log",
+                "group_polls",
+                "group_poll_options",
+                "group_poll_votes",
+                "group_resources",
+                "group_documents",
+                "group_campaigns"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "alumni_giving_enabled",
+          "module_label": "Alumni Giving",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Contributions",
+              "path": "/alumni-giving",
+              "permission": "access:profile_settings",
+              "flag": "alumni_giving_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "alumni_giving_enabled",
+            "module": "alumni_giving",
+            "routes": [
+              "/alumni-giving",
+              "/alumni-giving/:itemId",
+              "/alumni-giving/my-contributions",
+              "/alumni-giving/recurring",
+              "/alumni-giving/leaderboard",
+              "/admin/alumni-giving",
+              "/admin/alumni-giving/verification"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_alumni_giving_item",
+                "submit_alumni_giving_contribution",
+                "verify_alumni_giving_contribution",
+                "confirm_alumni_giving_contribution",
+                "get_alumni_giving_leaderboard",
+                "create_recurring_schedule",
+                "cancel_recurring_schedule",
+                "export_alumni_giving_audit_events"
+              ],
+              "tables": [
+                "alumni_giving_items",
+                "alumni_giving_item_links",
+                "alumni_giving_contributions",
+                "alumni_giving_audit_events",
+                "alumni_giving_recurring_schedules",
+                "institution_settings"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "messaging_enabled",
+          "module_label": "Messaging",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Messages",
+              "path": "/messages",
+              "permission": "message:users",
+              "flag": "messaging_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "messaging_enabled",
+            "module": "messaging",
+            "routes": [
+              "/messages"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "ensure_dm_thread_with",
+                "send_dm_message",
+                "dm_mark_thread_read",
+                "dm_export_user_data",
+                "are_users_connected"
+              ],
+              "tables": [
+                "dm_threads",
+                "dm_messages",
+                "dm_participants",
+                "connections",
+                "profiles"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "news_enabled",
+          "module_label": "News",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "News Feed",
+              "group_id": "news",
+              "label": "News",
+              "path": "/news",
+              "permission": "access:news",
+              "flag": "news_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "news_enabled",
+            "module": "news",
+            "routes": [
+              "/news",
+              "/news/:slug",
+              "/admin/news"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "publish_scheduled_news",
+                "check_news_comment_rate_limit",
+                "get_news_views_over_time",
+                "get_popular_news",
+                "get_news_category_stats",
+                "get_news_admin_stats",
+                "export_news_analytics"
+              ],
+              "tables": [
+                "news",
+                "news_categories",
+                "news_views",
+                "news_comments"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "notifications_enabled",
+          "module_label": "Notifications",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Notifications",
+              "path": "/notifications",
+              "permission": "access:profile_settings",
+              "flag": "notifications_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "notifications_enabled",
+            "module": "notifications",
+            "routes": [
+              "/notifications",
+              "/settings/notifications",
+              "/admin/notifications"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_notifications_paginated",
+                "mark_notification_read",
+                "mark_notification_unread",
+                "mark_all_notifications_read",
+                "get_unread_notification_count",
+                "get_admin_unread_count"
+              ],
+              "tables": [
+                "notifications",
+                "notification_preferences",
+                "admin_notifications",
+                "profiles"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "profile_enabled",
+          "module_label": "Profile",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Profile",
+              "path": "/profile",
+              "permission": "access:profile_settings",
+              "flag": "profile_enabled"
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "privacy_center_enabled",
+          "module_label": "Privacy Center",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Footer / Settings",
+              "group_id": "footer",
+              "label": "Privacy Center",
+              "path": "/privacy-center",
+              "permission": "access:profile_settings",
+              "flag": "privacy_center_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "privacy_center_enabled",
+            "module": "privacy_center",
+            "routes": [
+              "/privacy-center",
+              "/privacy-policy"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "log_cookie_consent",
+                "get_my_cookie_consent_history",
+                "submit_data_subject_request",
+                "get_my_data_subject_requests",
+                "get_data_subject_requests_for_admin",
+                "update_data_subject_request",
+                "request_my_data_export",
+                "get_my_export_download_url"
+              ],
+              "tables": [
+                "export_requests",
+                "export_audit_logs",
+                "cookie_consent_logs",
+                "data_subject_requests",
+                "privacy_consents",
+                "consent_versions",
+                "sub_processors",
+                "retention_policies",
+                "privacy_incidents",
+                "account_deletion_requests"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": false,
+        "super_admin_actions": false,
+        "platform_level_user": false,
+        "platform_support_user": false,
+        "manage_placement": false,
+        "manage_tenants": false,
+        "manage_tenant_members": false,
+        "invite_platform_users": false,
+        "view_as_impersonation": false,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    },
+    {
+      "role": "employer",
+      "display_label": "Employer",
+      "abbreviation": "EMP",
+      "home_path": "/employer-dashboard",
+      "permissions": [
+        "access:dashboard",
+        "company.profile.manage",
+        "events.access",
+        "events.create",
+        "groups.access",
+        "job_applications.view",
+        "jobs.manage",
+        "jobs.post",
+        "jobs.view",
+        "messaging.send",
+        "news.access",
+        "profile.settings.access"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "jobs_enabled",
+          "module_label": "Jobs & Opportunities",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "My Job Postings",
+              "path": "/jobs/manage",
+              "permission": "post:jobs",
+              "flag": "jobs_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "jobs_enabled",
+            "module": "jobs",
+            "routes": [
+              "/jobs",
+              "/jobs/saved",
+              "/jobs/alerts",
+              "/jobs/post",
+              "/jobs/post/select",
+              "/jobs/post/link",
+              "/jobs/manage",
+              "/jobs/applicants",
+              "/jobs/offers",
+              "/jobs/drafts",
+              "/jobs/:id",
+              "/jobs/:id/edit",
+              "/jobs/:jobId/manage",
+              "/jobs/:id/applications",
+              "/my-applications",
+              "/jobs/:jobId/applicants/:id"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_jobs",
+                "apply_to_job",
+                "post_job"
+              ],
+              "tables": [
+                "jobs",
+                "job_applications",
+                "job_alerts"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "companies_enabled",
+          "module_label": "Companies",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Company",
+              "group_id": "employer-company",
+              "label": "Company Profile",
+              "path": "/company",
+              "permission": "manage:company_profile",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "companies_enabled",
+            "module": "companies",
+            "routes": [
+              "/companies/:id",
+              "/company",
+              "/company/edit",
+              "/company/team"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "ensure_employer_company"
+              ],
+              "tables": [
+                "companies"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "events_enabled",
+          "module_label": "Events",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Events",
+              "path": "/events",
+              "permission": "access:events",
+              "flag": "events_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "events_enabled",
+            "module": "events",
+            "routes": [
+              "/events",
+              "/events/my-registrations",
+              "/events/hosted",
+              "/events/create",
+              "/events/edit/:id",
+              "/events/:id/feedback",
+              "/admin/events/moderation",
+              "/admin/events/:id/feedback"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_event_safe",
+                "update_event_safe",
+                "delete_event_safe",
+                "get_event_attendance_counts",
+                "admin_approve_event",
+                "admin_reject_event",
+                "admin_get_event_feedback_csv",
+                "admin_delete_event",
+                "confirm_event_payment",
+                "can_submit_event_feedback"
+              ],
+              "tables": [
+                "events",
+                "event_attendees",
+                "event_rsvps",
+                "event_feedback",
+                "event_groups",
+                "event_payment_settings",
+                "event_payment_records"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "messaging_enabled",
+          "module_label": "Messaging",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Messages",
+              "path": "/messages",
+              "permission": "message:users",
+              "flag": "messaging_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "messaging_enabled",
+            "module": "messaging",
+            "routes": [
+              "/messages"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "ensure_dm_thread_with",
+                "send_dm_message",
+                "dm_mark_thread_read",
+                "dm_export_user_data",
+                "are_users_connected"
+              ],
+              "tables": [
+                "dm_threads",
+                "dm_messages",
+                "dm_participants",
+                "connections",
+                "profiles"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "news_enabled",
+          "module_label": "News",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "News Feed",
+              "group_id": "news",
+              "label": "News",
+              "path": "/news",
+              "permission": "access:news",
+              "flag": "news_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "news_enabled",
+            "module": "news",
+            "routes": [
+              "/news",
+              "/news/:slug",
+              "/admin/news"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "publish_scheduled_news",
+                "check_news_comment_rate_limit",
+                "get_news_views_over_time",
+                "get_popular_news",
+                "get_news_category_stats",
+                "get_news_admin_stats",
+                "export_news_analytics"
+              ],
+              "tables": [
+                "news",
+                "news_categories",
+                "news_views",
+                "news_comments"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "notifications_enabled",
+          "module_label": "Notifications",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Notifications",
+              "path": "/notifications",
+              "permission": "access:profile_settings",
+              "flag": "notifications_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "notifications_enabled",
+            "module": "notifications",
+            "routes": [
+              "/notifications",
+              "/settings/notifications",
+              "/admin/notifications"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_notifications_paginated",
+                "mark_notification_read",
+                "mark_notification_unread",
+                "mark_all_notifications_read",
+                "get_unread_notification_count",
+                "get_admin_unread_count"
+              ],
+              "tables": [
+                "notifications",
+                "notification_preferences",
+                "admin_notifications",
+                "profiles"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "profile_enabled",
+          "module_label": "Profile",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Profile",
+              "path": "/profile",
+              "permission": "access:profile_settings",
+              "flag": "profile_enabled"
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "privacy_center_enabled",
+          "module_label": "Privacy Center",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Footer / Settings",
+              "group_id": "footer",
+              "label": "Privacy Center",
+              "path": "/privacy-center",
+              "permission": "access:profile_settings",
+              "flag": "privacy_center_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "privacy_center_enabled",
+            "module": "privacy_center",
+            "routes": [
+              "/privacy-center",
+              "/privacy-policy"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "log_cookie_consent",
+                "get_my_cookie_consent_history",
+                "submit_data_subject_request",
+                "get_my_data_subject_requests",
+                "get_data_subject_requests_for_admin",
+                "update_data_subject_request",
+                "request_my_data_export",
+                "get_my_export_download_url"
+              ],
+              "tables": [
+                "export_requests",
+                "export_audit_logs",
+                "cookie_consent_logs",
+                "data_subject_requests",
+                "privacy_consents",
+                "consent_versions",
+                "sub_processors",
+                "retention_policies",
+                "privacy_incidents",
+                "account_deletion_requests"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": false,
+        "super_admin_actions": false,
+        "platform_level_user": false,
+        "platform_support_user": false,
+        "manage_placement": false,
+        "manage_tenants": false,
+        "manage_tenant_members": false,
+        "invite_platform_users": false,
+        "view_as_impersonation": false,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    },
+    {
+      "role": "placement_officer",
+      "display_label": "Placement Officer",
+      "abbreviation": "PO",
+      "home_path": "/placement-dashboard",
+      "permissions": [
+        "access:dashboard",
+        "company.crm.manage",
+        "events.access",
+        "groups.access",
+        "jobs.post",
+        "messaging.send",
+        "news.access",
+        "placement_drives.manage",
+        "placement_reports.view",
+        "profile.settings.access",
+        "tenant.placement.manage"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "companies_enabled",
+          "module_label": "Companies",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Companies",
+              "group_id": "companies",
+              "label": "Company",
+              "path": "/company",
+              "permission": "manage:company_crm",
+              "flag": "companies_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "companies_enabled",
+            "module": "companies",
+            "routes": [
+              "/companies/:id",
+              "/company",
+              "/company/edit",
+              "/company/team"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "ensure_employer_company"
+              ],
+              "tables": [
+                "companies"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "placements_enabled",
+          "module_label": "Placements",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Companies",
+              "path": "/admin/companies",
+              "permission": "manage:company_crm",
+              "flag": "placements_enabled"
+            },
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Drives",
+              "path": "/admin/placement-drives",
+              "permission": "manage:placement_drives",
+              "flag": "placements_enabled"
+            },
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Referral Impact",
+              "path": "/admin/placement-referrals",
+              "permission": "manage:placement_drives",
+              "flag": "placements_enabled"
+            },
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Audit Trail",
+              "path": "/admin/placement-audit-trail",
+              "permission": "view:placement_reports",
+              "flag": "placements_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "placements_enabled",
+            "module": "placement",
+            "routes": [
+              "/placement",
+              "/placement/drives",
+              "/placement/drives/:id",
+              "/placement/profile",
+              "/placement/status",
+              "/admin/companies",
+              "/admin/companies/new",
+              "/admin/companies/:id",
+              "/admin/companies/:id/edit",
+              "/admin/placement-drives",
+              "/admin/placement-drives/new",
+              "/admin/placement-drives/:id",
+              "/admin/placement-drives/:id/edit",
+              "/admin/placement-drives/:id/jobs/new",
+              "/admin/placement-drives/:id/link-jobs",
+              "/admin/placement-drives/:id/eligibility",
+              "/admin/placement-drives/:id/applicants",
+              "/admin/placement-drives/:id/interviews",
+              "/admin/placement-drives/:id/offers",
+              "/admin/placement-drives/:id/reports",
+              "/admin/placement-referrals",
+              "/admin/placement-audit-trail"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "apply_to_placement_drive_secure",
+                "check_student_eligibility",
+                "get_eligible_students_for_drive",
+                "update_placement_drive_status",
+                "get_placement_drive_summary",
+                "get_drive_applicants",
+                "update_application_pipeline_status",
+                "schedule_interview",
+                "record_interview_feedback",
+                "create_placement_offer",
+                "respond_to_placement_offer",
+                "get_placement_outcome_summary",
+                "get_my_referral_impact"
+              ],
+              "tables": [
+                "placement_drives",
+                "placement_eligibility_rules",
+                "placement_eligibility_overrides",
+                "student_placement_profiles",
+                "companies",
+                "company_team_members",
+                "alumni_referrals",
+                "offer_letters"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "outcome_evidence_center_enabled",
+          "module_label": "Outcome Evidence Center",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Outcome Evidence",
+              "path": "/admin/outcomes",
+              "permission": "view:placement_reports",
+              "flag": "outcome_evidence_center_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "outcome_evidence_center_enabled",
+            "module": "outcome_evidence",
+            "routes": [
+              "/admin/outcomes"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_outcome_leadership_summary",
+                "get_placement_outcome_summary"
+              ],
+              "tables": [
+                "profiles",
+                "mentorship_relationships",
+                "mentorship_sessions",
+                "jobs",
+                "events",
+                "alumni_giving_contributions",
+                "placement_drives",
+                "job_applications"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "events_enabled",
+          "module_label": "Events",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Events",
+              "path": "/events",
+              "permission": "access:events",
+              "flag": "events_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "events_enabled",
+            "module": "events",
+            "routes": [
+              "/events",
+              "/events/my-registrations",
+              "/events/hosted",
+              "/events/create",
+              "/events/edit/:id",
+              "/events/:id/feedback",
+              "/admin/events/moderation",
+              "/admin/events/:id/feedback"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_event_safe",
+                "update_event_safe",
+                "delete_event_safe",
+                "get_event_attendance_counts",
+                "admin_approve_event",
+                "admin_reject_event",
+                "admin_get_event_feedback_csv",
+                "admin_delete_event",
+                "confirm_event_payment",
+                "can_submit_event_feedback"
+              ],
+              "tables": [
+                "events",
+                "event_attendees",
+                "event_rsvps",
+                "event_feedback",
+                "event_groups",
+                "event_payment_settings",
+                "event_payment_records"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "groups_enabled",
+          "module_label": "Groups",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Groups",
+              "path": "/groups",
+              "permission": "access:groups",
+              "flag": "groups_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "groups_enabled",
+            "module": "groups",
+            "routes": [
+              "/groups",
+              "/groups/:id/manage"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_group_and_add_admin",
+                "list_groups_for_current_user",
+                "join_group",
+                "leave_group",
+                "invite_member_by_email",
+                "approve_group_member",
+                "reject_group_member",
+                "set_member_role",
+                "remove_member",
+                "approve_group",
+                "reject_group",
+                "archive_group",
+                "delete_group_secure"
+              ],
+              "tables": [
+                "groups",
+                "group_members",
+                "group_posts",
+                "group_comments",
+                "group_post_reactions",
+                "group_post_reports",
+                "group_invitations",
+                "group_audit_log",
+                "group_polls",
+                "group_poll_options",
+                "group_poll_votes",
+                "group_resources",
+                "group_documents",
+                "group_campaigns"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "messaging_enabled",
+          "module_label": "Messaging",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Messages",
+              "path": "/messages",
+              "permission": "message:users",
+              "flag": "messaging_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "messaging_enabled",
+            "module": "messaging",
+            "routes": [
+              "/messages"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "ensure_dm_thread_with",
+                "send_dm_message",
+                "dm_mark_thread_read",
+                "dm_export_user_data",
+                "are_users_connected"
+              ],
+              "tables": [
+                "dm_threads",
+                "dm_messages",
+                "dm_participants",
+                "connections",
+                "profiles"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "news_enabled",
+          "module_label": "News",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "News Feed",
+              "group_id": "news",
+              "label": "News",
+              "path": "/news",
+              "permission": "access:news",
+              "flag": "news_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "news_enabled",
+            "module": "news",
+            "routes": [
+              "/news",
+              "/news/:slug",
+              "/admin/news"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "publish_scheduled_news",
+                "check_news_comment_rate_limit",
+                "get_news_views_over_time",
+                "get_popular_news",
+                "get_news_category_stats",
+                "get_news_admin_stats",
+                "export_news_analytics"
+              ],
+              "tables": [
+                "news",
+                "news_categories",
+                "news_views",
+                "news_comments"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "notifications_enabled",
+          "module_label": "Notifications",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Notifications",
+              "path": "/notifications",
+              "permission": "access:profile_settings",
+              "flag": "notifications_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "notifications_enabled",
+            "module": "notifications",
+            "routes": [
+              "/notifications",
+              "/settings/notifications",
+              "/admin/notifications"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_notifications_paginated",
+                "mark_notification_read",
+                "mark_notification_unread",
+                "mark_all_notifications_read",
+                "get_unread_notification_count",
+                "get_admin_unread_count"
+              ],
+              "tables": [
+                "notifications",
+                "notification_preferences",
+                "admin_notifications",
+                "profiles"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "profile_enabled",
+          "module_label": "Profile",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Profile",
+              "path": "/profile",
+              "permission": "access:profile_settings",
+              "flag": "profile_enabled"
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "privacy_center_enabled",
+          "module_label": "Privacy Center",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Footer / Settings",
+              "group_id": "footer",
+              "label": "Privacy Center",
+              "path": "/privacy-center",
+              "permission": "access:profile_settings",
+              "flag": "privacy_center_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "privacy_center_enabled",
+            "module": "privacy_center",
+            "routes": [
+              "/privacy-center",
+              "/privacy-policy"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "log_cookie_consent",
+                "get_my_cookie_consent_history",
+                "submit_data_subject_request",
+                "get_my_data_subject_requests",
+                "get_data_subject_requests_for_admin",
+                "update_data_subject_request",
+                "request_my_data_export",
+                "get_my_export_download_url"
+              ],
+              "tables": [
+                "export_requests",
+                "export_audit_logs",
+                "cookie_consent_logs",
+                "data_subject_requests",
+                "privacy_consents",
+                "consent_versions",
+                "sub_processors",
+                "retention_policies",
+                "privacy_incidents",
+                "account_deletion_requests"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": false,
+        "super_admin_actions": false,
+        "platform_level_user": false,
+        "platform_support_user": false,
+        "manage_placement": true,
+        "manage_tenants": false,
+        "manage_tenant_members": false,
+        "invite_platform_users": false,
+        "view_as_impersonation": false,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    },
+    {
+      "role": "admin",
+      "display_label": "Program Admin",
+      "abbreviation": "PA",
+      "home_path": "/admin-dashboard",
+      "permissions": [
+        "access:dashboard",
+        "admin.console.access",
+        "alumni_giving.access",
+        "company.crm.manage",
+        "directory.alumni.view",
+        "events.access",
+        "events.create",
+        "groups.access",
+        "jobs.post",
+        "jobs.view",
+        "mentorship.manage",
+        "messaging.send",
+        "news.access",
+        "notifications.access",
+        "placement_drives.manage",
+        "placement_reports.view",
+        "profile.settings.access",
+        "tenant.content.moderate",
+        "tenant.placement.manage"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "directory_enabled",
+          "module_label": "Directory",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Directory",
+              "group_id": "directory",
+              "label": "Alumni Directory",
+              "path": "/directory",
+              "permission": "view:alumni_directory",
+              "flag": "directory_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "directory_enabled",
+            "module": "directory",
+            "routes": [
+              "/directory"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "search_alumni",
+                "get_profile_by_id"
+              ],
+              "tables": [
+                "profiles",
+                "profile_bookmarks",
+                "profile_connections"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "jobs_enabled",
+          "module_label": "Jobs & Opportunities",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Campus Placement",
+              "path": "/jobs?source=campus",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Employer Jobs",
+              "path": "/jobs?source=employer",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Alumni / Referrals",
+              "path": "/jobs?source=alumni",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Saved Jobs",
+              "path": "/jobs/saved",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Job Alerts",
+              "path": "/jobs/alerts",
+              "permission": "view:jobs",
+              "flag": "job_alerts_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "jobs_enabled",
+            "module": "jobs",
+            "routes": [
+              "/jobs",
+              "/jobs/saved",
+              "/jobs/alerts",
+              "/jobs/post",
+              "/jobs/post/select",
+              "/jobs/post/link",
+              "/jobs/manage",
+              "/jobs/applicants",
+              "/jobs/offers",
+              "/jobs/drafts",
+              "/jobs/:id",
+              "/jobs/:id/edit",
+              "/jobs/:jobId/manage",
+              "/jobs/:id/applications",
+              "/my-applications",
+              "/jobs/:jobId/applicants/:id"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_jobs",
+                "apply_to_job",
+                "post_job"
+              ],
+              "tables": [
+                "jobs",
+                "job_applications",
+                "job_alerts"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "companies_enabled",
+          "module_label": "Companies",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Companies",
+              "group_id": "companies",
+              "label": "Company",
+              "path": "/company",
+              "permission": "manage:company_crm",
+              "flag": "companies_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "companies_enabled",
+            "module": "companies",
+            "routes": [
+              "/companies/:id",
+              "/company",
+              "/company/edit",
+              "/company/team"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "ensure_employer_company"
+              ],
+              "tables": [
+                "companies"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "placements_enabled",
+          "module_label": "Placements",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Companies",
+              "path": "/admin/companies",
+              "permission": "manage:company_crm",
+              "flag": "placements_enabled"
+            },
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Drives",
+              "path": "/admin/placement-drives",
+              "permission": "manage:placement_drives",
+              "flag": "placements_enabled"
+            },
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Referral Impact",
+              "path": "/admin/placement-referrals",
+              "permission": "manage:placement_drives",
+              "flag": "placements_enabled"
+            },
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Audit Trail",
+              "path": "/admin/placement-audit-trail",
+              "permission": "view:placement_reports",
+              "flag": "placements_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "placements_enabled",
+            "module": "placement",
+            "routes": [
+              "/placement",
+              "/placement/drives",
+              "/placement/drives/:id",
+              "/placement/profile",
+              "/placement/status",
+              "/admin/companies",
+              "/admin/companies/new",
+              "/admin/companies/:id",
+              "/admin/companies/:id/edit",
+              "/admin/placement-drives",
+              "/admin/placement-drives/new",
+              "/admin/placement-drives/:id",
+              "/admin/placement-drives/:id/edit",
+              "/admin/placement-drives/:id/jobs/new",
+              "/admin/placement-drives/:id/link-jobs",
+              "/admin/placement-drives/:id/eligibility",
+              "/admin/placement-drives/:id/applicants",
+              "/admin/placement-drives/:id/interviews",
+              "/admin/placement-drives/:id/offers",
+              "/admin/placement-drives/:id/reports",
+              "/admin/placement-referrals",
+              "/admin/placement-audit-trail"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "apply_to_placement_drive_secure",
+                "check_student_eligibility",
+                "get_eligible_students_for_drive",
+                "update_placement_drive_status",
+                "get_placement_drive_summary",
+                "get_drive_applicants",
+                "update_application_pipeline_status",
+                "schedule_interview",
+                "record_interview_feedback",
+                "create_placement_offer",
+                "respond_to_placement_offer",
+                "get_placement_outcome_summary",
+                "get_my_referral_impact"
+              ],
+              "tables": [
+                "placement_drives",
+                "placement_eligibility_rules",
+                "placement_eligibility_overrides",
+                "student_placement_profiles",
+                "companies",
+                "company_team_members",
+                "alumni_referrals",
+                "offer_letters"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "outcome_evidence_center_enabled",
+          "module_label": "Outcome Evidence Center",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Outcome Evidence",
+              "path": "/admin/outcomes",
+              "permission": "view:placement_reports",
+              "flag": "outcome_evidence_center_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "outcome_evidence_center_enabled",
+            "module": "outcome_evidence",
+            "routes": [
+              "/admin/outcomes"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_outcome_leadership_summary",
+                "get_placement_outcome_summary"
+              ],
+              "tables": [
+                "profiles",
+                "mentorship_relationships",
+                "mentorship_sessions",
+                "jobs",
+                "events",
+                "alumni_giving_contributions",
+                "placement_drives",
+                "job_applications"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "mentorship_enabled",
+          "module_label": "Mentorship",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Mentorship",
+              "group_id": "mentorship",
+              "label": "Mentorship",
+              "path": "/mentorship",
+              "permission": "mentorship.manage",
+              "flag": "mentorship_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "mentorship_enabled",
+            "module": "mentorship",
+            "routes": [
+              "/mentorship",
+              "/mentorship/info",
+              "/mentorship/find",
+              "/mentorship/my-requests",
+              "/mentorship/requests-to-me",
+              "/mentorship/requests",
+              "/mentorship/me",
+              "/mentorship/my-mentorships",
+              "/mentorship/become-mentor",
+              "/mentorship/become-mentee",
+              "/mentorship/mentor/:id",
+              "/mentorship/mentor-settings"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "request_mentor",
+                "accept_mentorship",
+                "schedule_session"
+              ],
+              "tables": [
+                "mentorship_relationships",
+                "mentorship_sessions",
+                "mentorship_plans"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "events_enabled",
+          "module_label": "Events",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Events",
+              "path": "/events",
+              "permission": "access:events",
+              "flag": "events_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Event Moderation",
+              "path": "/admin/events/moderation",
+              "permission": "access:all",
+              "flag": "events_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "events_enabled",
+            "module": "events",
+            "routes": [
+              "/events",
+              "/events/my-registrations",
+              "/events/hosted",
+              "/events/create",
+              "/events/edit/:id",
+              "/events/:id/feedback",
+              "/admin/events/moderation",
+              "/admin/events/:id/feedback"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_event_safe",
+                "update_event_safe",
+                "delete_event_safe",
+                "get_event_attendance_counts",
+                "admin_approve_event",
+                "admin_reject_event",
+                "admin_get_event_feedback_csv",
+                "admin_delete_event",
+                "confirm_event_payment",
+                "can_submit_event_feedback"
+              ],
+              "tables": [
+                "events",
+                "event_attendees",
+                "event_rsvps",
+                "event_feedback",
+                "event_groups",
+                "event_payment_settings",
+                "event_payment_records"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "groups_enabled",
+          "module_label": "Groups",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Groups",
+              "path": "/groups",
+              "permission": "access:groups",
+              "flag": "groups_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Group Moderation",
+              "path": "/admin/groups",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "groups_enabled",
+            "module": "groups",
+            "routes": [
+              "/groups",
+              "/groups/:id/manage"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_group_and_add_admin",
+                "list_groups_for_current_user",
+                "join_group",
+                "leave_group",
+                "invite_member_by_email",
+                "approve_group_member",
+                "reject_group_member",
+                "set_member_role",
+                "remove_member",
+                "approve_group",
+                "reject_group",
+                "archive_group",
+                "delete_group_secure"
+              ],
+              "tables": [
+                "groups",
+                "group_members",
+                "group_posts",
+                "group_comments",
+                "group_post_reactions",
+                "group_post_reports",
+                "group_invitations",
+                "group_audit_log",
+                "group_polls",
+                "group_poll_options",
+                "group_poll_votes",
+                "group_resources",
+                "group_documents",
+                "group_campaigns"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "alumni_giving_enabled",
+          "module_label": "Alumni Giving",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Contributions",
+              "path": "/alumni-giving",
+              "permission": "access:profile_settings",
+              "flag": "alumni_giving_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Contribution Reports",
+              "path": "/admin/alumni-giving",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "alumni_giving_enabled",
+            "module": "alumni_giving",
+            "routes": [
+              "/alumni-giving",
+              "/alumni-giving/:itemId",
+              "/alumni-giving/my-contributions",
+              "/alumni-giving/recurring",
+              "/alumni-giving/leaderboard",
+              "/admin/alumni-giving",
+              "/admin/alumni-giving/verification"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_alumni_giving_item",
+                "submit_alumni_giving_contribution",
+                "verify_alumni_giving_contribution",
+                "confirm_alumni_giving_contribution",
+                "get_alumni_giving_leaderboard",
+                "create_recurring_schedule",
+                "cancel_recurring_schedule",
+                "export_alumni_giving_audit_events"
+              ],
+              "tables": [
+                "alumni_giving_items",
+                "alumni_giving_item_links",
+                "alumni_giving_contributions",
+                "alumni_giving_audit_events",
+                "alumni_giving_recurring_schedules",
+                "institution_settings"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "messaging_enabled",
+          "module_label": "Messaging",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Messages",
+              "path": "/messages",
+              "permission": "message:users",
+              "flag": "messaging_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "messaging_enabled",
+            "module": "messaging",
+            "routes": [
+              "/messages"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "ensure_dm_thread_with",
+                "send_dm_message",
+                "dm_mark_thread_read",
+                "dm_export_user_data",
+                "are_users_connected"
+              ],
+              "tables": [
+                "dm_threads",
+                "dm_messages",
+                "dm_participants",
+                "connections",
+                "profiles"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "news_enabled",
+          "module_label": "News",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "News",
+              "path": "/admin/news",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "news_enabled",
+            "module": "news",
+            "routes": [
+              "/news",
+              "/news/:slug",
+              "/admin/news"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "publish_scheduled_news",
+                "check_news_comment_rate_limit",
+                "get_news_views_over_time",
+                "get_popular_news",
+                "get_news_category_stats",
+                "get_news_admin_stats",
+                "export_news_analytics"
+              ],
+              "tables": [
+                "news",
+                "news_categories",
+                "news_views",
+                "news_comments"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "notifications_enabled",
+          "module_label": "Notifications",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Notifications",
+              "path": "/notifications",
+              "permission": "access:profile_settings",
+              "flag": "notifications_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "notifications_enabled",
+            "module": "notifications",
+            "routes": [
+              "/notifications",
+              "/settings/notifications",
+              "/admin/notifications"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_notifications_paginated",
+                "mark_notification_read",
+                "mark_notification_unread",
+                "mark_all_notifications_read",
+                "get_unread_notification_count",
+                "get_admin_unread_count"
+              ],
+              "tables": [
+                "notifications",
+                "notification_preferences",
+                "admin_notifications",
+                "profiles"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "profile_enabled",
+          "module_label": "Profile",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Profile",
+              "path": "/profile",
+              "permission": "access:profile_settings",
+              "flag": "profile_enabled"
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "privacy_center_enabled",
+          "module_label": "Privacy Center",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Footer / Settings",
+              "group_id": "footer",
+              "label": "Privacy Center",
+              "path": "/privacy-center",
+              "permission": "access:profile_settings",
+              "flag": "privacy_center_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "privacy_center_enabled",
+            "module": "privacy_center",
+            "routes": [
+              "/privacy-center",
+              "/privacy-policy"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "log_cookie_consent",
+                "get_my_cookie_consent_history",
+                "submit_data_subject_request",
+                "get_my_data_subject_requests",
+                "get_data_subject_requests_for_admin",
+                "update_data_subject_request",
+                "request_my_data_export",
+                "get_my_export_download_url"
+              ],
+              "tables": [
+                "export_requests",
+                "export_audit_logs",
+                "cookie_consent_logs",
+                "data_subject_requests",
+                "privacy_consents",
+                "consent_versions",
+                "sub_processors",
+                "retention_policies",
+                "privacy_incidents",
+                "account_deletion_requests"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "admin_console_enabled",
+          "module_label": "Admin Console",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "People",
+              "group_id": "admin-people",
+              "label": "Users",
+              "path": "/admin/users",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "People",
+              "group_id": "admin-people",
+              "label": "Invite Users",
+              "path": "/admin/invites",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "People",
+              "group_id": "admin-people",
+              "label": "Activity Logs",
+              "path": "/admin/activity-logs",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Worklist",
+              "path": "/admin/worklist",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Mentor Approvals",
+              "path": "/admin/mentor-approvals",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Campaigns",
+              "path": "/admin/campaigns",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Analytics",
+              "group_id": "admin-analytics",
+              "label": "Analytics",
+              "path": "/admin/analytics",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Analytics",
+              "group_id": "admin-analytics",
+              "label": "Notification Analytics",
+              "path": "/admin/notifications",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Analytics",
+              "group_id": "admin-analytics",
+              "label": "Insights",
+              "path": "/admin/insights",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Data Tools",
+              "group_id": "admin-data",
+              "label": "Data Verification",
+              "path": "/admin/verify",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Data Tools",
+              "group_id": "admin-data",
+              "label": "Data Tools",
+              "path": "/admin/data-tools",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Data Tools",
+              "group_id": "admin-data",
+              "label": "CSV Import/Export",
+              "path": "/admin/csv",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Settings",
+              "group_id": "admin-governance",
+              "label": "Settings",
+              "path": "/admin/settings",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Settings",
+              "group_id": "admin-governance",
+              "label": "Email Templates",
+              "path": "/admin/email-templates",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Payments",
+              "path": "/admin/payments",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Content Reports",
+              "path": "/admin/reports",
+              "permission": "access:all",
+              "flag": "content_reports_enabled"
+            },
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Breach Report",
+              "path": "/admin/breach",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "admin_console_enabled",
+            "module": "admin_console",
+            "routes": [
+              "/admin/worklist",
+              "/admin/analytics",
+              "/admin/users",
+              "/admin/activity-logs",
+              "/admin/settings",
+              "/admin/invites",
+              "/admin/csv",
+              "/admin/data-tools",
+              "/admin/mentor-approvals",
+              "/admin/verify",
+              "/admin/groups",
+              "/admin/email-templates",
+              "/admin/email-templates/new",
+              "/admin/email-templates/:id",
+              "/admin/payments",
+              "/admin/campaigns",
+              "/admin/reports",
+              "/admin/messaging",
+              "/admin/feedback",
+              "/admin/insights",
+              "/admin/super-admin",
+              "/admin/feature-coverage",
+              "/admin/packages",
+              "/admin/package-builder",
+              "/admin/breach",
+              "/founder-cockpit",
+              "/billing"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "admin_update_profile_approval",
+                "admin_list_profiles_for_approval",
+                "admin_count_profiles_for_approval",
+                "admin_list_users_with_last_login",
+                "admin_toggle_active",
+                "admin_soft_delete_user",
+                "admin_purge_user_data",
+                "admin_create_invitation",
+                "admin_list_invitations",
+                "admin_warn_user",
+                "admin_block_user",
+                "admin_list_reports",
+                "admin_resolve_report",
+                "get_activity_logs"
+              ],
+              "tables": [
+                "admin_actions",
+                "admin_analytics_audit_log",
+                "admin_deletion_audit_log",
+                "admin_impersonation_sessions",
+                "admin_narratives",
+                "profiles",
+                "user_invitations",
+                "email_templates",
+                "email_template_versions",
+                "reports"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": true,
+        "super_admin_actions": false,
+        "platform_level_user": false,
+        "platform_support_user": false,
+        "manage_placement": true,
+        "manage_tenants": false,
+        "manage_tenant_members": false,
+        "invite_platform_users": false,
+        "view_as_impersonation": false,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    },
+    {
+      "role": "tenant_admin",
+      "display_label": "Institute Admin",
+      "abbreviation": "IA",
+      "home_path": "/admin-dashboard",
+      "permissions": [
+        "access:dashboard",
+        "admin.console.access",
+        "admin.console.manage_settings",
+        "alumni_giving.access",
+        "company.crm.manage",
+        "directory.alumni.view",
+        "events.access",
+        "events.create",
+        "groups.access",
+        "jobs.post",
+        "jobs.view",
+        "mentorship.manage",
+        "messaging.send",
+        "news.access",
+        "notifications.access",
+        "placement_drives.manage",
+        "placement_reports.view",
+        "profile.settings.access",
+        "tenant.content.moderate",
+        "tenant.members.assign_admin",
+        "tenant.members.manage",
+        "tenant.placement.manage",
+        "tenant.settings.manage"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "directory_enabled",
+          "module_label": "Directory",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Directory",
+              "group_id": "directory",
+              "label": "Alumni Directory",
+              "path": "/directory",
+              "permission": "view:alumni_directory",
+              "flag": "directory_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "directory_enabled",
+            "module": "directory",
+            "routes": [
+              "/directory"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "search_alumni",
+                "get_profile_by_id"
+              ],
+              "tables": [
+                "profiles",
+                "profile_bookmarks",
+                "profile_connections"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "jobs_enabled",
+          "module_label": "Jobs & Opportunities",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Campus Placement",
+              "path": "/jobs?source=campus",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Employer Jobs",
+              "path": "/jobs?source=employer",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Alumni / Referrals",
+              "path": "/jobs?source=alumni",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Saved Jobs",
+              "path": "/jobs/saved",
+              "permission": "view:jobs",
+              "flag": "jobs_enabled"
+            },
+            {
+              "group": "Opportunities",
+              "group_id": "opportunities",
+              "label": "Job Alerts",
+              "path": "/jobs/alerts",
+              "permission": "view:jobs",
+              "flag": "job_alerts_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "jobs_enabled",
+            "module": "jobs",
+            "routes": [
+              "/jobs",
+              "/jobs/saved",
+              "/jobs/alerts",
+              "/jobs/post",
+              "/jobs/post/select",
+              "/jobs/post/link",
+              "/jobs/manage",
+              "/jobs/applicants",
+              "/jobs/offers",
+              "/jobs/drafts",
+              "/jobs/:id",
+              "/jobs/:id/edit",
+              "/jobs/:jobId/manage",
+              "/jobs/:id/applications",
+              "/my-applications",
+              "/jobs/:jobId/applicants/:id"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_jobs",
+                "apply_to_job",
+                "post_job"
+              ],
+              "tables": [
+                "jobs",
+                "job_applications",
+                "job_alerts"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "companies_enabled",
+          "module_label": "Companies",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Companies",
+              "group_id": "companies",
+              "label": "Company",
+              "path": "/company",
+              "permission": "manage:company_crm",
+              "flag": "companies_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "companies_enabled",
+            "module": "companies",
+            "routes": [
+              "/companies/:id",
+              "/company",
+              "/company/edit",
+              "/company/team"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "ensure_employer_company"
+              ],
+              "tables": [
+                "companies"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "placements_enabled",
+          "module_label": "Placements",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Companies",
+              "path": "/admin/companies",
+              "permission": "manage:company_crm",
+              "flag": "placements_enabled"
+            },
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Drives",
+              "path": "/admin/placement-drives",
+              "permission": "manage:placement_drives",
+              "flag": "placements_enabled"
+            },
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Referral Impact",
+              "path": "/admin/placement-referrals",
+              "permission": "manage:placement_drives",
+              "flag": "placements_enabled"
+            },
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Audit Trail",
+              "path": "/admin/placement-audit-trail",
+              "permission": "view:placement_reports",
+              "flag": "placements_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "placements_enabled",
+            "module": "placement",
+            "routes": [
+              "/placement",
+              "/placement/drives",
+              "/placement/drives/:id",
+              "/placement/profile",
+              "/placement/status",
+              "/admin/companies",
+              "/admin/companies/new",
+              "/admin/companies/:id",
+              "/admin/companies/:id/edit",
+              "/admin/placement-drives",
+              "/admin/placement-drives/new",
+              "/admin/placement-drives/:id",
+              "/admin/placement-drives/:id/edit",
+              "/admin/placement-drives/:id/jobs/new",
+              "/admin/placement-drives/:id/link-jobs",
+              "/admin/placement-drives/:id/eligibility",
+              "/admin/placement-drives/:id/applicants",
+              "/admin/placement-drives/:id/interviews",
+              "/admin/placement-drives/:id/offers",
+              "/admin/placement-drives/:id/reports",
+              "/admin/placement-referrals",
+              "/admin/placement-audit-trail"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "apply_to_placement_drive_secure",
+                "check_student_eligibility",
+                "get_eligible_students_for_drive",
+                "update_placement_drive_status",
+                "get_placement_drive_summary",
+                "get_drive_applicants",
+                "update_application_pipeline_status",
+                "schedule_interview",
+                "record_interview_feedback",
+                "create_placement_offer",
+                "respond_to_placement_offer",
+                "get_placement_outcome_summary",
+                "get_my_referral_impact"
+              ],
+              "tables": [
+                "placement_drives",
+                "placement_eligibility_rules",
+                "placement_eligibility_overrides",
+                "student_placement_profiles",
+                "companies",
+                "company_team_members",
+                "alumni_referrals",
+                "offer_letters"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "outcome_evidence_center_enabled",
+          "module_label": "Outcome Evidence Center",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Placement",
+              "group_id": "placement",
+              "label": "Outcome Evidence",
+              "path": "/admin/outcomes",
+              "permission": "view:placement_reports",
+              "flag": "outcome_evidence_center_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "outcome_evidence_center_enabled",
+            "module": "outcome_evidence",
+            "routes": [
+              "/admin/outcomes"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_outcome_leadership_summary",
+                "get_placement_outcome_summary"
+              ],
+              "tables": [
+                "profiles",
+                "mentorship_relationships",
+                "mentorship_sessions",
+                "jobs",
+                "events",
+                "alumni_giving_contributions",
+                "placement_drives",
+                "job_applications"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "mentorship_enabled",
+          "module_label": "Mentorship",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Mentorship",
+              "group_id": "mentorship",
+              "label": "Mentorship",
+              "path": "/mentorship",
+              "permission": "mentorship.manage",
+              "flag": "mentorship_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "mentorship_enabled",
+            "module": "mentorship",
+            "routes": [
+              "/mentorship",
+              "/mentorship/info",
+              "/mentorship/find",
+              "/mentorship/my-requests",
+              "/mentorship/requests-to-me",
+              "/mentorship/requests",
+              "/mentorship/me",
+              "/mentorship/my-mentorships",
+              "/mentorship/become-mentor",
+              "/mentorship/become-mentee",
+              "/mentorship/mentor/:id",
+              "/mentorship/mentor-settings"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "request_mentor",
+                "accept_mentorship",
+                "schedule_session"
+              ],
+              "tables": [
+                "mentorship_relationships",
+                "mentorship_sessions",
+                "mentorship_plans"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "events_enabled",
+          "module_label": "Events",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Events",
+              "path": "/events",
+              "permission": "access:events",
+              "flag": "events_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Event Moderation",
+              "path": "/admin/events/moderation",
+              "permission": "access:all",
+              "flag": "events_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "events_enabled",
+            "module": "events",
+            "routes": [
+              "/events",
+              "/events/my-registrations",
+              "/events/hosted",
+              "/events/create",
+              "/events/edit/:id",
+              "/events/:id/feedback",
+              "/admin/events/moderation",
+              "/admin/events/:id/feedback"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_event_safe",
+                "update_event_safe",
+                "delete_event_safe",
+                "get_event_attendance_counts",
+                "admin_approve_event",
+                "admin_reject_event",
+                "admin_get_event_feedback_csv",
+                "admin_delete_event",
+                "confirm_event_payment",
+                "can_submit_event_feedback"
+              ],
+              "tables": [
+                "events",
+                "event_attendees",
+                "event_rsvps",
+                "event_feedback",
+                "event_groups",
+                "event_payment_settings",
+                "event_payment_records"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "groups_enabled",
+          "module_label": "Groups",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Groups",
+              "path": "/groups",
+              "permission": "access:groups",
+              "flag": "groups_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Group Moderation",
+              "path": "/admin/groups",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "groups_enabled",
+            "module": "groups",
+            "routes": [
+              "/groups",
+              "/groups/:id/manage"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_group_and_add_admin",
+                "list_groups_for_current_user",
+                "join_group",
+                "leave_group",
+                "invite_member_by_email",
+                "approve_group_member",
+                "reject_group_member",
+                "set_member_role",
+                "remove_member",
+                "approve_group",
+                "reject_group",
+                "archive_group",
+                "delete_group_secure"
+              ],
+              "tables": [
+                "groups",
+                "group_members",
+                "group_posts",
+                "group_comments",
+                "group_post_reactions",
+                "group_post_reports",
+                "group_invitations",
+                "group_audit_log",
+                "group_polls",
+                "group_poll_options",
+                "group_poll_votes",
+                "group_resources",
+                "group_documents",
+                "group_campaigns"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "alumni_giving_enabled",
+          "module_label": "Alumni Giving",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Communities",
+              "group_id": "communities",
+              "label": "Contributions",
+              "path": "/alumni-giving",
+              "permission": "access:profile_settings",
+              "flag": "alumni_giving_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Contribution Reports",
+              "path": "/admin/alumni-giving",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "alumni_giving_enabled",
+            "module": "alumni_giving",
+            "routes": [
+              "/alumni-giving",
+              "/alumni-giving/:itemId",
+              "/alumni-giving/my-contributions",
+              "/alumni-giving/recurring",
+              "/alumni-giving/leaderboard",
+              "/admin/alumni-giving",
+              "/admin/alumni-giving/verification"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_alumni_giving_item",
+                "submit_alumni_giving_contribution",
+                "verify_alumni_giving_contribution",
+                "confirm_alumni_giving_contribution",
+                "get_alumni_giving_leaderboard",
+                "create_recurring_schedule",
+                "cancel_recurring_schedule",
+                "export_alumni_giving_audit_events"
+              ],
+              "tables": [
+                "alumni_giving_items",
+                "alumni_giving_item_links",
+                "alumni_giving_contributions",
+                "alumni_giving_audit_events",
+                "alumni_giving_recurring_schedules",
+                "institution_settings"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "messaging_enabled",
+          "module_label": "Messaging",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Messages",
+              "path": "/messages",
+              "permission": "message:users",
+              "flag": "messaging_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "messaging_enabled",
+            "module": "messaging",
+            "routes": [
+              "/messages"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "ensure_dm_thread_with",
+                "send_dm_message",
+                "dm_mark_thread_read",
+                "dm_export_user_data",
+                "are_users_connected"
+              ],
+              "tables": [
+                "dm_threads",
+                "dm_messages",
+                "dm_participants",
+                "connections",
+                "profiles"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "news_enabled",
+          "module_label": "News",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "News",
+              "path": "/admin/news",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "news_enabled",
+            "module": "news",
+            "routes": [
+              "/news",
+              "/news/:slug",
+              "/admin/news"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "publish_scheduled_news",
+                "check_news_comment_rate_limit",
+                "get_news_views_over_time",
+                "get_popular_news",
+                "get_news_category_stats",
+                "get_news_admin_stats",
+                "export_news_analytics"
+              ],
+              "tables": [
+                "news",
+                "news_categories",
+                "news_views",
+                "news_comments"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "notifications_enabled",
+          "module_label": "Notifications",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Notifications",
+              "path": "/notifications",
+              "permission": "access:profile_settings",
+              "flag": "notifications_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "notifications_enabled",
+            "module": "notifications",
+            "routes": [
+              "/notifications",
+              "/settings/notifications",
+              "/admin/notifications"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "get_notifications_paginated",
+                "mark_notification_read",
+                "mark_notification_unread",
+                "mark_all_notifications_read",
+                "get_unread_notification_count",
+                "get_admin_unread_count"
+              ],
+              "tables": [
+                "notifications",
+                "notification_preferences",
+                "admin_notifications",
+                "profiles"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "profile_enabled",
+          "module_label": "Profile",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Header",
+              "group_id": "header",
+              "label": "Profile",
+              "path": "/profile",
+              "permission": "access:profile_settings",
+              "flag": "profile_enabled"
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "privacy_center_enabled",
+          "module_label": "Privacy Center",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Footer / Settings",
+              "group_id": "footer",
+              "label": "Privacy Center",
+              "path": "/privacy-center",
+              "permission": "access:profile_settings",
+              "flag": "privacy_center_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "privacy_center_enabled",
+            "module": "privacy_center",
+            "routes": [
+              "/privacy-center",
+              "/privacy-policy"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "log_cookie_consent",
+                "get_my_cookie_consent_history",
+                "submit_data_subject_request",
+                "get_my_data_subject_requests",
+                "get_data_subject_requests_for_admin",
+                "update_data_subject_request",
+                "request_my_data_export",
+                "get_my_export_download_url"
+              ],
+              "tables": [
+                "export_requests",
+                "export_audit_logs",
+                "cookie_consent_logs",
+                "data_subject_requests",
+                "privacy_consents",
+                "consent_versions",
+                "sub_processors",
+                "retention_policies",
+                "privacy_incidents",
+                "account_deletion_requests"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "admin_console_enabled",
+          "module_label": "Admin Console",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "People",
+              "group_id": "admin-people",
+              "label": "Users",
+              "path": "/admin/users",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "People",
+              "group_id": "admin-people",
+              "label": "Invite Users",
+              "path": "/admin/invites",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "People",
+              "group_id": "admin-people",
+              "label": "Activity Logs",
+              "path": "/admin/activity-logs",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Worklist",
+              "path": "/admin/worklist",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Mentor Approvals",
+              "path": "/admin/mentor-approvals",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Campaigns",
+              "path": "/admin/campaigns",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Analytics",
+              "group_id": "admin-analytics",
+              "label": "Analytics",
+              "path": "/admin/analytics",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Analytics",
+              "group_id": "admin-analytics",
+              "label": "Notification Analytics",
+              "path": "/admin/notifications",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Analytics",
+              "group_id": "admin-analytics",
+              "label": "Insights",
+              "path": "/admin/insights",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Data Tools",
+              "group_id": "admin-data",
+              "label": "Data Verification",
+              "path": "/admin/verify",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Data Tools",
+              "group_id": "admin-data",
+              "label": "Data Tools",
+              "path": "/admin/data-tools",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Data Tools",
+              "group_id": "admin-data",
+              "label": "CSV Import/Export",
+              "path": "/admin/csv",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Settings",
+              "group_id": "admin-governance",
+              "label": "Settings",
+              "path": "/admin/settings",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Settings",
+              "group_id": "admin-governance",
+              "label": "Email Templates",
+              "path": "/admin/email-templates",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Payments",
+              "path": "/admin/payments",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Content Reports",
+              "path": "/admin/reports",
+              "permission": "access:all",
+              "flag": "content_reports_enabled"
+            },
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Breach Report",
+              "path": "/admin/breach",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "admin_console_enabled",
+            "module": "admin_console",
+            "routes": [
+              "/admin/worklist",
+              "/admin/analytics",
+              "/admin/users",
+              "/admin/activity-logs",
+              "/admin/settings",
+              "/admin/invites",
+              "/admin/csv",
+              "/admin/data-tools",
+              "/admin/mentor-approvals",
+              "/admin/verify",
+              "/admin/groups",
+              "/admin/email-templates",
+              "/admin/email-templates/new",
+              "/admin/email-templates/:id",
+              "/admin/payments",
+              "/admin/campaigns",
+              "/admin/reports",
+              "/admin/messaging",
+              "/admin/feedback",
+              "/admin/insights",
+              "/admin/super-admin",
+              "/admin/feature-coverage",
+              "/admin/packages",
+              "/admin/package-builder",
+              "/admin/breach",
+              "/founder-cockpit",
+              "/billing"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "admin_update_profile_approval",
+                "admin_list_profiles_for_approval",
+                "admin_count_profiles_for_approval",
+                "admin_list_users_with_last_login",
+                "admin_toggle_active",
+                "admin_soft_delete_user",
+                "admin_purge_user_data",
+                "admin_create_invitation",
+                "admin_list_invitations",
+                "admin_warn_user",
+                "admin_block_user",
+                "admin_list_reports",
+                "admin_resolve_report",
+                "get_activity_logs"
+              ],
+              "tables": [
+                "admin_actions",
+                "admin_analytics_audit_log",
+                "admin_deletion_audit_log",
+                "admin_impersonation_sessions",
+                "admin_narratives",
+                "profiles",
+                "user_invitations",
+                "email_templates",
+                "email_template_versions",
+                "reports"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": true,
+        "super_admin_actions": false,
+        "platform_level_user": false,
+        "platform_support_user": false,
+        "manage_placement": true,
+        "manage_tenants": false,
+        "manage_tenant_members": true,
+        "invite_platform_users": false,
+        "view_as_impersonation": false,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    },
+    {
+      "role": "institute_owner",
+      "display_label": "Institute Owner",
+      "abbreviation": "IOW",
+      "home_path": "/super-admin-dashboard",
+      "permissions": [
+        "access:dashboard",
+        "admin.console.access",
+        "tenant.content.moderate",
+        "tenant.members.assign_admin",
+        "tenant.members.assign_tenant_admin",
+        "tenant.members.manage",
+        "tenant.owner.assign",
+        "tenant.owner.transfer",
+        "tenant.placement.manage",
+        "tenant.settings.manage"
+      ],
+      "modules": [
+        {
+          "module_key": "dashboard",
+          "module_label": "Home / Dashboard",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "Home",
+              "group_id": "home",
+              "label": "Dashboard",
+              "path": "/dashboard",
+              "permission": "access:dashboard",
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        },
+        {
+          "module_key": "events_enabled",
+          "module_label": "Events",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Event Moderation",
+              "path": "/admin/events/moderation",
+              "permission": "access:all",
+              "flag": "events_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "events_enabled",
+            "module": "events",
+            "routes": [
+              "/events",
+              "/events/my-registrations",
+              "/events/hosted",
+              "/events/create",
+              "/events/edit/:id",
+              "/events/:id/feedback",
+              "/admin/events/moderation",
+              "/admin/events/:id/feedback"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_event_safe",
+                "update_event_safe",
+                "delete_event_safe",
+                "get_event_attendance_counts",
+                "admin_approve_event",
+                "admin_reject_event",
+                "admin_get_event_feedback_csv",
+                "admin_delete_event",
+                "confirm_event_payment",
+                "can_submit_event_feedback"
+              ],
+              "tables": [
+                "events",
+                "event_attendees",
+                "event_rsvps",
+                "event_feedback",
+                "event_groups",
+                "event_payment_settings",
+                "event_payment_records"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "groups_enabled",
+          "module_label": "Groups",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Group Moderation",
+              "path": "/admin/groups",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "groups_enabled",
+            "module": "groups",
+            "routes": [
+              "/groups",
+              "/groups/:id/manage"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_group_and_add_admin",
+                "list_groups_for_current_user",
+                "join_group",
+                "leave_group",
+                "invite_member_by_email",
+                "approve_group_member",
+                "reject_group_member",
+                "set_member_role",
+                "remove_member",
+                "approve_group",
+                "reject_group",
+                "archive_group",
+                "delete_group_secure"
+              ],
+              "tables": [
+                "groups",
+                "group_members",
+                "group_posts",
+                "group_comments",
+                "group_post_reactions",
+                "group_post_reports",
+                "group_invitations",
+                "group_audit_log",
+                "group_polls",
+                "group_poll_options",
+                "group_poll_votes",
+                "group_resources",
+                "group_documents",
+                "group_campaigns"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "alumni_giving_enabled",
+          "module_label": "Alumni Giving",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Contribution Reports",
+              "path": "/admin/alumni-giving",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "alumni_giving_enabled",
+            "module": "alumni_giving",
+            "routes": [
+              "/alumni-giving",
+              "/alumni-giving/:itemId",
+              "/alumni-giving/my-contributions",
+              "/alumni-giving/recurring",
+              "/alumni-giving/leaderboard",
+              "/admin/alumni-giving",
+              "/admin/alumni-giving/verification"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "create_alumni_giving_item",
+                "submit_alumni_giving_contribution",
+                "verify_alumni_giving_contribution",
+                "confirm_alumni_giving_contribution",
+                "get_alumni_giving_leaderboard",
+                "create_recurring_schedule",
+                "cancel_recurring_schedule",
+                "export_alumni_giving_audit_events"
+              ],
+              "tables": [
+                "alumni_giving_items",
+                "alumni_giving_item_links",
+                "alumni_giving_contributions",
+                "alumni_giving_audit_events",
+                "alumni_giving_recurring_schedules",
+                "institution_settings"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "news_enabled",
+          "module_label": "News",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "News",
+              "path": "/admin/news",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "news_enabled",
+            "module": "news",
+            "routes": [
+              "/news",
+              "/news/:slug",
+              "/admin/news"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "publish_scheduled_news",
+                "check_news_comment_rate_limit",
+                "get_news_views_over_time",
+                "get_popular_news",
+                "get_news_category_stats",
+                "get_news_admin_stats",
+                "export_news_analytics"
+              ],
+              "tables": [
+                "news",
+                "news_categories",
+                "news_views",
+                "news_comments"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "admin_console_enabled",
+          "module_label": "Admin Console",
+          "access_level": "Full",
+          "sub_modules": [
+            {
+              "group": "People",
+              "group_id": "admin-people",
+              "label": "Users",
+              "path": "/admin/users",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "People",
+              "group_id": "admin-people",
+              "label": "Invite Users",
+              "path": "/admin/invites",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "People",
+              "group_id": "admin-people",
+              "label": "Activity Logs",
+              "path": "/admin/activity-logs",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Worklist",
+              "path": "/admin/worklist",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Mentor Approvals",
+              "path": "/admin/mentor-approvals",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Content & Approvals",
+              "group_id": "admin-content",
+              "label": "Campaigns",
+              "path": "/admin/campaigns",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Analytics",
+              "group_id": "admin-analytics",
+              "label": "Analytics",
+              "path": "/admin/analytics",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Analytics",
+              "group_id": "admin-analytics",
+              "label": "Notification Analytics",
+              "path": "/admin/notifications",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Analytics",
+              "group_id": "admin-analytics",
+              "label": "Insights",
+              "path": "/admin/insights",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Data Tools",
+              "group_id": "admin-data",
+              "label": "Data Verification",
+              "path": "/admin/verify",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Data Tools",
+              "group_id": "admin-data",
+              "label": "Data Tools",
+              "path": "/admin/data-tools",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Data Tools",
+              "group_id": "admin-data",
+              "label": "CSV Import/Export",
+              "path": "/admin/csv",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Settings",
+              "group_id": "admin-governance",
+              "label": "Settings",
+              "path": "/admin/settings",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Platform Settings",
+              "group_id": "admin-governance",
+              "label": "Email Templates",
+              "path": "/admin/email-templates",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Payments",
+              "path": "/admin/payments",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            },
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Content Reports",
+              "path": "/admin/reports",
+              "permission": "access:all",
+              "flag": "content_reports_enabled"
+            },
+            {
+              "group": "Security & Support",
+              "group_id": "admin-security",
+              "label": "Breach Report",
+              "path": "/admin/breach",
+              "permission": "access:all",
+              "flag": "admin_console_enabled"
+            }
+          ],
+          "feature_catalog": {
+            "feature_key": "admin_console_enabled",
+            "module": "admin_console",
+            "routes": [
+              "/admin/worklist",
+              "/admin/analytics",
+              "/admin/users",
+              "/admin/activity-logs",
+              "/admin/settings",
+              "/admin/invites",
+              "/admin/csv",
+              "/admin/data-tools",
+              "/admin/mentor-approvals",
+              "/admin/verify",
+              "/admin/groups",
+              "/admin/email-templates",
+              "/admin/email-templates/new",
+              "/admin/email-templates/:id",
+              "/admin/payments",
+              "/admin/campaigns",
+              "/admin/reports",
+              "/admin/messaging",
+              "/admin/feedback",
+              "/admin/insights",
+              "/admin/super-admin",
+              "/admin/feature-coverage",
+              "/admin/packages",
+              "/admin/package-builder",
+              "/admin/breach",
+              "/founder-cockpit",
+              "/billing"
+            ],
+            "backend_bindings": {
+              "rpcs": [
+                "admin_update_profile_approval",
+                "admin_list_profiles_for_approval",
+                "admin_count_profiles_for_approval",
+                "admin_list_users_with_last_login",
+                "admin_toggle_active",
+                "admin_soft_delete_user",
+                "admin_purge_user_data",
+                "admin_create_invitation",
+                "admin_list_invitations",
+                "admin_warn_user",
+                "admin_block_user",
+                "admin_list_reports",
+                "admin_resolve_report",
+                "get_activity_logs"
+              ],
+              "tables": [
+                "admin_actions",
+                "admin_analytics_audit_log",
+                "admin_deletion_audit_log",
+                "admin_impersonation_sessions",
+                "admin_narratives",
+                "profiles",
+                "user_invitations",
+                "email_templates",
+                "email_template_versions",
+                "reports"
+              ],
+              "rls_verified": true
+            }
+          }
+        },
+        {
+          "module_key": "i18n",
+          "module_label": "Internationalization (i18n)",
+          "access_level": "Read",
+          "sub_modules": [
+            {
+              "group": "UI",
+              "group_id": "ui",
+              "label": "Language switcher",
+              "path": null,
+              "permission": null,
+              "flag": null
+            }
+          ],
+          "feature_catalog": {}
+        }
+      ],
+      "cross_functional": {
+        "admin_console_access": true,
+        "super_admin_actions": false,
+        "platform_level_user": false,
+        "platform_support_user": false,
+        "manage_placement": true,
+        "manage_tenants": false,
+        "manage_tenant_members": true,
+        "invite_platform_users": false,
+        "view_as_impersonation": false,
+        "data_upload": false,
+        "data_download": false,
+        "data_export": false,
+        "data_import": false
+      }
+    }
+  ]
+}

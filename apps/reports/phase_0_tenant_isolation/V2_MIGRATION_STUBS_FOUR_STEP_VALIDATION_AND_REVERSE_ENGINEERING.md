@@ -132,7 +132,7 @@ PASS after fixes. The column-level mapping is now consistent with the live schem
 
 ---
 
-## 5. Validation 4 — FADOS Four-Step Scoring
+## 5. Validation 4 — ForgeRouter Four-Step Scoring
 
 | Criterion | Score | Reason |
 |-----------|-------|--------|

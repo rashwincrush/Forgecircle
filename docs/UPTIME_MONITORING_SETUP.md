@@ -87,4 +87,4 @@ Add a cron monitor that hits this endpoint every 5 minutes.
 
 ---
 
-*Generated with FADOS V4*
+*Generated with ForgeRouter V4*

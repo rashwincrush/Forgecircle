@@ -1,0 +1,620 @@
+[
+  {
+    "feature_key": "admin_console_enabled",
+    "module": "admin_console",
+    "routes": [
+      "/admin/worklist",
+      "/admin/analytics",
+      "/admin/users",
+      "/admin/activity-logs",
+      "/admin/settings",
+      "/admin/invites",
+      "/admin/csv",
+      "/admin/data-tools",
+      "/admin/mentor-approvals",
+      "/admin/verify",
+      "/admin/groups",
+      "/admin/email-templates",
+      "/admin/email-templates/new",
+      "/admin/email-templates/:id",
+      "/admin/payments",
+      "/admin/campaigns",
+      "/admin/reports",
+      "/admin/messaging",
+      "/admin/feedback",
+      "/admin/insights",
+      "/admin/super-admin",
+      "/admin/feature-coverage",
+      "/admin/packages",
+      "/admin/package-builder",
+      "/admin/breach",
+      "/founder-cockpit",
+      "/billing"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "admin_update_profile_approval",
+        "admin_list_profiles_for_approval",
+        "admin_count_profiles_for_approval",
+        "admin_list_users_with_last_login",
+        "admin_toggle_active",
+        "admin_soft_delete_user",
+        "admin_purge_user_data",
+        "admin_create_invitation",
+        "admin_list_invitations",
+        "admin_warn_user",
+        "admin_block_user",
+        "admin_list_reports",
+        "admin_resolve_report",
+        "get_activity_logs"
+      ],
+      "tables": [
+        "admin_actions",
+        "admin_analytics_audit_log",
+        "admin_deletion_audit_log",
+        "admin_impersonation_sessions",
+        "admin_narratives",
+        "profiles",
+        "user_invitations",
+        "email_templates",
+        "email_template_versions",
+        "reports"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "alumni_giving_enabled",
+    "module": "alumni_giving",
+    "routes": [
+      "/alumni-giving",
+      "/alumni-giving/:itemId",
+      "/alumni-giving/my-contributions",
+      "/alumni-giving/recurring",
+      "/alumni-giving/leaderboard",
+      "/admin/alumni-giving",
+      "/admin/alumni-giving/verification"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "create_alumni_giving_item",
+        "submit_alumni_giving_contribution",
+        "verify_alumni_giving_contribution",
+        "confirm_alumni_giving_contribution",
+        "get_alumni_giving_leaderboard",
+        "create_recurring_schedule",
+        "cancel_recurring_schedule",
+        "export_alumni_giving_audit_events"
+      ],
+      "tables": [
+        "alumni_giving_items",
+        "alumni_giving_item_links",
+        "alumni_giving_contributions",
+        "alumni_giving_audit_events",
+        "alumni_giving_recurring_schedules",
+        "institution_settings"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "companies_enabled",
+    "module": "companies",
+    "routes": [
+      "/companies/:id",
+      "/company",
+      "/company/edit",
+      "/company/team"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "ensure_employer_company"
+      ],
+      "tables": [
+        "companies"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "directory_enabled",
+    "module": "directory",
+    "routes": [
+      "/directory"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "search_alumni",
+        "get_profile_by_id"
+      ],
+      "tables": [
+        "profiles",
+        "profile_bookmarks",
+        "profile_connections"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "events_enabled",
+    "module": "events",
+    "routes": [
+      "/events",
+      "/events/my-registrations",
+      "/events/hosted",
+      "/events/create",
+      "/events/edit/:id",
+      "/events/:id/feedback",
+      "/admin/events/moderation",
+      "/admin/events/:id/feedback"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "create_event_safe",
+        "update_event_safe",
+        "delete_event_safe",
+        "get_event_attendance_counts",
+        "admin_approve_event",
+        "admin_reject_event",
+        "admin_get_event_feedback_csv",
+        "admin_delete_event",
+        "confirm_event_payment",
+        "can_submit_event_feedback"
+      ],
+      "tables": [
+        "events",
+        "event_attendees",
+        "event_rsvps",
+        "event_feedback",
+        "event_groups",
+        "event_payment_settings",
+        "event_payment_records"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "groups_enabled",
+    "module": "groups",
+    "routes": [
+      "/groups",
+      "/groups/:id/manage"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "create_group_and_add_admin",
+        "list_groups_for_current_user",
+        "join_group",
+        "leave_group",
+        "invite_member_by_email",
+        "approve_group_member",
+        "reject_group_member",
+        "set_member_role",
+        "remove_member",
+        "approve_group",
+        "reject_group",
+        "archive_group",
+        "delete_group_secure"
+      ],
+      "tables": [
+        "groups",
+        "group_members",
+        "group_posts",
+        "group_comments",
+        "group_post_reactions",
+        "group_post_reports",
+        "group_invitations",
+        "group_audit_log",
+        "group_polls",
+        "group_poll_options",
+        "group_poll_votes",
+        "group_resources",
+        "group_documents",
+        "group_campaigns"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "jobs_enabled",
+    "module": "jobs",
+    "routes": [
+      "/jobs",
+      "/jobs/saved",
+      "/jobs/alerts",
+      "/jobs/post",
+      "/jobs/post/select",
+      "/jobs/post/link",
+      "/jobs/manage",
+      "/jobs/applicants",
+      "/jobs/offers",
+      "/jobs/drafts",
+      "/jobs/:id",
+      "/jobs/:id/edit",
+      "/jobs/:jobId/manage",
+      "/jobs/:id/applications",
+      "/my-applications",
+      "/jobs/:jobId/applicants/:id"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "get_jobs",
+        "apply_to_job",
+        "post_job"
+      ],
+      "tables": [
+        "jobs",
+        "job_applications",
+        "job_alerts"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "lang_ar",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_bn",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_fa",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_fil",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_gu",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_hi",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_kn",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_ml",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_mr",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_or",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_pa",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_ta",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_te",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "lang_ur",
+    "module": "i18n",
+    "routes": [],
+    "backend_bindings": {}
+  },
+  {
+    "feature_key": "mentorship_enabled",
+    "module": "mentorship",
+    "routes": [
+      "/mentorship",
+      "/mentorship/info",
+      "/mentorship/find",
+      "/mentorship/my-requests",
+      "/mentorship/requests-to-me",
+      "/mentorship/requests",
+      "/mentorship/me",
+      "/mentorship/my-mentorships",
+      "/mentorship/become-mentor",
+      "/mentorship/become-mentee",
+      "/mentorship/mentor/:id",
+      "/mentorship/mentor-settings"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "request_mentor",
+        "accept_mentorship",
+        "schedule_session"
+      ],
+      "tables": [
+        "mentorship_relationships",
+        "mentorship_sessions",
+        "mentorship_plans"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "messaging_enabled",
+    "module": "messaging",
+    "routes": [
+      "/messages"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "ensure_dm_thread_with",
+        "send_dm_message",
+        "dm_mark_thread_read",
+        "dm_export_user_data",
+        "are_users_connected"
+      ],
+      "tables": [
+        "dm_threads",
+        "dm_messages",
+        "dm_participants",
+        "connections",
+        "profiles"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "news_enabled",
+    "module": "news",
+    "routes": [
+      "/news",
+      "/news/:slug",
+      "/admin/news"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "publish_scheduled_news",
+        "check_news_comment_rate_limit",
+        "get_news_views_over_time",
+        "get_popular_news",
+        "get_news_category_stats",
+        "get_news_admin_stats",
+        "export_news_analytics"
+      ],
+      "tables": [
+        "news",
+        "news_categories",
+        "news_views",
+        "news_comments"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "notifications_enabled",
+    "module": "notifications",
+    "routes": [
+      "/notifications",
+      "/settings/notifications",
+      "/admin/notifications"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "get_notifications_paginated",
+        "mark_notification_read",
+        "mark_notification_unread",
+        "mark_all_notifications_read",
+        "get_unread_notification_count",
+        "get_admin_unread_count"
+      ],
+      "tables": [
+        "notifications",
+        "notification_preferences",
+        "admin_notifications",
+        "profiles"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "outcome_evidence_center_enabled",
+    "module": "outcome_evidence",
+    "routes": [
+      "/admin/outcomes"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "get_outcome_leadership_summary",
+        "get_placement_outcome_summary"
+      ],
+      "tables": [
+        "profiles",
+        "mentorship_relationships",
+        "mentorship_sessions",
+        "jobs",
+        "events",
+        "alumni_giving_contributions",
+        "placement_drives",
+        "job_applications"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "placements_enabled",
+    "module": "placement",
+    "routes": [
+      "/placement",
+      "/placement/drives",
+      "/placement/drives/:id",
+      "/placement/profile",
+      "/placement/status",
+      "/admin/companies",
+      "/admin/companies/new",
+      "/admin/companies/:id",
+      "/admin/companies/:id/edit",
+      "/admin/placement-drives",
+      "/admin/placement-drives/new",
+      "/admin/placement-drives/:id",
+      "/admin/placement-drives/:id/edit",
+      "/admin/placement-drives/:id/jobs/new",
+      "/admin/placement-drives/:id/link-jobs",
+      "/admin/placement-drives/:id/eligibility",
+      "/admin/placement-drives/:id/applicants",
+      "/admin/placement-drives/:id/interviews",
+      "/admin/placement-drives/:id/offers",
+      "/admin/placement-drives/:id/reports",
+      "/admin/placement-referrals",
+      "/admin/placement-audit-trail"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "apply_to_placement_drive_secure",
+        "check_student_eligibility",
+        "get_eligible_students_for_drive",
+        "update_placement_drive_status",
+        "get_placement_drive_summary",
+        "get_drive_applicants",
+        "update_application_pipeline_status",
+        "schedule_interview",
+        "record_interview_feedback",
+        "create_placement_offer",
+        "respond_to_placement_offer",
+        "get_placement_outcome_summary",
+        "get_my_referral_impact"
+      ],
+      "tables": [
+        "placement_drives",
+        "placement_eligibility_rules",
+        "placement_eligibility_overrides",
+        "student_placement_profiles",
+        "companies",
+        "company_team_members",
+        "alumni_referrals",
+        "offer_letters"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "privacy_center_enabled",
+    "module": "privacy_center",
+    "routes": [
+      "/privacy-center",
+      "/privacy-policy"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "log_cookie_consent",
+        "get_my_cookie_consent_history",
+        "submit_data_subject_request",
+        "get_my_data_subject_requests",
+        "get_data_subject_requests_for_admin",
+        "update_data_subject_request",
+        "request_my_data_export",
+        "get_my_export_download_url"
+      ],
+      "tables": [
+        "export_requests",
+        "export_audit_logs",
+        "cookie_consent_logs",
+        "data_subject_requests",
+        "privacy_consents",
+        "consent_versions",
+        "sub_processors",
+        "retention_policies",
+        "privacy_incidents",
+        "account_deletion_requests"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "profiles_enabled",
+    "module": "profile",
+    "routes": [
+      "/profile",
+      "/profile/security",
+      "/profile/resume",
+      "/profile/:userId",
+      "/complete-profile",
+      "/directory/:id"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "admin_update_profile_approval",
+        "admin_list_profiles_for_approval",
+        "get_directory_profile",
+        "get_directory_profiles_secure",
+        "can_employer_view_profile"
+      ],
+      "tables": [
+        "profiles",
+        "profile_achievements",
+        "profile_degrees",
+        "profile_views",
+        "profile_approval_log",
+        "resume_profiles",
+        "mentor_profiles",
+        "mentee_profiles"
+      ],
+      "rls_verified": true
+    }
+  },
+  {
+    "feature_key": "support_assistant_enabled",
+    "module": "support",
+    "routes": [
+      "/admin/support",
+      "/admin/support/:ticketId"
+    ],
+    "backend_bindings": {
+      "rpcs": [
+        "create_support_ticket",
+        "list_my_support_tickets",
+        "get_support_ticket_detail",
+        "add_support_ticket_message",
+        "search_support_articles",
+        "record_support_search",
+        "admin_list_support_tickets",
+        "admin_update_support_ticket_status",
+        "admin_assign_support_ticket"
+      ],
+      "tables": [
+        "support_tickets",
+        "support_ticket_messages",
+        "support_ticket_status_history",
+        "support_articles",
+        "support_search_logs",
+        "support_article_feedback"
+      ],
+      "rls_verified": true
+    }
+  }
+]

@@ -1,0 +1,229 @@
+role,display_label,module,access_level,sub_module,sub_module_path,permission
+platform_owner,Platform Owner,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+platform_owner,Platform Owner,Support Console,Read,Support Tickets,/admin/support,platform.support.access
+platform_owner,Platform Owner,Admin Console,Full,Breach Report,/admin/breach,access:all
+platform_owner,Platform Owner,Platform Operations,Full,Dashboard,/platform,platform.tenants.manage
+platform_owner,Platform Owner,Platform Operations,Full,Platform Health,/platform/health,platform.tenants.manage
+platform_owner,Platform Owner,Platform Operations,Full,Tenants,/platform/tenants,platform.tenants.manage
+platform_owner,Platform Owner,Platform Operations,Full,Create Tenant,/platform/tenants/new,platform.tenants.manage
+platform_owner,Platform Owner,Platform Operations,Full,Packages,/platform/packages,platform.packages.manage
+platform_owner,Platform Owner,Platform Operations,Full,Template Studio,/platform/template-studio,platform.tenants.manage
+platform_owner,Platform Owner,Platform Operations,Full,Platform Users,/platform/users,platform.users.invite
+platform_owner,Platform Owner,Platform Operations,Full,Feature Coverage,/platform/feature-coverage,platform.packages.manage
+platform_owner,Platform Owner,Platform Operations,Full,Access Control,/platform/access-control,platform.security.alert
+platform_owner,Platform Owner,Platform Operations,Full,Support Tickets,/admin/support,platform.support.access
+platform_owner,Platform Owner,Internationalization (i18n),Read,Language switcher,,
+platform_admin,Platform Admin,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+platform_admin,Platform Admin,Support Console,Read,Support Tickets,/admin/support,platform.support.access
+platform_admin,Platform Admin,Admin Console,Full,Breach Report,/admin/breach,access:all
+platform_admin,Platform Admin,Platform Operations,Full,Dashboard,/platform,platform.tenants.manage
+platform_admin,Platform Admin,Platform Operations,Full,Platform Health,/platform/health,platform.tenants.manage
+platform_admin,Platform Admin,Platform Operations,Full,Tenants,/platform/tenants,platform.tenants.manage
+platform_admin,Platform Admin,Platform Operations,Full,Create Tenant,/platform/tenants/new,platform.tenants.manage
+platform_admin,Platform Admin,Platform Operations,Full,Packages,/platform/packages,platform.packages.manage
+platform_admin,Platform Admin,Platform Operations,Full,Template Studio,/platform/template-studio,platform.tenants.manage
+platform_admin,Platform Admin,Platform Operations,Full,Platform Users,/platform/users,platform.users.invite
+platform_admin,Platform Admin,Platform Operations,Full,Feature Coverage,/platform/feature-coverage,platform.packages.manage
+platform_admin,Platform Admin,Platform Operations,Full,Access Control,/platform/access-control,platform.security.alert
+platform_admin,Platform Admin,Platform Operations,Full,Support Tickets,/admin/support,platform.support.access
+platform_admin,Platform Admin,Internationalization (i18n),Read,Language switcher,,
+customer_success_manager,CSM,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+customer_success_manager,CSM,Support Console,Read,Support Tickets,/admin/support,platform.support.access
+customer_success_manager,CSM,Admin Console,Full,Breach Report,/admin/breach,access:all
+customer_success_manager,CSM,Platform Operations,Full,Dashboard,/platform,platform.tenants.manage
+customer_success_manager,CSM,Platform Operations,Full,Platform Health,/platform/health,platform.tenants.manage
+customer_success_manager,CSM,Platform Operations,Full,Tenants,/platform/tenants,platform.tenants.manage
+customer_success_manager,CSM,Platform Operations,Full,Create Tenant,/platform/tenants/new,platform.tenants.manage
+customer_success_manager,CSM,Platform Operations,Full,Template Studio,/platform/template-studio,platform.tenants.manage
+customer_success_manager,CSM,Platform Operations,Full,Support Tickets,/admin/support,platform.support.access
+customer_success_manager,CSM,Internationalization (i18n),Read,Language switcher,,
+account_manager,AM,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+account_manager,AM,Admin Console,Full,Breach Report,/admin/breach,access:all
+account_manager,AM,Platform Operations,Full,Dashboard,/platform,platform.tenants.manage
+account_manager,AM,Platform Operations,Full,Platform Health,/platform/health,platform.tenants.manage
+account_manager,AM,Platform Operations,Full,Tenants,/platform/tenants,platform.tenants.manage
+account_manager,AM,Platform Operations,Full,Create Tenant,/platform/tenants/new,platform.tenants.manage
+account_manager,AM,Platform Operations,Full,Packages,/platform/packages,platform.packages.manage
+account_manager,AM,Platform Operations,Full,Template Studio,/platform/template-studio,platform.tenants.manage
+account_manager,AM,Platform Operations,Full,Feature Coverage,/platform/feature-coverage,platform.packages.manage
+account_manager,AM,Internationalization (i18n),Read,Language switcher,,
+implementation_officer,IO,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+implementation_officer,IO,Support Console,Read,Support Tickets,/admin/support,platform.support.access
+implementation_officer,IO,Admin Console,Full,Breach Report,/admin/breach,access:all
+implementation_officer,IO,Platform Operations,Full,Dashboard,/platform,platform.tenants.manage
+implementation_officer,IO,Platform Operations,Full,Platform Health,/platform/health,platform.tenants.manage
+implementation_officer,IO,Platform Operations,Full,Tenants,/platform/tenants,platform.tenants.manage
+implementation_officer,IO,Platform Operations,Full,Create Tenant,/platform/tenants/new,platform.tenants.manage
+implementation_officer,IO,Platform Operations,Full,Template Studio,/platform/template-studio,platform.tenants.manage
+implementation_officer,IO,Platform Operations,Full,Support Tickets,/admin/support,platform.support.access
+implementation_officer,IO,Internationalization (i18n),Read,Language switcher,,
+platform_support,Platform Support,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+platform_support,Platform Support,Support Console,Full,Support Tickets,/admin/support,platform.support.access
+platform_support,Platform Support,Support Console,Full,Tenant View-As,/admin/support/view-as,platform.impersonation.start
+platform_support,Platform Support,Internationalization (i18n),Read,Language switcher,,
+student,Student,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+student,Student,Directory,Read,Alumni Directory,/directory,view:alumni_directory
+student,Student,Jobs & Opportunities,Read,Campus Placement,/jobs?source=campus,view:jobs
+student,Student,Jobs & Opportunities,Read,Employer Jobs,/jobs?source=employer,view:jobs
+student,Student,Jobs & Opportunities,Read,Alumni / Referrals,/jobs?source=alumni,view:jobs
+student,Student,Jobs & Opportunities,Read,Saved Jobs,/jobs/saved,view:jobs
+student,Student,Jobs & Opportunities,Read,Job Alerts,/jobs/alerts,view:jobs
+student,Student,Events,Read,Events,/events,access:events
+student,Student,Groups,Read,Groups,/groups,access:groups
+student,Student,Messaging,Read,Messages,/messages,message:users
+student,Student,News,Read,News,/news,access:news
+student,Student,Notifications,Read,Notifications,/notifications,access:profile_settings
+student,Student,Profile,Read,Profile,/profile,access:profile_settings
+student,Student,Privacy Center,Read,Privacy Center,/privacy-center,access:profile_settings
+student,Student,Internationalization (i18n),Read,Language switcher,,
+alumni,Alumni,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+alumni,Alumni,Directory,Read,Alumni Directory,/directory,view:alumni_directory
+alumni,Alumni,Jobs & Opportunities,Read,Campus Placement,/jobs?source=campus,view:jobs
+alumni,Alumni,Jobs & Opportunities,Read,Employer Jobs,/jobs?source=employer,view:jobs
+alumni,Alumni,Jobs & Opportunities,Read,Alumni / Referrals,/jobs?source=alumni,view:jobs
+alumni,Alumni,Jobs & Opportunities,Read,Saved Jobs,/jobs/saved,view:jobs
+alumni,Alumni,Jobs & Opportunities,Read,Job Alerts,/jobs/alerts,view:jobs
+alumni,Alumni,Mentorship,Read,Mentorship,/mentorship,request:mentorship
+alumni,Alumni,Events,Read,Events,/events,access:events
+alumni,Alumni,Groups,Read,Groups,/groups,access:groups
+alumni,Alumni,Alumni Giving,Read,Contributions,/alumni-giving,access:profile_settings
+alumni,Alumni,Messaging,Read,Messages,/messages,message:users
+alumni,Alumni,News,Read,News,/news,access:news
+alumni,Alumni,Notifications,Read,Notifications,/notifications,access:profile_settings
+alumni,Alumni,Profile,Read,Profile,/profile,access:profile_settings
+alumni,Alumni,Privacy Center,Read,Privacy Center,/privacy-center,access:profile_settings
+alumni,Alumni,Internationalization (i18n),Read,Language switcher,,
+employer,Employer,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+employer,Employer,Jobs & Opportunities,Full,My Job Postings,/jobs/manage,post:jobs
+employer,Employer,Companies,Full,Company Profile,/company,manage:company_profile
+employer,Employer,Events,Full,Events,/events,access:events
+employer,Employer,Messaging,Read,Messages,/messages,message:users
+employer,Employer,News,Read,News,/news,access:news
+employer,Employer,Notifications,Read,Notifications,/notifications,access:profile_settings
+employer,Employer,Profile,Read,Profile,/profile,access:profile_settings
+employer,Employer,Privacy Center,Read,Privacy Center,/privacy-center,access:profile_settings
+employer,Employer,Internationalization (i18n),Read,Language switcher,,
+placement_officer,Placement Officer,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+placement_officer,Placement Officer,Companies,Full,Company,/company,manage:company_crm
+placement_officer,Placement Officer,Placements,Full,Companies,/admin/companies,manage:company_crm
+placement_officer,Placement Officer,Placements,Full,Drives,/admin/placement-drives,manage:placement_drives
+placement_officer,Placement Officer,Placements,Full,Referral Impact,/admin/placement-referrals,manage:placement_drives
+placement_officer,Placement Officer,Placements,Full,Audit Trail,/admin/placement-audit-trail,view:placement_reports
+placement_officer,Placement Officer,Outcome Evidence Center,Read,Outcome Evidence,/admin/outcomes,view:placement_reports
+placement_officer,Placement Officer,Events,Read,Events,/events,access:events
+placement_officer,Placement Officer,Groups,Read,Groups,/groups,access:groups
+placement_officer,Placement Officer,Messaging,Read,Messages,/messages,message:users
+placement_officer,Placement Officer,News,Read,News,/news,access:news
+placement_officer,Placement Officer,Notifications,Read,Notifications,/notifications,access:profile_settings
+placement_officer,Placement Officer,Profile,Read,Profile,/profile,access:profile_settings
+placement_officer,Placement Officer,Privacy Center,Read,Privacy Center,/privacy-center,access:profile_settings
+placement_officer,Placement Officer,Internationalization (i18n),Read,Language switcher,,
+admin,Program Admin,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+admin,Program Admin,Directory,Read,Alumni Directory,/directory,view:alumni_directory
+admin,Program Admin,Jobs & Opportunities,Full,Campus Placement,/jobs?source=campus,view:jobs
+admin,Program Admin,Jobs & Opportunities,Full,Employer Jobs,/jobs?source=employer,view:jobs
+admin,Program Admin,Jobs & Opportunities,Full,Alumni / Referrals,/jobs?source=alumni,view:jobs
+admin,Program Admin,Jobs & Opportunities,Full,Saved Jobs,/jobs/saved,view:jobs
+admin,Program Admin,Jobs & Opportunities,Full,Job Alerts,/jobs/alerts,view:jobs
+admin,Program Admin,Companies,Full,Company,/company,manage:company_crm
+admin,Program Admin,Placements,Full,Companies,/admin/companies,manage:company_crm
+admin,Program Admin,Placements,Full,Drives,/admin/placement-drives,manage:placement_drives
+admin,Program Admin,Placements,Full,Referral Impact,/admin/placement-referrals,manage:placement_drives
+admin,Program Admin,Placements,Full,Audit Trail,/admin/placement-audit-trail,view:placement_reports
+admin,Program Admin,Outcome Evidence Center,Read,Outcome Evidence,/admin/outcomes,view:placement_reports
+admin,Program Admin,Mentorship,Full,Mentorship,/mentorship,mentorship.manage
+admin,Program Admin,Events,Full,Events,/events,access:events
+admin,Program Admin,Events,Full,Event Moderation,/admin/events/moderation,access:all
+admin,Program Admin,Groups,Full,Groups,/groups,access:groups
+admin,Program Admin,Groups,Full,Group Moderation,/admin/groups,access:all
+admin,Program Admin,Alumni Giving,Full,Contributions,/alumni-giving,access:profile_settings
+admin,Program Admin,Alumni Giving,Full,Contribution Reports,/admin/alumni-giving,access:all
+admin,Program Admin,Messaging,Read,Messages,/messages,message:users
+admin,Program Admin,News,Full,News,/admin/news,access:all
+admin,Program Admin,Notifications,Full,Notifications,/notifications,access:profile_settings
+admin,Program Admin,Profile,Read,Profile,/profile,access:profile_settings
+admin,Program Admin,Privacy Center,Full,Privacy Center,/privacy-center,access:profile_settings
+admin,Program Admin,Admin Console,Full,Users,/admin/users,access:all
+admin,Program Admin,Admin Console,Full,Invite Users,/admin/invites,access:all
+admin,Program Admin,Admin Console,Full,Activity Logs,/admin/activity-logs,access:all
+admin,Program Admin,Admin Console,Full,Worklist,/admin/worklist,access:all
+admin,Program Admin,Admin Console,Full,Mentor Approvals,/admin/mentor-approvals,access:all
+admin,Program Admin,Admin Console,Full,Campaigns,/admin/campaigns,access:all
+admin,Program Admin,Admin Console,Full,Analytics,/admin/analytics,access:all
+admin,Program Admin,Admin Console,Full,Notification Analytics,/admin/notifications,access:all
+admin,Program Admin,Admin Console,Full,Insights,/admin/insights,access:all
+admin,Program Admin,Admin Console,Full,Data Verification,/admin/verify,access:all
+admin,Program Admin,Admin Console,Full,Data Tools,/admin/data-tools,access:all
+admin,Program Admin,Admin Console,Full,CSV Import/Export,/admin/csv,access:all
+admin,Program Admin,Admin Console,Full,Settings,/admin/settings,access:all
+admin,Program Admin,Admin Console,Full,Email Templates,/admin/email-templates,access:all
+admin,Program Admin,Admin Console,Full,Payments,/admin/payments,access:all
+admin,Program Admin,Admin Console,Full,Content Reports,/admin/reports,access:all
+admin,Program Admin,Admin Console,Full,Breach Report,/admin/breach,access:all
+admin,Program Admin,Internationalization (i18n),Read,Language switcher,,
+tenant_admin,Institute Admin,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+tenant_admin,Institute Admin,Directory,Read,Alumni Directory,/directory,view:alumni_directory
+tenant_admin,Institute Admin,Jobs & Opportunities,Full,Campus Placement,/jobs?source=campus,view:jobs
+tenant_admin,Institute Admin,Jobs & Opportunities,Full,Employer Jobs,/jobs?source=employer,view:jobs
+tenant_admin,Institute Admin,Jobs & Opportunities,Full,Alumni / Referrals,/jobs?source=alumni,view:jobs
+tenant_admin,Institute Admin,Jobs & Opportunities,Full,Saved Jobs,/jobs/saved,view:jobs
+tenant_admin,Institute Admin,Jobs & Opportunities,Full,Job Alerts,/jobs/alerts,view:jobs
+tenant_admin,Institute Admin,Companies,Full,Company,/company,manage:company_crm
+tenant_admin,Institute Admin,Placements,Full,Companies,/admin/companies,manage:company_crm
+tenant_admin,Institute Admin,Placements,Full,Drives,/admin/placement-drives,manage:placement_drives
+tenant_admin,Institute Admin,Placements,Full,Referral Impact,/admin/placement-referrals,manage:placement_drives
+tenant_admin,Institute Admin,Placements,Full,Audit Trail,/admin/placement-audit-trail,view:placement_reports
+tenant_admin,Institute Admin,Outcome Evidence Center,Read,Outcome Evidence,/admin/outcomes,view:placement_reports
+tenant_admin,Institute Admin,Mentorship,Full,Mentorship,/mentorship,mentorship.manage
+tenant_admin,Institute Admin,Events,Full,Events,/events,access:events
+tenant_admin,Institute Admin,Events,Full,Event Moderation,/admin/events/moderation,access:all
+tenant_admin,Institute Admin,Groups,Full,Groups,/groups,access:groups
+tenant_admin,Institute Admin,Groups,Full,Group Moderation,/admin/groups,access:all
+tenant_admin,Institute Admin,Alumni Giving,Full,Contributions,/alumni-giving,access:profile_settings
+tenant_admin,Institute Admin,Alumni Giving,Full,Contribution Reports,/admin/alumni-giving,access:all
+tenant_admin,Institute Admin,Messaging,Read,Messages,/messages,message:users
+tenant_admin,Institute Admin,News,Full,News,/admin/news,access:all
+tenant_admin,Institute Admin,Notifications,Full,Notifications,/notifications,access:profile_settings
+tenant_admin,Institute Admin,Profile,Read,Profile,/profile,access:profile_settings
+tenant_admin,Institute Admin,Privacy Center,Full,Privacy Center,/privacy-center,access:profile_settings
+tenant_admin,Institute Admin,Admin Console,Full,Users,/admin/users,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Invite Users,/admin/invites,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Activity Logs,/admin/activity-logs,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Worklist,/admin/worklist,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Mentor Approvals,/admin/mentor-approvals,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Campaigns,/admin/campaigns,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Analytics,/admin/analytics,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Notification Analytics,/admin/notifications,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Insights,/admin/insights,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Data Verification,/admin/verify,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Data Tools,/admin/data-tools,access:all
+tenant_admin,Institute Admin,Admin Console,Full,CSV Import/Export,/admin/csv,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Settings,/admin/settings,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Email Templates,/admin/email-templates,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Payments,/admin/payments,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Content Reports,/admin/reports,access:all
+tenant_admin,Institute Admin,Admin Console,Full,Breach Report,/admin/breach,access:all
+tenant_admin,Institute Admin,Internationalization (i18n),Read,Language switcher,,
+institute_owner,Institute Owner,Home / Dashboard,Read,Dashboard,/dashboard,access:dashboard
+institute_owner,Institute Owner,Events,Full,Event Moderation,/admin/events/moderation,access:all
+institute_owner,Institute Owner,Groups,Full,Group Moderation,/admin/groups,access:all
+institute_owner,Institute Owner,Alumni Giving,Full,Contribution Reports,/admin/alumni-giving,access:all
+institute_owner,Institute Owner,News,Full,News,/admin/news,access:all
+institute_owner,Institute Owner,Admin Console,Full,Users,/admin/users,access:all
+institute_owner,Institute Owner,Admin Console,Full,Invite Users,/admin/invites,access:all
+institute_owner,Institute Owner,Admin Console,Full,Activity Logs,/admin/activity-logs,access:all
+institute_owner,Institute Owner,Admin Console,Full,Worklist,/admin/worklist,access:all
+institute_owner,Institute Owner,Admin Console,Full,Mentor Approvals,/admin/mentor-approvals,access:all
+institute_owner,Institute Owner,Admin Console,Full,Campaigns,/admin/campaigns,access:all
+institute_owner,Institute Owner,Admin Console,Full,Analytics,/admin/analytics,access:all
+institute_owner,Institute Owner,Admin Console,Full,Notification Analytics,/admin/notifications,access:all
+institute_owner,Institute Owner,Admin Console,Full,Insights,/admin/insights,access:all
+institute_owner,Institute Owner,Admin Console,Full,Data Verification,/admin/verify,access:all
+institute_owner,Institute Owner,Admin Console,Full,Data Tools,/admin/data-tools,access:all
+institute_owner,Institute Owner,Admin Console,Full,CSV Import/Export,/admin/csv,access:all
+institute_owner,Institute Owner,Admin Console,Full,Settings,/admin/settings,access:all
+institute_owner,Institute Owner,Admin Console,Full,Email Templates,/admin/email-templates,access:all
+institute_owner,Institute Owner,Admin Console,Full,Payments,/admin/payments,access:all
+institute_owner,Institute Owner,Admin Console,Full,Content Reports,/admin/reports,access:all
+institute_owner,Institute Owner,Admin Console,Full,Breach Report,/admin/breach,access:all
+institute_owner,Institute Owner,Internationalization (i18n),Read,Language switcher,,

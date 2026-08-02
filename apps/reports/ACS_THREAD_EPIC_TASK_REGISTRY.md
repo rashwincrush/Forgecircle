@@ -163,12 +163,12 @@ This document inventories every Epic, Story, Sub-task, and technical task touche
 ### CIRCLE-25 — Module: Placement
 - **Type:** Epic
 - **Status:** Done
-- **Touched:** Listed in-scope in `FADOS_SCOPE_AND_SAFETY_GATE.md`; no direct code/Jira change in this thread.
+- **Touched:** Listed in-scope in `ForgeRouter_SCOPE_AND_SAFETY_GATE.md`; no direct code/Jira change in this thread.
 
 ### CIRCLE-26 — Module: Privacy Center
 - **Type:** Epic
 - **Status:** Done
-- **Touched:** Listed in-scope in `FADOS_SCOPE_AND_SAFETY_GATE.md`; no direct code/Jira change in this thread.
+- **Touched:** Listed in-scope in `ForgeRouter_SCOPE_AND_SAFETY_GATE.md`; no direct code/Jira change in this thread.
 
 ### CIRCLE-27 — Module: Profile
 - **Type:** Epic
@@ -191,7 +191,7 @@ This document inventories every Epic, Story, Sub-task, and technical task touche
 ### CIRCLE-28 — Module: Support
 - **Type:** Epic
 - **Status:** Done
-- **Touched:** Listed in-scope in `FADOS_SCOPE_AND_SAFETY_GATE.md`; no direct code/Jira change in this thread.
+- **Touched:** Listed in-scope in `ForgeRouter_SCOPE_AND_SAFETY_GATE.md`; no direct code/Jira change in this thread.
 
 ### CIRCLE-209 — Module: Platform Gaps & Enterprise Capabilities
 - **Type:** Epic
@@ -202,17 +202,17 @@ This document inventories every Epic, Story, Sub-task, and technical task touche
 
 ## 3. CIRCLE-27 Profile — current-thread technical deep dive
 
-### FADOS Phase 1 agent tasks (from `.fados/runs/2026-07-21-0538`)
+### ForgeRouter Phase 1 agent tasks (from `.forgerouter/runs/2026-07-21-0538`)
 
 | Agent | Focus | Report |
 |-------|-------|--------|
-| A1 `profile-visual-ux` | Visual regression, UI/UX, accessibility baseline for all Profile routes | `FADOS_PROFILE_01_VISUAL_UX_AUDIT.md` |
-| A2 `profile-frontend-code` | React/JSX audit, lint/build errors, route/permission checks, forms | `FADOS_PROFILE_02_FRONTEND_CODE_AUDIT.md` |
-| A3 `profile-backend-db` | DB schema, RLS, functions, indexes, data integrity for profile-related tables | `FADOS_PROFILE_03_DB_RLS_AUDIT.md` |
-| A4 `profile-e2e-seed` | Functional E2E tests + real seed data for Profile flows | `FADOS_PROFILE_04_E2E_SEED_AUDIT.md` |
-| A5 `profile-cross-module` | Cross-module smoke tests (Profile → Directory/Jobs/Companies) | `FADOS_PROFILE_05_CROSS_MODULE_AUDIT.md` |
+| A1 `profile-visual-ux` | Visual regression, UI/UX, accessibility baseline for all Profile routes | `ForgeRouter_PROFILE_01_VISUAL_UX_AUDIT.md` |
+| A2 `profile-frontend-code` | React/JSX audit, lint/build errors, route/permission checks, forms | `ForgeRouter_PROFILE_02_FRONTEND_CODE_AUDIT.md` |
+| A3 `profile-backend-db` | DB schema, RLS, functions, indexes, data integrity for profile-related tables | `ForgeRouter_PROFILE_03_DB_RLS_AUDIT.md` |
+| A4 `profile-e2e-seed` | Functional E2E tests + real seed data for Profile flows | `ForgeRouter_PROFILE_04_E2E_SEED_AUDIT.md` |
+| A5 `profile-cross-module` | Cross-module smoke tests (Profile → Directory/Jobs/Companies) | `ForgeRouter_PROFILE_05_CROSS_MODULE_AUDIT.md` |
 
-### P0 / P1 / P2 fixes applied (from `FADOS_PROFILE_FIX_QUEUE.md`)
+### P0 / P1 / P2 fixes applied (from `ForgeRouter_PROFILE_FIX_QUEUE.md`)
 
 | ID | Issue | Fix | Status |
 |----|-------|-----|--------|
@@ -312,7 +312,7 @@ Covered by `apps/reports/BATCH3_E2E_JIRA_HANDOFF.md`.
 
 ## 6. In-scope but not actively touched
 
-These epics appeared in the approved `FADOS_SCOPE_AND_SAFETY_GATE.md` but did not receive code or Jira changes in this thread:
+These epics appeared in the approved `ForgeRouter_SCOPE_AND_SAFETY_GATE.md` but did not receive code or Jira changes in this thread:
 
 - CIRCLE-25 — Module: Placement (Done)
 - CIRCLE-26 — Module: Privacy Center (Done)
@@ -326,8 +326,8 @@ These epics appeared in the approved `FADOS_SCOPE_AND_SAFETY_GATE.md` but did no
 - `apps/reports/CIRCLE-27_PROFILE_E2E_HANDOFF.md`
 - `apps/reports/BATCH3_E2E_JIRA_HANDOFF.md`
 - `apps/reports/CIRCLE-237_job_discovery_workflow_report.md`
-- `.fados/runs/2026-07-21-0538/FADOS_AUTOPILOT_SESSION_LOG.md`
-- `.fados/runs/2026-07-21-0538/FADOS_SCOPE_AND_SAFETY_GATE.md`
-- `.fados/runs/2026-07-21-0538/FADOS_PROFILE_FIX_QUEUE.md`
-- `.fados/runs/2026-07-21-0538/FADOS_PROFILE_TRIANGULATION.md`
+- `.forgerouter/runs/2026-07-21-0538/ForgeRouter_AUTOPILOT_SESSION_LOG.md`
+- `.forgerouter/runs/2026-07-21-0538/ForgeRouter_SCOPE_AND_SAFETY_GATE.md`
+- `.forgerouter/runs/2026-07-21-0538/ForgeRouter_PROFILE_FIX_QUEUE.md`
+- `.forgerouter/runs/2026-07-21-0538/ForgeRouter_PROFILE_TRIANGULATION.md`
 - `RCA_JIRA_BOARD_NOT_UPDATED.md`

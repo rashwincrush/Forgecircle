@@ -57,9 +57,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: ReactNode;
-}>) {
+}: { children: ReactNode | bigint }) {
   const schema = {
     "@context": "https://schema.org",
     "@type": "Organization",

@@ -1,0 +1,144 @@
+{
+  "timestamp": "2026-07-31T20:02:24.730Z",
+  "permissionResults": [
+    {
+      "route": "/admin/worklist",
+      "name": "Admin Worklist",
+      "requiredPermission": "admin.console.access",
+      "expected": "DENIED",
+      "actual": "ACCESSIBLE",
+      "finalUrl": "http://localhost:3002/admin/worklist",
+      "bodyLength": 8388,
+      "correct": false
+    },
+    {
+      "route": "/admin/users",
+      "name": "Admin Users",
+      "requiredPermission": "tenant.members.manage",
+      "expected": "DENIED",
+      "actual": "ACCESSIBLE",
+      "finalUrl": "http://localhost:3002/admin/users",
+      "bodyLength": 917,
+      "correct": false
+    },
+    {
+      "route": "/admin/settings",
+      "name": "Admin Settings",
+      "requiredPermission": "tenant.settings.manage",
+      "expected": "DENIED",
+      "actual": "ACCESSIBLE",
+      "finalUrl": "http://localhost:3002/admin/settings",
+      "bodyLength": 730,
+      "correct": false
+    },
+    {
+      "route": "/founder-cockpit",
+      "name": "Founder Cockpit",
+      "requiredPermission": "platform.roleplay.swap",
+      "expected": "ACCESSIBLE",
+      "actual": "ACCESSIBLE",
+      "finalUrl": "http://localhost:3002/founder-cockpit",
+      "bodyLength": 4061,
+      "correct": true
+    },
+    {
+      "route": "/admin-dashboard",
+      "name": "Admin Dashboard",
+      "requiredPermission": "access:dashboard",
+      "expected": "ACCESSIBLE",
+      "actual": "ACCESSIBLE",
+      "finalUrl": "http://localhost:3002/admin-dashboard",
+      "bodyLength": 783,
+      "correct": true
+    }
+  ],
+  "uniqueNetworkErrors": [
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/tenants?select=*&id=eq.00000000-0000-0000-0000-000000000001",
+      "status": 401,
+      "page": "http://localhost:3002/login",
+      "time": "2026-07-31T20:01:26.826Z",
+      "count": 1
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/notification_digest_queue?select=digest_type%2Cstatus&status=eq.queued",
+      "status": 400,
+      "page": "http://localhost:3002/admin/worklist",
+      "time": "2026-07-31T20:01:40.136Z",
+      "count": 2
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/tenant_memberships?select=id%2Ctenant_id%2Cuser_id%2Ctenant_role%2Ccreated_at%2Cprofiles%3Aprofiles%21tenant_memberships_user_id_fkey%28id%2Cfull_name%29&order=created_at.asc",
+      "status": 400,
+      "page": "http://localhost:3002/founder-cockpit",
+      "time": "2026-07-31T20:01:55.495Z",
+      "count": 2
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/email_logs?select=id%2Cto_email%2Csubject%2Ctemplate_key%2Cstatus%2Ccreated_at%2Chtml_body&order=created_at.desc&limit=20",
+      "status": 400,
+      "page": "http://localhost:3002/founder-cockpit",
+      "time": "2026-07-31T20:01:55.511Z",
+      "count": 2
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_health_summary",
+      "status": 404,
+      "page": "http://localhost:3002/platform/health",
+      "time": "2026-07-31T20:02:06.091Z",
+      "count": 2
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_platform_health",
+      "status": 404,
+      "page": "http://localhost:3002/platform/health",
+      "time": "2026-07-31T20:02:06.091Z",
+      "count": 2
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/super_admin_role_changes?select=id%2Ctarget_user_id%2Crequested_by%2Cold_role%2Cnew_role%2Cstatus%2Creason%2Ccreated_at%2Cupdated_at%2Creviewed_by%2Creviewed_at%2Crejection_reason%2Ctarget%3Atarget_user_id%28id%2Cfirst_name%2Clast_name%2Cemail%2Crole%29%2Crequester%3Arequested_by%28id%2Cfirst_name%2Clast_name%2Cemail%2Crole%29&status=eq.pending&order=created_at.desc",
+      "status": 400,
+      "page": "http://localhost:3002/platform/access-control",
+      "time": "2026-07-31T20:02:12.310Z",
+      "count": 4
+    }
+  ],
+  "uniqueConsoleErrors": [
+    {
+      "text": "Failed to load resource: the server responded with a status of 400 ()",
+      "url": "http://localhost:3002/admin/worklist",
+      "time": "2026-07-31T20:01:40.136Z",
+      "count": 10
+    },
+    {
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s whatsapp \n    at div\n    at div\n    at NotificationChannelStatus\n    at div\n    at div\n    at FounderCockpit (http://localhost:3002/src/components/Founder/FounderCockpit.jsx:361:42)\n    at Suspense\n    at ErrorBoundary (http://localhost:3002/src/components/shared/ErrorBoundary.jsx:10:5)\n    at ProtectedRoute (http://localhost:3002/src/components/Auth/ProtectedRoute.js:29:3)\n    at RenderedRoute (http://localhost:3002/node_modules/.vite/deps/react-router-dom.js?v=41153676:6647:26)\n    at Routes (http://localhost:3002/node_modules/.vite/deps/react-router-dom.js?v=41153676:7572:3)\n    at AuthenticatedRoutesTree (http://localhost:3002/src/App.js:112:3)\n    at Suspense\n    at PageSuspense (http://localhost:3002/src/App.js:99:3)\n    at main\n    at div\n    at div\n    at V3DashboardShellInner (http://localhost:3002/src/components/Layout/V3DashboardShell.jsx:37:34)\n    at TenantProvider (http://localhost:3002/src/contexts/TenantContext.js:83:3)\n    at V3DashboardShell (http://localhost:3002/src/components/Layout/V3DashboardShell.jsx:25:44)\n    at AppContent (http://localhost:3002/src/App.js:196:7)\n    at ErrorBoundary (http://localhost:3002/src/components/shared/ErrorBoundary.jsx:10:5)\n    at ThemeProvider (http://localhost:3002/src/hooks/useTheme.js:54:3)\n    at ViewAsRoleProvider (http://localhost:3002/src/contexts/ViewAsRoleContext.jsx:55:38)\n    at RoleplayProvider (http://localhost:3002/src/contexts/RoleplayContext.jsx:45:36)\n    at NotificationProvider (http://localhost:3002/src/components/common/NotificationCenter.js:34:3)\n    at RealtimeProvider (http://localhost:3002/src/utils/supabase.js:526:3)\n    at TenantProvider (http://localhost:3002/src/contexts/TenantContext.js:83:3)\n    at AuthProvider (http://localhost:3002/src/contexts/AuthContext.js:56:3)\n    at QueryClientProvider (http://localhost:3002/node_modules/.vite/deps/@tanstack_react-query.js?v=41153676:3188:3)\n    at DefaultPropsProvider (http://localhost:3002/node_modules/.vite/deps/chunk-D2Z6RIME.js?v=41153676:8798:3)\n    at RtlProvider (http://localhost:3002/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1119:5)\n    at ThemeProvider (http://localhost:3002/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1069:5)\n    at ThemeProvider2 (http://localhost:3002/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1209:5)\n    at ThemeProvider3 (http://localhost:3002/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:3312:12)\n    at MobileNavProvider (http://localhost:3002/src/components/Layout/MobileNavContext.js:30:3)\n    at Router (http://localhost:3002/node_modules/.vite/deps/react-router-dom.js?v=41153676:7511:13)\n    at BrowserRouter (http://localhost:3002/node_modules/.vite/deps/react-router-dom.js?v=41153676:10816:3)\n    at App\n    at Profiler (http://localhost:3002/node_modules/.vite/deps/@sentry_react.js?v=41153676:31430:5)\n    at profiler(App)\n    at ErrorBoundary (http://localhost:3002/node_modules/.vite/deps/@sentry_react.js?v=41153676:31580:5)",
+      "url": "http://localhost:3002/founder-cockpit",
+      "time": "2026-07-31T20:01:55.482Z",
+      "count": 1
+    },
+    {
+      "text": "[TenantPanel] Failed to fetch: {code: PGRST200, details: Searched for a foreign [REDACTED] between 'tenant_…n the schema 'public', but no matches were found., hint: null, message: Could not find a relationship between 'tenant_memberships' and 'profiles' in the schema cache}",
+      "url": "http://localhost:3002/founder-cockpit",
+      "time": "2026-07-31T20:01:55.509Z",
+      "count": 2
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "http://localhost:3002/platform/health",
+      "time": "2026-07-31T20:02:06.091Z",
+      "count": 4
+    },
+    {
+      "text": "PlatformHealthDashboard: fetch failed {code: 42883, details: null, hint: No function matches the given name and argument types. You might need to add explicit type casts., message: function public_legacy.get_platform_health() does not exist}",
+      "url": "http://localhost:3002/platform/health",
+      "time": "2026-07-31T20:02:06.091Z",
+      "count": 2
+    },
+    {
+      "text": "Error fetching pending requests: {code: 42703, details: null, hint: Perhaps you meant to reference the column \"super_admin_role_changes.created_at\"., message: column super_admin_role_changes.updated_at does not exist}",
+      "url": "http://localhost:3002/platform/access-control",
+      "time": "2026-07-31T20:02:12.310Z",
+      "count": 4
+    }
+  ]
+}

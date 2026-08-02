@@ -135,4 +135,4 @@ test.describe('Resend Email Integration', () => {
 
 ---
 
-*Generated with FADOS V4*
+*Generated with ForgeRouter V4*

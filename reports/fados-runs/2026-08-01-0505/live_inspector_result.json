@@ -1,0 +1,710 @@
+{
+  "baseURL": "http://localhost:3002",
+  "postLoginUrl": "http://localhost:3002/admin-dashboard",
+  "postLoginTitle": "Admin | ForgeCircle",
+  "platformUrl": "http://localhost:3002/platform",
+  "platformTitle": "Platform Dashboard | ForgeCircle",
+  "platformTextPreview": " You need to enable JavaScript to run this app. Skip to main contentACAcme InstitutePlatform AdminDashboardBreach ReportPlatform Operations10DashboardPlatform HealthTenantsCreate TenantPackagesTemplate StudioPlatform UsersFeature CoverageAccess ControlSupport TicketsSupport TicketsCollapseLogoutCreate TenantPriya Platform AdminPlatform AdminWelcome back, PriyaPlatform Operations overview.Platform ",
+  "tenantsUrl": "http://localhost:3002/platform/tenants",
+  "tenantsTextPreview": " You need to enable JavaScript to run this app. Skip to main contentACAcme InstitutePlatform AdminDashboardBreach ReportPlatform Operations10DashboardPlatform HealthTenantsCreate TenantPackagesTemplate StudioPlatform UsersFeature CoverageAccess ControlSupport TicketsSupport TicketsCollapseLogoutCreate TenantPriya Platform AdminPlatform AdminTenants4 total Create TenantSearch tenants by name or slu",
+  "consoleErrors": [
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    }
+  ],
+  "consoleWarnings": [],
+  "networkErrors": [],
+  "rpcCalls": [
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "check_account_lockout",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "name": "is_session_revoked",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "register_user_session",
+      "status": 204,
+      "body": ""
+    },
+    {
+      "name": "clear_failed_logins",
+      "status": 204,
+      "body": ""
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_ats_enabled\": true, \"directory_enabled\": true, \"messaging_enabled\": true, \"career_fit_enabled\": false, \"job_alerts_enabled\": true, \"mentorship_enabled\": true, \"placements_enabled\": true, \"ai_features_en"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "{\"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"directory_enabled\": true, \"messaging_enabled\": true, \"career_fit_enabled\": false, \"job_alerts_enabled\": true, \"mentorship_enabled\": true, \"placements_enabled\": true, \"ai_features_enabled\": false, \"gdpr_righ"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"cf50ab45-4a67-45ca-b370-f85edbf00947\", \"permissions\": [\"admin.console.access\", \"alumni_giving.access\", \"company.crm.manage\", \"directory.alumni.view\", \"events.access\", \"events.create\", \"groups.access\", \"jobs.apply\", \"jobs.post\", \"jobs.view\", \"mentorship.manage\", \"mentorship.request\", \"me"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"role\":\"admin\",\"lifecycle_status\":\"active\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"tenant_id\":\"00000000-0000-0000-0000-000000000001\",\"email\":\"platform.admin@forgecircle.test\",\"full_name\":\"Priya Platform Admin\",\"avatar_url\":null,\"lifecycle_status\":\"active\",\"is_deleted\":false,\"first_name\":\"Priya\",\"last_name\":\"Platform Admin\",\"graduation"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"tenant_id\":\"00000000-0000-0000-0000-000000000001\",\"email\":\"platform.admin@forgecircle.test\",\"full_name\":\"Priya Platform Admin\",\"avatar_url\":null,\"lifecycle_status\":\"active\",\"is_deleted\":false,\"first_name\":\"Priya\",\"last_name\":\"Platform Admin\",\"graduation"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"cf50ab45-4a67-45ca-b370-f85edbf00947\", \"permissions\": [\"admin.console.access\", \"alumni_giving.access\", \"company.crm.manage\", \"directory.alumni.view\", \"events.access\", \"events.create\", \"groups.access\", \"jobs.apply\", \"jobs.post\", \"jobs.view\", \"mentorship.manage\", \"mentorship.request\", \"me"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"role\":\"admin\",\"lifecycle_status\":\"active\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "[{\"permission_name\":\"admin.console.access\"}, \n {\"permission_name\":\"alumni_giving.access\"}, \n {\"permission_name\":\"company.crm.manage\"}, \n {\"permission_name\":\"directory.alumni.view\"}, \n {\"permission_name\":\"events.access\"}, \n {\"permission_name\":\"events.create\"}, \n {\"permission_name\":\"groups.access\"}, \n"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "get_dashboard_summary_for_user",
+      "status": 200,
+      "body": "{\"open_jobs\": 24, \"role_data\": {}, \"total_users\": 32, \"my_connections\": 0, \"unread_messages\": 0, \"upcoming_events\": 0, \"active_employers\": 1, \"pending_approvals\": 11}"
+    },
+    {
+      "name": "get_dashboard_summary_for_user",
+      "status": 200,
+      "body": "{\"open_jobs\": 24, \"role_data\": {}, \"total_users\": 32, \"my_connections\": 0, \"unread_messages\": 0, \"upcoming_events\": 0, \"active_employers\": 1, \"pending_approvals\": 11}"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"tenant_id\":\"00000000-0000-0000-0000-000000000001\",\"email\":\"platform.admin@forgecircle.test\",\"full_name\":\"Priya Platform Admin\",\"avatar_url\":null,\"lifecycle_status\":\"active\",\"is_deleted\":false,\"first_name\":\"Priya\",\"last_name\":\"Platform Admin\",\"graduation"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "{\"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"directory_enabled\": true, \"messaging_enabled\": true, \"career_fit_enabled\": false, \"job_alerts_enabled\": true, \"mentorship_enabled\": true, \"placements_enabled\": true, \"ai_features_enabled\": false, \"gdpr_righ"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_ats_enabled\": true, \"directory_enabled\": true, \"messaging_enabled\": true, \"career_fit_enabled\": false, \"job_alerts_enabled\": true, \"mentorship_enabled\": true, \"placements_enabled\": true, \"ai_features_en"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"cf50ab45-4a67-45ca-b370-f85edbf00947\", \"permissions\": [\"admin.console.access\", \"alumni_giving.access\", \"company.crm.manage\", \"directory.alumni.view\", \"events.access\", \"events.create\", \"groups.access\", \"jobs.apply\", \"jobs.post\", \"jobs.view\", \"mentorship.manage\", \"mentorship.request\", \"me"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"role\":\"admin\",\"lifecycle_status\":\"active\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"tenant_id\":\"00000000-0000-0000-0000-000000000001\",\"email\":\"platform.admin@forgecircle.test\",\"full_name\":\"Priya Platform Admin\",\"avatar_url\":null,\"lifecycle_status\":\"active\",\"is_deleted\":false,\"first_name\":\"Priya\",\"last_name\":\"Platform Admin\",\"graduation"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"role\":\"admin\",\"lifecycle_status\":\"active\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"cf50ab45-4a67-45ca-b370-f85edbf00947\", \"permissions\": [\"admin.console.access\", \"alumni_giving.access\", \"company.crm.manage\", \"directory.alumni.view\", \"events.access\", \"events.create\", \"groups.access\", \"jobs.apply\", \"jobs.post\", \"jobs.view\", \"mentorship.manage\", \"mentorship.request\", \"me"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "[{\"permission_name\":\"admin.console.access\"}, \n {\"permission_name\":\"alumni_giving.access\"}, \n {\"permission_name\":\"company.crm.manage\"}, \n {\"permission_name\":\"directory.alumni.view\"}, \n {\"permission_name\":\"events.access\"}, \n {\"permission_name\":\"events.create\"}, \n {\"permission_name\":\"groups.access\"}, \n"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_platform_dashboard_summary",
+      "status": 200,
+      "body": "{\"health\": {\"failed_logins_24h\": 1, \"open_support_tickets\": 8, \"pending_mentor_approvals\": 3, \"pending_deletion_requests\": 0}, \"mrr_usd\": 0.00, \"mrr_cents\": 0, \"active_pct\": 100, \"mrr_currency\": \"INR\", \"total_tenants\": 4, \"active_tenants\": 4, \"recent_tenants\": [{\"id\": \"12e1f515-032a-4152-be1c-b63fc9"
+    },
+    {
+      "name": "get_platform_dashboard_summary",
+      "status": 200,
+      "body": "{\"health\": {\"failed_logins_24h\": 1, \"open_support_tickets\": 8, \"pending_mentor_approvals\": 3, \"pending_deletion_requests\": 0}, \"mrr_usd\": 0.00, \"mrr_cents\": 0, \"active_pct\": 100, \"mrr_currency\": \"INR\", \"total_tenants\": 4, \"active_tenants\": 4, \"recent_tenants\": [{\"id\": \"12e1f515-032a-4152-be1c-b63fc9"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"tenant_id\":\"00000000-0000-0000-0000-000000000001\",\"email\":\"platform.admin@forgecircle.test\",\"full_name\":\"Priya Platform Admin\",\"avatar_url\":null,\"lifecycle_status\":\"active\",\"is_deleted\":false,\"first_name\":\"Priya\",\"last_name\":\"Platform Admin\",\"graduation"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"cf50ab45-4a67-45ca-b370-f85edbf00947\", \"permissions\": [\"admin.console.access\", \"alumni_giving.access\", \"company.crm.manage\", \"directory.alumni.view\", \"events.access\", \"events.create\", \"groups.access\", \"jobs.apply\", \"jobs.post\", \"jobs.view\", \"mentorship.manage\", \"mentorship.request\", \"me"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "{\"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"directory_enabled\": true, \"messaging_enabled\": true, \"career_fit_enabled\": false, \"job_alerts_enabled\": true, \"mentorship_enabled\": true, \"placements_enabled\": true, \"ai_features_enabled\": false, \"gdpr_righ"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"role\":\"admin\",\"lifecycle_status\":\"active\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_ats_enabled\": true, \"directory_enabled\": true, \"messaging_enabled\": true, \"career_fit_enabled\": false, \"job_alerts_enabled\": true, \"mentorship_enabled\": true, \"placements_enabled\": true, \"ai_features_en"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"tenant_id\":\"00000000-0000-0000-0000-000000000001\",\"email\":\"platform.admin@forgecircle.test\",\"full_name\":\"Priya Platform Admin\",\"avatar_url\":null,\"lifecycle_status\":\"active\",\"is_deleted\":false,\"first_name\":\"Priya\",\"last_name\":\"Platform Admin\",\"graduation"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"role\":\"admin\",\"lifecycle_status\":\"active\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"cf50ab45-4a67-45ca-b370-f85edbf00947\", \"permissions\": [\"admin.console.access\", \"alumni_giving.access\", \"company.crm.manage\", \"directory.alumni.view\", \"events.access\", \"events.create\", \"groups.access\", \"jobs.apply\", \"jobs.post\", \"jobs.view\", \"mentorship.manage\", \"mentorship.request\", \"me"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "[{\"permission_name\":\"admin.console.access\"}, \n {\"permission_name\":\"alumni_giving.access\"}, \n {\"permission_name\":\"company.crm.manage\"}, \n {\"permission_name\":\"directory.alumni.view\"}, \n {\"permission_name\":\"events.access\"}, \n {\"permission_name\":\"events.create\"}, \n {\"permission_name\":\"groups.access\"}, \n"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "get_tenants_list",
+      "status": 200,
+      "body": "{\"items\": [{\"id\": \"12e1f515-032a-4152-be1c-b63fc9daee0f\", \"name\": \"Self-Serve 1785384901\", \"slug\": \"self-serve-1785384901\", \"domain\": null, \"status\": \"active\", \"logo_url\": null, \"created_at\": \"2026-07-30T04:15:01.376889+00:00\", \"base_package\": \"Alumni Connect\", \"display_name\": \"Self-Serve 1785384901"
+    },
+    {
+      "name": "get_tenants_list",
+      "status": 200,
+      "body": "{\"items\": [{\"id\": \"12e1f515-032a-4152-be1c-b63fc9daee0f\", \"name\": \"Self-Serve 1785384901\", \"slug\": \"self-serve-1785384901\", \"domain\": null, \"status\": \"active\", \"logo_url\": null, \"created_at\": \"2026-07-30T04:15:01.376889+00:00\", \"base_package\": \"Alumni Connect\", \"display_name\": \"Self-Serve 1785384901"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"cf50ab45-4a67-45ca-b370-f85edbf00947\",\"tenant_id\":\"00000000-0000-0000-0000-000000000001\",\"email\":\"platform.admin@forgecircle.test\",\"full_name\":\"Priya Platform Admin\",\"avatar_url\":null,\"lifecycle_status\":\"active\",\"is_deleted\":false,\"first_name\":\"Priya\",\"last_name\":\"Platform Admin\",\"graduation"
+    }
+  ],
+  "timestamp": "2026-08-01T00:06:18.270Z"
+}

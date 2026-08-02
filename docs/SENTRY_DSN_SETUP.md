@@ -94,4 +94,4 @@ REACT_APP_RELEASE_VERSION=$VERCEL_GIT_COMMIT_SHA npm run build
 
 ---
 
-*Generated with FADOS V4*
+*Generated with ForgeRouter V4*

@@ -163,4 +163,4 @@ WHERE id = 'user-uuid-here';
 
 ---
 
-*Generated with FADOS V4 | Evidence-based | Do not modify without review*
+*Generated with ForgeRouter V4 | Evidence-based | Do not modify without review*

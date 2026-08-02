@@ -1,9 +1,9 @@
 # Phase A Discovery Report — Part 1: Environment Identity & Executive Summary
 
-**Audit Mode:** FADOS V4 Discovery Mode (read-only, no modifications)
+**Audit Mode:** ForgeRouter V4 Discovery Mode (read-only, no modifications)
 **Authorized Scope:** Phase A only — environment identity, schema inventory, tenant-isolation matrix, entitlement-system map, capability candidate map, workflow/dependency map, Edge Function audit, test evidence map, proposal-to-reality delta.
 **Report Generated:** 2026-07-13
-**Auditor:** Devin (GLM-5.2 High) operating under FADOS V4 rules
+**Auditor:** Devin (GLM-5.2 High) operating under ForgeRouter V4 rules
 
 ---
 

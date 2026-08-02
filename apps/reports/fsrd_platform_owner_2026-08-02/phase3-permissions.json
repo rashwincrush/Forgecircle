@@ -1,0 +1,441 @@
+{
+  "timestamp": "2026-07-31T20:04:48.915Z",
+  "capturedPermissions": {
+    "permissions": [
+      "access_analytics",
+      "access_directory",
+      "access:dashboard",
+      "access:placement",
+      "admin.console.access",
+      "admin.console.manage_settings",
+      "alumni_features",
+      "alumni_giving.access",
+      "become:mentor",
+      "chat:mentees",
+      "company.crm.manage",
+      "company.profile.manage",
+      "content_management",
+      "dashboard_access",
+      "directory.alumni.view",
+      "edit_own_profile",
+      "events.access",
+      "events.create",
+      "groups.access",
+      "job_applications.view",
+      "job_posting",
+      "jobs.apply",
+      "jobs.manage",
+      "jobs.post",
+      "jobs.view",
+      "manage_content",
+      "manage_events",
+      "manage_mentorship",
+      "manage_users",
+      "manage:mentee_requests",
+      "manage:mentor_profile",
+      "manage:mentoring_slots",
+      "mentorship.manage",
+      "mentorship.request",
+      "message_users",
+      "messaging.send",
+      "news.access",
+      "notifications.access",
+      "placement_drives.manage",
+      "placement_reports.view",
+      "platform.email.send",
+      "platform.email.send_templated",
+      "platform.entitlements.manage",
+      "platform.impersonation.start",
+      "platform.packages.manage",
+      "platform.roleplay.swap",
+      "platform.security.alert",
+      "platform.settings.manage",
+      "platform.smtp.configure",
+      "platform.storage.backup",
+      "platform.support.access",
+      "platform.tenants.manage",
+      "platform.users.invite",
+      "post_jobs",
+      "profile_management",
+      "profile.settings.access",
+      "tenant.content.moderate",
+      "tenant.members.assign_admin",
+      "tenant.members.assign_tenant_admin",
+      "tenant.members.manage",
+      "tenant.owner.assign",
+      "tenant.owner.transfer",
+      "tenant.placement.manage",
+      "tenant.settings.manage",
+      "user_management",
+      "view_content",
+      "view:feedback_reports"
+    ],
+    "tenant_role": null,
+    "platform_role": "platform_owner",
+    "is_platform_admin": true,
+    "is_platform_owner": true
+  },
+  "capturedAppContext": {
+    "user_id": "168e6f91-f499-4449-bfad-28aad43080d7",
+    "tenant_id": "00000000-0000-0000-0000-000000000001",
+    "permissions": [
+      "access_analytics",
+      "access_directory",
+      "access:dashboard",
+      "access:placement",
+      "admin.console.access",
+      "admin.console.manage_settings",
+      "alumni_features",
+      "alumni_giving.access",
+      "become:mentor",
+      "chat:mentees",
+      "company.crm.manage",
+      "company.profile.manage",
+      "content_management",
+      "dashboard_access",
+      "directory.alumni.view",
+      "edit_own_profile",
+      "events.access",
+      "events.create",
+      "groups.access",
+      "job_applications.view",
+      "job_posting",
+      "jobs.apply",
+      "jobs.manage",
+      "jobs.post",
+      "jobs.view",
+      "manage_content",
+      "manage_events",
+      "manage_mentorship",
+      "manage_users",
+      "manage:mentee_requests",
+      "manage:mentor_profile",
+      "manage:mentoring_slots",
+      "mentorship.manage",
+      "mentorship.request",
+      "message_users",
+      "messaging.send",
+      "news.access",
+      "notifications.access",
+      "placement_drives.manage",
+      "placement_reports.view",
+      "platform.email.send",
+      "platform.email.send_templated",
+      "platform.entitlements.manage",
+      "platform.impersonation.start",
+      "platform.packages.manage",
+      "platform.roleplay.swap",
+      "platform.security.alert",
+      "platform.settings.manage",
+      "platform.smtp.configure",
+      "platform.storage.backup",
+      "platform.support.access",
+      "platform.tenants.manage",
+      "platform.users.invite",
+      "post_jobs",
+      "profile_management",
+      "profile.settings.access",
+      "tenant.content.moderate",
+      "tenant.members.assign_admin",
+      "tenant.members.assign_tenant_admin",
+      "tenant.members.manage",
+      "tenant.owner.assign",
+      "tenant.owner.transfer",
+      "tenant.placement.manage",
+      "tenant.settings.manage",
+      "user_management",
+      "view_content",
+      "view:feedback_reports"
+    ],
+    "tenant_name": "Alumni Network",
+    "tenant_role": "student",
+    "entitlements": [
+      {
+        "module": "admin_console",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "admin_console_enabled",
+        "display_name": "Admin Console"
+      },
+      {
+        "module": "ai",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "ai_features_enabled",
+        "display_name": "AI Features"
+      },
+      {
+        "module": "companies",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "companies_enabled",
+        "display_name": "Companies"
+      },
+      {
+        "module": "core",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "app_core_enabled",
+        "display_name": "App Core"
+      },
+      {
+        "module": "directory",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "directory_enabled",
+        "display_name": "Alumni Directory"
+      },
+      {
+        "module": "events",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "events_enabled",
+        "display_name": "Events"
+      },
+      {
+        "module": "groups",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "groups_enabled",
+        "display_name": "Groups"
+      },
+      {
+        "module": "i18n",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "lang_ar",
+        "display_name": "Arabic Language Pack"
+      },
+      {
+        "module": "i18n",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "lang_bn",
+        "display_name": "Bengali Language Pack"
+      },
+      {
+        "module": "i18n",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "lang_hi",
+        "display_name": "Hindi Language Pack"
+      },
+      {
+        "module": "i18n",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "lang_ta",
+        "display_name": "Tamil Language Pack"
+      },
+      {
+        "module": "jobs",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "jobs_enabled",
+        "display_name": "Jobs & Opportunities"
+      },
+      {
+        "module": "mentorship",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "mentorship_enabled",
+        "display_name": "Mentorship Program"
+      },
+      {
+        "module": "messaging",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "messaging_enabled",
+        "display_name": "Messaging"
+      },
+      {
+        "module": "news",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "news_enabled",
+        "display_name": "News"
+      },
+      {
+        "module": "notifications",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "notifications_enabled",
+        "display_name": "Notifications"
+      },
+      {
+        "module": "outcome_evidence",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "outcome_evidence_center_enabled",
+        "display_name": "Outcome Evidence Center"
+      },
+      {
+        "module": "placement",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "placements_enabled",
+        "display_name": "Placement"
+      },
+      {
+        "module": "privacy_center",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "privacy_center_enabled",
+        "display_name": "Privacy Center"
+      },
+      {
+        "module": "privacy_center",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "privacy_center_pro_enabled",
+        "display_name": "Privacy Center Pro"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "alumni_directory",
+        "display_name": "Alumni directory"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "alumni_job_posting_for_students",
+        "display_name": "Alumni job posting for students"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "alumni_student_mentorship",
+        "display_name": "Alumni → student mentorship"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "applicant_tracking",
+        "display_name": "Applicant tracking"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "batch_eligibility",
+        "display_name": "Batch eligibility"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "company_crm",
+        "display_name": "Company CRM"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "cross_module_analytics",
+        "display_name": "Cross-module analytics"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "events",
+        "display_name": "Events"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "groups_chapters",
+        "display_name": "Groups / Chapters"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "job_portal_ats",
+        "display_name": "Job portal (ATS mode)"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "job_portal_referral",
+        "display_name": "Job portal (referral mode)"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "mentorship",
+        "display_name": "Mentorship"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "messaging",
+        "display_name": "Messaging"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "news",
+        "display_name": "News"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "placement_drives",
+        "display_name": "Placement drives"
+      },
+      {
+        "module": "product",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "placement_reports",
+        "display_name": "Placement reports"
+      },
+      {
+        "module": "profile",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "profiles_enabled",
+        "display_name": "Profile"
+      },
+      {
+        "module": "support",
+        "is_addon": false,
+        "is_enabled": true,
+        "feature_key": "support_assistant_enabled",
+        "display_name": "Support"
+      }
+    ],
+    "authenticated": true,
+    "platform_role": "platform_owner",
+    "tenant_status": "active",
+    "is_platform_admin": true,
+    "is_platform_owner": true,
+    "entitlement_version": 1785369354
+  },
+  "restrictedRouteTest": {
+    "route": "/admin/worklist",
+    "finalUrl": "http://localhost:3002/admin/worklist",
+    "networkErrors": [
+      {
+        "url": "/rest/v1/notification_digest_queue?select=digest_type%2Cstatus&status=eq.queued",
+        "status": 400
+      },
+      {
+        "url": "/rest/v1/notification_digest_queue?select=digest_type%2Cstatus&status=eq.queued",
+        "status": 400
+      }
+    ]
+  }
+}

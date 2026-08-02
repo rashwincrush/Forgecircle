@@ -2,7 +2,7 @@
 
 **Date:** 2026-07-16
 **Scope:** All layers — Database (RLS + RPC), Edge Functions, Frontend (auth/services), Storage, Auth
-**Mode:** FADOS Discovery Mode (read-only, no edits)
+**Mode:** ForgeRouter Discovery Mode (read-only, no edits)
 **Method:** Live DB queries via Supabase MCP + 3 parallel code-audit subagents + file inspection
 **Auditors:** @SecurityAudit + @DatabaseRLS + @DebugDeep + EnterpriseSecurityReadinessResearch
 
@@ -282,4 +282,4 @@ The bypass is gated by `isDevRuntime && localStorage.getItem('FC_DEV_BYPASS_AUTH
 
 ---
 
-*Generated: 2026-07-16 | FADOS V4 Discovery Mode | @SecurityAudit + @DatabaseRLS + @DebugDeep*
+*Generated: 2026-07-16 | ForgeRouter V4 Discovery Mode | @SecurityAudit + @DatabaseRLS + @DebugDeep*

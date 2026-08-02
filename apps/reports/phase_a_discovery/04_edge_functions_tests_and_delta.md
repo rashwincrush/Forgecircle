@@ -303,4 +303,4 @@ Based on edge functions using `CRON_SECRET`:
 
 *End of Phase A Discovery Report. All 4 parts complete.*
 
-*Generated: 2026-07-13 | FADOS V4 Discovery Mode | Phase A Read-Only Audit | Devin (GLM-5.2 High)*
+*Generated: 2026-07-13 | ForgeRouter V4 Discovery Mode | Phase A Read-Only Audit | Devin (GLM-5.2 High)*

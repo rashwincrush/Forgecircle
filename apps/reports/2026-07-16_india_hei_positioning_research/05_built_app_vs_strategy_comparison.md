@@ -1,9 +1,9 @@
 # ForgeCircle: Built App vs Strategy — Comparison & Top Recommendations
 
 **Report Date:** 2026-07-16
-**Scope:** Compare the actual built ForgeCircle app (web + Supabase + landing + Android) against the FADOS council strategy recommendations, identify gaps, and prioritize what to build next.
+**Scope:** Compare the actual built ForgeCircle app (web + Supabase + landing + Android) against the ForgeRouter council strategy recommendations, identify gaps, and prioritize what to build next.
 **Personas Applied:** FounderCTO, ProgramManager, SaaSArchitect, SearchIntelligence, ProductManager, FeaturePrioritizer, ClaimSafety.
-**Method:** Three parallel codebase-explored subagents audited (1) all 16 web feature modules, (2) 180+ Supabase tables + 26 edge functions + 80+ active migrations, (3) landing page + Android app + i18n. Cross-referenced against the FADOS strategy and competitor research (Superset, Hoopstr/Vaave, AlmaShines).
+**Method:** Three parallel codebase-explored subagents audited (1) all 16 web feature modules, (2) 180+ Supabase tables + 26 edge functions + 80+ active migrations, (3) landing page + Android app + i18n. Cross-referenced against the ForgeRouter strategy and competitor research (Superset, Hoopstr/Vaave, AlmaShines).
 
 ---
 
@@ -106,9 +106,9 @@ The gap is not "build the whole product." The gap is **"add the configuration/co
 
 ---
 
-## 2. Built App vs FADOS Strategy — Gap Matrix
+## 2. Built App vs ForgeRouter Strategy — Gap Matrix
 
-| FADOS Strategy Recommendation | Built Status | Gap Size | Evidence |
+| ForgeRouter Strategy Recommendation | Built Status | Gap Size | Evidence |
 |-------------------------------|-------------|----------|----------|
 | **Governance-agnostic institutional core** | 80% built | Small | 180+ tables, but `tenant_id` nullable, no tenant RLS enforcement, admin is global not tenant-scoped |
 | **Discipline template system** | 0% built | Large | No `discipline_templates`, `field_definitions`, `field_sets`, `workflow_templates`, `terminology_overrides`, `outcome_types`, `report_mappings` tables |
@@ -234,7 +234,7 @@ These are the items that stand between "we have a great product" and "we can sel
 
 **What exists:** `degrees`, `departments`, `degree_programs` tables (academic structure). Feature flags per tenant. The configuration infrastructure is partially there.
 
-**What's needed (per FADOS strategy):**
+**What's needed (per ForgeRouter strategy):**
 - `discipline_templates` table (Engineering, Management, Medical, Law, Marine, Arts/Science, etc.)
 - `field_definitions` table (name, type, validation, sensitivity, options)
 - `field_sets` table (groups fields into student/alumni/placement/outcome forms)
@@ -247,7 +247,7 @@ These are the items that stand between "we have a great product" and "we can sel
 
 **Effort:** 4-6 weeks. This is the largest single piece of new architecture. Start with 3 templates (Engineering, Management, Arts/Science) covering Wave 1 ICP.
 
-**CTO note:** Do NOT hardcode `is_engineering_college` flags. Use registries and templates. The FADOS strategy is correct here — branching logic creates separate products eventually.
+**CTO note:** Do NOT hardcode `is_engineering_college` flags. Use registries and templates. The ForgeRouter strategy is correct here — branching logic creates separate products eventually.
 
 #### 7. Build the Packaging/Billing System (Weeks 8-12, P1)
 
@@ -600,4 +600,4 @@ Your app is significantly more built than the strategy documents assume. You hav
 
 ---
 
-*Evidence sources: 3 parallel subagent codebase audits (web features, Supabase schema, landing+Android+i18n), FADOS council strategy document, competitor research (joinsuperset.com, hoopstr.ai/vaave.com, almashines.com), AGENTS.md migration workflow, feature manifest schema, sidebar navigation config, package.json dependencies.*
+*Evidence sources: 3 parallel subagent codebase audits (web features, Supabase schema, landing+Android+i18n), ForgeRouter council strategy document, competitor research (joinsuperset.com, hoopstr.ai/vaave.com, almashines.com), AGENTS.md migration workflow, feature manifest schema, sidebar navigation config, package.json dependencies.*

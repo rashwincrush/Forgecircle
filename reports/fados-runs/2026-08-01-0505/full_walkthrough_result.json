@@ -1,0 +1,3415 @@
+{
+  "baseURL": "http://localhost:3002",
+  "startTime": "2026-08-01T00:48:28.064Z",
+  "steps": [
+    {
+      "label": "post-login",
+      "url": "http://localhost:3002/platform",
+      "title": "ForgeCircle"
+    },
+    {
+      "label": "Platform Dashboard",
+      "path": "/platform",
+      "url": "http://localhost:3002/platform",
+      "title": "ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform AdminDashboardPlatform Operations10DashboardPlatform HealthTenantsCreate TenantPackagesTemplate StudioPlatform UsersFeature CoverageAccess ControlSupport TicketsSupport Console2Support TicketsTenant View-AsC",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/full_platform_dashboard.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 400 ()"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 406 ()"
+        }
+      ],
+      "consoleWarnings": [
+        {
+          "type": "warning",
+          "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+        },
+        {
+          "type": "warning",
+          "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+        }
+      ],
+      "networkErrors": [
+        {
+          "type": "http",
+          "status": 400,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+        },
+        {
+          "type": "http",
+          "status": 406,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+        }
+      ]
+    },
+    {
+      "label": "Platform Health",
+      "path": "/platform/health",
+      "url": "http://localhost:3002/",
+      "title": "Platform Dashboard | ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform AdminDashboardPlatform Operations10DashboardPlatform HealthTenantsCreate TenantPackagesTemplate StudioPlatform UsersFeature CoverageAccess ControlSupport TicketsSupport Console2Support TicketsTenant View-AsC",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/full_platform_health.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 400 ()"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 406 ()"
+        }
+      ],
+      "consoleWarnings": [
+        {
+          "type": "warning",
+          "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+        },
+        {
+          "type": "warning",
+          "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+        }
+      ],
+      "networkErrors": [
+        {
+          "type": "http",
+          "status": 400,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+        },
+        {
+          "type": "http",
+          "status": 406,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+        }
+      ]
+    },
+    {
+      "label": "Tenant List",
+      "path": "/platform/tenants",
+      "url": "http://localhost:3002/",
+      "title": "Platform Dashboard | ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform AdminDashboardPlatform Operations10DashboardPlatform HealthTenantsCreate TenantPackagesTemplate StudioPlatform UsersFeature CoverageAccess ControlSupport TicketsSupport Console2Support TicketsTenant View-AsC",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/full_tenant_list.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 400 ()"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 406 ()"
+        }
+      ],
+      "consoleWarnings": [
+        {
+          "type": "warning",
+          "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+        },
+        {
+          "type": "warning",
+          "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+        }
+      ],
+      "networkErrors": [
+        {
+          "type": "http",
+          "status": 400,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+        },
+        {
+          "type": "http",
+          "status": 406,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+        }
+      ]
+    },
+    {
+      "label": "Create Tenant",
+      "path": "/platform/tenants/new",
+      "url": "http://localhost:3002/",
+      "title": "Platform Dashboard | ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform AdminDashboardPlatform Operations10DashboardPlatform HealthTenantsCreate TenantPackagesTemplate StudioPlatform UsersFeature CoverageAccess ControlSupport TicketsSupport Console2Support TicketsTenant View-AsC",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/full_create_tenant.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 400 ()"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 406 ()"
+        }
+      ],
+      "consoleWarnings": [
+        {
+          "type": "warning",
+          "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+        },
+        {
+          "type": "warning",
+          "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+        }
+      ],
+      "networkErrors": [
+        {
+          "type": "http",
+          "status": 400,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+        },
+        {
+          "type": "http",
+          "status": 406,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+        }
+      ]
+    },
+    {
+      "label": "Packages",
+      "path": "/platform/packages",
+      "url": "http://localhost:3002/platform",
+      "title": "Platform Dashboard | ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform AdminDashboardPlatform Operations10DashboardPlatform HealthTenantsCreate TenantPackagesTemplate StudioPlatform UsersFeature CoverageAccess ControlSupport TicketsSupport Console2Support TicketsTenant View-AsC",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/full_packages.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 400 ()"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 406 ()"
+        }
+      ],
+      "consoleWarnings": [
+        {
+          "type": "warning",
+          "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+        },
+        {
+          "type": "warning",
+          "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+        }
+      ],
+      "networkErrors": [
+        {
+          "type": "http",
+          "status": 400,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+        },
+        {
+          "type": "http",
+          "status": 406,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+        }
+      ]
+    },
+    {
+      "label": "Template Studio",
+      "path": "/platform/template-studio",
+      "url": "http://localhost:3002/",
+      "title": "ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform AdminDashboardPlatform Operations10DashboardPlatform HealthTenantsCreate TenantPackagesTemplate StudioPlatform UsersFeature CoverageAccess ControlSupport TicketsSupport Console2Support TicketsTenant View-AsC",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/full_template_studio.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 400 ()"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 406 ()"
+        }
+      ],
+      "consoleWarnings": [
+        {
+          "type": "warning",
+          "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+        },
+        {
+          "type": "warning",
+          "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+        }
+      ],
+      "networkErrors": [
+        {
+          "type": "http",
+          "status": 400,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+        },
+        {
+          "type": "http",
+          "status": 406,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+        }
+      ]
+    },
+    {
+      "label": "Platform Users",
+      "path": "/platform/users",
+      "url": "http://localhost:3002/platform",
+      "title": "ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform AdminDashboardPlatform Operations10DashboardPlatform HealthTenantsCreate TenantPackagesTemplate StudioPlatform UsersFeature CoverageAccess ControlSupport TicketsSupport Console2Support TicketsTenant View-AsC",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/full_platform_users.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 400 ()"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 406 ()"
+        }
+      ],
+      "consoleWarnings": [
+        {
+          "type": "warning",
+          "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+        },
+        {
+          "type": "warning",
+          "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+        }
+      ],
+      "networkErrors": [
+        {
+          "type": "http",
+          "status": 400,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+        },
+        {
+          "type": "http",
+          "status": 406,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+        }
+      ]
+    },
+    {
+      "label": "Feature Coverage",
+      "path": "/platform/feature-coverage",
+      "url": "http://localhost:3002/",
+      "title": "Platform Dashboard | ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform AdminDashboardPlatform Operations10DashboardPlatform HealthTenantsCreate TenantPackagesTemplate StudioPlatform UsersFeature CoverageAccess ControlSupport TicketsSupport Console2Support TicketsTenant View-AsC",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/full_feature_coverage.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 400 ()"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 406 ()"
+        }
+      ],
+      "consoleWarnings": [
+        {
+          "type": "warning",
+          "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+        },
+        {
+          "type": "warning",
+          "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+        }
+      ],
+      "networkErrors": [
+        {
+          "type": "http",
+          "status": 400,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+        },
+        {
+          "type": "http",
+          "status": 406,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+        }
+      ]
+    },
+    {
+      "label": "Access Control",
+      "path": "/platform/access-control",
+      "url": "http://localhost:3002/",
+      "title": "ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform AdminDashboardPlatform Operations10DashboardPlatform HealthTenantsCreate TenantPackagesTemplate StudioPlatform UsersFeature CoverageAccess ControlSupport TicketsSupport Console2Support TicketsTenant View-AsC",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/full_access_control.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 400 ()"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 406 ()"
+        }
+      ],
+      "consoleWarnings": [
+        {
+          "type": "warning",
+          "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+        },
+        {
+          "type": "warning",
+          "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+        }
+      ],
+      "networkErrors": [
+        {
+          "type": "http",
+          "status": 400,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+        },
+        {
+          "type": "http",
+          "status": 406,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+        }
+      ]
+    },
+    {
+      "label": "Support Tickets",
+      "path": "/admin/support",
+      "url": "http://localhost:3002/admin/support",
+      "title": "Admin | ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform AdminDashboardPlatform Operations10DashboardPlatform HealthTenantsCreate TenantPackagesTemplate StudioPlatform UsersFeature CoverageAccess ControlSupport TicketsSupport Console2Support TicketsTenant View-AsC",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/full_support_tickets.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 400 ()"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 406 ()"
+        }
+      ],
+      "consoleWarnings": [
+        {
+          "type": "warning",
+          "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+        },
+        {
+          "type": "warning",
+          "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+        }
+      ],
+      "networkErrors": [
+        {
+          "type": "http",
+          "status": 400,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+        },
+        {
+          "type": "http",
+          "status": 406,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+        }
+      ]
+    },
+    {
+      "label": "logout",
+      "url": "http://localhost:3002/alumni-dashboard",
+      "title": "ForgeCircle",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 400 ()"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 406 ()"
+        }
+      ],
+      "consoleWarnings": [
+        {
+          "type": "warning",
+          "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+        },
+        {
+          "type": "warning",
+          "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+        }
+      ],
+      "networkErrors": [
+        {
+          "type": "http",
+          "status": 400,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+        },
+        {
+          "type": "http",
+          "status": 406,
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+        }
+      ]
+    }
+  ],
+  "allConsoleErrors": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 406 ()"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 406 ()"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 406 ()"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 406 ()"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 406 ()"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 406 ()"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 406 ()"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 406 ()"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 406 ()"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 406 ()"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 406 ()"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 406 ()"
+    }
+  ],
+  "allConsoleWarnings": [
+    {
+      "type": "warning",
+      "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+    },
+    {
+      "type": "warning",
+      "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+    },
+    {
+      "type": "warning",
+      "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+    },
+    {
+      "type": "warning",
+      "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+    },
+    {
+      "type": "warning",
+      "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+    },
+    {
+      "type": "warning",
+      "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+    },
+    {
+      "type": "warning",
+      "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+    },
+    {
+      "type": "warning",
+      "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+    },
+    {
+      "type": "warning",
+      "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+    },
+    {
+      "type": "warning",
+      "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+    },
+    {
+      "type": "warning",
+      "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+    },
+    {
+      "type": "warning",
+      "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+    },
+    {
+      "type": "warning",
+      "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+    },
+    {
+      "type": "warning",
+      "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+    },
+    {
+      "type": "warning",
+      "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+    },
+    {
+      "type": "warning",
+      "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+    },
+    {
+      "type": "warning",
+      "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+    },
+    {
+      "type": "warning",
+      "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+    },
+    {
+      "type": "warning",
+      "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+    },
+    {
+      "type": "warning",
+      "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+    },
+    {
+      "type": "warning",
+      "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+    },
+    {
+      "type": "warning",
+      "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+    },
+    {
+      "type": "warning",
+      "text": "Failed to fetch tenant language pack, using static fallback: {code: P0001, details: null, hint: null, message: No tenant found for current user}"
+    },
+    {
+      "type": "warning",
+      "text": "[AvatarService] getAvatarUrl fallback error {code: PGRST116, details: The result contains 0 rows, hint: null, message: Cannot coerce the result to a single JSON object}"
+    }
+  ],
+  "allNetworkErrors": [
+    {
+      "type": "http",
+      "status": 401,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/tenants?select=*&id=eq.00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "type": "http",
+      "status": 400,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+    },
+    {
+      "type": "http",
+      "status": 406,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+    },
+    {
+      "type": "http",
+      "status": 400,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+    },
+    {
+      "type": "http",
+      "status": 406,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+    },
+    {
+      "type": "http",
+      "status": 400,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+    },
+    {
+      "type": "http",
+      "status": 406,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+    },
+    {
+      "type": "http",
+      "status": 400,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+    },
+    {
+      "type": "http",
+      "status": 406,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+    },
+    {
+      "type": "http",
+      "status": 400,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+    },
+    {
+      "type": "http",
+      "status": 406,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+    },
+    {
+      "type": "http",
+      "status": 400,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+    },
+    {
+      "type": "http",
+      "status": 406,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+    },
+    {
+      "type": "http",
+      "status": 400,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+    },
+    {
+      "type": "http",
+      "status": 406,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+    },
+    {
+      "type": "http",
+      "status": 400,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+    },
+    {
+      "type": "http",
+      "status": 406,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+    },
+    {
+      "type": "http",
+      "status": 400,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+    },
+    {
+      "type": "http",
+      "status": 406,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+    },
+    {
+      "type": "http",
+      "status": 400,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+    },
+    {
+      "type": "http",
+      "status": 406,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+    },
+    {
+      "type": "http",
+      "status": 400,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+    },
+    {
+      "type": "http",
+      "status": 406,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+    },
+    {
+      "type": "http",
+      "status": 400,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_language_pack"
+    },
+    {
+      "type": "http",
+      "status": 406,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=avatar_url&id=eq.0f71d8a5-2e27-40c1-8afd-4a27f71c3173"
+    }
+  ],
+  "rpcSummary": [
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "check_account_lockout",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "name": "is_session_revoked",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "register_user_session",
+      "status": 204,
+      "body": ""
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "clear_failed_logins",
+      "status": 204,
+      "body": ""
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 400,
+      "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"No tenant found for current user\"}"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.settings.manage\", \"platform.smtp.configure\", \"platform.storage.backup\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 400,
+      "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"No tenant found for current user\"}"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.settings.manage\", \"platform.smtp.configure\", \"platform.storage.backup\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 400,
+      "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"No tenant found for current user\"}"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.settings.manage\", \"platform.smtp.configure\", \"platform.storage.backup\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 400,
+      "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"No tenant found for current user\"}"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.settings.manage\", \"platform.smtp.configure\", \"platform.storage.backup\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 400,
+      "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"No tenant found for current user\"}"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.settings.manage\", \"platform.smtp.configure\", \"platform.storage.backup\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 400,
+      "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"No tenant found for current user\"}"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.settings.manage\", \"platform.smtp.configure\", \"platform.storage.backup\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 400,
+      "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"No tenant found for current user\"}"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.settings.manage\", \"platform.smtp.configure\", \"platform.storage.backup\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 400,
+      "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"No tenant found for current user\"}"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.settings.manage\", \"platform.smtp.configure\", \"platform.storage.backup\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 400,
+      "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"No tenant found for current user\"}"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.settings.manage\", \"platform.smtp.configure\", \"platform.storage.backup\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 400,
+      "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"No tenant found for current user\"}"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.settings.manage\", \"platform.smtp.configure\", \"platform.storage.backup\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 400,
+      "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"No tenant found for current user\"}"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.settings.manage\", \"platform.smtp.configure\", \"platform.storage.backup\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "admin_list_support_tickets",
+      "status": 200,
+      "body": "[{\"id\":\"09601889-910c-432d-83f9-170b883b24cb\",\"ticket_number\":\"SUP-2026-000024\",\"legacy_feedback_id\":null,\"user_id\":\"24b33e48-6cab-42ca-930d-2175b7012ca8\",\"role_at_creation\":\"student\",\"page\":\"/\",\"module\":null,\"ticket_type\":\"bug\",\"severity\":\"low\",\"subject\":\"Workflow Test Ticket 1784084227167\",\"descri"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{}"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"role\":\"platform_admin\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\", \"tenant_id\": null, \"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.se"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 400,
+      "body": "{\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"No tenant found for current user\"}"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"platform.email.send\", \"platform.email.send_templated\", \"platform.entitlements.manage\", \"platform.impersonation.start\", \"platform.packages.manage\", \"platform.roleplay.swap\", \"platform.security.alert\", \"platform.settings.manage\", \"platform.smtp.configure\", \"platform.storage.backup\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"0f71d8a5-2e27-40c1-8afd-4a27f71c3173\",\"email\":\"platform-admin-pure@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Admin\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null"
+    },
+    {
+      "name": "get_alumni_at_company",
+      "status": 200,
+      "body": "{\"items\": [], \"company\": null, \"total_count\": 0}"
+    },
+    {
+      "name": "calculate_profile_completeness_score",
+      "status": 200,
+      "body": "{\"score\": 5, \"suggestions\": [{\"field\": \"skills\", \"label\": \"Add at least 3 skills\", \"action\": \"skills\", \"points\": 15}, {\"field\": \"graduation_year\", \"label\": \"Set your graduation year\", \"action\": \"profile\", \"points\": 5}, {\"field\": \"department\", \"label\": \"Select your department\", \"action\": \"profile\", \""
+    },
+    {
+      "name": "calculate_profile_completeness_score",
+      "status": 200,
+      "body": "{\"score\": 5, \"suggestions\": [{\"field\": \"skills\", \"label\": \"Add at least 3 skills\", \"action\": \"skills\", \"points\": 15}, {\"field\": \"graduation_year\", \"label\": \"Set your graduation year\", \"action\": \"profile\", \"points\": 5}, {\"field\": \"department\", \"label\": \"Select your department\", \"action\": \"profile\", \""
+    },
+    {
+      "name": "get_alumni_at_company",
+      "status": 200,
+      "body": "{\"items\": [], \"company\": null, \"total_count\": 0}"
+    },
+    {
+      "name": "get_people_you_may_know",
+      "status": 200,
+      "body": "{\"items\": [], \"total_count\": 0}"
+    },
+    {
+      "name": "get_people_you_may_know",
+      "status": 200,
+      "body": "{\"items\": [], \"total_count\": 0}"
+    },
+    {
+      "name": "get_career_trajectory_jobs",
+      "status": 200,
+      "body": "{\"items\": [{\"id\": \"1fbb29ca-dfaa-4e18-83ab-ef5971076f87\", \"title\": \"E2E_TEST_ADMIN_APPROVE_1782144616044\", \"industry\": null, \"location\": \"Remote\", \"department\": null, \"salary_max\": null, \"salary_min\": null, \"company_name\": \"E2E Test Co\", \"match_reasons\": [], \"experience_level\": null, \"trajectory_sco"
+    },
+    {
+      "name": "get_job_deadline_alerts",
+      "status": 200,
+      "body": "{\"items\": [], \"total_count\": 0}"
+    },
+    {
+      "name": "get_job_deadline_alerts",
+      "status": 200,
+      "body": "{\"items\": [], \"total_count\": 0}"
+    },
+    {
+      "name": "get_career_trajectory_jobs",
+      "status": 200,
+      "body": "{\"items\": [{\"id\": \"1fbb29ca-dfaa-4e18-83ab-ef5971076f87\", \"title\": \"E2E_TEST_ADMIN_APPROVE_1782144616044\", \"industry\": null, \"location\": \"Remote\", \"department\": null, \"salary_max\": null, \"salary_min\": null, \"company_name\": \"E2E Test Co\", \"match_reasons\": [], \"experience_level\": null, \"trajectory_sco"
+    },
+    {
+      "name": "get_dashboard_summary_for_user",
+      "status": 200,
+      "body": "{\"role\": \"platform_admin\", \"role_data\": {}, \"active_jobs\": 239, \"recent_jobs\": [{\"id\": \"da4fe3d0-c853-4da7-9c3d-6cc59f2c1c31\", \"title\": \"E2E Boundary Drive Job 1782584922413-zk2y27\", \"location\": \"Bangalore\", \"created_at\": \"2026-06-27T18:28:43.752339+00:00\", \"company_name\": \"E2E Boundary Co 1782584\","
+    },
+    {
+      "name": "get_dashboard_summary_for_user",
+      "status": 200,
+      "body": "{\"role\": \"platform_admin\", \"role_data\": {}, \"active_jobs\": 239, \"recent_jobs\": [{\"id\": \"da4fe3d0-c853-4da7-9c3d-6cc59f2c1c31\", \"title\": \"E2E Boundary Drive Job 1782584922413-zk2y27\", \"location\": \"Bangalore\", \"created_at\": \"2026-06-27T18:28:43.752339+00:00\", \"company_name\": \"E2E Boundary Co 1782584\","
+    }
+  ]
+}

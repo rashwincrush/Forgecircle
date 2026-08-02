@@ -9,7 +9,7 @@ The Supabase MCP live schema is the authoritative source for DB state.
 1. **Supabase MCP (live remote schema)** — authoritative for production/remote DB state
 2. **Local DB (post-reset)** — authoritative for local validation after `supabase db reset`
 3. **Migration files** — historical reconstruction; only authoritative AFTER reset validation passes
-4. **fados-privacy-p0b1-db Docker container (port 54340)** — used for P0B1 privacy migration isolation testing
+4. **forgerouter-privacy-p0b1-db Docker container (port 54340)** — used for P0B1 privacy migration isolation testing
 
 ---
 
@@ -24,7 +24,7 @@ The Supabase MCP live schema is the authoritative source for DB state.
 
 ## Privacy P0B1 Isolation Container
 
-- **Container:** `fados-privacy-p0b1-db`
+- **Container:** `forgerouter-privacy-p0b1-db`
 - **Port:** 54340 (external) → 5432 (internal)
 - **Status:** Up (as of 2026-06-22)
 - **Tables:** 11 (10 privacy + profiles)
@@ -37,7 +37,7 @@ The Supabase MCP live schema is the authoritative source for DB state.
 | Target | Allowed Without Approval |
 |--------|--------------------------|
 | Local reset DB (post supabase db reset) | Read-only queries YES; DDL NO |
-| fados-privacy-p0b1-db container | Read-only queries YES; DDL NO |
+| forgerouter-privacy-p0b1-db container | Read-only queries YES; DDL NO |
 | Remote/staging Supabase DB | NO — requires GATE-PROD-DB approval |
 | Production Supabase DB | NEVER without explicit Ashwin approval |
 

@@ -2,7 +2,7 @@
 
 **Scope:** `apps/legacy` React/Vite frontend.  
 **Last updated:** 2026-07-12 (FC-UI-03 UI Consistency Bridge).  
-**Owner:** Frontend guild / FADOS V4.
+**Owner:** Frontend guild / ForgeRouter V4.
 
 This document records the controlled baseline established by FC-UI-03. It is not a redesign manifest; it exists to stop visual inconsistency from spreading while heavy modules are migrated one by one.
 

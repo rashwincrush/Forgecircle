@@ -1,0 +1,445 @@
+[
+  {
+    "layer_key": "frontend_layer",
+    "display_name": "Frontend Layer",
+    "description": "UI implementation, components, design systems",
+    "example_personas": [
+      "FrontendEngineer",
+      "DesignSystem"
+    ],
+    "example_councils": [
+      "FrontendCouncil",
+      "HumanLensUIUXAuditCouncil"
+    ],
+    "example_skills": [
+      "ui_review",
+      "ux_review"
+    ],
+    "display_order": 1,
+    "is_active": true,
+    "group_key": "engineering_technical",
+    "group_name": "Engineering / Technical",
+    "layer_type": "engineering"
+  },
+  {
+    "layer_key": "backend_layer",
+    "display_name": "Backend Layer",
+    "description": "Server, API, business logic, webhooks",
+    "example_personas": [
+      "BackendEngineer",
+      "APIDocumentationWriter"
+    ],
+    "example_councils": [
+      "BackendAPICouncil"
+    ],
+    "example_skills": [
+      "backend_review",
+      "api_review"
+    ],
+    "display_order": 2,
+    "is_active": true,
+    "group_key": "engineering_technical",
+    "group_name": "Engineering / Technical",
+    "layer_type": "engineering"
+  },
+  {
+    "layer_key": "database_layer",
+    "display_name": "Database Layer",
+    "description": "Schema, RLS, migrations, data integrity",
+    "example_personas": [
+      "DatabaseRLS",
+      "DataOps"
+    ],
+    "example_councils": [
+      "DatabaseDataCouncil"
+    ],
+    "example_skills": [
+      "database_review",
+      "rls_review"
+    ],
+    "display_order": 3,
+    "is_active": true,
+    "group_key": "engineering_technical",
+    "group_name": "Engineering / Technical",
+    "layer_type": "engineering"
+  },
+  {
+    "layer_key": "security_layer",
+    "display_name": "Security Layer",
+    "description": "Threat model, vulnerabilities, secure storage",
+    "example_personas": [
+      "SecurityAudit",
+      "MobileSecurityEngineer"
+    ],
+    "example_councils": [
+      "SecurityComplianceCouncil"
+    ],
+    "example_skills": [
+      "security_review",
+      "threat_modeling"
+    ],
+    "display_order": 4,
+    "is_active": true,
+    "group_key": "engineering_technical",
+    "group_name": "Engineering / Technical",
+    "layer_type": "engineering"
+  },
+  {
+    "layer_key": "qa_layer",
+    "display_name": "QA Layer",
+    "description": "Test strategy, evidence, validation",
+    "example_personas": [
+      "QAEngineer",
+      "AIGeneratedCodeValidator"
+    ],
+    "example_councils": [
+      "QAEvidenceCouncil"
+    ],
+    "example_skills": [
+      "qa_review",
+      "evidence_review"
+    ],
+    "display_order": 5,
+    "is_active": true,
+    "group_key": "engineering_technical",
+    "group_name": "Engineering / Technical",
+    "layer_type": "engineering"
+  },
+  {
+    "layer_key": "architecture_layer",
+    "display_name": "Architecture Layer",
+    "description": "System design, scalability, tech stack",
+    "example_personas": [
+      "ScalabilityArchitect",
+      "CloudArchitect"
+    ],
+    "example_councils": [
+      "CloudInfrastructureCouncil",
+      "TechnicalAuditCouncil"
+    ],
+    "example_skills": [
+      "architecture_review"
+    ],
+    "display_order": 6,
+    "is_active": true,
+    "group_key": "engineering_technical",
+    "group_name": "Engineering / Technical",
+    "layer_type": "engineering"
+  },
+  {
+    "layer_key": "devops_infrastructure_layer",
+    "display_name": "DevOps / Infrastructure Layer",
+    "description": "CI/CD, cloud, containers, observability",
+    "example_personas": [
+      "DevOpsRelease",
+      "PerformanceSRE"
+    ],
+    "example_councils": [
+      "DevOpsReleaseCouncil"
+    ],
+    "example_skills": [
+      "devops_release_review",
+      "performance_review"
+    ],
+    "display_order": 7,
+    "is_active": true,
+    "group_key": "engineering_technical",
+    "group_name": "Engineering / Technical",
+    "layer_type": "engineering"
+  },
+  {
+    "layer_key": "automation_layer",
+    "display_name": "Automation Layer",
+    "description": "Workflows, agents, orchestration",
+    "example_personas": [
+      "AutomationArchitect",
+      "WorkflowBuilderEngineer"
+    ],
+    "example_councils": [
+      "AIAutomationCouncil"
+    ],
+    "example_skills": [
+      "workflow_review",
+      "automation_review"
+    ],
+    "display_order": 8,
+    "is_active": true,
+    "group_key": "engineering_technical",
+    "group_name": "Engineering / Technical",
+    "layer_type": "engineering"
+  },
+  {
+    "layer_key": "ai_ml_layer",
+    "display_name": "AI / ML Layer",
+    "description": "LLM integration, inference, RAG, bias",
+    "example_personas": [
+      "AIResearcher",
+      "LLMOpsEngineer"
+    ],
+    "example_councils": [
+      "AIOutputIntegrityCouncil",
+      "AIAutomationCouncil"
+    ],
+    "example_skills": [
+      "ai_output_integrity_review",
+      "ai_automation_ux"
+    ],
+    "display_order": 9,
+    "is_active": true,
+    "group_key": "engineering_technical",
+    "group_name": "Engineering / Technical",
+    "layer_type": "engineering"
+  },
+  {
+    "layer_key": "integration_layer",
+    "display_name": "Integration Layer",
+    "description": "Third-party APIs, LMS/LTI, SIS, payments",
+    "example_personas": [
+      "IntegrationArchitect",
+      "EdTechIntegrator"
+    ],
+    "example_councils": [
+      "BackendAPICouncil",
+      "ERPEnterpriseCouncil"
+    ],
+    "example_skills": [
+      "integration_review"
+    ],
+    "display_order": 10,
+    "is_active": true,
+    "group_key": "engineering_technical",
+    "group_name": "Engineering / Technical",
+    "layer_type": "engineering"
+  },
+  {
+    "layer_key": "analytics_data_layer",
+    "display_name": "Analytics / Data Layer",
+    "description": "ETL, BI, streaming, data engineering",
+    "example_personas": [
+      "AnalyticsEngineer",
+      "DataPipelineEngineer"
+    ],
+    "example_councils": [
+      "DataEngineeringCouncil"
+    ],
+    "example_skills": [
+      "data_engineering_review",
+      "analytics_review"
+    ],
+    "display_order": 11,
+    "is_active": true,
+    "group_key": "engineering_technical",
+    "group_name": "Engineering / Technical",
+    "layer_type": "engineering"
+  },
+  {
+    "layer_key": "founder_ceo_layer",
+    "display_name": "Founder / CEO Layer",
+    "description": "Founder-level go/no-go, capital, and strategy",
+    "example_personas": [
+      "FounderCEO"
+    ],
+    "example_councils": [
+      "DefaultFounderCouncil"
+    ],
+    "example_skills": [
+      "founder_decision_review"
+    ],
+    "display_order": 1,
+    "is_active": true,
+    "group_key": "operating_professional_management",
+    "group_name": "Operating / Professional / Management",
+    "layer_type": "operating"
+  },
+  {
+    "layer_key": "cto_architecture_layer",
+    "display_name": "CTO / Architecture Layer",
+    "description": "Technology strategy, build vs buy, stack decisions",
+    "example_personas": [
+      "FounderCTO",
+      "CloudArchitect"
+    ],
+    "example_councils": [
+      "TechnicalAuditCouncil",
+      "CloudInfrastructureCouncil"
+    ],
+    "example_skills": [
+      "architecture_review"
+    ],
+    "display_order": 2,
+    "is_active": true,
+    "group_key": "operating_professional_management",
+    "group_name": "Operating / Professional / Management",
+    "layer_type": "operating"
+  },
+  {
+    "layer_key": "product_layer",
+    "display_name": "Product Layer",
+    "description": "What to build, for whom, in what order",
+    "example_personas": [
+      "ProductManager"
+    ],
+    "example_councils": [
+      "ProductDecisionCouncil",
+      "ProductDesignCouncil"
+    ],
+    "example_skills": [
+      "product_validation_review"
+    ],
+    "display_order": 3,
+    "is_active": true,
+    "group_key": "operating_professional_management",
+    "group_name": "Operating / Professional / Management",
+    "layer_type": "operating"
+  },
+  {
+    "layer_key": "management_layer",
+    "display_name": "Management Layer",
+    "description": "General management, planning, and coordination",
+    "example_personas": [
+      "ProjectManager",
+      "FounderCOO"
+    ],
+    "example_councils": [
+      "DefaultFounderCouncil"
+    ],
+    "example_skills": [
+      "operations_review"
+    ],
+    "display_order": 4,
+    "is_active": true,
+    "group_key": "operating_professional_management",
+    "group_name": "Operating / Professional / Management",
+    "layer_type": "operating"
+  },
+  {
+    "layer_key": "operations_layer",
+    "display_name": "Operations Layer",
+    "description": "Delivery, process, incident, SRE",
+    "example_personas": [
+      "Operations",
+      "ReleaseManager"
+    ],
+    "example_councils": [
+      "DevOpsReleaseCouncil",
+      "RCAInvestigationCouncil"
+    ],
+    "example_skills": [
+      "operations_review",
+      "release_readiness"
+    ],
+    "display_order": 5,
+    "is_active": true,
+    "group_key": "operating_professional_management",
+    "group_name": "Operating / Professional / Management",
+    "layer_type": "operating"
+  },
+  {
+    "layer_key": "finance_layer",
+    "display_name": "Finance Layer",
+    "description": "Budget, runway, unit economics, billing",
+    "example_personas": [
+      "FounderCFO",
+      "BillingPlatformEngineer"
+    ],
+    "example_councils": [
+      "BillingSubscriptionCouncil"
+    ],
+    "example_skills": [
+      "finance_review",
+      "billing_review"
+    ],
+    "display_order": 6,
+    "is_active": true,
+    "group_key": "operating_professional_management",
+    "group_name": "Operating / Professional / Management",
+    "layer_type": "operating"
+  },
+  {
+    "layer_key": "sales_gtm_layer",
+    "display_name": "Sales & GTM Layer",
+    "description": "Sales motion, pricing, market entry",
+    "example_personas": [
+      "SaaSSales",
+      "PricingArchitect"
+    ],
+    "example_councils": [
+      "SalesRevenueCouncil",
+      "PricingIntelligenceCouncil"
+    ],
+    "example_skills": [
+      "sales_review",
+      "pricing_review"
+    ],
+    "display_order": 7,
+    "is_active": true,
+    "group_key": "operating_professional_management",
+    "group_name": "Operating / Professional / Management",
+    "layer_type": "operating"
+  },
+  {
+    "layer_key": "legal_compliance_layer",
+    "display_name": "Legal & Compliance Layer",
+    "description": "DPDP, HIPAA, SOC2, contracts, regulation",
+    "example_personas": [
+      "DPDPChildDataOfficer",
+      "ComplianceRisk"
+    ],
+    "example_councils": [
+      "SecurityComplianceCouncil",
+      "EdTechHealthcareCouncil"
+    ],
+    "example_skills": [
+      "compliance_review",
+      "security_review"
+    ],
+    "display_order": 8,
+    "is_active": true,
+    "group_key": "operating_professional_management",
+    "group_name": "Operating / Professional / Management",
+    "layer_type": "operating"
+  },
+  {
+    "layer_key": "customer_support_layer",
+    "display_name": "Customer Support Layer",
+    "description": "Support, churn, retention, lifecycle",
+    "example_personas": [
+      "SupportOps",
+      "ChurnPreventionSpecialist"
+    ],
+    "example_councils": [
+      "SalesRevenueCouncil",
+      "DefaultFounderCouncil"
+    ],
+    "example_skills": [
+      "support_reduction_review",
+      "churn_review"
+    ],
+    "display_order": 9,
+    "is_active": true,
+    "group_key": "operating_professional_management",
+    "group_name": "Operating / Professional / Management",
+    "layer_type": "operating"
+  },
+  {
+    "layer_key": "professional_domain_layer",
+    "display_name": "Professional Domain Layer",
+    "description": "Domain-specific professional practice (clinical, teaching, etc.)",
+    "example_personas": [
+      "ClinicalWorkflowDesigner",
+      "PatientSafetyOfficer"
+    ],
+    "example_councils": [
+      "EdTechHealthcareCouncil"
+    ],
+    "example_skills": [
+      "compliance_review",
+      "professional_domain_review"
+    ],
+    "display_order": 10,
+    "is_active": true,
+    "group_key": "operating_professional_management",
+    "group_name": "Operating / Professional / Management",
+    "layer_type": "operating"
+  }
+]

@@ -12,7 +12,7 @@
 | Item | Value |
 |------|-------|
 | User request | "Do 4 types of validations and reverse engineering for the work we did now" |
-| Interpreted task | Run the FADOS four-step validation (SC/DA/AP/AS) plus a reverse-engineering pass over the V2 database blueprint that was just committed. |
+| Interpreted task | Run the ForgeRouter four-step validation (SC/DA/AP/AS) plus a reverse-engineering pass over the V2 database blueprint that was just committed. |
 | In-scope | `supabase/schema_blueprints/forgecircle_v2/*`, local validation database, `supabase/scripts/db_health_check.sql` |
 | Out-of-scope | Live production DB, frontend code, unrelated repo changes |
 | Routing | **Engine:** ForgeAudit Engine (PDOA) + ForgeQA Engine; **Councils:** TechnicalAuditCouncil, DatabaseDataCouncil, SecurityComplianceCouncil, QAEvidenceCouncil; **Personas:** ReverseEngineeringOS, DatabaseRLS, SecurityAudit, QAEngineer, TechnicalDebtAuditor, ClaimContradictionAuditor, AIGeneratedCodeValidator |
@@ -125,7 +125,7 @@ PASS. Module entitlements are wired to root table RLS.
 
 ---
 
-## 5. Validation 4 — FADOS Four-Step Scoring
+## 5. Validation 4 — ForgeRouter Four-Step Scoring
 
 | Criterion | Score | Reason |
 |-----------|-------|--------|

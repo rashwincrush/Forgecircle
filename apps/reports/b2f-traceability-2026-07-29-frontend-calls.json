@@ -1,0 +1,5311 @@
+{
+  "rpc": [
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 139,
+      "name": "get_app_context"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 150,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 206,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 223,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 266,
+      "name": "get_app_context"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 276,
+      "name": "get_my_permissions"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 325,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 391,
+      "name": "get_current_user_flags"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 448,
+      "name": "revoke_my_session"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 545,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 588,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 877,
+      "name": "is_session_revoked"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 904,
+      "name": "register_user_session"
+    },
+    {
+      "file": "/contexts/TenantContext.js",
+      "line": 31,
+      "name": "current_tenant_id"
+    },
+    {
+      "file": "/contexts/TenantContext.js",
+      "line": 63,
+      "name": "is_tenant_admin"
+    },
+    {
+      "file": "/utils/changeUserRole.js",
+      "line": 97,
+      "name": "get_app_context"
+    },
+    {
+      "file": "/utils/changeUserRole.js",
+      "line": 106,
+      "name": "assign_tenant_role"
+    },
+    {
+      "file": "/utils/moderationApi.js",
+      "line": 19,
+      "name": "admin_approve_event"
+    },
+    {
+      "file": "/utils/moderationApi.js",
+      "line": 25,
+      "name": "admin_reject_event"
+    },
+    {
+      "file": "/utils/circuitBreaker.js",
+      "line": 9,
+      "name": "get_app_context"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 208,
+      "name": "get_entitled_features"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 223,
+      "name": "assign_tenant_entitlement"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 238,
+      "name": "revoke_tenant_entitlement"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 253,
+      "name": "update_package_feature_mapping"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 269,
+      "name": "remove_package_feature_mapping"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 742,
+      "name": "get_profile_by_id_admin"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 777,
+      "name": "get_profile_by_id_admin"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 856,
+      "name": "get_user_conversations_v2"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 912,
+      "name": "get_or_create_dm_thread"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 915,
+      "name": "get_or_create_dm_thread"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 921,
+      "name": "dm_get_or_create_thread"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1054,
+      "name": "mentorship_request_create"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1217,
+      "name": "create_group_and_add_admin"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1320,
+      "name": "remove_member"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1353,
+      "name": "app_role_of"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1369,
+      "name": "set_member_role"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1601,
+      "name": "are_users_connected"
+    },
+    {
+      "file": "/utils/bookmarks.js",
+      "line": 3,
+      "name": "toggle_job_bookmark"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 522,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 774,
+      "name": "check_phone_taken"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 827,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 962,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/components/Admin/PermissionMatrixViewer.jsx",
+      "line": 46,
+      "name": "get_app_context"
+    },
+    {
+      "file": "/components/Jobs/JobAlerts.js",
+      "line": 202,
+      "name": "get_alert_performance_stats"
+    },
+    {
+      "file": "/components/Jobs/JobAlerts.js",
+      "line": 231,
+      "name": "get_pending_transition_suggestions"
+    },
+    {
+      "file": "/components/Jobs/JobAlerts.js",
+      "line": 250,
+      "name": "accept_transition_suggestion"
+    },
+    {
+      "file": "/components/Jobs/JobAlerts.js",
+      "line": 276,
+      "name": "reject_transition_suggestion"
+    },
+    {
+      "file": "/components/Jobs/JobDetails.js",
+      "line": 68,
+      "name": "get_job_details"
+    },
+    {
+      "file": "/components/Events/EditEvent.js",
+      "line": 364,
+      "name": "update_event_safe"
+    },
+    {
+      "file": "/components/Events/CreateEvent.js",
+      "line": 297,
+      "name": "create_event_safe"
+    },
+    {
+      "file": "/hooks/useSSOAuth.js",
+      "line": 26,
+      "name": "resolve_sso_provider"
+    },
+    {
+      "file": "/hooks/useSidebarNavigation.js",
+      "line": 229,
+      "name": "can_access_feature"
+    },
+    {
+      "file": "/hooks/useRoleCounts.js",
+      "line": 21,
+      "name": "get_role_counts_for_user"
+    },
+    {
+      "file": "/hooks/useRoleCounts.js",
+      "line": 22,
+      "name": "get_all_profiles_count_by_role_admin"
+    },
+    {
+      "file": "/hooks/useRoleCounts.js",
+      "line": 23,
+      "name": "get_directory_role_counts"
+    },
+    {
+      "file": "/hooks/useFeatureFlag.js",
+      "line": 132,
+      "name": "can_access_feature"
+    },
+    {
+      "file": "/hooks/useTenantLocales.js",
+      "line": 48,
+      "name": "get_tenant_available_locales"
+    },
+    {
+      "file": "/hooks/useTenantLocales.js",
+      "line": 83,
+      "name": "get_tenant_language_pack"
+    },
+    {
+      "file": "/hooks/useTenantLocales.js",
+      "line": 131,
+      "name": "set_user_preferred_locale"
+    },
+    {
+      "file": "/hooks/useTenantLocales.js",
+      "line": 144,
+      "name": "set_tenant_second_locale"
+    },
+    {
+      "file": "/hooks/useProfileAchievements.js",
+      "line": 31,
+      "name": "get_my_achievements"
+    },
+    {
+      "file": "/hooks/useProfileAchievements.js",
+      "line": 42,
+      "name": "get_profile_achievements"
+    },
+    {
+      "file": "/hooks/useProfileAchievements.js",
+      "line": 63,
+      "name": "upsert_my_achievement"
+    },
+    {
+      "file": "/hooks/useProfileAchievements.js",
+      "line": 88,
+      "name": "delete_my_achievement"
+    },
+    {
+      "file": "/hooks/useAnalytics.js",
+      "line": 31,
+      "name": "get_admin_dashboard_metrics"
+    },
+    {
+      "file": "/hooks/useProfileContact.js",
+      "line": 35,
+      "name": "get_profile_contact_details"
+    },
+    {
+      "file": "/hooks/useDirectory.js",
+      "line": 40,
+      "name": "get_directory_profiles"
+    },
+    {
+      "file": "/hooks/useDirectory.js",
+      "line": 69,
+      "name": "get_directory_profiles_search"
+    },
+    {
+      "file": "/hooks/useDataValidation.js",
+      "line": 21,
+      "name": "admin_get_validation_runs"
+    },
+    {
+      "file": "/hooks/useDataValidation.js",
+      "line": 33,
+      "name": "admin_run_validation"
+    },
+    {
+      "file": "/hooks/useFeatureAccess.js",
+      "line": 45,
+      "name": "can_access_feature"
+    },
+    {
+      "file": "/hooks/useFeatureAccess.js",
+      "line": 144,
+      "name": "can_access_feature"
+    },
+    {
+      "file": "/hooks/useDirectorySecure.js",
+      "line": 55,
+      "name": "get_directory_profiles_secure"
+    },
+    {
+      "file": "/hooks/useDirectorySecure.js",
+      "line": 80,
+      "name": "get_directory_profiles_secure"
+    },
+    {
+      "file": "/hooks/useSecurityQuestion.js",
+      "line": 35,
+      "name": "get_my_security_question"
+    },
+    {
+      "file": "/hooks/useSecurityQuestion.js",
+      "line": 51,
+      "name": "set_my_security_question"
+    },
+    {
+      "file": "/hooks/useSecurityQuestion.js",
+      "line": 75,
+      "name": "verify_my_security_answer"
+    },
+    {
+      "file": "/hooks/useRecentActivity.js",
+      "line": 23,
+      "name": "get_recent_activity"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 100,
+      "name": "connection_accept"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 255,
+      "name": "remove_connection"
+    },
+    {
+      "file": "/hooks/useConnectionStatus.js",
+      "line": 16,
+      "name": "get_connection_status"
+    },
+    {
+      "file": "/hooks/useProfileDegrees.js",
+      "line": 21,
+      "name": "get_my_degrees"
+    },
+    {
+      "file": "/hooks/useProfileDegrees.js",
+      "line": 35,
+      "name": "upsert_my_degree"
+    },
+    {
+      "file": "/hooks/useProfileDegrees.js",
+      "line": 61,
+      "name": "delete_my_degree"
+    },
+    {
+      "file": "/hooks/usePayments.js",
+      "line": 152,
+      "name": "get_feature_flags"
+    },
+    {
+      "file": "/hooks/usePayments.js",
+      "line": 204,
+      "name": "get_entitled_features"
+    },
+    {
+      "file": "/hooks/useEventFeedback.js",
+      "line": 40,
+      "name": "get_my_event_feedback"
+    },
+    {
+      "file": "/hooks/useEventFeedback.js",
+      "line": 60,
+      "name": "get_event_feedback_summary"
+    },
+    {
+      "file": "/hooks/useEventFeedback.js",
+      "line": 80,
+      "name": "get_event_feedback_details"
+    },
+    {
+      "file": "/hooks/useEventFeedback.js",
+      "line": 98,
+      "name": "submit_event_feedback"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 179,
+      "name": "update_connection_status"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 205,
+      "name": "connection_accept"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 257,
+      "name": "request_connection_for_job"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 280,
+      "name": "request_connection_for_event"
+    },
+    {
+      "file": "/api/warnings.js",
+      "line": 29,
+      "name": "admin_warn_user"
+    },
+    {
+      "file": "/api/warnings.js",
+      "line": 60,
+      "name": "admin_block_user"
+    },
+    {
+      "file": "/api/warnings.js",
+      "line": 72,
+      "name": "admin_resolve_report"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 126,
+      "name": "get_event_attendance_counts"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 150,
+      "name": "admin_get_event_feedback_csv"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 156,
+      "name": "admin_get_event_volunteers"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 163,
+      "name": "delete_event_safe"
+    },
+    {
+      "file": "/api/campaigns.js",
+      "line": 16,
+      "name": "has_platform_permission"
+    },
+    {
+      "file": "/api/campaigns.js",
+      "line": 100,
+      "name": "review_campaign"
+    },
+    {
+      "file": "/api/campaigns.js",
+      "line": 171,
+      "name": "submit_campaign_contribution"
+    },
+    {
+      "file": "/api/campaigns.js",
+      "line": 189,
+      "name": "verify_campaign_contribution"
+    },
+    {
+      "file": "/api/campaigns.js",
+      "line": 200,
+      "name": "confirm_campaign_contribution"
+    },
+    {
+      "file": "/api/jobPosting.js",
+      "line": 28,
+      "name": "check_job_posting_rate_limit"
+    },
+    {
+      "file": "/api/jobPosting.js",
+      "line": 38,
+      "name": "ensure_employer_company"
+    },
+    {
+      "file": "/api/jobPosting.js",
+      "line": 114,
+      "name": "create_job_safe"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 22,
+      "name": "create_group_and_add_admin"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 55,
+      "name": "list_groups_for_current_user"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 67,
+      "name": "list_groups_for_current_user_paged"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 126,
+      "name": "set_group_admin_only_posts"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 136,
+      "name": "archive_group"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 207,
+      "name": "join_group"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 230,
+      "name": "invite_member_by_email"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 238,
+      "name": "list_pending_members"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 248,
+      "name": "approve_group_member"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 262,
+      "name": "reject_group_member"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 276,
+      "name": "set_member_role"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 285,
+      "name": "remove_member"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 294,
+      "name": "leave_group"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 305,
+      "name": "approve_group"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 315,
+      "name": "reject_group"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 328,
+      "name": "archive_group"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 338,
+      "name": "archive_group"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 380,
+      "name": "set_group_alumni_only"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 393,
+      "name": "update_group_avatar"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 406,
+      "name": "cancel_group_join_request"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 416,
+      "name": "accept_group_invite"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 427,
+      "name": "reject_group_invite"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 438,
+      "name": "cancel_group_invite"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 449,
+      "name": "delete_group_secure"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 548,
+      "name": "log_group_audit_event"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 648,
+      "name": "update_group_rate_limit_settings"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 671,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 779,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 805,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 829,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 860,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 892,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 940,
+      "name": "increment_resource_download_count"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 27,
+      "name": "ensure_dm_thread_with"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 81,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 120,
+      "name": "send_dm_message"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 188,
+      "name": "dm_export_user_data"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 215,
+      "name": "get_directory_profiles_secure"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 225,
+      "name": "get_directory_profiles_secure"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 429,
+      "name": "dm_mark_thread_read"
+    },
+    {
+      "file": "/api/notifications.ts",
+      "line": 285,
+      "name": "get_notifications_paginated"
+    },
+    {
+      "file": "/api/notifications.ts",
+      "line": 304,
+      "name": "mark_notification_read"
+    },
+    {
+      "file": "/api/notifications.ts",
+      "line": 316,
+      "name": "mark_notification_unread"
+    },
+    {
+      "file": "/api/notifications.ts",
+      "line": 328,
+      "name": "mark_all_notifications_read"
+    },
+    {
+      "file": "/api/notifications.ts",
+      "line": 340,
+      "name": "get_unread_notification_count"
+    },
+    {
+      "file": "/api/notifications.ts",
+      "line": 429,
+      "name": "get_admin_unread_count"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 4,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 54,
+      "name": "registration_check_identity"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 83,
+      "name": "check_password_history"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 89,
+      "name": "record_password_history"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 165,
+      "name": "check_account_lockout"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 189,
+      "name": "record_failed_login"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 203,
+      "name": "get_security_question_for_email"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 212,
+      "name": "verify_and_reset_password_combined"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 222,
+      "name": "clear_failed_logins"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 248,
+      "name": "get_user_sessions"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 254,
+      "name": "revoke_user_session"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 259,
+      "name": "get_table_columns"
+    },
+    {
+      "file": "/api/payments.js",
+      "line": 24,
+      "name": "get_event_payment_info"
+    },
+    {
+      "file": "/api/payments.js",
+      "line": 36,
+      "name": "submit_event_payment"
+    },
+    {
+      "file": "/api/payments.js",
+      "line": 86,
+      "name": "verify_event_payment"
+    },
+    {
+      "file": "/api/payments.js",
+      "line": 101,
+      "name": "confirm_event_payment"
+    },
+    {
+      "file": "/api/support.js",
+      "line": 60,
+      "name": "create_support_ticket"
+    },
+    {
+      "file": "/api/support.js",
+      "line": 87,
+      "name": "list_my_support_tickets"
+    },
+    {
+      "file": "/api/support.js",
+      "line": 108,
+      "name": "get_support_ticket_detail"
+    },
+    {
+      "file": "/api/support.js",
+      "line": 138,
+      "name": "add_support_ticket_message"
+    },
+    {
+      "file": "/api/support.js",
+      "line": 161,
+      "name": "search_support_articles"
+    },
+    {
+      "file": "/api/support.js",
+      "line": 182,
+      "name": "record_support_search"
+    },
+    {
+      "file": "/api/support.js",
+      "line": 215,
+      "name": "admin_list_support_tickets"
+    },
+    {
+      "file": "/api/support.js",
+      "line": 245,
+      "name": "admin_update_support_ticket_status"
+    },
+    {
+      "file": "/api/support.js",
+      "line": 266,
+      "name": "admin_assign_support_ticket"
+    },
+    {
+      "file": "/api/support.js",
+      "line": 295,
+      "name": "add_support_ticket_message"
+    },
+    {
+      "file": "/api/support.js",
+      "line": 318,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/support.js",
+      "line": 343,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/resumes.js",
+      "line": 43,
+      "name": "set_primary_resume"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 4,
+      "name": "get_app_context"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 28,
+      "name": "set_current_tenant"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 70,
+      "name": "assign_platform_role"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 87,
+      "name": "update_tenant"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 100,
+      "name": "create_tenant"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 113,
+      "name": "add_tenant_member"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 122,
+      "name": "remove_tenant_member"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 130,
+      "name": "get_tenant_second_locale"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 159,
+      "name": "set_tenant_second_locale"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 13,
+      "name": "create_alumni_giving_item"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 45,
+      "name": "get_alumni_giving_items_for_entity"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 55,
+      "name": "list_active_alumni_giving_items_with_stats"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 61,
+      "name": "list_active_alumni_giving_items_with_stats"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 67,
+      "name": "list_all_alumni_giving_items_with_stats"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 73,
+      "name": "update_alumni_giving_item_status"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 86,
+      "name": "ensure_alumni_giving_item_for_event_payment"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 94,
+      "name": "ensure_alumni_giving_item_for_group_campaign"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 106,
+      "name": "inventory_legacy_alumni_giving_data"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 112,
+      "name": "backfill_legacy_event_payments"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 120,
+      "name": "backfill_legacy_group_campaigns"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 128,
+      "name": "validate_backfill_status"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 134,
+      "name": "get_alumni_giving_item_by_id"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 142,
+      "name": "get_alumni_giving_item_stats"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 167,
+      "name": "submit_alumni_giving_contribution"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 189,
+      "name": "get_admin_recipient_ids"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 201,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 218,
+      "name": "verify_alumni_giving_contribution"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 228,
+      "name": "confirm_alumni_giving_contribution"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 236,
+      "name": "get_my_alumni_giving_contributions"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 242,
+      "name": "get_alumni_giving_admin_queue"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 259,
+      "name": "export_alumni_giving_audit_events"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 275,
+      "name": "export_alumni_giving_analytics"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 290,
+      "name": "create_recurring_schedule"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 303,
+      "name": "get_my_recurring_schedules"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 309,
+      "name": "cancel_recurring_schedule"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 317,
+      "name": "advance_recurring_schedule"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 329,
+      "name": "get_org_branding"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 335,
+      "name": "update_org_branding"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 347,
+      "name": "get_alumni_giving_leaderboard"
+    },
+    {
+      "file": "/api/companies.js",
+      "line": 13,
+      "name": "ensure_employer_company"
+    },
+    {
+      "file": "/api/companies.js",
+      "line": 24,
+      "name": "get_company_team_members"
+    },
+    {
+      "file": "/api/companies.js",
+      "line": 30,
+      "name": "add_company_team_member"
+    },
+    {
+      "file": "/api/companies.js",
+      "line": 40,
+      "name": "update_team_member_role"
+    },
+    {
+      "file": "/api/companies.js",
+      "line": 50,
+      "name": "remove_team_member"
+    },
+    {
+      "file": "/api/adminUsers.js",
+      "line": 28,
+      "name": "admin_list_profiles_for_approval"
+    },
+    {
+      "file": "/api/adminUsers.js",
+      "line": 64,
+      "name": "admin_list_users_with_last_login"
+    },
+    {
+      "file": "/api/adminUsers.js",
+      "line": 112,
+      "name": "admin_update_profile_approval"
+    },
+    {
+      "file": "/api/adminUsers.js",
+      "line": 124,
+      "name": "admin_restore_user"
+    },
+    {
+      "file": "/api/adminUsers.js",
+      "line": 135,
+      "name": "admin_toggle_active"
+    },
+    {
+      "file": "/api/adminUsers.js",
+      "line": 147,
+      "name": "admin_soft_delete_user"
+    },
+    {
+      "file": "/api/adminUsers.js",
+      "line": 158,
+      "name": "admin_purge_user_data"
+    },
+    {
+      "file": "/api/adminUsers.js",
+      "line": 168,
+      "name": "admin_hard_delete_user"
+    },
+    {
+      "file": "/api/adminUsers.js",
+      "line": 178,
+      "name": "admin_delete_user_rpc"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 35,
+      "name": "log_cookie_consent"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 48,
+      "name": "get_my_cookie_consent_history"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 58,
+      "name": "submit_data_subject_request"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 67,
+      "name": "get_my_data_subject_requests"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 75,
+      "name": "get_data_subject_requests_for_admin"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 83,
+      "name": "update_data_subject_request"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 97,
+      "name": "request_my_data_export"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 103,
+      "name": "get_my_export_download_url"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 146,
+      "name": "log_breach_access"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 172,
+      "name": "log_breach_access"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 260,
+      "name": "get_my_consent_preferences"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 266,
+      "name": "update_my_consent_preference"
+    },
+    {
+      "file": "/api/emailTemplates.js",
+      "line": 95,
+      "name": "rollback_email_template_version"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 17,
+      "name": "get_mentorship_session_history"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 36,
+      "name": "get_mentorship_progress"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 44,
+      "name": "toggle_goal_achieved"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 53,
+      "name": "update_mentorship_goals"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 79,
+      "name": "submit_mentorship_feedback"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 88,
+      "name": "create_session_history_from_request"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 97,
+      "name": "update_session_feedback"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 165,
+      "name": "get_mentors_for_current_mentee"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 175,
+      "name": "get_mentorship_session_history"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 216,
+      "name": "schedule_mentorship_video_session"
+    },
+    {
+      "file": "/api/profiles.js",
+      "line": 4,
+      "name": "get_directory_public_profile_by_id"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 335,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 413,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 521,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 584,
+      "name": "publish_scheduled_news"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 621,
+      "name": "check_news_comment_rate_limit"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 691,
+      "name": "get_news_views_over_time"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 699,
+      "name": "get_popular_news"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 707,
+      "name": "get_news_category_stats"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 715,
+      "name": "get_news_admin_stats"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 725,
+      "name": "export_news_analytics"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 19,
+      "name": "admin_update_profile_approval"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 37,
+      "name": "admin_list_profiles_for_approval"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 56,
+      "name": "admin_count_profiles_for_approval"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 90,
+      "name": "admin_get_profile_approval_audit"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 123,
+      "name": "get_outcome_leadership_summary"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 136,
+      "name": "get_placement_outcome_summary"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 155,
+      "name": "admin_create_invitation"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 176,
+      "name": "admin_list_invitations"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 194,
+      "name": "admin_revoke_invitation"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 210,
+      "name": "admin_resend_invitation"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 224,
+      "name": "validate_invitation_token"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 390,
+      "name": "list_admin_and_po_profiles"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 396,
+      "name": "get_notification_analytics"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 402,
+      "name": "end_impersonation"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 407,
+      "name": "admin_pending_counts"
+    },
+    {
+      "file": "/api/apiHelpers.js",
+      "line": 32,
+      "name": "has_platform_permission"
+    },
+    {
+      "file": "/api/apiHelpers.js",
+      "line": 37,
+      "name": "current_tenant_id"
+    },
+    {
+      "file": "/api/apiHelpers.js",
+      "line": 40,
+      "name": "has_tenant_permission"
+    },
+    {
+      "file": "/api/apiHelpers.js",
+      "line": 67,
+      "name": "has_platform_permission"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 4,
+      "name": "get_dashboard_summary_for_user"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 10,
+      "name": "predict_placement_outcome"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 16,
+      "name": "get_alumni_at_company"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 25,
+      "name": "get_people_you_may_know"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 34,
+      "name": "get_career_trajectory_jobs"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 43,
+      "name": "get_drives_matching_profile"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 52,
+      "name": "get_job_deadline_alerts"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 58,
+      "name": "calculate_profile_completeness_score"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 66,
+      "name": "get_placement_funnel"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 75,
+      "name": "get_department_placement_summary"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 83,
+      "name": "get_job_posting_funnel"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 91,
+      "name": "get_alumni_engagement_scores"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 100,
+      "name": "get_cohort_tracking"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 106,
+      "name": "get_nirf_placement_report"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 114,
+      "name": "get_naac_alumni_outcome_report"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 122,
+      "name": "get_mentorship_effectiveness_report"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 140,
+      "name": "recommend_jobs_for_user"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 146,
+      "name": "recommend_mentors_for_user"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 152,
+      "name": "recommend_events_for_user"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 8,
+      "name": "get_jobs_public_v5"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 90,
+      "name": "get_job_details"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 98,
+      "name": "get_expired_jobs_admin"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 108,
+      "name": "get_my_expired_jobs"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 134,
+      "name": "job_apply"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 167,
+      "name": "lookup_profiles_by_email"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 221,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 270,
+      "name": "get_referrals_for_job"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 286,
+      "name": "get_applicant_profile_for_job"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 315,
+      "name": "job_apply"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 323,
+      "name": "withdraw_application"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 378,
+      "name": "set_application_status"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 397,
+      "name": "save_employer_pipeline_stages"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 406,
+      "name": "respond_to_offer"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 415,
+      "name": "get_offer_letter_signed_url"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 489,
+      "name": "toggle_job_bookmark"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 610,
+      "name": "get_my_posted_jobs"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 646,
+      "name": "search_jobs_with_education"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 654,
+      "name": "get_jobs_public_v5"
+    },
+    {
+      "file": "/api/notifications.js",
+      "line": 4,
+      "name": "get_unread_notifications_count_by_type"
+    },
+    {
+      "file": "/api/notifications.js",
+      "line": 21,
+      "name": "mark_notification_read"
+    },
+    {
+      "file": "/api/notifications.js",
+      "line": 31,
+      "name": "mark_all_notifications_read"
+    },
+    {
+      "file": "/api/reports.js",
+      "line": 55,
+      "name": "create_report"
+    },
+    {
+      "file": "/api/reports.js",
+      "line": 94,
+      "name": "admin_list_reports"
+    },
+    {
+      "file": "/api/reports.js",
+      "line": 124,
+      "name": "admin_resolve_report"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 23,
+      "name": "get_applications_for_job_v2"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 70,
+      "name": "set_application_status"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 90,
+      "name": "send_offer_letter"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 109,
+      "name": "set_application_status"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 146,
+      "name": "get_offer_letter_for_applicant"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 152,
+      "name": "bulk_set_application_status"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 89,
+      "name": "list_admin_and_po_profiles"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 196,
+      "name": "apply_to_placement_drive_secure"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 228,
+      "name": "update_placement_drive_status"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 324,
+      "name": "get_placement_drive_summary"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 419,
+      "name": "get_eligible_students_for_drive"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 454,
+      "name": "get_drive_applicants"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 464,
+      "name": "update_application_pipeline_status"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 474,
+      "name": "schedule_interview"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 485,
+      "name": "record_interview_feedback"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 496,
+      "name": "manual_eligibility_override"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 506,
+      "name": "check_student_eligibility"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 544,
+      "name": "create_placement_offer"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 617,
+      "name": "respond_to_placement_offer"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 627,
+      "name": "withdraw_placement_offer"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 636,
+      "name": "withdraw_application"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 669,
+      "name": "get_my_referral_impact"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 701,
+      "name": "get_department_placement_report"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 707,
+      "name": "get_batch_placement_report"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 713,
+      "name": "get_company_hiring_report"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 719,
+      "name": "get_unplaced_students"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 748,
+      "name": "send_drive_bulk_message"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 763,
+      "name": "get_placement_outcome_summary"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 795,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 811,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 827,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 843,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 866,
+      "name": "get_eligible_students_for_drive"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 887,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 969,
+      "name": "manual_eligibility_override"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 1050,
+      "name": "notify_admin"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 1117,
+      "name": "notify_user"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 68,
+      "name": "admin_set_job_approval"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 76,
+      "name": "admin_review_group"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 82,
+      "name": "admin_approve_event"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 99,
+      "name": "admin_set_job_approval"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 107,
+      "name": "admin_review_group"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 114,
+      "name": "admin_reject_event"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 135,
+      "name": "admin_delete_job"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 138,
+      "name": "admin_delete_event"
+    },
+    {
+      "file": "/api/csvImport.js",
+      "line": 13,
+      "name": "get_table_columns"
+    },
+    {
+      "file": "/pages/InstitutionSetupPage.jsx",
+      "line": 105,
+      "name": "update_institution_branding"
+    },
+    {
+      "file": "/pages/InstitutionSetupPage.jsx",
+      "line": 131,
+      "name": "create_tenant_invitation"
+    },
+    {
+      "file": "/pages/InstitutionSignupPage.jsx",
+      "line": 58,
+      "name": "create_institution"
+    },
+    {
+      "file": "/pages/Profile/Security.jsx",
+      "line": 178,
+      "name": "request_my_data_export"
+    },
+    {
+      "file": "/pages/Profile/Security.jsx",
+      "line": 202,
+      "name": "get_my_export_download_url"
+    },
+    {
+      "file": "/pages/Profile/Security.jsx",
+      "line": 303,
+      "name": "request_account_deletion"
+    },
+    {
+      "file": "/services/mentorship.ts",
+      "line": 104,
+      "name": "mentorship_request_create"
+    },
+    {
+      "file": "/services/mentorship.ts",
+      "line": 115,
+      "name": "mentorship_request_respond_v2"
+    },
+    {
+      "file": "/services/mentorship.ts",
+      "line": 126,
+      "name": "mentorship_request_respond_v2"
+    },
+    {
+      "file": "/services/mentorship.ts",
+      "line": 137,
+      "name": "mentorship_request_cancel"
+    },
+    {
+      "file": "/services/mentorship.ts",
+      "line": 146,
+      "name": "cancel_mentorship_session"
+    },
+    {
+      "file": "/services/mentorship.ts",
+      "line": 156,
+      "name": "mentorship_toggle_availability"
+    },
+    {
+      "file": "/services/mentorship.ts",
+      "line": 167,
+      "name": "admin_force_mentor_unavailable"
+    },
+    {
+      "file": "/services/profile.js",
+      "line": 29,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/services/profile.js",
+      "line": 45,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/services/profile.js",
+      "line": 58,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/services/profile.js",
+      "line": 82,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/services/profile.js",
+      "line": 101,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/services/avatar.js",
+      "line": 15,
+      "name": "get_signed_avatar_url"
+    },
+    {
+      "file": "/services/avatar.js",
+      "line": 62,
+      "name": "get_signed_avatar_urls"
+    },
+    {
+      "file": "/services/avatar.js",
+      "line": 141,
+      "name": "get_my_profile_full"
+    },
+    {
+      "file": "/services/avatar.js",
+      "line": 169,
+      "name": "update_user_avatar"
+    },
+    {
+      "file": "/services/avatar.js",
+      "line": 189,
+      "name": "delete_user_avatar"
+    },
+    {
+      "file": "/services/avatar.js",
+      "line": 199,
+      "name": "admin_get_avatar"
+    },
+    {
+      "file": "/services/mentors.js",
+      "line": 129,
+      "name": "save_mentor_profile"
+    },
+    {
+      "file": "/services/adminMentorship.js",
+      "line": 9,
+      "name": "admin_update_mentee_status"
+    },
+    {
+      "file": "/services/adminMentorship.js",
+      "line": 17,
+      "name": "admin_update_mentor_status"
+    },
+    {
+      "file": "/services/adminMentorship.js",
+      "line": 31,
+      "name": "admin_update_mentor_status_bulk"
+    },
+    {
+      "file": "/services/adminMentorship.js",
+      "line": 51,
+      "name": "notify_user"
+    },
+    {
+      "file": "/services/jobService.js",
+      "line": 81,
+      "name": "create_job_validated"
+    },
+    {
+      "file": "/services/jobService.js",
+      "line": 148,
+      "name": "update_job_validated"
+    },
+    {
+      "file": "/services/jobService.js",
+      "line": 180,
+      "name": "toggle_job_visibility"
+    },
+    {
+      "file": "/services/jobService.js",
+      "line": 215,
+      "name": "disable_job_secure"
+    },
+    {
+      "file": "/services/jobService.js",
+      "line": 324,
+      "name": "get_job_details"
+    },
+    {
+      "file": "/services/jobService.js",
+      "line": 352,
+      "name": "get_job_for_edit"
+    },
+    {
+      "file": "/services/jobService.js",
+      "line": 376,
+      "name": "create_job_alert"
+    },
+    {
+      "file": "/services/jobService.js",
+      "line": 419,
+      "name": "update_job_alert"
+    },
+    {
+      "file": "/services/jobService.js",
+      "line": 458,
+      "name": "delete_job_alert"
+    },
+    {
+      "file": "/services/jobService.js",
+      "line": 492,
+      "name": "job_apply"
+    },
+    {
+      "file": "/services/directoryApi.js",
+      "line": 29,
+      "name": "get_directory_profiles_secure"
+    },
+    {
+      "file": "/services/directoryApi.js",
+      "line": 46,
+      "name": "get_directory_profiles_secure"
+    },
+    {
+      "file": "/services/directoryApi.js",
+      "line": 83,
+      "name": "get_profile_contact_details"
+    },
+    {
+      "file": "/services/directoryApi.js",
+      "line": 97,
+      "name": "log_directory_action"
+    },
+    {
+      "file": "/services/directoryApi.js",
+      "line": 113,
+      "name": "get_profile_view_stats"
+    },
+    {
+      "file": "/services/directoryApi.js",
+      "line": 127,
+      "name": "log_profile_view"
+    },
+    {
+      "file": "/services/directoryApi.js",
+      "line": 142,
+      "name": "get_directory_plan_features"
+    },
+    {
+      "file": "/services/directoryApi.js",
+      "line": 152,
+      "name": "get_mentor_contact"
+    },
+    {
+      "file": "/services/directoryApi.js",
+      "line": 170,
+      "name": "toggle_profile_bookmark"
+    },
+    {
+      "file": "/services/directoryApi.js",
+      "line": 188,
+      "name": "get_profile_bookmarks"
+    },
+    {
+      "file": "/services/directoryApi.js",
+      "line": 204,
+      "name": "is_profile_bookmarked"
+    }
+  ],
+  "from": [
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 201,
+      "name": "profiles"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 219,
+      "name": "profiles"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 321,
+      "name": "profiles"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 537,
+      "name": "profiles"
+    },
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 1164,
+      "name": "profiles"
+    },
+    {
+      "file": "/contexts/ViewAsRoleContext.jsx",
+      "line": 89,
+      "name": "admin_impersonation_sessions"
+    },
+    {
+      "file": "/contexts/TenantContext.js",
+      "line": 37,
+      "name": "tenants"
+    },
+    {
+      "file": "/utils/jobPrivacyExport.js",
+      "line": 34,
+      "name": "job_applications"
+    },
+    {
+      "file": "/utils/jobPrivacyExport.js",
+      "line": 39,
+      "name": "job_alerts"
+    },
+    {
+      "file": "/utils/jobPrivacyExport.js",
+      "line": 44,
+      "name": "job_bookmarks"
+    },
+    {
+      "file": "/utils/jobPrivacyExport.js",
+      "line": 49,
+      "name": "offer_letters"
+    },
+    {
+      "file": "/utils/changeUserRole.js",
+      "line": 70,
+      "name": "profiles"
+    },
+    {
+      "file": "/utils/moderationApi.js",
+      "line": 32,
+      "name": "events"
+    },
+    {
+      "file": "/utils/groupPrivacyExport.js",
+      "line": 37,
+      "name": "group_members"
+    },
+    {
+      "file": "/utils/groupPrivacyExport.js",
+      "line": 43,
+      "name": "group_posts"
+    },
+    {
+      "file": "/utils/groupPrivacyExport.js",
+      "line": 49,
+      "name": "group_comments"
+    },
+    {
+      "file": "/utils/groupPrivacyExport.js",
+      "line": 55,
+      "name": "group_polls"
+    },
+    {
+      "file": "/utils/groupPrivacyExport.js",
+      "line": 61,
+      "name": "group_resources"
+    },
+    {
+      "file": "/utils/groupPrivacyExport.js",
+      "line": 67,
+      "name": "group_campaigns"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 138,
+      "name": "feature_catalog"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 163,
+      "name": "packages"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 183,
+      "name": "tenant_entitlements"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 283,
+      "name": "packages"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 310,
+      "name": "package_features"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 732,
+      "name": "profiles"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 771,
+      "name": "profiles"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 784,
+      "name": "events"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 794,
+      "name": "events"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 804,
+      "name": "events"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 813,
+      "name": "jobs"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 823,
+      "name": "jobs"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 833,
+      "name": "jobs"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 842,
+      "name": "job_applications"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 863,
+      "name": "conversation_participants"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 881,
+      "name": "conversation_participants"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 943,
+      "name": "dm_messages"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 961,
+      "name": "dm_messages"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 969,
+      "name": "dm_threads"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 979,
+      "name": "dm_messages"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 989,
+      "name": "dm_messages"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1002,
+      "name": "dm_messages"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1022,
+      "name": "message_attachments"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1033,
+      "name": "message_attachments"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1043,
+      "name": "mentors"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1087,
+      "name": "groups"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1102,
+      "name": "group_members"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1109,
+      "name": "groups"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1124,
+      "name": "groups"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1138,
+      "name": "group_members"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1146,
+      "name": "groups"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1203,
+      "name": "group_members"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1238,
+      "name": "group_members"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1249,
+      "name": "group_posts"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1269,
+      "name": "group_comments"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1283,
+      "name": "group_posts"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1294,
+      "name": "group_posts"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1304,
+      "name": "group_posts"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1328,
+      "name": "groups"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1379,
+      "name": "groups"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1400,
+      "name": "group_members"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1407,
+      "name": "group_members"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1456,
+      "name": "groups"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1549,
+      "name": "v_my_mentorship_requests"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1553,
+      "name": "v_my_mentorship_dashboard"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 1612,
+      "name": "connections"
+    },
+    {
+      "file": "/utils/bookmarks.js",
+      "line": 12,
+      "name": "job_bookmarks"
+    },
+    {
+      "file": "/utils/activityLogger.js",
+      "line": 34,
+      "name": "user_activity_logs"
+    },
+    {
+      "file": "/utils/memberships.js",
+      "line": 12,
+      "name": "group_members"
+    },
+    {
+      "file": "/utils/memberships.js",
+      "line": 32,
+      "name": "group_members"
+    },
+    {
+      "file": "/utils/membershipPresence.js",
+      "line": 7,
+      "name": "group_members"
+    },
+    {
+      "file": "/utils/jobApplications.js",
+      "line": 8,
+      "name": "job_applications"
+    },
+    {
+      "file": "/utils/jobApplications.js",
+      "line": 27,
+      "name": "job_applications"
+    },
+    {
+      "file": "/shared/utils/saveEventImage.js",
+      "line": 16,
+      "name": "profiles"
+    },
+    {
+      "file": "/shared/utils/saveEventImage.js",
+      "line": 52,
+      "name": "events"
+    },
+    {
+      "file": "/components/Founder/FounderCockpit.jsx",
+      "line": 114,
+      "name": "email_logs"
+    },
+    {
+      "file": "/components/Messages/ConnectionsPanel.jsx",
+      "line": 156,
+      "name": "mentorship_relationships"
+    },
+    {
+      "file": "/components/Messages/ConnectionsPanel.jsx",
+      "line": 164,
+      "name": "job_applications"
+    },
+    {
+      "file": "/components/Messages/ConnectionsPanel.jsx",
+      "line": 174,
+      "name": "event_rsvps"
+    },
+    {
+      "file": "/components/forms/DegreeComboBox.jsx",
+      "line": 52,
+      "name": "degree_programs"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 244,
+      "name": "companies"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 951,
+      "name": "profiles"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 986,
+      "name": "companies"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 1822,
+      "name": "profiles"
+    },
+    {
+      "file": "/components/Auth/Profile.js",
+      "line": 2010,
+      "name": "profiles"
+    },
+    {
+      "file": "/components/Auth/ProfileCompletion.jsx",
+      "line": 382,
+      "name": "profiles"
+    },
+    {
+      "file": "/components/Auth/RequestAlumniStatusButton.jsx",
+      "line": 39,
+      "name": "admin_worklist"
+    },
+    {
+      "file": "/components/Auth/RequestAlumniStatusButton.jsx",
+      "line": 53,
+      "name": "admin_worklist"
+    },
+    {
+      "file": "/components/Auth/RequestAlumniStatusButton.jsx",
+      "line": 66,
+      "name": "activity_logs"
+    },
+    {
+      "file": "/components/Admin/PaymentVerificationQueue.jsx",
+      "line": 35,
+      "name": "events"
+    },
+    {
+      "file": "/components/Admin/AppSettings.js",
+      "line": 28,
+      "name": "app_settings"
+    },
+    {
+      "file": "/components/Admin/AppSettings.js",
+      "line": 62,
+      "name": "app_settings"
+    },
+    {
+      "file": "/components/Admin/AppSettings.js",
+      "line": 119,
+      "name": "app_settings"
+    },
+    {
+      "file": "/components/Admin/AppSettings.js",
+      "line": 141,
+      "name": "app_settings"
+    },
+    {
+      "file": "/components/Admin/PermissionMatrixViewer.jsx",
+      "line": 54,
+      "name": "role_catalog"
+    },
+    {
+      "file": "/components/Admin/PermissionMatrixViewer.jsx",
+      "line": 65,
+      "name": "permission_catalog"
+    },
+    {
+      "file": "/components/Admin/PermissionMatrixViewer.jsx",
+      "line": 75,
+      "name": "role_permissions"
+    },
+    {
+      "file": "/components/Admin/placement/AdminDriveOffersPage.jsx",
+      "line": 90,
+      "name": "offer-letters"
+    },
+    {
+      "file": "/components/Admin/placement/AdminDriveOffersPage.jsx",
+      "line": 160,
+      "name": "offer-letters"
+    },
+    {
+      "file": "/components/Groups/CreateGroup.js",
+      "line": 93,
+      "name": "group-avatars"
+    },
+    {
+      "file": "/components/Groups/CreateGroup.js",
+      "line": 106,
+      "name": "group-avatars"
+    },
+    {
+      "file": "/components/Groups/GroupPollsTab.jsx",
+      "line": 39,
+      "name": "group_polls"
+    },
+    {
+      "file": "/components/Groups/GroupPollsTab.jsx",
+      "line": 67,
+      "name": "group_poll_votes"
+    },
+    {
+      "file": "/components/Groups/GroupPollsTab.jsx",
+      "line": 100,
+      "name": "group_polls"
+    },
+    {
+      "file": "/components/Groups/GroupPollsTab.jsx",
+      "line": 119,
+      "name": "group_polls"
+    },
+    {
+      "file": "/components/Groups/GroupPollsTab.jsx",
+      "line": 312,
+      "name": "group_polls"
+    },
+    {
+      "file": "/components/Groups/GroupPollsTab.jsx",
+      "line": 329,
+      "name": "group_poll_options"
+    },
+    {
+      "file": "/components/Directory/DirectoryCardSplit.jsx",
+      "line": 47,
+      "name": "v_profile_degrees_education"
+    },
+    {
+      "file": "/components/Profile/PublicProfilePreview.jsx",
+      "line": 35,
+      "name": "directory_profiles_public"
+    },
+    {
+      "file": "/components/Mentorship/MentorshipCalendar.jsx",
+      "line": 43,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/components/Mentorship/MentorshipCalendar.jsx",
+      "line": 88,
+      "name": "sessions_history"
+    },
+    {
+      "file": "/components/Mentorship/MentorshipStatus.js",
+      "line": 32,
+      "name": "v_my_mentorship_requests"
+    },
+    {
+      "file": "/components/Mentorship/MentorshipStatus.js",
+      "line": 37,
+      "name": "v_my_mentorship_dashboard"
+    },
+    {
+      "file": "/components/Mentorship/MentorshipStatus.js",
+      "line": 124,
+      "name": "mentors"
+    },
+    {
+      "file": "/components/Mentorship/AdminMentorApprovals.js",
+      "line": 326,
+      "name": "mentors"
+    },
+    {
+      "file": "/components/Mentorship/MentorContactPanel.js",
+      "line": 22,
+      "name": "mentors"
+    },
+    {
+      "file": "/components/Mentorship/MentorContactPanel.js",
+      "line": 35,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/components/Mentorship/MentorContactPanel.js",
+      "line": 43,
+      "name": "mentorship_relationships"
+    },
+    {
+      "file": "/components/Mentorship/panels/MyMentorsPanel.jsx",
+      "line": 29,
+      "name": "v_my_mentorship_relationships"
+    },
+    {
+      "file": "/components/Mentorship/panels/SessionsPanel.jsx",
+      "line": 47,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipProgramsPanel.jsx",
+      "line": 33,
+      "name": "mentorship_programs"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipProgramsPanel.jsx",
+      "line": 46,
+      "name": "mentorship_programs"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipProgramsPanel.jsx",
+      "line": 69,
+      "name": "mentorship_programs"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipHomePanel.jsx",
+      "line": 58,
+      "name": "v_my_mentorship_relationships"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipHomePanel.jsx",
+      "line": 85,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipHomePanel.jsx",
+      "line": 115,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipHomePanel.jsx",
+      "line": 120,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipAppointmentsPanel.jsx",
+      "line": 28,
+      "name": "mentorship_appointments"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipAppointmentsPanel.jsx",
+      "line": 62,
+      "name": "mentorship_relationships"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipAppointmentsPanel.jsx",
+      "line": 75,
+      "name": "mentor_availability"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipAppointmentsPanel.jsx",
+      "line": 98,
+      "name": "mentorship_appointments"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipAppointmentsPanel.jsx",
+      "line": 112,
+      "name": "mentor_availability"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipAppointmentsPanel.jsx",
+      "line": 134,
+      "name": "mentorship_appointments"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipAppointmentsPanel.jsx",
+      "line": 142,
+      "name": "mentor_availability"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipSettingsPanel.jsx",
+      "line": 43,
+      "name": "profiles"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipSettingsPanel.jsx",
+      "line": 83,
+      "name": "mentors"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipPlansPanel.jsx",
+      "line": 26,
+      "name": "v_my_mentorship_relationships"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipPlansPanel.jsx",
+      "line": 44,
+      "name": "mentorship_plans"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipPlansPanel.jsx",
+      "line": 63,
+      "name": "mentorship_plans"
+    },
+    {
+      "file": "/components/Mentorship/panels/MentorshipPlansPanel.jsx",
+      "line": 88,
+      "name": "mentorship_plans"
+    },
+    {
+      "file": "/components/Mentorship/panels/MyMenteesPanel.jsx",
+      "line": 27,
+      "name": "v_my_mentorship_relationships"
+    },
+    {
+      "file": "/components/Mentorship/panels/MyMenteesPanel.jsx",
+      "line": 54,
+      "name": "mentors"
+    },
+    {
+      "file": "/components/Jobs/MyJobPostings.js",
+      "line": 44,
+      "name": "jobs"
+    },
+    {
+      "file": "/components/Jobs/PostJobWithLink.js",
+      "line": 27,
+      "name": "jobs"
+    },
+    {
+      "file": "/components/Jobs/SavedJobsPage.js",
+      "line": 51,
+      "name": "job_bookmarks"
+    },
+    {
+      "file": "/components/Jobs/SavedJobsPage.js",
+      "line": 69,
+      "name": "jobs"
+    },
+    {
+      "file": "/components/Jobs/JobDetails.js",
+      "line": 86,
+      "name": "jobs"
+    },
+    {
+      "file": "/components/Jobs/JobDetails.js",
+      "line": 181,
+      "name": "job_bookmarks"
+    },
+    {
+      "file": "/components/Events/EmployerHostedEvents.jsx",
+      "line": 132,
+      "name": "events"
+    },
+    {
+      "file": "/components/Events/EmployerHostedEvents.jsx",
+      "line": 146,
+      "name": "event_rsvps"
+    },
+    {
+      "file": "/components/Events/EditEvent.js",
+      "line": 112,
+      "name": "events"
+    },
+    {
+      "file": "/components/Events/EventFeedbackDashboard.js",
+      "line": 70,
+      "name": "events"
+    },
+    {
+      "file": "/components/Events/EventFeedbackDashboard.js",
+      "line": 104,
+      "name": "event_feedback"
+    },
+    {
+      "file": "/components/Events/EventFeedbackDashboard.js",
+      "line": 127,
+      "name": "event_attendees"
+    },
+    {
+      "file": "/components/Companies/PublicCompanyProfile.js",
+      "line": 29,
+      "name": "companies"
+    },
+    {
+      "file": "/components/Companies/PublicCompanyProfile.js",
+      "line": 55,
+      "name": "jobs"
+    },
+    {
+      "file": "/components/Placement/StudentPlacementStatusSection.jsx",
+      "line": 176,
+      "name": "offer-letters"
+    },
+    {
+      "file": "/hooks/usePublicEvents.js",
+      "line": 20,
+      "name": "events"
+    },
+    {
+      "file": "/hooks/useMentorshipSummary.js",
+      "line": 42,
+      "name": "v_my_mentorship_requests"
+    },
+    {
+      "file": "/hooks/useMentorshipSummary.js",
+      "line": 46,
+      "name": "v_my_mentorship_relationships"
+    },
+    {
+      "file": "/hooks/useMentorshipSummary.js",
+      "line": 49,
+      "name": "mentors"
+    },
+    {
+      "file": "/hooks/useConnectionRel.js",
+      "line": 19,
+      "name": "v_directory_connection_states"
+    },
+    {
+      "file": "/hooks/usePublicStats.js",
+      "line": 17,
+      "name": "jobs"
+    },
+    {
+      "file": "/hooks/usePublicStats.js",
+      "line": 21,
+      "name": "events"
+    },
+    {
+      "file": "/hooks/useGlobalBadges.js",
+      "line": 20,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useFeatureDependencies.js",
+      "line": 33,
+      "name": "feature_dependencies"
+    },
+    {
+      "file": "/hooks/useOpenJobs.js",
+      "line": 12,
+      "name": "jobs"
+    },
+    {
+      "file": "/hooks/useDirectory.js",
+      "line": 23,
+      "name": "alumni_directory_public"
+    },
+    {
+      "file": "/hooks/useDirectory.js",
+      "line": 102,
+      "name": "alumni_directory_public"
+    },
+    {
+      "file": "/hooks/usePublicJobs.js",
+      "line": 17,
+      "name": "jobs"
+    },
+    {
+      "file": "/hooks/useProfileById.js",
+      "line": 10,
+      "name": "profiles"
+    },
+    {
+      "file": "/hooks/useAcademicsCatalog.ts",
+      "line": 20,
+      "name": "v_degrees"
+    },
+    {
+      "file": "/hooks/useAcademicsCatalog.ts",
+      "line": 21,
+      "name": "v_degree_department_groups"
+    },
+    {
+      "file": "/hooks/useHealthCheck.js",
+      "line": 10,
+      "name": "profiles"
+    },
+    {
+      "file": "/hooks/useMentorshipRoleContext.ts",
+      "line": 37,
+      "name": "mentors"
+    },
+    {
+      "file": "/hooks/useMentorshipRoleContext.ts",
+      "line": 63,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/hooks/useMentorshipRoleContext.ts",
+      "line": 69,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/hooks/useMentorshipRoleContext.ts",
+      "line": 75,
+      "name": "mentorship_relationships"
+    },
+    {
+      "file": "/hooks/useMentorshipRoleContext.ts",
+      "line": 81,
+      "name": "mentorship_relationships"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 18,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 37,
+      "name": "profiles_with_roles"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 91,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 116,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 123,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 133,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 140,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 151,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 157,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useEventData.js",
+      "line": 11,
+      "name": "v_events_with_end_at"
+    },
+    {
+      "file": "/hooks/useEventData.js",
+      "line": 27,
+      "name": "v_my_event_rsvp"
+    },
+    {
+      "file": "/hooks/useEventData.js",
+      "line": 44,
+      "name": "event_feedback"
+    },
+    {
+      "file": "/hooks/useEventData.js",
+      "line": 61,
+      "name": "v_event_organizer"
+    },
+    {
+      "file": "/hooks/useEventData.js",
+      "line": 92,
+      "name": "event_attendees"
+    },
+    {
+      "file": "/hooks/useEventData.js",
+      "line": 104,
+      "name": "events"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 20,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 51,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 70,
+      "name": "profiles_with_roles"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 116,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 123,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 133,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 140,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 150,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 157,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 205,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 221,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 237,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 259,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/useConnectionStatus.js",
+      "line": 27,
+      "name": "connections"
+    },
+    {
+      "file": "/hooks/usePayments.js",
+      "line": 118,
+      "name": "event_payment_records"
+    },
+    {
+      "file": "/lib/hydrateIdentity.ts",
+      "line": 13,
+      "name": "alumni_directory_public"
+    },
+    {
+      "file": "/lib/hydrateIdentity.ts",
+      "line": 30,
+      "name": "profiles"
+    },
+    {
+      "file": "/lib/membership.js",
+      "line": 8,
+      "name": "group_members"
+    },
+    {
+      "file": "/lib/queries/mentorship.ts",
+      "line": 12,
+      "name": "v_my_mentorship_requests"
+    },
+    {
+      "file": "/lib/queries/mentorship.ts",
+      "line": 38,
+      "name": "v_my_mentorship_dashboard"
+    },
+    {
+      "file": "/lib/queries/mentorship.ts",
+      "line": 64,
+      "name": "mentors"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 8,
+      "name": "connections"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 18,
+      "name": "connections"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 28,
+      "name": "connections"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 39,
+      "name": "connections"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 51,
+      "name": "connections"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 65,
+      "name": "v_directory_connection_states"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 91,
+      "name": "connections"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 105,
+      "name": "connections"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 117,
+      "name": "connections"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 139,
+      "name": "connections"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 234,
+      "name": "connections"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 4,
+      "name": "events"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 11,
+      "name": "event_feedback"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 41,
+      "name": "event_attendees"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 51,
+      "name": "event_rsvps"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 61,
+      "name": "events"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 79,
+      "name": "events"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 133,
+      "name": "event_rsvps"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 142,
+      "name": "event_attendees"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 169,
+      "name": "event_rsvps"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 176,
+      "name": "event_attendees"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 200,
+      "name": "profiles_with_roles"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 213,
+      "name": "event_attendees"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 224,
+      "name": "event_attendees"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 231,
+      "name": "event_attendees"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 247,
+      "name": "event_feedback"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 256,
+      "name": "event_feedback"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 262,
+      "name": "event_feedback"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 270,
+      "name": "event-images"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 278,
+      "name": "event-images"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 284,
+      "name": "event_groups"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 294,
+      "name": "event_groups"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 301,
+      "name": "groups"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 316,
+      "name": "event_groups"
+    },
+    {
+      "file": "/api/events.js",
+      "line": 324,
+      "name": "event_groups"
+    },
+    {
+      "file": "/api/campaigns.js",
+      "line": 37,
+      "name": "group_campaigns"
+    },
+    {
+      "file": "/api/campaigns.js",
+      "line": 51,
+      "name": "group_campaigns"
+    },
+    {
+      "file": "/api/campaigns.js",
+      "line": 75,
+      "name": "group_campaigns"
+    },
+    {
+      "file": "/api/campaigns.js",
+      "line": 116,
+      "name": "group_campaigns"
+    },
+    {
+      "file": "/api/campaigns.js",
+      "line": 137,
+      "name": "campaign_contributions"
+    },
+    {
+      "file": "/api/campaigns.js",
+      "line": 151,
+      "name": "campaign_contributions"
+    },
+    {
+      "file": "/api/campaigns.js",
+      "line": 213,
+      "name": "campaign_contributions"
+    },
+    {
+      "file": "/api/jobPosting.js",
+      "line": 53,
+      "name": "companies"
+    },
+    {
+      "file": "/api/jobPosting.js",
+      "line": 67,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/jobPosting.js",
+      "line": 84,
+      "name": "company-logos"
+    },
+    {
+      "file": "/api/jobPosting.js",
+      "line": 89,
+      "name": "company-logos"
+    },
+    {
+      "file": "/api/jobPosting.js",
+      "line": 103,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 35,
+      "name": "groups"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 45,
+      "name": "groups"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 80,
+      "name": "groups"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 82,
+      "name": "group_members"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 152,
+      "name": "group_posts"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 165,
+      "name": "group_posts"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 174,
+      "name": "group_posts"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 185,
+      "name": "group_comments"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 193,
+      "name": "group_comments"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 350,
+      "name": "group_post_reactions"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 359,
+      "name": "group_post_reactions"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 370,
+      "name": "group_post_reactions"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 466,
+      "name": "group_post_reports"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 515,
+      "name": "group_post_reports"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 526,
+      "name": "group_posts"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 543,
+      "name": "group_posts"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 573,
+      "name": "group_audit_log"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 603,
+      "name": "group_members"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 615,
+      "name": "group_rate_limits"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 703,
+      "name": "groups"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 723,
+      "name": "group_members"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 748,
+      "name": "group_members"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 911,
+      "name": "group_resources"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 928,
+      "name": "group_resources"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 935,
+      "name": "group_resources"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 948,
+      "name": "group_resources"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 964,
+      "name": "group_members"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 975,
+      "name": "group_members"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 992,
+      "name": "group_members"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 1004,
+      "name": "group-avatars"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 1008,
+      "name": "group-avatars"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 1017,
+      "name": "groups"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 1030,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 1059,
+      "name": "group_members"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 67,
+      "name": "v_my_dm_threads"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 75,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 144,
+      "name": "v_my_dm_threads"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 262,
+      "name": "conversations"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 284,
+      "name": "conversation_participants"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 287,
+      "name": "conversations"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 309,
+      "name": "conversation_participants"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 323,
+      "name": "conversation_participants"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 338,
+      "name": "conversation_participants"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 350,
+      "name": "dm_messages"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 386,
+      "name": "dm_threads"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 397,
+      "name": "v_my_dm_threads"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 408,
+      "name": "v_my_dm_threads"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 419,
+      "name": "alumni_directory_public"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 439,
+      "name": "message-attachments"
+    },
+    {
+      "file": "/api/notifications.ts",
+      "line": 404,
+      "name": "admin_bell_notifications"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 12,
+      "name": "profiles_with_roles"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 64,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 73,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 100,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 108,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 116,
+      "name": "student_placement_profiles"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 133,
+      "name": "user_2fa_settings"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 142,
+      "name": "user_2fa_settings"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 148,
+      "name": "user_2fa_settings"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 174,
+      "name": "failed_login_attempts"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 227,
+      "name": "security_events"
+    },
+    {
+      "file": "/api/mentorshipApi.js",
+      "line": 211,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/api/mentorshipApi.js",
+      "line": 248,
+      "name": "notifications"
+    },
+    {
+      "file": "/api/mentorshipApi.js",
+      "line": 269,
+      "name": "notifications"
+    },
+    {
+      "file": "/api/payments.js",
+      "line": 53,
+      "name": "event_payment_records"
+    },
+    {
+      "file": "/api/payments.js",
+      "line": 69,
+      "name": "event_payment_records"
+    },
+    {
+      "file": "/api/payments.js",
+      "line": 114,
+      "name": "event_payment_settings"
+    },
+    {
+      "file": "/api/payments.js",
+      "line": 139,
+      "name": "event_payment_settings"
+    },
+    {
+      "file": "/api/resumes.js",
+      "line": 5,
+      "name": "user_resumes"
+    },
+    {
+      "file": "/api/resumes.js",
+      "line": 15,
+      "name": "resumes"
+    },
+    {
+      "file": "/api/resumes.js",
+      "line": 23,
+      "name": "resumes"
+    },
+    {
+      "file": "/api/resumes.js",
+      "line": 35,
+      "name": "user_resumes"
+    },
+    {
+      "file": "/api/resumes.js",
+      "line": 51,
+      "name": "resumes"
+    },
+    {
+      "file": "/api/resumes.js",
+      "line": 56,
+      "name": "user_resumes"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 11,
+      "name": "tenants"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 20,
+      "name": "tenant_memberships"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 34,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 44,
+      "name": "tenants"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 53,
+      "name": "tenant_memberships"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 62,
+      "name": "tenant_memberships"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 79,
+      "name": "tenant_entitlements"
+    },
+    {
+      "file": "/api/tenants.js",
+      "line": 139,
+      "name": "tenant_entitlements"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 360,
+      "name": "alumni_giving_item_links"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 376,
+      "name": "alumni_giving_item_links"
+    },
+    {
+      "file": "/api/alumniGiving.js",
+      "line": 386,
+      "name": "alumni_giving_item_links"
+    },
+    {
+      "file": "/api/companies.js",
+      "line": 5,
+      "name": "companies"
+    },
+    {
+      "file": "/api/companies.js",
+      "line": 19,
+      "name": "companies"
+    },
+    {
+      "file": "/api/companies.js",
+      "line": 57,
+      "name": "company_team_members"
+    },
+    {
+      "file": "/api/companies.js",
+      "line": 66,
+      "name": "companies"
+    },
+    {
+      "file": "/api/companies.js",
+      "line": 76,
+      "name": "company-logos"
+    },
+    {
+      "file": "/api/companies.js",
+      "line": 81,
+      "name": "company-logos"
+    },
+    {
+      "file": "/api/directory.js",
+      "line": 6,
+      "name": "v_profile_degrees_education"
+    },
+    {
+      "file": "/api/directory.js",
+      "line": 15,
+      "name": "v_directory_connection_states"
+    },
+    {
+      "file": "/api/directory.js",
+      "line": 28,
+      "name": "connections"
+    },
+    {
+      "file": "/api/directory.js",
+      "line": 33,
+      "name": "connections"
+    },
+    {
+      "file": "/api/directory.js",
+      "line": 38,
+      "name": "connections"
+    },
+    {
+      "file": "/api/directory.js",
+      "line": 53,
+      "name": "mentors"
+    },
+    {
+      "file": "/api/adminUsers.js",
+      "line": 48,
+      "name": "mentors"
+    },
+    {
+      "file": "/api/comments.js",
+      "line": 10,
+      "name": "group_comments"
+    },
+    {
+      "file": "/api/comments.js",
+      "line": 30,
+      "name": "group_comments"
+    },
+    {
+      "file": "/api/comments.js",
+      "line": 57,
+      "name": "group_comments"
+    },
+    {
+      "file": "/api/comments.js",
+      "line": 70,
+      "name": "group_comments"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 117,
+      "name": "account_deletion_requests"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 131,
+      "name": "account_deletion_requests"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 149,
+      "name": "privacy_incidents"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 159,
+      "name": "privacy_incidents"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 185,
+      "name": "privacy_incidents"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 200,
+      "name": "sub_processors"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 213,
+      "name": "retention_policies"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 229,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/privacy.js",
+      "line": 246,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/emailTemplates.js",
+      "line": 12,
+      "name": "email_templates"
+    },
+    {
+      "file": "/api/emailTemplates.js",
+      "line": 27,
+      "name": "email_templates"
+    },
+    {
+      "file": "/api/emailTemplates.js",
+      "line": 40,
+      "name": "email_templates"
+    },
+    {
+      "file": "/api/emailTemplates.js",
+      "line": 53,
+      "name": "email_templates"
+    },
+    {
+      "file": "/api/emailTemplates.js",
+      "line": 66,
+      "name": "email_templates"
+    },
+    {
+      "file": "/api/emailTemplates.js",
+      "line": 79,
+      "name": "email_template_versions"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 6,
+      "name": "sessions_history"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 27,
+      "name": "sessions_history"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 63,
+      "name": "mentee_profiles"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 73,
+      "name": "mentee_profiles"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 111,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 123,
+      "name": "mentors"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 133,
+      "name": "mentors"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 143,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 185,
+      "name": "mentorship_sessions"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 234,
+      "name": "mentorship_requests"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 245,
+      "name": "mentorship_relationships"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 259,
+      "name": "mentorship_relationships"
+    },
+    {
+      "file": "/api/profiles.js",
+      "line": 11,
+      "name": "v_profile_degrees_education"
+    },
+    {
+      "file": "/api/profiles.js",
+      "line": 19,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/profiles.js",
+      "line": 29,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 311,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 391,
+      "name": "groups"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 401,
+      "name": "group_members"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 605,
+      "name": "news_comments"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 630,
+      "name": "news_comments"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 644,
+      "name": "news_comments"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 651,
+      "name": "news_comments"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 668,
+      "name": "admin_analytics_audit_log"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 240,
+      "name": "feature_flags"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 258,
+      "name": "feature_flags"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 282,
+      "name": "feature_dependencies"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 320,
+      "name": "profiles_with_roles"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 329,
+      "name": "profiles_with_roles"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 339,
+      "name": "profiles_with_roles"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 349,
+      "name": "profiles_with_roles"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 360,
+      "name": "super_admin_role_changes"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 375,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 376,
+      "name": "job_applications"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 377,
+      "name": "companies"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 412,
+      "name": "alumni_directory_public"
+    },
+    {
+      "file": "/api/admin.js",
+      "line": 472,
+      "name": "csv_import_history"
+    },
+    {
+      "file": "/api/dashboard.js",
+      "line": 129,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 29,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 41,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 70,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 81,
+      "name": "company-logos"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 84,
+      "name": "company-logos"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 177,
+      "name": "alumni_referrals"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 193,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 205,
+      "name": "alumni_referrals"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 248,
+      "name": "alumni_referrals"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 277,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 300,
+      "name": "resumes"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 340,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 350,
+      "name": "employer_pipeline_stages"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 361,
+      "name": "job_applications"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 456,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 476,
+      "name": "job_bookmarks"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 527,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 552,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 662,
+      "name": "v_jobs_feed_inr"
+    },
+    {
+      "file": "/api/search.js",
+      "line": 5,
+      "name": "companies"
+    },
+    {
+      "file": "/api/search.js",
+      "line": 6,
+      "name": "placement_drives"
+    },
+    {
+      "file": "/api/search.js",
+      "line": 7,
+      "name": "profiles_with_roles"
+    },
+    {
+      "file": "/api/notifications.js",
+      "line": 11,
+      "name": "notifications"
+    },
+    {
+      "file": "/api/notifications.js",
+      "line": 26,
+      "name": "notifications"
+    },
+    {
+      "file": "/api/reports.js",
+      "line": 143,
+      "name": "reports"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 11,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 45,
+      "name": "resumes"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 54,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 82,
+      "name": "offer-letters"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 102,
+      "name": "offer-letters"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 119,
+      "name": "job_applications"
+    },
+    {
+      "file": "/api/jobApplications.js",
+      "line": 130,
+      "name": "job_applications"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 44,
+      "name": "companies"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 54,
+      "name": "companies"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 65,
+      "name": "companies"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 78,
+      "name": "companies"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 100,
+      "name": "placement_drives"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 109,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 118,
+      "name": "company_team_members"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 133,
+      "name": "placement_drives"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 143,
+      "name": "placement_drives"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 154,
+      "name": "placement_drives"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 165,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 178,
+      "name": "placement_drives"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 210,
+      "name": "job_applications"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 239,
+      "name": "placement_drives"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 248,
+      "name": "placement_drives"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 257,
+      "name": "placement_drives"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 267,
+      "name": "companies"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 277,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 289,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 298,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 311,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 339,
+      "name": "student_placement_profiles"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 350,
+      "name": "student_placement_profiles"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 359,
+      "name": "profiles"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 377,
+      "name": "placement_eligibility_rules"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 392,
+      "name": "placement_eligibility_rules"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 401,
+      "name": "placement_eligibility_rules"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 411,
+      "name": "placement_eligibility_rules"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 434,
+      "name": "placement_eligibility_overrides"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 519,
+      "name": "job_applications"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 529,
+      "name": "job_applications"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 551,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 559,
+      "name": "offer_letters"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 593,
+      "name": "offer_letters"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 649,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 675,
+      "name": "alumni_referrals"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 725,
+      "name": "job_applications"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 912,
+      "name": "offer_letters"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 928,
+      "name": "activity_events"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 956,
+      "name": "user_activity_logs"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 984,
+      "name": "placement_drives"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 997,
+      "name": "placement_drives"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 1008,
+      "name": "placement_drives"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 1023,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 1069,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 1080,
+      "name": "job_applications"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 1103,
+      "name": "alumni_referrals"
+    },
+    {
+      "file": "/api/placementApi.js",
+      "line": 1135,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 30,
+      "name": "jobs"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 38,
+      "name": "events"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 46,
+      "name": "groups"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 58,
+      "name": "content_approvals"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 85,
+      "name": "content_approvals"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 120,
+      "name": "content_approvals"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 144,
+      "name": "content_approvals"
+    },
+    {
+      "file": "/api/csvImport.js",
+      "line": 5,
+      "name": "csv_import_history"
+    },
+    {
+      "file": "/api/csvImport.js",
+      "line": 20,
+      "name": "csv_files"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 83,
+      "name": "notification_digest_queue"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 99,
+      "name": "profiles"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 100,
+      "name": "jobs"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 101,
+      "name": "events"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 102,
+      "name": "mentors"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 122,
+      "name": "profiles_with_roles"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 128,
+      "name": "jobs"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 134,
+      "name": "events"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 140,
+      "name": "mentors"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 147,
+      "name": "groups"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 303,
+      "name": "jobs"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 311,
+      "name": "events"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 319,
+      "name": "mentors"
+    },
+    {
+      "file": "/pages/AdminWorklistPage.jsx",
+      "line": 328,
+      "name": "groups"
+    },
+    {
+      "file": "/pages/AdminGroupsPage.jsx",
+      "line": 98,
+      "name": "groups"
+    },
+    {
+      "file": "/pages/PricingPage.js",
+      "line": 76,
+      "name": "packages"
+    },
+    {
+      "file": "/pages/PricingPage.js",
+      "line": 88,
+      "name": "package_features"
+    },
+    {
+      "file": "/pages/AdminNewsPage.jsx",
+      "line": 191,
+      "name": "news_comments"
+    },
+    {
+      "file": "/pages/AdminNewsPage.jsx",
+      "line": 220,
+      "name": "news_comments"
+    },
+    {
+      "file": "/pages/ContactUs.js",
+      "line": 68,
+      "name": "contact_submissions"
+    },
+    {
+      "file": "/pages/InstitutionAdminPage.jsx",
+      "line": 23,
+      "name": "tenant_memberships"
+    },
+    {
+      "file": "/pages/InstitutionAdminPage.jsx",
+      "line": 28,
+      "name": "tenant_invitations"
+    },
+    {
+      "file": "/pages/AdminAlumniGivingPage.js",
+      "line": 131,
+      "name": "events"
+    },
+    {
+      "file": "/pages/AdminAlumniGivingPage.js",
+      "line": 132,
+      "name": "groups"
+    },
+    {
+      "file": "/pages/Settings/NotificationSettings.jsx",
+      "line": 134,
+      "name": "notification_preferences"
+    },
+    {
+      "file": "/pages/Settings/NotificationSettings.jsx",
+      "line": 151,
+      "name": "email_preferences"
+    },
+    {
+      "file": "/pages/Settings/NotificationSettings.jsx",
+      "line": 167,
+      "name": "profiles"
+    },
+    {
+      "file": "/pages/Settings/NotificationSettings.jsx",
+      "line": 207,
+      "name": "notification_preferences"
+    },
+    {
+      "file": "/pages/Settings/NotificationSettings.jsx",
+      "line": 239,
+      "name": "email_preferences"
+    },
+    {
+      "file": "/pages/Settings/NotificationSettings.jsx",
+      "line": 270,
+      "name": "notification_preferences"
+    },
+    {
+      "file": "/pages/Settings/NotificationSettings.jsx",
+      "line": 621,
+      "name": "profiles"
+    },
+    {
+      "file": "/pages/Settings/NotificationSettings.jsx",
+      "line": 641,
+      "name": "profiles"
+    },
+    {
+      "file": "/pages/Settings/NotificationSettings.jsx",
+      "line": 773,
+      "name": "notification_provider_configs"
+    },
+    {
+      "file": "/pages/Profile/ResumeProfileSettings.jsx",
+      "line": 47,
+      "name": "resume_profiles"
+    },
+    {
+      "file": "/pages/Profile/ResumeProfileSettings.jsx",
+      "line": 111,
+      "name": "resume_profiles"
+    },
+    {
+      "file": "/pages/Profile/ResumeProfileSettings.jsx",
+      "line": 117,
+      "name": "resume_profiles"
+    },
+    {
+      "file": "/pages/Profile/Security.jsx",
+      "line": 162,
+      "name": "user_data_exports"
+    },
+    {
+      "file": "/routes/RequireGroupAdmin.jsx",
+      "line": 14,
+      "name": "group_members"
+    },
+    {
+      "file": "/services/profile.js",
+      "line": 53,
+      "name": "profiles"
+    },
+    {
+      "file": "/services/profile.js",
+      "line": 76,
+      "name": "profiles"
+    },
+    {
+      "file": "/services/profile.js",
+      "line": 96,
+      "name": "profiles"
+    },
+    {
+      "file": "/services/avatar.js",
+      "line": 34,
+      "name": "profiles"
+    },
+    {
+      "file": "/services/avatar.js",
+      "line": 90,
+      "name": "profiles"
+    },
+    {
+      "file": "/services/avatar.js",
+      "line": 153,
+      "name": "avatars"
+    },
+    {
+      "file": "/services/avatar.js",
+      "line": 165,
+      "name": "avatars"
+    },
+    {
+      "file": "/services/avatar.js",
+      "line": 177,
+      "name": "avatars"
+    },
+    {
+      "file": "/services/mentors.js",
+      "line": 48,
+      "name": "mentors"
+    },
+    {
+      "file": "/services/mentors.js",
+      "line": 71,
+      "name": "mentors"
+    },
+    {
+      "file": "/services/mentors.js",
+      "line": 95,
+      "name": "mentors"
+    },
+    {
+      "file": "/services/mentors.js",
+      "line": 164,
+      "name": "mentors"
+    },
+    {
+      "file": "/services/socialLinks.ts",
+      "line": 18,
+      "name": "profile_social_links"
+    },
+    {
+      "file": "/services/socialLinks.ts",
+      "line": 41,
+      "name": "social_links"
+    },
+    {
+      "file": "/services/socialLinks.ts",
+      "line": 91,
+      "name": "social_links"
+    },
+    {
+      "file": "/services/templateService.js",
+      "line": 79,
+      "name": "template_packs"
+    },
+    {
+      "file": "/services/templateService.js",
+      "line": 99,
+      "name": "template_packs"
+    },
+    {
+      "file": "/services/templateService.js",
+      "line": 120,
+      "name": "template_pack_items"
+    },
+    {
+      "file": "/services/templateService.js",
+      "line": 138,
+      "name": "profile_field_templates"
+    },
+    {
+      "file": "/services/templateService.js",
+      "line": 157,
+      "name": "module_templates"
+    },
+    {
+      "file": "/services/jobService.js",
+      "line": 24,
+      "name": "job_alerts"
+    },
+    {
+      "file": "/services/directoryApi.js",
+      "line": 68,
+      "name": "directory_profiles_public"
+    }
+  ],
+  "storage": [
+    {
+      "file": "/api/events.js",
+      "line": 278,
+      "name": "event-images"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 1008,
+      "name": "group-avatars"
+    },
+    {
+      "file": "/api/resumes.js",
+      "line": 51,
+      "name": "resumes"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 84,
+      "name": "company-logos"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 300,
+      "name": "resumes"
+    },
+    {
+      "file": "/api/csvImport.js",
+      "line": 20,
+      "name": "csv_files"
+    },
+    {
+      "file": "/services/avatar.js",
+      "line": 177,
+      "name": "avatars"
+    }
+  ],
+  "functions": [
+    {
+      "file": "/contexts/RoleplayContext.jsx",
+      "line": 192,
+      "name": "founder-roleplay-swap"
+    },
+    {
+      "file": "/utils/emailService.js",
+      "line": 80,
+      "name": "send-templated-email"
+    },
+    {
+      "file": "/utils/emailService.js",
+      "line": 104,
+      "name": "send-event-broadcast"
+    },
+    {
+      "file": "/utils/emailService.js",
+      "line": 140,
+      "name": "send-job-notification"
+    },
+    {
+      "file": "/utils/emailService.js",
+      "line": 164,
+      "name": "send-mentorship-notification"
+    },
+    {
+      "file": "/api/onboarding.js",
+      "line": 4,
+      "name": "set-role"
+    },
+    {
+      "file": "/api/tone.js",
+      "line": 5,
+      "name": "tone-rewrite"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 265,
+      "name": "import-processor"
+    },
+    {
+      "file": "/api/emailTemplates.js",
+      "line": 111,
+      "name": "send-templated-email"
+    },
+    {
+      "file": "/api/mentorship.js",
+      "line": 156,
+      "name": "find-mentor-match"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 332,
+      "name": "check-job-fit"
+    },
+    {
+      "file": "/api/csvImport.js",
+      "line": 29,
+      "name": "import-processor"
+    }
+  ],
+  "mutations": [
+    {
+      "file": "/contexts/AuthContext.js",
+      "line": 1164,
+      "table": "profiles",
+      "op": "update"
+    },
+    {
+      "file": "/contexts/ViewAsRoleContext.jsx",
+      "line": 89,
+      "table": "admin_impersonation_sessions",
+      "op": "insert"
+    },
+    {
+      "file": "/utils/supabase.js",
+      "line": 310,
+      "table": "package_features",
+      "op": "insert"
+    },
+    {
+      "file": "/utils/activityLogger.js",
+      "line": 34,
+      "table": "user_activity_logs",
+      "op": "insert"
+    },
+    {
+      "file": "/components/Groups/GroupPollsTab.jsx",
+      "line": 67,
+      "table": "group_poll_votes",
+      "op": "insert"
+    },
+    {
+      "file": "/components/Groups/GroupPollsTab.jsx",
+      "line": 100,
+      "table": "group_polls",
+      "op": "update"
+    },
+    {
+      "file": "/components/Groups/GroupPollsTab.jsx",
+      "line": 119,
+      "table": "group_polls",
+      "op": "delete"
+    },
+    {
+      "file": "/components/Groups/GroupPollsTab.jsx",
+      "line": 329,
+      "table": "group_poll_options",
+      "op": "insert"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 123,
+      "table": "connections",
+      "op": "update"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 140,
+      "table": "connections",
+      "op": "delete"
+    },
+    {
+      "file": "/hooks/useConnectionsPanel.js",
+      "line": 157,
+      "table": "connections",
+      "op": "delete"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 123,
+      "table": "connections",
+      "op": "update"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 140,
+      "table": "connections",
+      "op": "update"
+    },
+    {
+      "file": "/hooks/useConnections.js",
+      "line": 157,
+      "table": "connections",
+      "op": "delete"
+    },
+    {
+      "file": "/api/connections.js",
+      "line": 234,
+      "table": "connections",
+      "op": "delete"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 35,
+      "table": "groups",
+      "op": "update"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 935,
+      "table": "group_resources",
+      "op": "delete"
+    },
+    {
+      "file": "/api/groups.js",
+      "line": 948,
+      "table": "group_resources",
+      "op": "insert"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 284,
+      "table": "conversation_participants",
+      "op": "insert"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 287,
+      "table": "conversations",
+      "op": "delete"
+    },
+    {
+      "file": "/api/dm.js",
+      "line": 309,
+      "table": "conversation_participants",
+      "op": "insert"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 73,
+      "table": "profiles",
+      "op": "upsert"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 142,
+      "table": "user_2fa_settings",
+      "op": "upsert"
+    },
+    {
+      "file": "/api/auth.js",
+      "line": 227,
+      "table": "security_events",
+      "op": "insert"
+    },
+    {
+      "file": "/api/mentorshipApi.js",
+      "line": 248,
+      "table": "notifications",
+      "op": "insert"
+    },
+    {
+      "file": "/api/mentorshipApi.js",
+      "line": 269,
+      "table": "notifications",
+      "op": "insert"
+    },
+    {
+      "file": "/api/resumes.js",
+      "line": 56,
+      "table": "user_resumes",
+      "op": "delete"
+    },
+    {
+      "file": "/api/companies.js",
+      "line": 19,
+      "table": "companies",
+      "op": "update"
+    },
+    {
+      "file": "/api/comments.js",
+      "line": 70,
+      "table": "group_comments",
+      "op": "delete"
+    },
+    {
+      "file": "/api/emailTemplates.js",
+      "line": 40,
+      "table": "email_templates",
+      "op": "insert"
+    },
+    {
+      "file": "/api/emailTemplates.js",
+      "line": 53,
+      "table": "email_templates",
+      "op": "update"
+    },
+    {
+      "file": "/api/emailTemplates.js",
+      "line": 66,
+      "table": "email_templates",
+      "op": "delete"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 651,
+      "table": "news_comments",
+      "op": "delete"
+    },
+    {
+      "file": "/api/news.js",
+      "line": 668,
+      "table": "admin_analytics_audit_log",
+      "op": "insert"
+    },
+    {
+      "file": "/api/jobs.js",
+      "line": 205,
+      "table": "alumni_referrals",
+      "op": "insert"
+    },
+    {
+      "file": "/api/notifications.js",
+      "line": 26,
+      "table": "notifications",
+      "op": "insert"
+    },
+    {
+      "file": "/api/adminContent.js",
+      "line": 144,
+      "table": "content_approvals",
+      "op": "delete"
+    },
+    {
+      "file": "/pages/AdminNewsPage.jsx",
+      "line": 220,
+      "table": "news_comments",
+      "op": "delete"
+    },
+    {
+      "file": "/pages/ContactUs.js",
+      "line": 68,
+      "table": "contact_submissions",
+      "op": "insert"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "skill_key": "architecture_review",
+    "skill_name": "Architecture Review",
+    "skill_description": "System design, scalability, tech stack decisions",
+    "skill_category": "architecture_review",
+    "is_required": false,
+    "is_missing": false,
+    "council_key": "HumanLensUIUXAuditCouncil"
+  },
+  {
+    "skill_key": "bug_review",
+    "skill_name": "Bug Review",
+    "skill_description": "Bug investigation, debugging, defect analysis",
+    "skill_category": "bug_review",
+    "is_required": false,
+    "is_missing": false,
+    "council_key": "HumanLensUIUXAuditCouncil"
+  },
+  {
+    "skill_key": "customer_feedback_review",
+    "skill_name": "Customer Feedback Review",
+    "skill_description": "Adversarial, complaint, churn, feedback, NPS, support-ticket, and user-adoption voices",
+    "skill_category": "customer_feedback_review",
+    "is_required": true,
+    "is_missing": false,
+    "council_key": "HumanLensUIUXAuditCouncil"
+  },
+  {
+    "skill_key": "evidence_review",
+    "skill_name": "Evidence Review",
+    "skill_description": "Proof, test evidence, E2E verification",
+    "skill_category": "evidence_review",
+    "is_required": false,
+    "is_missing": false,
+    "council_key": "HumanLensUIUXAuditCouncil"
+  },
+  {
+    "skill_key": "founder_decision_review",
+    "skill_name": "Founder Decision Review",
+    "skill_description": "Go/no-go, strategy, capital allocation, blind spots",
+    "skill_category": "founder_decision_review",
+    "is_required": false,
+    "is_missing": false,
+    "council_key": "HumanLensUIUXAuditCouncil"
+  },
+  {
+    "skill_key": "market_review",
+    "skill_name": "Market Review",
+    "skill_description": "Market research, competitor intelligence, gap analysis",
+    "skill_category": "market_review",
+    "is_required": false,
+    "is_missing": false,
+    "council_key": "HumanLensUIUXAuditCouncil"
+  },
+  {
+    "skill_key": "product_validation_review",
+    "skill_name": "Product Validation Review",
+    "skill_description": "MVP scope, feature prioritization, product-market fit",
+    "skill_category": "product_validation_review",
+    "is_required": false,
+    "is_missing": false,
+    "council_key": "HumanLensUIUXAuditCouncil"
+  },
+  {
+    "skill_key": "ui_review",
+    "skill_name": "UI Review",
+    "skill_description": "Visual UI quality, layout, component consistency",
+    "skill_category": "ui_review",
+    "is_required": false,
+    "is_missing": false,
+    "council_key": "HumanLensUIUXAuditCouncil"
+  },
+  {
+    "skill_key": "ux_review",
+    "skill_name": "UX Review",
+    "skill_description": "User experience flow, friction, usability",
+    "skill_category": "ux_review",
+    "is_required": true,
+    "is_missing": false,
+    "council_key": "HumanLensUIUXAuditCouncil"
+  },
+  {
+    "skill_key": "workflow_review",
+    "skill_name": "Workflow Review",
+    "skill_description": "Process optimization, workflow reality check",
+    "skill_category": "workflow_review",
+    "is_required": false,
+    "is_missing": false,
+    "council_key": "HumanLensUIUXAuditCouncil"
+  }
+]

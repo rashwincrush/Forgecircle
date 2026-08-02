@@ -1,0 +1,3134 @@
+{
+  "baseURL": "http://localhost:3002",
+  "startTime": "2026-08-01T00:54:56.882Z",
+  "steps": [
+    {
+      "label": "post-login",
+      "url": "http://localhost:3002/platform",
+      "title": "Platform Dashboard | ForgeCircle"
+    },
+    {
+      "label": "Platform Dashboard",
+      "path": "/platform",
+      "url": "http://localhost:3002/platform",
+      "title": "Platform Dashboard | ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform OwnerDashboardAlumni DirectoryOpportunities5Campus PlacementEmployer JobsAlumni / ReferralsSaved JobsJob AlertsPlacement5CompaniesDrivesOutcome EvidenceReferral ImpactAudit TrailMentorshipCommunities3EventsG",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/owner_platform_dashboard.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "consoleWarnings": [],
+      "networkErrors": []
+    },
+    {
+      "label": "Platform Health",
+      "path": "/platform/health",
+      "url": "http://localhost:3002/platform/health",
+      "title": "Platform Health | ForgeCircle Admin",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform OwnerDashboardAlumni DirectoryOpportunities5Campus PlacementEmployer JobsAlumni / ReferralsSaved JobsJob AlertsPlacement5CompaniesDrivesOutcome EvidenceReferral ImpactAudit TrailMentorshipCommunities3EventsG",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/owner_platform_health.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "consoleWarnings": [],
+      "networkErrors": []
+    },
+    {
+      "label": "Tenant List",
+      "path": "/platform/tenants",
+      "url": "http://localhost:3002/platform/tenants",
+      "title": "Tenants | ForgeCircle Admin",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform OwnerDashboardAlumni DirectoryOpportunities5Campus PlacementEmployer JobsAlumni / ReferralsSaved JobsJob AlertsPlacement5CompaniesDrivesOutcome EvidenceReferral ImpactAudit TrailMentorshipCommunities3EventsG",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/owner_tenant_list.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "consoleWarnings": [],
+      "networkErrors": []
+    },
+    {
+      "label": "Tenant Detail",
+      "path": "/platform/tenants/new",
+      "url": "http://localhost:3002/platform/tenants/new",
+      "title": "Admin | ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform OwnerDashboardAlumni DirectoryOpportunities5Campus PlacementEmployer JobsAlumni / ReferralsSaved JobsJob AlertsPlacement5CompaniesDrivesOutcome EvidenceReferral ImpactAudit TrailMentorshipCommunities3EventsG",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/owner_tenant_detail.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "consoleWarnings": [],
+      "networkErrors": []
+    },
+    {
+      "label": "Create Tenant",
+      "path": "/platform/tenants/new",
+      "url": "http://localhost:3002/platform/tenants/new",
+      "title": "Admin | ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform OwnerDashboardAlumni DirectoryOpportunities5Campus PlacementEmployer JobsAlumni / ReferralsSaved JobsJob AlertsPlacement5CompaniesDrivesOutcome EvidenceReferral ImpactAudit TrailMentorshipCommunities3EventsG",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/owner_create_tenant.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "consoleWarnings": [],
+      "networkErrors": []
+    },
+    {
+      "label": "Packages",
+      "path": "/platform/packages",
+      "url": "http://localhost:3002/platform/packages",
+      "title": "Packages | ForgeCircle Admin",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform OwnerDashboardAlumni DirectoryOpportunities5Campus PlacementEmployer JobsAlumni / ReferralsSaved JobsJob AlertsPlacement5CompaniesDrivesOutcome EvidenceReferral ImpactAudit TrailMentorshipCommunities3EventsG",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/owner_packages.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "consoleWarnings": [],
+      "networkErrors": []
+    },
+    {
+      "label": "Template Studio",
+      "path": "/platform/template-studio",
+      "url": "http://localhost:3002/platform/template-studio",
+      "title": "Template Studio | ForgeCircle Admin",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform OwnerDashboardAlumni DirectoryOpportunities5Campus PlacementEmployer JobsAlumni / ReferralsSaved JobsJob AlertsPlacement5CompaniesDrivesOutcome EvidenceReferral ImpactAudit TrailMentorshipCommunities3EventsG",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/owner_template_studio.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "consoleWarnings": [],
+      "networkErrors": []
+    },
+    {
+      "label": "Platform Users",
+      "path": "/platform/users",
+      "url": "http://localhost:3002/platform/users",
+      "title": "Platform Users | ForgeCircle Admin",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform OwnerDashboardAlumni DirectoryOpportunities5Campus PlacementEmployer JobsAlumni / ReferralsSaved JobsJob AlertsPlacement5CompaniesDrivesOutcome EvidenceReferral ImpactAudit TrailMentorshipCommunities3EventsG",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/owner_platform_users.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "consoleWarnings": [],
+      "networkErrors": []
+    },
+    {
+      "label": "Feature Coverage",
+      "path": "/platform/feature-coverage",
+      "url": "http://localhost:3002/platform/feature-coverage",
+      "title": "Feature Coverage | ForgeCircle Admin",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform OwnerDashboardAlumni DirectoryOpportunities5Campus PlacementEmployer JobsAlumni / ReferralsSaved JobsJob AlertsPlacement5CompaniesDrivesOutcome EvidenceReferral ImpactAudit TrailMentorshipCommunities3EventsG",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/owner_feature_coverage.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "consoleWarnings": [],
+      "networkErrors": []
+    },
+    {
+      "label": "Access Control",
+      "path": "/platform/access-control",
+      "url": "http://localhost:3002/platform/access-control",
+      "title": "Access Control | ForgeCircle Admin",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform OwnerDashboardAlumni DirectoryOpportunities5Campus PlacementEmployer JobsAlumni / ReferralsSaved JobsJob AlertsPlacement5CompaniesDrivesOutcome EvidenceReferral ImpactAudit TrailMentorshipCommunities3EventsG",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/owner_access_control.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "consoleWarnings": [],
+      "networkErrors": []
+    },
+    {
+      "label": "Support Tickets",
+      "path": "/admin/support",
+      "url": "http://localhost:3002/admin/support",
+      "title": "Admin | ForgeCircle",
+      "textPreview": " You need to enable JavaScript to run this app. Skip to main contentALAlumni NetworkPlatform OwnerDashboardAlumni DirectoryOpportunities5Campus PlacementEmployer JobsAlumni / ReferralsSaved JobsJob AlertsPlacement5CompaniesDrivesOutcome EvidenceReferral ImpactAudit TrailMentorshipCommunities3EventsG",
+      "screenshot": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/reports/fados-runs/2026-08-01-0505/owner_support_tickets.png",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "consoleWarnings": [],
+      "networkErrors": []
+    },
+    {
+      "label": "logout",
+      "url": "http://localhost:3002/alumni-dashboard",
+      "title": "ForgeCircle",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "consoleWarnings": [],
+      "networkErrors": []
+    }
+  ],
+  "allConsoleErrors": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 ()"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks"
+    }
+  ],
+  "allConsoleWarnings": [],
+  "allNetworkErrors": [
+    {
+      "type": "http",
+      "status": 401,
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/tenants?select=*&id=eq.00000000-0000-0000-0000-000000000001"
+    }
+  ],
+  "rpcSummary": [
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "null"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "check_account_lockout",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "name": "is_session_revoked",
+      "status": 200,
+      "body": "false"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "register_user_session",
+      "status": 204,
+      "body": ""
+    },
+    {
+      "name": "clear_failed_logins",
+      "status": 204,
+      "body": ""
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_platform_dashboard_summary",
+      "status": 200,
+      "body": "{\"health\": {\"failed_logins_24h\": 0, \"open_support_tickets\": 10, \"pending_mentor_approvals\": 0, \"pending_deletion_requests\": 0}, \"mrr_usd\": 100.00, \"mrr_cents\": 10000, \"active_pct\": 100.0, \"mrr_currency\": \"INR\", \"total_tenants\": 3, \"active_tenants\": 3, \"recent_tenants\": [{\"id\": \"19261bd7-b0ee-48a0-87"
+    },
+    {
+      "name": "get_platform_dashboard_summary",
+      "status": 200,
+      "body": "{\"health\": {\"failed_logins_24h\": 0, \"open_support_tickets\": 10, \"pending_mentor_approvals\": 0, \"pending_deletion_requests\": 0}, \"mrr_usd\": 100.00, \"mrr_cents\": 10000, \"active_pct\": 100.0, \"mrr_currency\": \"INR\", \"total_tenants\": 3, \"active_tenants\": 3, \"recent_tenants\": [{\"id\": \"19261bd7-b0ee-48a0-87"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_platform_dashboard_summary",
+      "status": 200,
+      "body": "{\"health\": {\"failed_logins_24h\": 0, \"open_support_tickets\": 10, \"pending_mentor_approvals\": 0, \"pending_deletion_requests\": 0}, \"mrr_usd\": 100.00, \"mrr_cents\": 10000, \"active_pct\": 100.0, \"mrr_currency\": \"INR\", \"total_tenants\": 3, \"active_tenants\": 3, \"recent_tenants\": [{\"id\": \"19261bd7-b0ee-48a0-87"
+    },
+    {
+      "name": "get_platform_dashboard_summary",
+      "status": 200,
+      "body": "{\"health\": {\"failed_logins_24h\": 0, \"open_support_tickets\": 10, \"pending_mentor_approvals\": 0, \"pending_deletion_requests\": 0}, \"mrr_usd\": 100.00, \"mrr_cents\": 10000, \"active_pct\": 100.0, \"mrr_currency\": \"INR\", \"total_tenants\": 3, \"active_tenants\": 3, \"recent_tenants\": [{\"id\": \"19261bd7-b0ee-48a0-87"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "get_tenant_health_summary",
+      "status": 200,
+      "body": "[{\"tenant_id\":\"19261bd7-b0ee-48a0-8748-bb85819cf32f\",\"tenant_name\":\"Test Provision\",\"tenant_slug\":\"test-provision-20260730023123\",\"is_active\":true,\"user_count\":0,\"billable_seats\":0,\"seat_limit\":null,\"seat_utilization_pct\":0,\"package_name\":\"Alumni Connect\",\"last_activity\":\"2026-07-30T16:58:00.476965+"
+    },
+    {
+      "name": "get_tenant_health_summary",
+      "status": 200,
+      "body": "[{\"tenant_id\":\"19261bd7-b0ee-48a0-8748-bb85819cf32f\",\"tenant_name\":\"Test Provision\",\"tenant_slug\":\"test-provision-20260730023123\",\"is_active\":true,\"user_count\":0,\"billable_seats\":0,\"seat_limit\":null,\"seat_utilization_pct\":0,\"package_name\":\"Alumni Connect\",\"last_activity\":\"2026-07-30T16:58:00.476965+"
+    },
+    {
+      "name": "get_platform_health",
+      "status": 200,
+      "body": "[{\"total_tenants\":3,\"active_tenants\":3,\"total_users\":91,\"billable_seats\":89,\"total_revenue_cents\":0,\"avg_seat_utilization_pct\":2966.67,\"tenants_with_warnings\":0,\"tenants_with_errors\":0}]"
+    },
+    {
+      "name": "get_platform_health",
+      "status": 200,
+      "body": "[{\"total_tenants\":3,\"active_tenants\":3,\"total_users\":91,\"billable_seats\":89,\"total_revenue_cents\":0,\"avg_seat_utilization_pct\":2966.67,\"tenants_with_warnings\":0,\"tenants_with_errors\":0}]"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_tenants_list",
+      "status": 200,
+      "body": "{\"items\": [{\"id\": \"19261bd7-b0ee-48a0-8748-bb85819cf32f\", \"name\": \"Test Provision\", \"plan\": \"alumni_connect\", \"slug\": \"test-provision-20260730023123\", \"domain\": \"test.local\", \"status\": \"active\", \"created_at\": \"2026-07-30T02:31:23.042646+00:00\", \"updated_at\": \"2026-07-30T16:58:00.476965+00:00\", \"owne"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "get_tenants_list",
+      "status": 200,
+      "body": "{\"items\": [{\"id\": \"19261bd7-b0ee-48a0-8748-bb85819cf32f\", \"name\": \"Test Provision\", \"plan\": \"alumni_connect\", \"slug\": \"test-provision-20260730023123\", \"domain\": \"test.local\", \"status\": \"active\", \"created_at\": \"2026-07-30T02:31:23.042646+00:00\", \"updated_at\": \"2026-07-30T16:58:00.476965+00:00\", \"owne"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "admin_list_support_tickets",
+      "status": 200,
+      "body": "[{\"id\":\"09601889-910c-432d-83f9-170b883b24cb\",\"ticket_number\":\"SUP-2026-000024\",\"legacy_feedback_id\":null,\"user_id\":\"24b33e48-6cab-42ca-930d-2175b7012ca8\",\"role_at_creation\":\"student\",\"page\":\"/\",\"module\":null,\"ticket_type\":\"bug\",\"severity\":\"low\",\"subject\":\"Workflow Test Ticket 1784084227167\",\"descri"
+    },
+    {
+      "name": "is_tenant_admin",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_feature_flags",
+      "status": 200,
+      "body": "[{\"key\":\"multi_tenant_enabled\",\"enabled\":true}, \n {\"key\":\"jobs_enabled\",\"enabled\":true}, \n {\"key\":\"content_reports_enabled\",\"enabled\":true}, \n {\"key\":\"user_warnings_enabled\",\"enabled\":true}, \n {\"key\":\"events_enabled\",\"enabled\":true}, \n {\"key\":\"directory_enabled\",\"enabled\":true}, \n {\"key\":\"notificati"
+    },
+    {
+      "name": "current_tenant_id",
+      "status": 200,
+      "body": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "name": "get_tenant_available_locales",
+      "status": 200,
+      "body": "[\"en\"]"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_entitled_features",
+      "status": 200,
+      "body": "{\"news\": true, \"events\": true, \"lang_ar\": true, \"lang_bn\": true, \"lang_hi\": true, \"lang_ta\": true, \"messaging\": true, \"mentorship\": true, \"company_crm\": true, \"jobs_enabled\": true, \"news_enabled\": true, \"events_enabled\": true, \"groups_enabled\": true, \"job_portal_ats\": true, \"groups_chapters\": true, "
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_current_user_flags",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"role\":\"platform_owner\",\"approval_status\":\"approved\",\"is_fully_approved\":true}]"
+    },
+    {
+      "name": "get_app_context",
+      "status": 200,
+      "body": "{\"user_id\": \"9512d357-6231-468a-b418-8ccd4916be8b\", \"tenant_id\": \"00000000-0000-0000-0000-000000000001\", \"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\","
+    },
+    {
+      "name": "get_my_permissions",
+      "status": 200,
+      "body": "{\"permissions\": [\"access_analytics\", \"access_directory\", \"access:dashboard\", \"access:placement\", \"admin.console.access\", \"admin.console.manage_settings\", \"alumni_features\", \"alumni_giving.access\", \"become:mentor\", \"chat:mentees\", \"company.crm.manage\", \"company.profile.manage\", \"content_management\", "
+    },
+    {
+      "name": "get_tenant_language_pack",
+      "status": 200,
+      "body": "{\"nav\": {\"jobs\": \"Jobs\", \"admin\": \"Admin\", \"events\": \"Events\", \"groups\": \"Groups\", \"logout\": \"Logout\", \"profile\": \"Profile\", \"messages\": \"Messages\", \"settings\": \"Settings\", \"dashboard\": \"Dashboard\", \"directory\": \"Directory\", \"mentorship\": \"Mentorship\"}, \"auth\": {\"or\": \"or\", \"back\": \"Back\", \"email\": "
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_unread_notification_count",
+      "status": 200,
+      "body": "0"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "can_access_feature",
+      "status": 200,
+      "body": "true"
+    },
+    {
+      "name": "get_alumni_at_company",
+      "status": 200,
+      "body": "{\"items\": [], \"company\": null, \"total_count\": 0}"
+    },
+    {
+      "name": "get_my_profile_full",
+      "status": 200,
+      "body": "[{\"id\":\"9512d357-6231-468a-b418-8ccd4916be8b\",\"email\":\"platform-owner@forgecircle.test\",\"first_name\":\"Test\",\"last_name\":\"Platform Owner\",\"full_name\":null,\"avatar_url\":null,\"graduation_year\":null,\"degree\":null,\"major\":null,\"current_company\":null,\"current_position\":null,\"location\":null,\"bio\":null,\"lin"
+    },
+    {
+      "name": "get_alumni_at_company",
+      "status": 200,
+      "body": "{\"items\": [], \"company\": null, \"total_count\": 0}"
+    },
+    {
+      "name": "calculate_profile_completeness_score",
+      "status": 200,
+      "body": "{\"score\": 5, \"suggestions\": [{\"field\": \"skills\", \"label\": \"Add at least 3 skills\", \"action\": \"skills\", \"points\": 15}, {\"field\": \"graduation_year\", \"label\": \"Set your graduation year\", \"action\": \"profile\", \"points\": 5}, {\"field\": \"department\", \"label\": \"Select your department\", \"action\": \"profile\", \""
+    },
+    {
+      "name": "calculate_profile_completeness_score",
+      "status": 200,
+      "body": "{\"score\": 5, \"suggestions\": [{\"field\": \"skills\", \"label\": \"Add at least 3 skills\", \"action\": \"skills\", \"points\": 15}, {\"field\": \"graduation_year\", \"label\": \"Set your graduation year\", \"action\": \"profile\", \"points\": 5}, {\"field\": \"department\", \"label\": \"Select your department\", \"action\": \"profile\", \""
+    },
+    {
+      "name": "get_people_you_may_know",
+      "status": 200,
+      "body": "{\"items\": [], \"total_count\": 0}"
+    },
+    {
+      "name": "get_people_you_may_know",
+      "status": 200,
+      "body": "{\"items\": [], \"total_count\": 0}"
+    },
+    {
+      "name": "get_job_deadline_alerts",
+      "status": 200,
+      "body": "{\"items\": [], \"total_count\": 0}"
+    },
+    {
+      "name": "get_job_deadline_alerts",
+      "status": 200,
+      "body": "{\"items\": [], \"total_count\": 0}"
+    },
+    {
+      "name": "get_career_trajectory_jobs",
+      "status": 200,
+      "body": "{\"items\": [{\"id\": \"1fbb29ca-dfaa-4e18-83ab-ef5971076f87\", \"title\": \"E2E_TEST_ADMIN_APPROVE_1782144616044\", \"industry\": null, \"location\": \"Remote\", \"department\": null, \"salary_max\": null, \"salary_min\": null, \"company_name\": \"E2E Test Co\", \"match_reasons\": [], \"experience_level\": null, \"trajectory_sco"
+    },
+    {
+      "name": "get_career_trajectory_jobs",
+      "status": 200,
+      "body": "{\"items\": [{\"id\": \"1fbb29ca-dfaa-4e18-83ab-ef5971076f87\", \"title\": \"E2E_TEST_ADMIN_APPROVE_1782144616044\", \"industry\": null, \"location\": \"Remote\", \"department\": null, \"salary_max\": null, \"salary_min\": null, \"company_name\": \"E2E Test Co\", \"match_reasons\": [], \"experience_level\": null, \"trajectory_sco"
+    },
+    {
+      "name": "get_dashboard_summary_for_user",
+      "status": 200,
+      "body": "{\"role\": \"platform_owner\", \"role_data\": {}, \"active_jobs\": 239, \"recent_jobs\": [{\"id\": \"da4fe3d0-c853-4da7-9c3d-6cc59f2c1c31\", \"title\": \"E2E Boundary Drive Job 1782584922413-zk2y27\", \"location\": \"Bangalore\", \"created_at\": \"2026-06-27T18:28:43.752339+00:00\", \"company_name\": \"E2E Boundary Co 1782584\","
+    },
+    {
+      "name": "get_dashboard_summary_for_user",
+      "status": 200,
+      "body": "{\"role\": \"platform_owner\", \"role_data\": {}, \"active_jobs\": 239, \"recent_jobs\": [{\"id\": \"da4fe3d0-c853-4da7-9c3d-6cc59f2c1c31\", \"title\": \"E2E Boundary Drive Job 1782584922413-zk2y27\", \"location\": \"Bangalore\", \"created_at\": \"2026-06-27T18:28:43.752339+00:00\", \"company_name\": \"E2E Boundary Co 1782584\","
+    }
+  ]
+}

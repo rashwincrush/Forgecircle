@@ -1,0 +1,15 @@
+[
+  {"check_name":"auth_rls_initplan","expected":0,"actual":0,"status":"PASS"},
+  {"check_name":"can_access_feature_uses_canonical","expected":1,"actual":1,"status":"PASS"},
+  {"check_name":"can_assign_tenant_role_exists","expected":1,"actual":1,"status":"PASS"},
+  {"check_name":"can_manage_platform_role_exists","expected":1,"actual":1,"status":"PASS"},
+  {"check_name":"duplicate_index","expected":0,"actual":0,"status":"PASS"},
+  {"check_name":"for_all_missing_using","expected":0,"actual":0,"status":"PASS"},
+  {"check_name":"get_app_context_uses_entitlements","expected":1,"actual":1,"status":"PASS"},
+  {"check_name":"is_admin_like_uses_canonical_perms","expected":1,"actual":1,"status":"PASS"},
+  {"check_name":"legacy_tables_exist","expected":0,"actual":0,"status":"PASS"},
+  {"check_name":"multiple_permissive","expected":0,"actual":0,"status":"PASS"},
+  {"check_name":"no_primary_key","expected":0,"actual":0,"status":"PASS"},
+  {"check_name":"rls_enabled_no_policy","expected":0,"actual":0,"status":"PASS"},
+  {"check_name":"unindexed_fk","expected":0,"actual":0,"status":"PASS"}
+]
