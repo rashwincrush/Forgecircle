@@ -1,0 +1,3 @@
+-- Fix: admin_user_logins view exposed auth.users.last_sign_in_at to ALL authenticated users
+-- Views can't have RLS, so revoked anon/authenticated access and granted only service_role
+-- This view is not used in frontend or any RPC (dead view, but kept for potential admin use)
