@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Calendar, Download, MessageSquare, ArrowRight } from 'lucide-react'
+import { Calendar, Download, MessageSquare, ArrowRight, Rocket } from 'lucide-react'
 import FadeIn from '@/components/FadeIn'
 
 export default function CTA() {
@@ -58,6 +58,15 @@ export default function CTA() {
             <p className="text-xl text-slate-300 max-w-3xl mx-auto">
               Join our pilot program and unite your alumni community with Forgecircle.
             </p>
+            <a
+              href="https://app.forgecircle.in/explore"
+              className="inline-flex items-center gap-2 mt-6 px-6 py-3 rounded-full bg-gradient-to-r from-teal-500 to-teal-600 text-white font-semibold text-sm hover:from-teal-400 hover:to-teal-500 transition-all hover:scale-105 shadow-lg"
+              data-testid="explore-cta"
+            >
+              <Rocket className="w-4 h-4" />
+              Explore ForgeCircle in 15 minutes
+              <ArrowRight className="w-4 h-4" />
+            </a>
           </div>
         </FadeIn>
 
