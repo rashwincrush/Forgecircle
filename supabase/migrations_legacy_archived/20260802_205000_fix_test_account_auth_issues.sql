@@ -1,0 +1,8 @@
+-- Fix: 4 platform role test accounts had auth schema issues
+-- 1. implementation_officer + platform_support: NULL email_change (GoTrue expects '')
+-- 2. platform_support: missing auth.identities row
+-- 3. customer_success_manager + account_manager: created from scratch
+--    - NULL email_change_token_new (GoTrue expects '')
+--    - NULL instance_id (GoTrue expects '00000000-0000-0000-0000-000000000000')
+-- 4. Dropped broken sync_profiles_role trigger (referenced dropped profiles.role column)
+-- 5. Approved profiles + granted platform_memberships for all 4 roles
