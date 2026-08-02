@@ -3,7 +3,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
       },
       "_worker": null,
       "_event": {
@@ -15,7 +15,7 @@
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785678967011.209,
+        "timestamp": 1785679850969.833,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -216,7 +216,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
           }
         }
       }
@@ -224,7 +224,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
       },
       "_worker": null,
       "_event": {
@@ -236,7 +236,7 @@
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785678971623.587,
+        "timestamp": 1785679855468.549,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -437,7 +437,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
           }
         }
       }
@@ -445,7 +445,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
       },
       "_worker": null,
       "_event": {
@@ -453,11 +453,11 @@
         "text": "Failed to load resource: the server responded with a status of 400 ()",
         "args": [],
         "location": {
-          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/failed_login_attempts?select=locked_until%2Cattempt_count&email=eq.pooja.chauhan%40forgecircle.edu&locked_until=gt.2026-08-02T13%3A56%3A11.624Z&order=attempted_at.desc&limit=1",
+          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/failed_login_attempts?select=locked_until%2Cattempt_count&email=eq.pooja.chauhan%40forgecircle.edu&locked_until=gt.2026-08-02T14%3A10%3A55.470Z&order=attempted_at.desc&limit=1",
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785678971852.553,
+        "timestamp": 1785679855698.163,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -658,7 +658,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
           }
         }
       }
@@ -666,7 +666,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
       },
       "_worker": null,
       "_event": {
@@ -678,7 +678,7 @@
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785678974286.708,
+        "timestamp": 1785679858050.025,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -879,7 +879,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
           }
         }
       }
@@ -887,7 +887,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
       },
       "_worker": null,
       "_event": {
@@ -1094,7 +1094,7 @@
             },
             "_object": {
               "_type": "JSHandle",
-              "_guid": "handle@6a1ba776038a2deb5cf87aecd5205ca9"
+              "_guid": "handle@5673aa386f3db317bbd43f457d90857e"
             }
           }
         ],
@@ -1103,7 +1103,7 @@
           "lineNumber": 33976,
           "columnNumber": 10
         },
-        "timestamp": 1785678978183.794,
+        "timestamp": 1785679861944.694,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -1304,7 +1304,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
           }
         }
       }
@@ -1312,7 +1312,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
       },
       "_worker": null,
       "_event": {
@@ -1324,7 +1324,7 @@
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785678978824.141,
+        "timestamp": 1785679862642.278,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -1525,7 +1525,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
           }
         }
       }
@@ -1533,7 +1533,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
       },
       "_worker": null,
       "_event": {
@@ -1740,7 +1740,7 @@
             },
             "_object": {
               "_type": "JSHandle",
-              "_guid": "handle@9037c9b058972c063a598bf8d00da678"
+              "_guid": "handle@c6fb3eff803ee02ac8b585eea8dd240a"
             }
           }
         ],
@@ -1749,7 +1749,7 @@
           "lineNumber": 33976,
           "columnNumber": 10
         },
-        "timestamp": 1785678984748.969,
+        "timestamp": 1785679866159.102,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -1950,7 +1950,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
           }
         }
       }
@@ -1958,7 +1958,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
       },
       "_worker": null,
       "_event": {
@@ -1970,7 +1970,7 @@
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785678985439.79,
+        "timestamp": 1785679866826.82,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -2171,7 +2171,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
           }
         }
       }
@@ -2179,7 +2179,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
       },
       "_worker": null,
       "_event": {
@@ -2386,7 +2386,7 @@
             },
             "_object": {
               "_type": "JSHandle",
-              "_guid": "handle@4371b59cb552022d8b0384f30e994cb7"
+              "_guid": "handle@1e84d84e3200017031e0fe82c81a4181"
             }
           }
         ],
@@ -2395,7 +2395,7 @@
           "lineNumber": 33976,
           "columnNumber": 10
         },
-        "timestamp": 1785678988882.42,
+        "timestamp": 1785679870695.778,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -2596,7 +2596,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
           }
         }
       }
@@ -2604,7 +2604,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
       },
       "_worker": null,
       "_event": {
@@ -2616,7 +2616,7 @@
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785678989587.735,
+        "timestamp": 1785679871340.833,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -2817,7 +2817,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
           }
         }
       }
@@ -2825,7 +2825,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
       },
       "_worker": null,
       "_event": {
@@ -3032,7 +3032,7 @@
             },
             "_object": {
               "_type": "JSHandle",
-              "_guid": "handle@14620944f29c6b449cf2d152ca723879"
+              "_guid": "handle@4e83619d4e3c08b58bb98f2cd81dd69e"
             }
           }
         ],
@@ -3041,7 +3041,7 @@
           "lineNumber": 33976,
           "columnNumber": 10
         },
-        "timestamp": 1785678993018.348,
+        "timestamp": 1785679875587.699,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -3242,7 +3242,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
           }
         }
       }
@@ -3250,7 +3250,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
       },
       "_worker": null,
       "_event": {
@@ -3262,7 +3262,7 @@
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785678993774.402,
+        "timestamp": 1785679876326.267,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -3463,7 +3463,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@4066488148fb25db2bef0d7d13713ce8"
+            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
           }
         }
       }
@@ -3508,13 +3508,19 @@
       "body": ""
     },
     {
+      "url": "get_current_user_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "clear_failed_logins",
       "status": 204,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "get_current_user_flags",
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3527,12 +3533,6 @@
     },
     {
       "url": "get_feature_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3593,6 +3593,30 @@
     },
     {
       "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "current_tenant_id",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3718,31 +3742,7 @@
       "body": ""
     },
     {
-      "url": "current_tenant_id",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "get_my_profile_full",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3772,12 +3772,6 @@
       "body": ""
     },
     {
-      "url": "get_current_user_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "get_tenant_available_locales",
       "status": 200,
       "method": "POST",
@@ -3785,6 +3779,18 @@
     },
     {
       "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_current_user_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_entitled_features",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3803,12 +3809,6 @@
     },
     {
       "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_entitled_features",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3910,43 +3910,79 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_unread_notification_count",
-      "status": 400,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "current_tenant_id",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3976,8 +4012,236 @@
       "body": ""
     },
     {
+      "url": "get_unread_notification_count",
+      "status": 400,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "can_access_feature",
       "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_my_profile_full",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_tenant_language_pack",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_tenant_available_locales",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_current_user_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_feature_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_entitled_features",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_my_profile_full",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_current_user_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_my_permissions",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "current_tenant_id",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "is_tenant_admin",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_unread_notification_count",
+      "status": 400,
       "method": "POST",
       "body": ""
     },
@@ -4036,13 +4300,13 @@
       "body": ""
     },
     {
-      "url": "get_tenant_available_locales",
+      "url": "get_app_context",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "get_app_context",
+      "url": "get_tenant_available_locales",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4054,7 +4318,7 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
+      "url": "get_entitled_features",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4066,7 +4330,7 @@
       "body": ""
     },
     {
-      "url": "get_entitled_features",
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4096,37 +4360,19 @@
       "body": ""
     },
     {
-      "url": "get_app_context",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "get_current_user_flags",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
+      "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "get_my_permissions",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4198,318 +4444,6 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "is_tenant_admin",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_unread_notification_count",
-      "status": 400,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_profile_full",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_tenant_language_pack",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_app_context",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_current_user_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_tenant_available_locales",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_feature_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_entitled_features",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_profile_full",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_app_context",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_current_user_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_permissions",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "current_tenant_id",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "get_unread_notification_count",
       "status": 400,
       "method": "POST",
@@ -4535,6 +4469,72 @@
     },
     {
       "url": "is_tenant_admin",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4576,13 +4576,19 @@
       "body": ""
     },
     {
+      "url": "get_tenant_available_locales",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "get_app_context",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "get_tenant_available_locales",
+      "url": "get_feature_flags",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4594,7 +4600,7 @@
       "body": ""
     },
     {
-      "url": "get_feature_flags",
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4607,12 +4613,6 @@
     },
     {
       "url": "get_entitled_features",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4678,7 +4678,37 @@
       "body": ""
     },
     {
-      "url": "is_tenant_admin",
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4720,7 +4750,31 @@
       "body": ""
     },
     {
-      "url": "get_platform_dashboard_summary",
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4756,31 +4810,7 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
+      "url": "is_tenant_admin",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4798,43 +4828,13 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "get_platform_dashboard_summary",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
+      "url": "get_platform_dashboard_summary",
       "status": 200,
       "method": "POST",
       "body": ""
