@@ -18,6 +18,7 @@ const AboutPage = lazy(() => import('../pages/AboutPage'));
 const HelpCenter = lazy(() => import('../pages/HelpCenter'));
 const ContactUs = lazy(() => import('../pages/ContactUs'));
 const ExplorePage = lazy(() => import('../pages/ExplorePage'));
+const SandboxRoute = lazy(() => import('./SandboxRoute'));
 
 /**
  * PublicRoutes — rendered when the user is NOT authenticated.
@@ -41,6 +42,8 @@ export default function PublicRoutes() {
       <Route path="/contact" element={<ContactUs />} />
       {/* Explore ForgeCircle sandbox — public, no auth required */}
       <Route path="/explore" element={<ExplorePage />} />
+      {/* Sandbox experience — public but requires session param */}
+      <Route path="/sandbox" element={<SandboxRoute />} />
       {/* Legacy networking group routes removed; use /groups instead */}
       <Route path="/update-password" element={<UpdatePassword />} />
       <Route path="/auth/callback" element={<AuthCallback />} />

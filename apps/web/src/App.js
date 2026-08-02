@@ -62,6 +62,7 @@ const AccessDenied = lazy(() => import('./components/Auth/AccessDenied'));
 const InstitutionSetupPage = lazy(() => import('./pages/InstitutionSetupPage'));
 const InstitutionAdminPage = lazy(() => import('./pages/InstitutionAdminPage'));
 const ExplorePage = lazy(() => import('./pages/ExplorePage'));
+const SandboxRoute = lazy(() => import('./routes/SandboxRoute'));
 
 // Create a client
 const queryClient = new QueryClient({
@@ -109,6 +110,8 @@ function AuthenticatedRoutesTree({ roleHomePath }) {
       <Route path="/contact" element={<ContactUs />} />
       {/* Gate 2: self-serve institution signup blocked — redirect to /explore sandbox */}
       <Route path="/explore" element={<ExplorePage />} />
+      {/* Sandbox experience — public but requires session param */}
+      <Route path="/sandbox" element={<SandboxRoute />} />
       <Route path="/institution/signup" element={<Navigate to="/explore" replace />} />
       <Route path="/institution/setup" element={<InstitutionSetupPage />} />
       <Route path="/admin/institution" element={<InstitutionAdminPage />} />

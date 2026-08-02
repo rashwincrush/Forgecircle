@@ -19350,3 +19350,64 @@ WHERE role_id = (SELECT id FROM public.role_catalog WHERE name = 'customer_succe
 --   implementation_officer and other platform roles from managing sessions.
 --   Verified: all 4 policies now consistently allow platform.tenants.manage.
 
+-- ============================================================================
+-- Migration: 20260805_120000_fix_get_hot_institutions_platform_check
+-- Date: 2026-08-05
+-- Applied via: Supabase MCP execute_sql
+-- Purpose: CIRCLE-1164 — Fix get_hot_institutions RPC to match spec:
+--   1. Dropped old no-arg overload (anon-executable, no platform check — security gap)
+--   2. Added p_limit parameter (int, default 10)
+--   3. Changed logic to query sandbox_sessions in last 30 days (was sandbox_leads grouped by domain)
+--   4. Returns [{ institution_name, session_count, last_session_at, discipline }]
+--   5. Added platform role check via has_platform_permission_for_user(auth.uid(), 'platform.tenants.manage')
+--   6. Revoked anon/PUBLIC EXECUTE; granted to authenticated + service_role only
+--   7. SECURITY DEFINER, safe search_path = 'public', 'auth', 'extensions', 'pg_temp'
+-- Verification:
+--   Only one overload exists: get_hot_institutions(p_limit integer DEFAULT 10)
+--   anon_execute = false (confirmed)
+--   prosecdef = true (confirmed)
+--   Platform role check present in function body (confirmed)
+-- ============================================================================
+
+BEGIN;
+
+-- Drop old no-arg overload (anon-executable, no platform check)
+DROP FUNCTION IF EXISTS public.get_hot_institutions();
+
+CREATE OR REPLACE FUNCTION public.get_hot_institutions(p_limit int DEFAULT 10)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'auth', 'extensions', 'pg_temp'
+AS $$
+DECLARE
+  v_user_id uuid;
+BEGIN
+  v_user_id := auth.uid();
+  IF v_user_id IS NULL OR NOT public.has_platform_permission_for_user(v_user_id, 'platform.tenants.manage') THEN
+    RAISE EXCEPTION 'Only platform administrators can access hot institutions data' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN COALESCE(jsonb_agg(row_to_json(t)), '[]'::jsonb)
+  FROM (
+    SELECT
+      sl.institution_name,
+      count(ss.id) AS session_count,
+      max(ss.started_at) AS last_session_at,
+      sl.discipline
+    FROM public.sandbox_sessions ss
+    JOIN public.sandbox_leads sl ON ss.lead_id = sl.id
+    WHERE ss.created_at > now() - interval '30 days'
+    GROUP BY sl.institution_name, sl.discipline
+    ORDER BY session_count DESC
+    LIMIT p_limit
+  ) t;
+END;
+$$;
+
+-- Revoke anon EXECUTE (platform-only via function body check, but also restrict at grant level)
+REVOKE EXECUTE ON FUNCTION public.get_hot_institutions(int) FROM anon, PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_hot_institutions(int) TO authenticated, service_role;
+
+COMMIT;
+
