@@ -348,8 +348,9 @@ export default function PackageBuilder({ preview = false }) {
           <h2 className="text-lg font-semibold text-gray-900">Package Details</h2>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700">Package Key</label>
+            <label htmlFor="pkg-key" className="block text-sm font-medium text-gray-700">Package Key</label>
             <input
+              id="pkg-key"
               type="text"
               value={form.package_key}
               onChange={(e) => handleInputChange('package_key', e.target.value)}
@@ -360,8 +361,9 @@ export default function PackageBuilder({ preview = false }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700">Display Name</label>
+            <label htmlFor="pkg-display-name" className="block text-sm font-medium text-gray-700">Display Name</label>
             <input
+              id="pkg-display-name"
               type="text"
               value={form.display_name}
               onChange={(e) => handleInputChange('display_name', e.target.value)}
@@ -371,8 +373,9 @@ export default function PackageBuilder({ preview = false }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700">Description</label>
+            <label htmlFor="pkg-description" className="block text-sm font-medium text-gray-700">Description</label>
             <textarea
+              id="pkg-description"
               value={form.description}
               onChange={(e) => handleInputChange('description', e.target.value)}
               rows={3}
@@ -383,8 +386,9 @@ export default function PackageBuilder({ preview = false }) {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Tier Order</label>
+              <label htmlFor="pkg-tier-order" className="block text-sm font-medium text-gray-700">Tier Order</label>
               <input
+                id="pkg-tier-order"
                 type="number"
                 value={form.tier_order}
                 onChange={(e) => handleInputChange('tier_order', parseInt(e.target.value, 10) || 0)}
@@ -392,8 +396,9 @@ export default function PackageBuilder({ preview = false }) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Currency</label>
+              <label htmlFor="pkg-currency" className="block text-sm font-medium text-gray-700">Currency</label>
               <select
+                id="pkg-currency"
                 value={form.currency}
                 onChange={(e) => handleInputChange('currency', e.target.value)}
                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
@@ -407,8 +412,9 @@ export default function PackageBuilder({ preview = false }) {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Monthly (cents)</label>
+              <label htmlFor="pkg-monthly-cents" className="block text-sm font-medium text-gray-700">Monthly (cents)</label>
               <input
+                id="pkg-monthly-cents"
                 type="number"
                 value={form.price_monthly_cents}
                 onChange={(e) => handleInputChange('price_monthly_cents', parseInt(e.target.value, 10) || 0)}
@@ -416,8 +422,9 @@ export default function PackageBuilder({ preview = false }) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Annual (cents)</label>
+              <label htmlFor="pkg-annual-cents" className="block text-sm font-medium text-gray-700">Annual (cents)</label>
               <input
+                id="pkg-annual-cents"
                 type="number"
                 value={form.price_annual_cents}
                 onChange={(e) => handleInputChange('price_annual_cents', parseInt(e.target.value, 10) || 0)}
@@ -427,8 +434,9 @@ export default function PackageBuilder({ preview = false }) {
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="flex items-center text-sm">
+            <label htmlFor="pkg-is-active" className="flex items-center text-sm">
               <input
+                id="pkg-is-active"
                 type="checkbox"
                 checked={form.is_active}
                 onChange={(e) => handleInputChange('is_active', e.target.checked)}
@@ -436,8 +444,9 @@ export default function PackageBuilder({ preview = false }) {
               />
               <span className="ml-2">Active</span>
             </label>
-            <label className="flex items-center text-sm">
+            <label htmlFor="pkg-is-custom" className="flex items-center text-sm">
               <input
+                id="pkg-is-custom"
                 type="checkbox"
                 checked={form.is_custom}
                 onChange={(e) => handleInputChange('is_custom', e.target.checked)}

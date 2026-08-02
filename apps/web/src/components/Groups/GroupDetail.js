@@ -1206,7 +1206,9 @@ const GroupDetail = () => {
         <div
           className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
           onClick={() => setShowEditModal(false)}
+          onKeyDown={(e) => { if (e.key === 'Escape') setShowEditModal(false); }}
           role="presentation"
+          tabIndex={-1}
         >
           <div
             ref={editModalRef}
@@ -1269,7 +1271,9 @@ const GroupDetail = () => {
         <div
           className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
           onClick={() => setShowEditGroup(false)}
+          onKeyDown={(e) => { if (e.key === 'Escape') setShowEditGroup(false); }}
           role="presentation"
+          tabIndex={-1}
         >
           <div
             ref={editGroupModalRef}
@@ -1314,12 +1318,12 @@ const GroupDetail = () => {
                 />
               </div>
               <div className="flex items-center gap-6">
-                <label className="flex items-center gap-2 text-sm cursor-pointer">
-                  <input type="checkbox" checked={editGroupPrivate} onChange={(e) => setEditGroupPrivate(e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                <label htmlFor="edit-group-private" className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input id="edit-group-private" type="checkbox" checked={editGroupPrivate} onChange={(e) => setEditGroupPrivate(e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
                   <span className="font-medium">Private</span>
                 </label>
-                <label className="flex items-center gap-2 text-sm cursor-pointer">
-                  <input type="checkbox" checked={editGroupAdminOnly} onChange={(e) => setEditGroupAdminOnly(e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                <label htmlFor="edit-group-admin-only" className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input id="edit-group-admin-only" type="checkbox" checked={editGroupAdminOnly} onChange={(e) => setEditGroupAdminOnly(e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
                   <span className="font-medium">Admin-only Posts</span>
                 </label>
               </div>

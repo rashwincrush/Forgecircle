@@ -408,6 +408,7 @@ export default function TenantDetailPage() {
               {(data?.members || []).map((m) => (
                 <label
                   key={m.id}
+                  htmlFor={`transfer-owner-${m.id}`}
                   className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${
                     transferSelectedMember === m.id
                       ? 'border-blue-500 bg-blue-50'
@@ -415,6 +416,7 @@ export default function TenantDetailPage() {
                   }`}
                 >
                   <input
+                    id={`transfer-owner-${m.id}`}
                     type="radio"
                     name="transfer-owner"
                     value={m.id}
