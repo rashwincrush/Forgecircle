@@ -121,7 +121,7 @@ export default function AdminWorklistPage() {
       const [profileRes, jobRes, eventRes, mentorRes, groupRes] = await Promise.all([
         supabase
           .from('profiles_with_roles')
-          .select('id, full_name, email, role, approval_status, created_at')
+          .select('id, full_name, email, effective_role, approval_status, created_at')
           .eq('approval_status', 'pending')
           .order('created_at', { ascending: false })
           .limit(50),
@@ -158,7 +158,7 @@ export default function AdminWorklistPage() {
           id: p.id,
           type: 'profile_approval',
           title: p.full_name || p.email || 'Unnamed User',
-          subtitle: `Role: ${p.role} | Email: ${p.email}`,
+          subtitle: `Role: ${p.effective_role} | Email: ${p.email}`,
           created_at: p.created_at,
           category: 'profile_approval',
         })

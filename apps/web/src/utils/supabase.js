@@ -848,7 +848,7 @@ export const fetchProfiles = async () => {
   // This helper is retained for backward compat — use explicit non-sensitive columns.
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, first_name, last_name, full_name, role, avatar_url, current_position, company_name, location, approval_status, is_approved, is_active, is_deleted, created_at, updated_at, graduation_year, expected_graduation_year, degree_code, department_id, show_in_directory, is_available_for_mentorship, onboarding_completed, onboarding_skipped, is_profile_complete, is_private, show_email, show_phone, show_contact_info, searchable_in_directory, profile_visibility')
+    .select('id, first_name, last_name, full_name, avatar_url, current_position, company_name, location, approval_status, is_approved, is_active, is_deleted, created_at, updated_at, graduation_year, expected_graduation_year, degree_code, department_id, show_in_directory, is_available_for_mentorship, onboarding_completed, onboarding_skipped, is_profile_complete, is_private, show_email, show_phone, show_contact_info, searchable_in_directory, profile_visibility')
     .order('created_at', { ascending: false });
   return { data, error };
 };

@@ -1,0 +1,3 @@
+-- Drop legacy profiles.role and profiles.is_admin columns
+-- Recreate profiles_with_roles view without those columns
+-- effective_role COALESCE now uses: primary_role, platform_role, tenant_role (no legacy role fallback)

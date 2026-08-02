@@ -1,0 +1,1 @@
+-- Fix get_sandbox_seed_data: add pg_temp to search_path for SD function safety

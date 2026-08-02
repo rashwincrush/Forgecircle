@@ -326,7 +326,7 @@ export async function getAdminUserIds() {
 export async function getAdminUsers() {
 	const { data, error } = await supabase
 		.from('profiles_with_roles')
-		.select('id, first_name, last_name, email, role, is_active, approval_status')
+		.select('id, first_name, last_name, email, effective_role, is_active, approval_status')
 		.or('effective_role.eq.admin,effective_role.eq.platform_owner')
 		.order('updated_at', { ascending: false });
 	if (error) throw error;
@@ -336,7 +336,7 @@ export async function getAdminUsers() {
 export async function getAdminUserByEmail(email) {
 	const { data, error } = await supabase
 		.from('profiles_with_roles')
-		.select('id, first_name, last_name, email, role')
+		.select('id, first_name, last_name, email, effective_role')
 		.eq('email', email.trim().toLowerCase())
 		.maybeSingle();
 	if (error) throw error;
@@ -346,7 +346,7 @@ export async function getAdminUserByEmail(email) {
 export async function searchAdminUserByEmail(email) {
 	const { data, error } = await supabase
 		.from('profiles_with_roles')
-		.select('id, first_name, last_name, email, role, is_active')
+		.select('id, first_name, last_name, email, effective_role, is_active')
 		.eq('email', email.trim().toLowerCase())
 		.limit(1)
 		.maybeSingle();

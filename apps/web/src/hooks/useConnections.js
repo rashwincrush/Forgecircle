@@ -68,7 +68,7 @@ export function useConnectionsPanel(currentUserId) {
       if (peerIds.length > 0) {
         const { data: profs, error: pErr } = await supabase
           .from('profiles_with_roles')
-          .select('id, full_name, first_name, last_name, email, avatar_url, degree_program, department, graduation_year, company_name, current_job_title, role')
+          .select('id, full_name, first_name, last_name, email, avatar_url, degree_program, department, graduation_year, company_name, current_job_title, effective_role')
           .in('id', peerIds);
         if (pErr) throw pErr;
         profiles = profs || [];

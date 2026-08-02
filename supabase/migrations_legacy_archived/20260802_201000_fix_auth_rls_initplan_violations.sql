@@ -1,0 +1,4 @@
+-- Fix 21 auth_rls_initplan violations by wrapping auth.uid() in (SELECT auth.uid() AS uid)
+-- Pattern 1: 8 tenant-scoped SELECT policies with auth.uid() in EXISTS subquery
+-- Pattern 2: 13 sandbox table policies with auth.uid() in function argument
+-- See commit message for full details

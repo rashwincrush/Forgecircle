@@ -23,7 +23,7 @@ const AuthCallback = () => {
             try {
               const profile = await getProfileWithRolesById(userId);
 
-              const role = profile?.role;
+              const role = profile?.effective_role;
               const approvalStatus = profile?.approval_status;
 
               // Gate: pending/rejected users go to approval screens, NOT onboarding
