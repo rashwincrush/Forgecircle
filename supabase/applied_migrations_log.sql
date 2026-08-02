@@ -19433,3 +19433,26 @@ COMMIT;
 --   - Approved admin_digest_summary (was only unapproved template)
 --   - Fixed registry email_template_key refs to point to canonical templates
 -- Verification: 79 registry rows, 36 active templates, 7 deactivated, 21 types with email
+
+-- ============================================================================
+-- 2026-08-03: Missing Transactional Email Templates (32 new templates)
+-- ============================================================================
+-- Batch 1 (P0 critical, 8 templates): moderation_warning, moderation_blocked,
+--   moderation_reinstated, offer_letter_received, offer_withdrawn, offer_expired,
+--   interview_scheduled, job_deadline_alert
+-- Batch 2a (P1 high, 6 templates): connection_request_received, connection_accepted,
+--   new_message_received, mentor_approved, mentor_rejected, mentorship_relationship_started
+-- Batch 2b (P1 high, 6 templates): mentorship_relationship_completed,
+--   mentorship_relationship_terminated, mentorship_capacity_full, group_approved,
+--   group_rejected, group_deleted
+-- Batch 3a (P2 medium, 6 templates): job_disabled, job_reactivated, application_withdrawn,
+--   job_offer_response, placement_drive_published, reunion_reminder
+-- Batch 3b (P2 medium, 6 templates): referral_received, alumni_referral,
+--   support_ticket_reply, support_ticket_status, news_published, alumni_giving_contribution
+-- Link registry: All 32 new templates linked to their notification_type_registry entries
+--
+-- All templates use root tenant_id (00000000-0000-0000-0000-000000000001) so they
+-- work for ANY tenant. The email-worker fetches by template_key with no tenant filter.
+--
+-- Verification: 68 active templates (was 36), 53 registry types with email (was 21),
+--   26 types without email (intentional: generic parent types, admin-only, low-priority)
