@@ -101,11 +101,11 @@ async function loginWithRealAccount(page: Page, email: string, password: string)
  * [VERIFIED] Dev bypass mechanism: AuthContext.js:743-775 reads FC_DEV_BYPASS_AUTH
  * and FC_DEV_BYPASS_ROLE from localStorage to seed a mock session.
  *
- * NOTE: PREVIEW_MOCK_PERMISSIONS (authUtils.js:80-174) does not include
- * entries for customer_success_manager, account_manager, platform_support,
- * or tenant_admin. For these roles, the dev bypass will use an empty
- * permissions array, which may cause ProtectedRoute to redirect to
- * /access-denied. This is a known GAP documented in the role-route matrix.
+ * NOTE: PREVIEW_MOCK_PERMISSIONS (authUtils.js:80-299) now includes
+ * entries for all canonical roles including customer_success_manager,
+ * account_manager, platform_support, and tenant_admin (added in VULN-031
+ * and tenant_admin gap closure). Dev bypass uses these permission arrays
+ * for ProtectedRoute checks.
  */
 async function loginWithDevBypass(page: Page, role: string): Promise<void> {
   await page.goto(`${BASE_URL}/login`);
