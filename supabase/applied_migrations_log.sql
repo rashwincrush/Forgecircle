@@ -19411,3 +19411,25 @@ GRANT EXECUTE ON FUNCTION public.get_hot_institutions(int) TO authenticated, ser
 
 COMMIT;
 
+
+-- ============================================================================
+-- 2026-08-03: Notification Type Registry + Dispatch Function + Template Fixes
+-- ============================================================================
+-- Migration 1: notification_type_registry (table + RLS + indexes)
+--   - Created public.notification_type_registry as canonical source of truth
+--   - 79 notification types seeded across 8 modules
+--   - RLS: authenticated read, admin write
+-- Migration 2: dispatch_notification_function
+--   - Central dispatcher: validates type → routes to in_app/email/push/whatsapp/telegram
+--   - Backward-compatible fallback for types not yet in registry
+-- Migration 3a: seed_notification_registry_part1 (40 types: account/jobs/events/connections/messages)
+-- Migration 3b: seed_notification_registry_part2 (39 types: mentorship/groups/moderation/news)
+--   - Added job_rejected to chk_notifications_type CHECK constraint
+-- Migration 4: fix_duplicate_templates_and_missing_event_feedback
+--   - Created missing event_feedback_submitted template (was referenced but didn't exist)
+--   - Deactivated 7 duplicate templates: jobs_approved, jobs_rejected, event_deleted,
+--     jobs_application_status_changed, jobs_application_confirmation,
+--     job_application_received, jobs_pending_review
+--   - Approved admin_digest_summary (was only unapproved template)
+--   - Fixed registry email_template_key refs to point to canonical templates
+-- Verification: 79 registry rows, 36 active templates, 7 deactivated, 21 types with email
