@@ -3,670 +3,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
-      },
-      "_worker": null,
-      "_event": {
-        "type": "error",
-        "text": "Failed to load resource: the server responded with a status of 401 ()",
-        "args": [],
-        "location": {
-          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_available_locales",
-          "lineNumber": 0,
-          "columnNumber": 0
-        },
-        "timestamp": 1785679850969.833,
-        "page": {
-          "_events": {},
-          "_eventsCount": 14,
-          "_pendingHandlers": {},
-          "_platform": {
-            "name": "node",
-            "colors": {
-              "themes": {},
-              "styles": {
-                "reset": [],
-                "bold": [],
-                "dim": [],
-                "italic": [],
-                "underline": [],
-                "inverse": [],
-                "hidden": [],
-                "strikethrough": [],
-                "black": [],
-                "red": [],
-                "green": [],
-                "yellow": [],
-                "blue": [],
-                "magenta": [],
-                "cyan": [],
-                "white": [],
-                "gray": [],
-                "grey": [],
-                "brightRed": [],
-                "brightGreen": [],
-                "brightYellow": [],
-                "brightBlue": [],
-                "brightMagenta": [],
-                "brightCyan": [],
-                "brightWhite": [],
-                "bgBlack": [],
-                "bgRed": [],
-                "bgGreen": [],
-                "bgYellow": [],
-                "bgBlue": [],
-                "bgMagenta": [],
-                "bgCyan": [],
-                "bgWhite": [],
-                "bgGray": [],
-                "bgGrey": [],
-                "bgBrightRed": [],
-                "bgBrightGreen": [],
-                "bgBrightYellow": [],
-                "bgBrightBlue": [],
-                "bgBrightMagenta": [],
-                "bgBrightCyan": [],
-                "bgBrightWhite": [],
-                "blackBG": [],
-                "redBG": [],
-                "greenBG": [],
-                "yellowBG": [],
-                "blueBG": [],
-                "magentaBG": [],
-                "cyanBG": [],
-                "whiteBG": []
-              },
-              "enabled": true,
-              "maps": {}
-            },
-            "coreDir": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/playwright-core@1.61.1/node_modules/playwright-core",
-            "env": {
-              "NVM_INC": "/Users/ashwin/.nvm/versions/node/v20.19.5/include/node",
-              "VSCODE_CRASH_REPORTER_PROCESS_TYPE": "extensionHost",
-              "NODE": "/Users/ashwin/.nvm/versions/node/v20.19.5/bin/node",
-              "PYENV_ROOT": "/Users/ashwin/.pyenv",
-              "NVM_CD_FLAGS": "-q",
-              "INIT_CWD": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web",
-              "SHELL": "/bin/zsh",
-              "TMPDIR": "/var/folders/8q/7hyl9qs5651d11wqhrsgy_d80000gn/T/",
-              "HOMEBREW_REPOSITORY": "/opt/homebrew",
-              "CONDA_SHLVL": "1",
-              "npm_config_global_prefix": "/Users/ashwin/.nvm/versions/node/v20.19.5",
-              "CONDA_PROMPT_MODIFIER": "(base) ",
-              "INSPECTOR_BASE_URL": "http://localhost:3173",
-              "GSETTINGS_SCHEMA_DIR_CONDA_BACKUP": "",
-              "FPATH": "/opt/homebrew/share/zsh/site-functions:/opt/homebrew/share/zsh/site-functions:/usr/local/share/zsh/site-functions:/usr/share/zsh/site-functions:/usr/share/zsh/5.9/functions",
-              "MallocNanoZone": "0",
-              "COLOR": "0",
-              "WINDSURF_IDE_TYPE": "windsurf",
-              "npm_config_noproxy": "",
-              "PNPM_HOME": "/Users/ashwin/Library/pnpm",
-              "npm_config_local_prefix": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web",
-              "GIT_TERMINAL_PROMPT": "0",
-              "USER": "ashwin",
-              "NVM_DIR": "/Users/ashwin/.nvm",
-              "COMMAND_MODE": "unix2003",
-              "CONDA_EXE": "/opt/anaconda3/bin/conda",
-              "npm_config_globalconfig": "/Users/ashwin/.nvm/versions/node/v20.19.5/etc/npmrc",
-              "WINDSURF_EXT_HOST_PID": "16408",
-              "SSH_AUTH_SOCK": "/private/tmp/com.apple.launchd.J3nF0dSW3U/Listeners",
-              "__CF_USER_TEXT_ENCODING": "0x1F5:0x0:0x0",
-              "PYENV_VIRTUALENV_INIT": "1",
-              "npm_execpath": "/Users/ashwin/.nvm/versions/node/v20.19.5/lib/node_modules/npm/bin/npm-cli.js",
-              "ELECTRON_RUN_AS_NODE": "1",
-              "_CE_CONDA": "",
-              "PATH": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web/node_modules/.bin:/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web/node_modules/.bin:/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/node_modules/.bin:/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.bin:/Users/ashwin/Desktop/AI Projects/node_modules/.bin:/Users/ashwin/Desktop/node_modules/.bin:/Users/ashwin/node_modules/.bin:/Users/node_modules/.bin:/node_modules/.bin:/Users/ashwin/.nvm/versions/node/v20.19.5/lib/node_modules/npm/node_modules/@npmcli/run-script/lib/node-gyp-bin:/Users/ashwin/.codeium/windsurf/bin:/Users/ashwin/.antigravity/antigravity/bin:/opt/homebrew/opt/libpq/bin:/Users/ashwin/.nvm/versions/node/v20.19.5/bin:/opt/homebrew/opt/mysql@8.0/bin:/opt/homebrew/opt/php/bin:/opt/homebrew/opt/php/sbin:/opt/homebrew/opt/libpq/bin:/usr/local/opt/libpq/bin:/usr/local/opt/openjdk/bin:/opt/homebrew/opt/mysql-client@8.0/bin:/opt/homebrew/Cellar/pyenv-virtualenv/1.2.4/shims:/Users/ashwin/.pyenv/shims:/Users/ashwin/.local/bin:/opt/homebrew/opt/libpq/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/opt/pmk/env/global/bin:/Library/Apple/usr/bin:/Users/ashwin/.local/bin:/Users/ashwin/.codeium/windsurf/bin:/Users/ashwin/Library/pnpm:/Users/ashwin/.antigravity/antigravity/bin:/opt/homebrew/opt/libpq/bin:/Users/ashwin/.nvm/versions/node/v20.19.5/bin:/opt/homebrew/opt/mysql@8.0/bin:/opt/homebrew/opt/php/bin:/opt/homebrew/opt/php/sbin:/usr/local/opt/libpq/bin:/opt/anaconda3/bin:/opt/anaconda3/condabin:/usr/local/opt/openjdk/bin:/opt/homebrew/opt/mysql-client@8.0/bin:/opt/homebrew/Cellar/pyenv-virtualenv/1.2.4/shims",
-              "ACP_BACKEND": "windsurf",
-              "GSETTINGS_SCHEMA_DIR": "/opt/anaconda3/share/glib-2.0/schemas",
-              "npm_package_json": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web/package.json",
-              "__CFBundleIdentifier": "com.exafunction.windsurf",
-              "CONDA_PREFIX": "/opt/anaconda3",
-              "npm_config_init_module": "/Users/ashwin/.npm-init.js",
-              "npm_config_userconfig": "/Users/ashwin/.npmrc",
-              "PWD": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web",
-              "DEVIN_API_KEY": "cog_ybsfncbzfpcct4xq4lrbupmj3vbblfc2qpv65xuposqlfxv2jvya",
-              "npm_command": "exec",
-              "VSCODE_HANDLES_UNCAUGHT_ERRORS": "true",
-              "VSCODE_ESM_ENTRYPOINT": "vs/workbench/api/node/extensionHostProcess",
-              "EDITOR": "vi",
-              "npm_lifecycle_event": "npx",
-              "PENPOT_PAT_KEY": "your-pat-key-here",
-              "LANG": "C.UTF-8",
-              "npm_package_name": "@forgecircle/web",
-              "NODE_PATH": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/@playwright+test@1.61.1/node_modules/@playwright/test/node_modules:/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/@playwright+test@1.61.1/node_modules/@playwright/node_modules:/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/@playwright+test@1.61.1/node_modules:/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/node_modules",
-              "XPC_FLAGS": "0x0",
-              "npm_config_npm_version": "10.8.2",
-              "MACH_PORT_RENDEZVOUS_PEER_VALDATION": "1",
-              "npm_config_node_gyp": "/Users/ashwin/.nvm/versions/node/v20.19.5/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js",
-              "_CE_M": "",
-              "XPC_SERVICE_NAME": "0",
-              "npm_package_version": "0.1.0",
-              "SHLVL": "2",
-              "PYENV_SHELL": "zsh",
-              "HOME": "/Users/ashwin",
-              "VSCODE_NLS_CONFIG": "{\"userLocale\":\"en-gb\",\"osLocale\":\"en-in\",\"resolvedLanguage\":\"en\",\"defaultMessagesFile\":\"/Applications/Devin.app/Contents/Resources/app/out/nls.messages.json\",\"locale\":\"en-gb\",\"availableLanguages\":{}}",
-              "HOMEBREW_PREFIX": "/opt/homebrew",
-              "LOGNAME": "ashwin",
-              "CONDA_PYTHON_EXE": "/opt/anaconda3/bin/python",
-              "npm_config_cache": "/Users/ashwin/.npm",
-              "npm_lifecycle_script": "playwright",
-              "VSCODE_IPC_HOOK": "/Users/ashwin/Library/Application Support/Devin/1.12-main.sock",
-              "VSCODE_CODE_CACHE_PATH": "/Users/ashwin/Library/Application Support/Devin/CachedData/d5152ff5891d78b46644988943b78f408d06b861",
-              "NVM_BIN": "/Users/ashwin/.nvm/versions/node/v20.19.5/bin",
-              "CONDA_DEFAULT_ENV": "base",
-              "VSCODE_PID": "4137",
-              "npm_config_user_agent": "npm/10.8.2 node/v20.19.5 darwin arm64 workspaces/false",
-              "INFOPATH": "/opt/homebrew/share/info:/opt/homebrew/share/info:",
-              "HOMEBREW_CELLAR": "/opt/homebrew/Cellar",
-              "OSLogRateLimit": "64",
-              "VSCODE_L10N_BUNDLE_LOCATION": "",
-              "VSCODE_CWD": "/",
-              "DEBUG": "release",
-              "npm_config_prefix": "/Users/ashwin/.nvm/versions/node/v20.19.5",
-              "npm_node_execpath": "/Users/ashwin/.nvm/versions/node/v20.19.5/bin/node",
-              "REACT_APP_SUPABASE_URL": "http://127.0.0.1:54321",
-              "REACT_APP_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0",
-              "VITE_SUPABASE_URL": "http://127.0.0.1:54321",
-              "VITE_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0",
-              "SUPABASE_URL": "http://127.0.0.1:54321",
-              "SUPABASE_SERVICE_ROLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU",
-              "E2E_SUPABASE_SERVICE_ROLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU",
-              "SUPABASE_DB_URL": "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
-              "CANONICAL_TEST_PASSWORD": "ForgeP1lot2026!",
-              "PRODUCTION_E2E_BASE_URL": "",
-              "V2_TENANT_A_SLUG": "tenant-a",
-              "V2_TENANT_A_NAME": "Acme College",
-              "V2_TENANT_A_DOMAIN": "acme.forgecircle.test",
-              "V2_TENANT_B_SLUG": "tenant-b",
-              "V2_TENANT_B_NAME": "Beta Institute",
-              "V2_TENANT_B_DOMAIN": "beta.forgecircle.test",
-              "V2_PLATFORM_OWNER_EMAIL": "platform.owner@forgecircle.test",
-              "V2_PLATFORM_ADMIN_EMAIL": "platform.admin@forgecircle.test",
-              "V2_TENANT_A_OWNER_EMAIL": "acme.owner@forgecircle.test",
-              "V2_TENANT_A_ADMIN_EMAIL": "acme.admin@forgecircle.test",
-              "V2_TENANT_A_PLACEMENT_EMAIL": "acme.placement@forgecircle.test",
-              "V2_TENANT_A_ALUMNI_EMAIL": "acme.alumni@forgecircle.test",
-              "V2_TENANT_A_STUDENT_EMAIL": "acme.student@forgecircle.test",
-              "V2_TENANT_B_OWNER_EMAIL": "beta.owner@forgecircle.test",
-              "V2_TENANT_B_ADMIN_EMAIL": "beta.admin@forgecircle.test",
-              "V2_TENANT_B_PLACEMENT_EMAIL": "beta.placement@forgecircle.test",
-              "V2_TENANT_B_ALUMNI_EMAIL": "beta.alumni@forgecircle.test",
-              "V2_TENANT_B_STUDENT_EMAIL": "beta.student@forgecircle.test",
-              "REMOTE_PLATFORM_ADMIN_EMAIL": "platform-admin-pure@forgecircle.test",
-              "REMOTE_PLATFORM_ADMIN_HYBRID_EMAIL": "platform-admin-hybrid@forgecircle.test",
-              "REMOTE_PLATFORM_OWNER_EMAIL": "platform-owner@forgecircle.test",
-              "REMOTE_TEST_PASSWORD": "FC-Demo-2026!",
-              "PLAYWRIGHT_TEST": "1",
-              "FORCE_COLOR": "1",
-              "DEBUG_COLORS": "1",
-              "TEST_WORKER_INDEX": "0",
-              "TEST_PARALLEL_INDEX": "0"
-            },
-            "pathSeparator": "/",
-            "zones": {
-              "empty": {
-                "_zone": {
-                  "_asyncLocalStorage": {
-                    "enabled": true
-                  },
-                  "_data": {}
-                }
-              }
-            }
-          },
-          "_object": {
-            "_type": "Page",
-            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
-          }
-        }
-      }
-    },
-    {
-      "_page": {
-        "_type": "Page",
-        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
-      },
-      "_worker": null,
-      "_event": {
-        "type": "error",
-        "text": "Failed to load resource: the server responded with a status of 401 ()",
-        "args": [],
-        "location": {
-          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/check_account_lockout",
-          "lineNumber": 0,
-          "columnNumber": 0
-        },
-        "timestamp": 1785679855468.549,
-        "page": {
-          "_events": {},
-          "_eventsCount": 14,
-          "_pendingHandlers": {},
-          "_platform": {
-            "name": "node",
-            "colors": {
-              "themes": {},
-              "styles": {
-                "reset": [],
-                "bold": [],
-                "dim": [],
-                "italic": [],
-                "underline": [],
-                "inverse": [],
-                "hidden": [],
-                "strikethrough": [],
-                "black": [],
-                "red": [],
-                "green": [],
-                "yellow": [],
-                "blue": [],
-                "magenta": [],
-                "cyan": [],
-                "white": [],
-                "gray": [],
-                "grey": [],
-                "brightRed": [],
-                "brightGreen": [],
-                "brightYellow": [],
-                "brightBlue": [],
-                "brightMagenta": [],
-                "brightCyan": [],
-                "brightWhite": [],
-                "bgBlack": [],
-                "bgRed": [],
-                "bgGreen": [],
-                "bgYellow": [],
-                "bgBlue": [],
-                "bgMagenta": [],
-                "bgCyan": [],
-                "bgWhite": [],
-                "bgGray": [],
-                "bgGrey": [],
-                "bgBrightRed": [],
-                "bgBrightGreen": [],
-                "bgBrightYellow": [],
-                "bgBrightBlue": [],
-                "bgBrightMagenta": [],
-                "bgBrightCyan": [],
-                "bgBrightWhite": [],
-                "blackBG": [],
-                "redBG": [],
-                "greenBG": [],
-                "yellowBG": [],
-                "blueBG": [],
-                "magentaBG": [],
-                "cyanBG": [],
-                "whiteBG": []
-              },
-              "enabled": true,
-              "maps": {}
-            },
-            "coreDir": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/playwright-core@1.61.1/node_modules/playwright-core",
-            "env": {
-              "NVM_INC": "/Users/ashwin/.nvm/versions/node/v20.19.5/include/node",
-              "VSCODE_CRASH_REPORTER_PROCESS_TYPE": "extensionHost",
-              "NODE": "/Users/ashwin/.nvm/versions/node/v20.19.5/bin/node",
-              "PYENV_ROOT": "/Users/ashwin/.pyenv",
-              "NVM_CD_FLAGS": "-q",
-              "INIT_CWD": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web",
-              "SHELL": "/bin/zsh",
-              "TMPDIR": "/var/folders/8q/7hyl9qs5651d11wqhrsgy_d80000gn/T/",
-              "HOMEBREW_REPOSITORY": "/opt/homebrew",
-              "CONDA_SHLVL": "1",
-              "npm_config_global_prefix": "/Users/ashwin/.nvm/versions/node/v20.19.5",
-              "CONDA_PROMPT_MODIFIER": "(base) ",
-              "INSPECTOR_BASE_URL": "http://localhost:3173",
-              "GSETTINGS_SCHEMA_DIR_CONDA_BACKUP": "",
-              "FPATH": "/opt/homebrew/share/zsh/site-functions:/opt/homebrew/share/zsh/site-functions:/usr/local/share/zsh/site-functions:/usr/share/zsh/site-functions:/usr/share/zsh/5.9/functions",
-              "MallocNanoZone": "0",
-              "COLOR": "0",
-              "WINDSURF_IDE_TYPE": "windsurf",
-              "npm_config_noproxy": "",
-              "PNPM_HOME": "/Users/ashwin/Library/pnpm",
-              "npm_config_local_prefix": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web",
-              "GIT_TERMINAL_PROMPT": "0",
-              "USER": "ashwin",
-              "NVM_DIR": "/Users/ashwin/.nvm",
-              "COMMAND_MODE": "unix2003",
-              "CONDA_EXE": "/opt/anaconda3/bin/conda",
-              "npm_config_globalconfig": "/Users/ashwin/.nvm/versions/node/v20.19.5/etc/npmrc",
-              "WINDSURF_EXT_HOST_PID": "16408",
-              "SSH_AUTH_SOCK": "/private/tmp/com.apple.launchd.J3nF0dSW3U/Listeners",
-              "__CF_USER_TEXT_ENCODING": "0x1F5:0x0:0x0",
-              "PYENV_VIRTUALENV_INIT": "1",
-              "npm_execpath": "/Users/ashwin/.nvm/versions/node/v20.19.5/lib/node_modules/npm/bin/npm-cli.js",
-              "ELECTRON_RUN_AS_NODE": "1",
-              "_CE_CONDA": "",
-              "PATH": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web/node_modules/.bin:/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web/node_modules/.bin:/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/node_modules/.bin:/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.bin:/Users/ashwin/Desktop/AI Projects/node_modules/.bin:/Users/ashwin/Desktop/node_modules/.bin:/Users/ashwin/node_modules/.bin:/Users/node_modules/.bin:/node_modules/.bin:/Users/ashwin/.nvm/versions/node/v20.19.5/lib/node_modules/npm/node_modules/@npmcli/run-script/lib/node-gyp-bin:/Users/ashwin/.codeium/windsurf/bin:/Users/ashwin/.antigravity/antigravity/bin:/opt/homebrew/opt/libpq/bin:/Users/ashwin/.nvm/versions/node/v20.19.5/bin:/opt/homebrew/opt/mysql@8.0/bin:/opt/homebrew/opt/php/bin:/opt/homebrew/opt/php/sbin:/opt/homebrew/opt/libpq/bin:/usr/local/opt/libpq/bin:/usr/local/opt/openjdk/bin:/opt/homebrew/opt/mysql-client@8.0/bin:/opt/homebrew/Cellar/pyenv-virtualenv/1.2.4/shims:/Users/ashwin/.pyenv/shims:/Users/ashwin/.local/bin:/opt/homebrew/opt/libpq/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/opt/pmk/env/global/bin:/Library/Apple/usr/bin:/Users/ashwin/.local/bin:/Users/ashwin/.codeium/windsurf/bin:/Users/ashwin/Library/pnpm:/Users/ashwin/.antigravity/antigravity/bin:/opt/homebrew/opt/libpq/bin:/Users/ashwin/.nvm/versions/node/v20.19.5/bin:/opt/homebrew/opt/mysql@8.0/bin:/opt/homebrew/opt/php/bin:/opt/homebrew/opt/php/sbin:/usr/local/opt/libpq/bin:/opt/anaconda3/bin:/opt/anaconda3/condabin:/usr/local/opt/openjdk/bin:/opt/homebrew/opt/mysql-client@8.0/bin:/opt/homebrew/Cellar/pyenv-virtualenv/1.2.4/shims",
-              "ACP_BACKEND": "windsurf",
-              "GSETTINGS_SCHEMA_DIR": "/opt/anaconda3/share/glib-2.0/schemas",
-              "npm_package_json": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web/package.json",
-              "__CFBundleIdentifier": "com.exafunction.windsurf",
-              "CONDA_PREFIX": "/opt/anaconda3",
-              "npm_config_init_module": "/Users/ashwin/.npm-init.js",
-              "npm_config_userconfig": "/Users/ashwin/.npmrc",
-              "PWD": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web",
-              "DEVIN_API_KEY": "cog_ybsfncbzfpcct4xq4lrbupmj3vbblfc2qpv65xuposqlfxv2jvya",
-              "npm_command": "exec",
-              "VSCODE_HANDLES_UNCAUGHT_ERRORS": "true",
-              "VSCODE_ESM_ENTRYPOINT": "vs/workbench/api/node/extensionHostProcess",
-              "EDITOR": "vi",
-              "npm_lifecycle_event": "npx",
-              "PENPOT_PAT_KEY": "your-pat-key-here",
-              "LANG": "C.UTF-8",
-              "npm_package_name": "@forgecircle/web",
-              "NODE_PATH": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/@playwright+test@1.61.1/node_modules/@playwright/test/node_modules:/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/@playwright+test@1.61.1/node_modules/@playwright/node_modules:/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/@playwright+test@1.61.1/node_modules:/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/node_modules",
-              "XPC_FLAGS": "0x0",
-              "npm_config_npm_version": "10.8.2",
-              "MACH_PORT_RENDEZVOUS_PEER_VALDATION": "1",
-              "npm_config_node_gyp": "/Users/ashwin/.nvm/versions/node/v20.19.5/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js",
-              "_CE_M": "",
-              "XPC_SERVICE_NAME": "0",
-              "npm_package_version": "0.1.0",
-              "SHLVL": "2",
-              "PYENV_SHELL": "zsh",
-              "HOME": "/Users/ashwin",
-              "VSCODE_NLS_CONFIG": "{\"userLocale\":\"en-gb\",\"osLocale\":\"en-in\",\"resolvedLanguage\":\"en\",\"defaultMessagesFile\":\"/Applications/Devin.app/Contents/Resources/app/out/nls.messages.json\",\"locale\":\"en-gb\",\"availableLanguages\":{}}",
-              "HOMEBREW_PREFIX": "/opt/homebrew",
-              "LOGNAME": "ashwin",
-              "CONDA_PYTHON_EXE": "/opt/anaconda3/bin/python",
-              "npm_config_cache": "/Users/ashwin/.npm",
-              "npm_lifecycle_script": "playwright",
-              "VSCODE_IPC_HOOK": "/Users/ashwin/Library/Application Support/Devin/1.12-main.sock",
-              "VSCODE_CODE_CACHE_PATH": "/Users/ashwin/Library/Application Support/Devin/CachedData/d5152ff5891d78b46644988943b78f408d06b861",
-              "NVM_BIN": "/Users/ashwin/.nvm/versions/node/v20.19.5/bin",
-              "CONDA_DEFAULT_ENV": "base",
-              "VSCODE_PID": "4137",
-              "npm_config_user_agent": "npm/10.8.2 node/v20.19.5 darwin arm64 workspaces/false",
-              "INFOPATH": "/opt/homebrew/share/info:/opt/homebrew/share/info:",
-              "HOMEBREW_CELLAR": "/opt/homebrew/Cellar",
-              "OSLogRateLimit": "64",
-              "VSCODE_L10N_BUNDLE_LOCATION": "",
-              "VSCODE_CWD": "/",
-              "DEBUG": "release",
-              "npm_config_prefix": "/Users/ashwin/.nvm/versions/node/v20.19.5",
-              "npm_node_execpath": "/Users/ashwin/.nvm/versions/node/v20.19.5/bin/node",
-              "REACT_APP_SUPABASE_URL": "http://127.0.0.1:54321",
-              "REACT_APP_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0",
-              "VITE_SUPABASE_URL": "http://127.0.0.1:54321",
-              "VITE_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0",
-              "SUPABASE_URL": "http://127.0.0.1:54321",
-              "SUPABASE_SERVICE_ROLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU",
-              "E2E_SUPABASE_SERVICE_ROLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU",
-              "SUPABASE_DB_URL": "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
-              "CANONICAL_TEST_PASSWORD": "ForgeP1lot2026!",
-              "PRODUCTION_E2E_BASE_URL": "",
-              "V2_TENANT_A_SLUG": "tenant-a",
-              "V2_TENANT_A_NAME": "Acme College",
-              "V2_TENANT_A_DOMAIN": "acme.forgecircle.test",
-              "V2_TENANT_B_SLUG": "tenant-b",
-              "V2_TENANT_B_NAME": "Beta Institute",
-              "V2_TENANT_B_DOMAIN": "beta.forgecircle.test",
-              "V2_PLATFORM_OWNER_EMAIL": "platform.owner@forgecircle.test",
-              "V2_PLATFORM_ADMIN_EMAIL": "platform.admin@forgecircle.test",
-              "V2_TENANT_A_OWNER_EMAIL": "acme.owner@forgecircle.test",
-              "V2_TENANT_A_ADMIN_EMAIL": "acme.admin@forgecircle.test",
-              "V2_TENANT_A_PLACEMENT_EMAIL": "acme.placement@forgecircle.test",
-              "V2_TENANT_A_ALUMNI_EMAIL": "acme.alumni@forgecircle.test",
-              "V2_TENANT_A_STUDENT_EMAIL": "acme.student@forgecircle.test",
-              "V2_TENANT_B_OWNER_EMAIL": "beta.owner@forgecircle.test",
-              "V2_TENANT_B_ADMIN_EMAIL": "beta.admin@forgecircle.test",
-              "V2_TENANT_B_PLACEMENT_EMAIL": "beta.placement@forgecircle.test",
-              "V2_TENANT_B_ALUMNI_EMAIL": "beta.alumni@forgecircle.test",
-              "V2_TENANT_B_STUDENT_EMAIL": "beta.student@forgecircle.test",
-              "REMOTE_PLATFORM_ADMIN_EMAIL": "platform-admin-pure@forgecircle.test",
-              "REMOTE_PLATFORM_ADMIN_HYBRID_EMAIL": "platform-admin-hybrid@forgecircle.test",
-              "REMOTE_PLATFORM_OWNER_EMAIL": "platform-owner@forgecircle.test",
-              "REMOTE_TEST_PASSWORD": "FC-Demo-2026!",
-              "PLAYWRIGHT_TEST": "1",
-              "FORCE_COLOR": "1",
-              "DEBUG_COLORS": "1",
-              "TEST_WORKER_INDEX": "0",
-              "TEST_PARALLEL_INDEX": "0"
-            },
-            "pathSeparator": "/",
-            "zones": {
-              "empty": {
-                "_zone": {
-                  "_asyncLocalStorage": {
-                    "enabled": true
-                  },
-                  "_data": {}
-                }
-              }
-            }
-          },
-          "_object": {
-            "_type": "Page",
-            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
-          }
-        }
-      }
-    },
-    {
-      "_page": {
-        "_type": "Page",
-        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
-      },
-      "_worker": null,
-      "_event": {
-        "type": "error",
-        "text": "Failed to load resource: the server responded with a status of 400 ()",
-        "args": [],
-        "location": {
-          "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/failed_login_attempts?select=locked_until%2Cattempt_count&email=eq.pooja.chauhan%40forgecircle.edu&locked_until=gt.2026-08-02T14%3A10%3A55.470Z&order=attempted_at.desc&limit=1",
-          "lineNumber": 0,
-          "columnNumber": 0
-        },
-        "timestamp": 1785679855698.163,
-        "page": {
-          "_events": {},
-          "_eventsCount": 14,
-          "_pendingHandlers": {},
-          "_platform": {
-            "name": "node",
-            "colors": {
-              "themes": {},
-              "styles": {
-                "reset": [],
-                "bold": [],
-                "dim": [],
-                "italic": [],
-                "underline": [],
-                "inverse": [],
-                "hidden": [],
-                "strikethrough": [],
-                "black": [],
-                "red": [],
-                "green": [],
-                "yellow": [],
-                "blue": [],
-                "magenta": [],
-                "cyan": [],
-                "white": [],
-                "gray": [],
-                "grey": [],
-                "brightRed": [],
-                "brightGreen": [],
-                "brightYellow": [],
-                "brightBlue": [],
-                "brightMagenta": [],
-                "brightCyan": [],
-                "brightWhite": [],
-                "bgBlack": [],
-                "bgRed": [],
-                "bgGreen": [],
-                "bgYellow": [],
-                "bgBlue": [],
-                "bgMagenta": [],
-                "bgCyan": [],
-                "bgWhite": [],
-                "bgGray": [],
-                "bgGrey": [],
-                "bgBrightRed": [],
-                "bgBrightGreen": [],
-                "bgBrightYellow": [],
-                "bgBrightBlue": [],
-                "bgBrightMagenta": [],
-                "bgBrightCyan": [],
-                "bgBrightWhite": [],
-                "blackBG": [],
-                "redBG": [],
-                "greenBG": [],
-                "yellowBG": [],
-                "blueBG": [],
-                "magentaBG": [],
-                "cyanBG": [],
-                "whiteBG": []
-              },
-              "enabled": true,
-              "maps": {}
-            },
-            "coreDir": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/playwright-core@1.61.1/node_modules/playwright-core",
-            "env": {
-              "NVM_INC": "/Users/ashwin/.nvm/versions/node/v20.19.5/include/node",
-              "VSCODE_CRASH_REPORTER_PROCESS_TYPE": "extensionHost",
-              "NODE": "/Users/ashwin/.nvm/versions/node/v20.19.5/bin/node",
-              "PYENV_ROOT": "/Users/ashwin/.pyenv",
-              "NVM_CD_FLAGS": "-q",
-              "INIT_CWD": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web",
-              "SHELL": "/bin/zsh",
-              "TMPDIR": "/var/folders/8q/7hyl9qs5651d11wqhrsgy_d80000gn/T/",
-              "HOMEBREW_REPOSITORY": "/opt/homebrew",
-              "CONDA_SHLVL": "1",
-              "npm_config_global_prefix": "/Users/ashwin/.nvm/versions/node/v20.19.5",
-              "CONDA_PROMPT_MODIFIER": "(base) ",
-              "INSPECTOR_BASE_URL": "http://localhost:3173",
-              "GSETTINGS_SCHEMA_DIR_CONDA_BACKUP": "",
-              "FPATH": "/opt/homebrew/share/zsh/site-functions:/opt/homebrew/share/zsh/site-functions:/usr/local/share/zsh/site-functions:/usr/share/zsh/site-functions:/usr/share/zsh/5.9/functions",
-              "MallocNanoZone": "0",
-              "COLOR": "0",
-              "WINDSURF_IDE_TYPE": "windsurf",
-              "npm_config_noproxy": "",
-              "PNPM_HOME": "/Users/ashwin/Library/pnpm",
-              "npm_config_local_prefix": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web",
-              "GIT_TERMINAL_PROMPT": "0",
-              "USER": "ashwin",
-              "NVM_DIR": "/Users/ashwin/.nvm",
-              "COMMAND_MODE": "unix2003",
-              "CONDA_EXE": "/opt/anaconda3/bin/conda",
-              "npm_config_globalconfig": "/Users/ashwin/.nvm/versions/node/v20.19.5/etc/npmrc",
-              "WINDSURF_EXT_HOST_PID": "16408",
-              "SSH_AUTH_SOCK": "/private/tmp/com.apple.launchd.J3nF0dSW3U/Listeners",
-              "__CF_USER_TEXT_ENCODING": "0x1F5:0x0:0x0",
-              "PYENV_VIRTUALENV_INIT": "1",
-              "npm_execpath": "/Users/ashwin/.nvm/versions/node/v20.19.5/lib/node_modules/npm/bin/npm-cli.js",
-              "ELECTRON_RUN_AS_NODE": "1",
-              "_CE_CONDA": "",
-              "PATH": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web/node_modules/.bin:/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web/node_modules/.bin:/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/node_modules/.bin:/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.bin:/Users/ashwin/Desktop/AI Projects/node_modules/.bin:/Users/ashwin/Desktop/node_modules/.bin:/Users/ashwin/node_modules/.bin:/Users/node_modules/.bin:/node_modules/.bin:/Users/ashwin/.nvm/versions/node/v20.19.5/lib/node_modules/npm/node_modules/@npmcli/run-script/lib/node-gyp-bin:/Users/ashwin/.codeium/windsurf/bin:/Users/ashwin/.antigravity/antigravity/bin:/opt/homebrew/opt/libpq/bin:/Users/ashwin/.nvm/versions/node/v20.19.5/bin:/opt/homebrew/opt/mysql@8.0/bin:/opt/homebrew/opt/php/bin:/opt/homebrew/opt/php/sbin:/opt/homebrew/opt/libpq/bin:/usr/local/opt/libpq/bin:/usr/local/opt/openjdk/bin:/opt/homebrew/opt/mysql-client@8.0/bin:/opt/homebrew/Cellar/pyenv-virtualenv/1.2.4/shims:/Users/ashwin/.pyenv/shims:/Users/ashwin/.local/bin:/opt/homebrew/opt/libpq/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/opt/pmk/env/global/bin:/Library/Apple/usr/bin:/Users/ashwin/.local/bin:/Users/ashwin/.codeium/windsurf/bin:/Users/ashwin/Library/pnpm:/Users/ashwin/.antigravity/antigravity/bin:/opt/homebrew/opt/libpq/bin:/Users/ashwin/.nvm/versions/node/v20.19.5/bin:/opt/homebrew/opt/mysql@8.0/bin:/opt/homebrew/opt/php/bin:/opt/homebrew/opt/php/sbin:/usr/local/opt/libpq/bin:/opt/anaconda3/bin:/opt/anaconda3/condabin:/usr/local/opt/openjdk/bin:/opt/homebrew/opt/mysql-client@8.0/bin:/opt/homebrew/Cellar/pyenv-virtualenv/1.2.4/shims",
-              "ACP_BACKEND": "windsurf",
-              "GSETTINGS_SCHEMA_DIR": "/opt/anaconda3/share/glib-2.0/schemas",
-              "npm_package_json": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web/package.json",
-              "__CFBundleIdentifier": "com.exafunction.windsurf",
-              "CONDA_PREFIX": "/opt/anaconda3",
-              "npm_config_init_module": "/Users/ashwin/.npm-init.js",
-              "npm_config_userconfig": "/Users/ashwin/.npmrc",
-              "PWD": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/apps/web",
-              "DEVIN_API_KEY": "cog_ybsfncbzfpcct4xq4lrbupmj3vbblfc2qpv65xuposqlfxv2jvya",
-              "npm_command": "exec",
-              "VSCODE_HANDLES_UNCAUGHT_ERRORS": "true",
-              "VSCODE_ESM_ENTRYPOINT": "vs/workbench/api/node/extensionHostProcess",
-              "EDITOR": "vi",
-              "npm_lifecycle_event": "npx",
-              "PENPOT_PAT_KEY": "your-pat-key-here",
-              "LANG": "C.UTF-8",
-              "npm_package_name": "@forgecircle/web",
-              "NODE_PATH": "/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/@playwright+test@1.61.1/node_modules/@playwright/test/node_modules:/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/@playwright+test@1.61.1/node_modules/@playwright/node_modules:/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/@playwright+test@1.61.1/node_modules:/Users/ashwin/Desktop/AI Projects/ForgeCircle/node_modules/.pnpm/node_modules",
-              "XPC_FLAGS": "0x0",
-              "npm_config_npm_version": "10.8.2",
-              "MACH_PORT_RENDEZVOUS_PEER_VALDATION": "1",
-              "npm_config_node_gyp": "/Users/ashwin/.nvm/versions/node/v20.19.5/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js",
-              "_CE_M": "",
-              "XPC_SERVICE_NAME": "0",
-              "npm_package_version": "0.1.0",
-              "SHLVL": "2",
-              "PYENV_SHELL": "zsh",
-              "HOME": "/Users/ashwin",
-              "VSCODE_NLS_CONFIG": "{\"userLocale\":\"en-gb\",\"osLocale\":\"en-in\",\"resolvedLanguage\":\"en\",\"defaultMessagesFile\":\"/Applications/Devin.app/Contents/Resources/app/out/nls.messages.json\",\"locale\":\"en-gb\",\"availableLanguages\":{}}",
-              "HOMEBREW_PREFIX": "/opt/homebrew",
-              "LOGNAME": "ashwin",
-              "CONDA_PYTHON_EXE": "/opt/anaconda3/bin/python",
-              "npm_config_cache": "/Users/ashwin/.npm",
-              "npm_lifecycle_script": "playwright",
-              "VSCODE_IPC_HOOK": "/Users/ashwin/Library/Application Support/Devin/1.12-main.sock",
-              "VSCODE_CODE_CACHE_PATH": "/Users/ashwin/Library/Application Support/Devin/CachedData/d5152ff5891d78b46644988943b78f408d06b861",
-              "NVM_BIN": "/Users/ashwin/.nvm/versions/node/v20.19.5/bin",
-              "CONDA_DEFAULT_ENV": "base",
-              "VSCODE_PID": "4137",
-              "npm_config_user_agent": "npm/10.8.2 node/v20.19.5 darwin arm64 workspaces/false",
-              "INFOPATH": "/opt/homebrew/share/info:/opt/homebrew/share/info:",
-              "HOMEBREW_CELLAR": "/opt/homebrew/Cellar",
-              "OSLogRateLimit": "64",
-              "VSCODE_L10N_BUNDLE_LOCATION": "",
-              "VSCODE_CWD": "/",
-              "DEBUG": "release",
-              "npm_config_prefix": "/Users/ashwin/.nvm/versions/node/v20.19.5",
-              "npm_node_execpath": "/Users/ashwin/.nvm/versions/node/v20.19.5/bin/node",
-              "REACT_APP_SUPABASE_URL": "http://127.0.0.1:54321",
-              "REACT_APP_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0",
-              "VITE_SUPABASE_URL": "http://127.0.0.1:54321",
-              "VITE_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0",
-              "SUPABASE_URL": "http://127.0.0.1:54321",
-              "SUPABASE_SERVICE_ROLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU",
-              "E2E_SUPABASE_SERVICE_ROLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU",
-              "SUPABASE_DB_URL": "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
-              "CANONICAL_TEST_PASSWORD": "ForgeP1lot2026!",
-              "PRODUCTION_E2E_BASE_URL": "",
-              "V2_TENANT_A_SLUG": "tenant-a",
-              "V2_TENANT_A_NAME": "Acme College",
-              "V2_TENANT_A_DOMAIN": "acme.forgecircle.test",
-              "V2_TENANT_B_SLUG": "tenant-b",
-              "V2_TENANT_B_NAME": "Beta Institute",
-              "V2_TENANT_B_DOMAIN": "beta.forgecircle.test",
-              "V2_PLATFORM_OWNER_EMAIL": "platform.owner@forgecircle.test",
-              "V2_PLATFORM_ADMIN_EMAIL": "platform.admin@forgecircle.test",
-              "V2_TENANT_A_OWNER_EMAIL": "acme.owner@forgecircle.test",
-              "V2_TENANT_A_ADMIN_EMAIL": "acme.admin@forgecircle.test",
-              "V2_TENANT_A_PLACEMENT_EMAIL": "acme.placement@forgecircle.test",
-              "V2_TENANT_A_ALUMNI_EMAIL": "acme.alumni@forgecircle.test",
-              "V2_TENANT_A_STUDENT_EMAIL": "acme.student@forgecircle.test",
-              "V2_TENANT_B_OWNER_EMAIL": "beta.owner@forgecircle.test",
-              "V2_TENANT_B_ADMIN_EMAIL": "beta.admin@forgecircle.test",
-              "V2_TENANT_B_PLACEMENT_EMAIL": "beta.placement@forgecircle.test",
-              "V2_TENANT_B_ALUMNI_EMAIL": "beta.alumni@forgecircle.test",
-              "V2_TENANT_B_STUDENT_EMAIL": "beta.student@forgecircle.test",
-              "REMOTE_PLATFORM_ADMIN_EMAIL": "platform-admin-pure@forgecircle.test",
-              "REMOTE_PLATFORM_ADMIN_HYBRID_EMAIL": "platform-admin-hybrid@forgecircle.test",
-              "REMOTE_PLATFORM_OWNER_EMAIL": "platform-owner@forgecircle.test",
-              "REMOTE_TEST_PASSWORD": "FC-Demo-2026!",
-              "PLAYWRIGHT_TEST": "1",
-              "FORCE_COLOR": "1",
-              "DEBUG_COLORS": "1",
-              "TEST_WORKER_INDEX": "0",
-              "TEST_PARALLEL_INDEX": "0"
-            },
-            "pathSeparator": "/",
-            "zones": {
-              "empty": {
-                "_zone": {
-                  "_asyncLocalStorage": {
-                    "enabled": true
-                  },
-                  "_data": {}
-                }
-              }
-            }
-          },
-          "_object": {
-            "_type": "Page",
-            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
-          }
-        }
-      }
-    },
-    {
-      "_page": {
-        "_type": "Page",
-        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+        "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
       },
       "_worker": null,
       "_event": {
@@ -678,7 +15,7 @@
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785679858050.025,
+        "timestamp": 1785680175569.485,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -879,7 +216,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+            "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
           }
         }
       }
@@ -887,7 +224,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+        "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
       },
       "_worker": null,
       "_event": {
@@ -1094,7 +431,7 @@
             },
             "_object": {
               "_type": "JSHandle",
-              "_guid": "handle@5673aa386f3db317bbd43f457d90857e"
+              "_guid": "handle@63dd5d85ba130a37c47c68fdd53726f6"
             }
           }
         ],
@@ -1103,7 +440,7 @@
           "lineNumber": 33976,
           "columnNumber": 10
         },
-        "timestamp": 1785679861944.694,
+        "timestamp": 1785680179356.533,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -1304,7 +641,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+            "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
           }
         }
       }
@@ -1312,7 +649,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+        "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
       },
       "_worker": null,
       "_event": {
@@ -1324,7 +661,7 @@
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785679862642.278,
+        "timestamp": 1785680180141.245,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -1525,7 +862,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+            "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
           }
         }
       }
@@ -1533,7 +870,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+        "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
       },
       "_worker": null,
       "_event": {
@@ -1740,7 +1077,7 @@
             },
             "_object": {
               "_type": "JSHandle",
-              "_guid": "handle@c6fb3eff803ee02ac8b585eea8dd240a"
+              "_guid": "handle@eff224f37a9adfacff72eee9d1facc27"
             }
           }
         ],
@@ -1749,7 +1086,7 @@
           "lineNumber": 33976,
           "columnNumber": 10
         },
-        "timestamp": 1785679866159.102,
+        "timestamp": 1785680183879.679,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -1950,7 +1287,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+            "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
           }
         }
       }
@@ -1958,7 +1295,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+        "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
       },
       "_worker": null,
       "_event": {
@@ -1970,7 +1307,7 @@
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785679866826.82,
+        "timestamp": 1785680184574.295,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -2171,7 +1508,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+            "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
           }
         }
       }
@@ -2179,7 +1516,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+        "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
       },
       "_worker": null,
       "_event": {
@@ -2386,7 +1723,7 @@
             },
             "_object": {
               "_type": "JSHandle",
-              "_guid": "handle@1e84d84e3200017031e0fe82c81a4181"
+              "_guid": "handle@4e43783727b716439fa3ecc1a233ef01"
             }
           }
         ],
@@ -2395,7 +1732,7 @@
           "lineNumber": 33976,
           "columnNumber": 10
         },
-        "timestamp": 1785679870695.778,
+        "timestamp": 1785680188114.378,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -2596,7 +1933,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+            "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
           }
         }
       }
@@ -2604,7 +1941,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+        "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
       },
       "_worker": null,
       "_event": {
@@ -2616,7 +1953,7 @@
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785679871340.833,
+        "timestamp": 1785680188745.298,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -2817,7 +2154,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+            "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
           }
         }
       }
@@ -2825,7 +2162,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+        "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
       },
       "_worker": null,
       "_event": {
@@ -3032,7 +2369,7 @@
             },
             "_object": {
               "_type": "JSHandle",
-              "_guid": "handle@4e83619d4e3c08b58bb98f2cd81dd69e"
+              "_guid": "handle@a3b1bf14b294870fd6b89e33d335d026"
             }
           }
         ],
@@ -3041,7 +2378,7 @@
           "lineNumber": 33976,
           "columnNumber": 10
         },
-        "timestamp": 1785679875587.699,
+        "timestamp": 1785680192111.249,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -3242,7 +2579,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+            "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
           }
         }
       }
@@ -3250,7 +2587,7 @@
     {
       "_page": {
         "_type": "Page",
-        "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+        "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
       },
       "_worker": null,
       "_event": {
@@ -3262,7 +2599,7 @@
           "lineNumber": 0,
           "columnNumber": 0
         },
-        "timestamp": 1785679876326.267,
+        "timestamp": 1785680192793.511,
         "page": {
           "_events": {},
           "_eventsCount": 14,
@@ -3463,7 +2800,7 @@
           },
           "_object": {
             "_type": "Page",
-            "_guid": "page@0f09ecf1d54629ecd07bb74b42bcd056"
+            "_guid": "page@1a250382f13a2e0ded39e47db995a8df"
           }
         }
       }
@@ -3473,13 +2810,13 @@
   "rpcCalls": [
     {
       "url": "get_tenant_available_locales",
-      "status": 401,
+      "status": 200,
       "method": "POST",
       "body": ""
     },
     {
       "url": "check_account_lockout",
-      "status": 401,
+      "status": 200,
       "method": "POST",
       "body": ""
     },
@@ -3508,18 +2845,18 @@
       "body": ""
     },
     {
-      "url": "get_current_user_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "clear_failed_logins",
       "status": 204,
       "method": "POST",
       "body": ""
     },
     {
+      "url": "get_current_user_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "can_access_feature",
       "status": 200,
       "method": "POST",
@@ -3737,12 +3074,6 @@
     },
     {
       "url": "is_tenant_admin",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_profile_full",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3754,19 +3085,37 @@
       "body": ""
     },
     {
+      "url": "get_unread_notification_count",
+      "status": 400,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "get_platform_dashboard_summary",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "get_unread_notification_count",
-      "status": 400,
+      "url": "get_my_profile_full",
+      "status": 200,
       "method": "POST",
       "body": ""
     },
     {
       "url": "get_tenant_language_pack",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3778,13 +3127,19 @@
       "body": ""
     },
     {
-      "url": "get_app_context",
+      "url": "get_current_user_flags",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "get_current_user_flags",
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3802,25 +3157,7 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
+      "url": "get_app_context",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3845,24 +3182,6 @@
     },
     {
       "url": "get_my_permissions",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -3994,6 +3313,30 @@
       "body": ""
     },
     {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "is_tenant_admin",
       "status": 200,
       "method": "POST",
@@ -4014,6 +3357,264 @@
     {
       "url": "get_unread_notification_count",
       "status": 400,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_my_profile_full",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_tenant_language_pack",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_tenant_available_locales",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_current_user_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_feature_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_entitled_features",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_my_profile_full",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_current_user_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_my_permissions",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_unread_notification_count",
+      "status": 400,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "current_tenant_id",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "is_tenant_admin",
+      "status": 200,
       "method": "POST",
       "body": ""
     },
@@ -4060,13 +3661,19 @@
       "body": ""
     },
     {
+      "url": "get_feature_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "get_feature_flags",
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4084,19 +3691,7 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "get_my_profile_full",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_app_context",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4108,7 +3703,31 @@
       "body": ""
     },
     {
+      "url": "get_app_context",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
       "url": "get_my_permissions",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4216,258 +3835,6 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "is_tenant_admin",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_unread_notification_count",
-      "status": 400,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_profile_full",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_tenant_language_pack",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_app_context",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_tenant_available_locales",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_current_user_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_entitled_features",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_feature_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_profile_full",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_current_user_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_app_context",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_my_permissions",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "current_tenant_id",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "get_unread_notification_count",
-      "status": 400,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "is_tenant_admin",
       "status": 200,
       "method": "POST",
@@ -4492,38 +3859,8 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
+      "url": "get_unread_notification_count",
+      "status": 400,
       "method": "POST",
       "body": ""
     },
@@ -4588,12 +3925,6 @@
       "body": ""
     },
     {
-      "url": "get_feature_flags",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "get_current_user_flags",
       "status": 200,
       "method": "POST",
@@ -4606,13 +3937,19 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
+      "url": "get_entitled_features",
       "status": 200,
       "method": "POST",
       "body": ""
     },
     {
-      "url": "get_entitled_features",
+      "url": "get_feature_flags",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4732,55 +4069,43 @@
       "body": ""
     },
     {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
-      "url": "can_access_feature",
-      "status": 200,
-      "method": "POST",
-      "body": ""
-    },
-    {
       "url": "current_tenant_id",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "get_unread_notification_count",
+      "status": 400,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
       "status": 200,
       "method": "POST",
       "body": ""
@@ -4822,8 +4147,20 @@
       "body": ""
     },
     {
-      "url": "get_unread_notification_count",
-      "status": 400,
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "can_access_feature",
+      "status": 200,
       "method": "POST",
       "body": ""
     },
@@ -4853,21 +4190,6 @@
     }
   ],
   "httpErrors": [
-    {
-      "url": "rpc:get_tenant_available_locales",
-      "status": 401,
-      "method": "POST"
-    },
-    {
-      "url": "rpc:check_account_lockout",
-      "status": 401,
-      "method": "POST"
-    },
-    {
-      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/failed_login_attempts",
-      "status": 400,
-      "method": "GET"
-    },
     {
       "url": "rpc:get_unread_notification_count",
       "status": 400,
