@@ -24,12 +24,6 @@ import AuthListener from './components/Auth/AuthListener';
 import SessionExpiryWatcher from './components/Auth/SessionExpiryWatcher';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
-// Lazy-loaded non-critical components (reduces initial bundle)
-const SupportWidget = lazy(() => import('./components/support/SupportWidget'));
-const DevRoleSwitcher = lazy(() => import('./components/Layout/DevRoleSwitcher'));
-const CookieConsentBanner = lazy(() => import('./components/Privacy/CookieConsentBanner'));
-const PWAInstallPrompt = lazy(() => import('./components/PWA/PWAInstallPrompt'));
-const PWAMetaManager = lazy(() => import('./components/PWA/PWAMetaManager'));
 import { getRoleHomePath } from './utils/roleRouting';
 
 // Route modules (each owns its own lazy imports and feature-flag gating).
@@ -48,6 +42,13 @@ import useAdminRoutes from './routes/AdminRoutes';
 import usePlacementRoutes from './routes/PlacementRoutes';
 import useProfileRoutes from './routes/ProfileRoutes';
 import useSupportRoutes from './routes/SupportRoutes';
+
+// Lazy-loaded non-critical components (reduces initial bundle)
+const SupportWidget = lazy(() => import('./components/support/SupportWidget'));
+const DevRoleSwitcher = lazy(() => import('./components/Layout/DevRoleSwitcher'));
+const CookieConsentBanner = lazy(() => import('./components/Privacy/CookieConsentBanner'));
+const PWAInstallPrompt = lazy(() => import('./components/PWA/PWAInstallPrompt'));
+const PWAMetaManager = lazy(() => import('./components/PWA/PWAMetaManager'));
 
 // Misc lazy imports for routes that stay inline in App.js (auth flow + public pages)
 const RejectionPage = lazy(() => import('./components/Auth/RejectionPage'));

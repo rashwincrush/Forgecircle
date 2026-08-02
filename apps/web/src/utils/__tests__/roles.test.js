@@ -410,14 +410,17 @@ describe('authz/RBAC split modules', () => {
       expect(canUploadData(uploadCtx, true)).toBe(false);
     });
 
-    it('access:all grants everything except during preview mode', () => {
+    it('access:all does NOT grant super-admin actions (wildcard removed from capabilityAdapter)', () => {
+      // RC-1 fix: access:all wildcard was removed from hasPermission/hasAnyPermission
+      // to prevent platform roles from bypassing the admin console gate.
+      // access:all remains only in legacyPermissionAdapter for route checks.
       const allCtx = { permissions: ['access:all'] };
-      expect(canPerformSuperAdminActions(allCtx)).toBe(true);
-      expect(canAccessAdminConsole(allCtx)).toBe(true);
-      expect(canManagePlacement(allCtx)).toBe(true);
-      expect(canUploadData(allCtx, false)).toBe(true);
-      expect(canDownloadData(allCtx, false)).toBe(true);
-      // Even access:all is blocked during preview
+      expect(canPerformSuperAdminActions(allCtx)).toBe(false);
+      expect(canAccessAdminConsole(allCtx)).toBe(false);
+      expect(canManagePlacement(allCtx)).toBe(false);
+      expect(canUploadData(allCtx, false)).toBe(false);
+      expect(canDownloadData(allCtx, false)).toBe(false);
+      // access:all is still blocked during preview
       expect(canUploadData(allCtx, true)).toBe(false);
       expect(canDownloadData(allCtx, true)).toBe(false);
     });
