@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import { getDashboardSummaryForUser, getLatestActiveJob } from '../../api/dashboard';
 import logger from '../../utils/logger';
 import {
@@ -24,7 +25,15 @@ import '../Layout/v3-unified-components.css';
 
 export default function PlacementDashboardV3() {
   const { user, profile } = useAuth();
+  const { hasPermission } = usePermissions();
   const userName = profile?.full_name || user?.email || 'Placement Officer';
+
+  // Gate admin-only report components behind permission checks.
+  // placement_officer lacks admin.console.access and mentorship.manage,
+  // so these RPCs return 403 and cause error spam if rendered unconditionally.
+  const canViewMentorshipReports = hasPermission('mentorship.manage');
+  const canViewAlumniEngagement = hasPermission('directory.alumni.view');
+  const canViewNirfNaac = hasPermission('placement_reports.view') && hasPermission('admin.console.access');
 
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -131,31 +140,37 @@ export default function PlacementDashboardV3() {
       </div>
 
       {/* Feature H3 + H5: Alumni engagement + cohort tracking */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))',
-        gap: '20px',
-        marginBottom: '20px',
-      }}>
-        <AlumniEngagementScore />
-        <CohortTrackingDashboard />
-      </div>
+      {canViewAlumniEngagement && (
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))',
+          gap: '20px',
+          marginBottom: '20px',
+        }}>
+          <AlumniEngagementScore />
+          <CohortTrackingDashboard />
+        </div>
+      )}
 
       {/* Feature H6: Mentorship effectiveness */}
-      <div style={{ marginBottom: '20px' }}>
-        <MentorshipEffectivenessReport />
-      </div>
+      {canViewMentorshipReports && (
+        <div style={{ marginBottom: '20px' }}>
+          <MentorshipEffectivenessReport />
+        </div>
+      )}
 
       {/* Feature M1 + M2: NIRF + NAAC accreditation reports */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))',
-        gap: '20px',
-        marginBottom: '20px',
-      }}>
-        <NIRFPlacementReport />
-        <NAACAlumniOutcomeReport />
-      </div>
+      {canViewNirfNaac && (
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))',
+          gap: '20px',
+          marginBottom: '20px',
+        }}>
+          <NIRFPlacementReport />
+          <NAACAlumniOutcomeReport />
+        </div>
+      )}
 
       <div className="fc-dashboard-content">
         <section className="v3-card">
