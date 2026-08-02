@@ -1,6 +1,6 @@
 /**
  * AdminDriveEligibilityPage — Eligibility rules + eligible-student preview
- * FADOS V4 Phase 2 / Design System Refresh
+ * ForgeRouter V4 Phase 2 / Design System Refresh
  */
 
 import React, { useEffect, useState, useCallback } from 'react';
@@ -16,6 +16,7 @@ import {
   fetchEligibilityOverrideHistory,
 } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
+import { useFeatureFlag } from '../../../hooks/useFeatureFlag';
 import { Button } from '../../../components/ui/button';
 import {
   Card,
@@ -32,7 +33,7 @@ import {
 } from './shared';
 import PlacementFeatureGate from '../../Placement/PlacementFeatureGate';
 import EligibilityRuleForm from '../../Placement/EligibilityRuleForm';
-import { ConfirmationDialog } from '../../shared';
+import { ConfirmationDialog, FeatureUnavailable } from '../../shared';
 import {
   ClipboardDocumentListIcon,
   PlusIcon,
@@ -113,6 +114,8 @@ function getEligibilityReason(student, rules) {
 export default function AdminDriveEligibilityPage({ embedded = false }) {
   const { id } = useParams();
   const { showSuccess, showError } = useNotification();
+  // VULN-027: Gate batch eligibility with batch_eligibility_enabled
+  const batchEligibilityEnabled = useFeatureFlag('batch_eligibility_enabled');
   const [drive, setDrive] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [rules, setRules] = useState([]);
@@ -231,6 +234,13 @@ export default function AdminDriveEligibilityPage({ embedded = false }) {
 
   return (
     <PlacementFeatureGate>
+      {/* VULN-027: Batch eligibility sub-feature gate */}
+      {!batchEligibilityEnabled ? (
+        <FeatureUnavailable
+          title="Batch Eligibility Unavailable"
+          message="The Batch Eligibility feature is not enabled for your tenant."
+        />
+      ) : (
       <div className={embedded ? 'space-y-6' : 'container mx-auto p-4 space-y-6'}>
         {!embedded && (
           <AdminPageHeader
@@ -468,6 +478,7 @@ export default function AdminDriveEligibilityPage({ embedded = false }) {
           </div>
         </div>
       </div>
+      )}
 
       {/* Override History Modal */}
       {overrideHistoryOpen && (

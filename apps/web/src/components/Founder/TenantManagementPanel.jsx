@@ -156,11 +156,11 @@ const TenantModal = ({ tenant, onSave, onClose, saving: parentSaving = false }) 
   };
 
   return (
-    <div className="fc-modal-overlay" onClick={onClose}>
-      <div className="fc-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="fc-modal-overlay" onClick={onClose} role="button" tabIndex={0} aria-label="Close modal" onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClose(); }}>
+      <div className="fc-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         <div className="fc-modal-header">
           <h3>{isEdit ? 'Edit Tenant' : 'Create New Tenant'}</h3>
-          <button type="button" onClick={onClose} className="fc-modal-close">✕</button>
+          <button type="button" onClick={onClose} aria-label="Close modal" className="fc-modal-close">✕</button>
         </div>
         <form onSubmit={handleSubmit} className="fc-modal-form">
           <label className="fc-form-label">

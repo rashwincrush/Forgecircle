@@ -57,9 +57,9 @@ const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const HelpCenter = lazy(() => import('./pages/HelpCenter'));
 const ContactUs = lazy(() => import('./pages/ContactUs'));
 const AccessDenied = lazy(() => import('./components/Auth/AccessDenied'));
-const InstitutionSignupPage = lazy(() => import('./pages/InstitutionSignupPage'));
 const InstitutionSetupPage = lazy(() => import('./pages/InstitutionSetupPage'));
 const InstitutionAdminPage = lazy(() => import('./pages/InstitutionAdminPage'));
+const ExplorePage = lazy(() => import('./pages/ExplorePage'));
 
 // Create a client
 const queryClient = new QueryClient({
@@ -105,8 +105,9 @@ function AuthenticatedRoutesTree({ roleHomePath }) {
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/help" element={<HelpCenter />} />
       <Route path="/contact" element={<ContactUs />} />
-      {/* Gate 2: self-serve institution flows */}
-      <Route path="/institution/signup" element={<InstitutionSignupPage />} />
+      {/* Gate 2: self-serve institution signup blocked — redirect to /explore sandbox */}
+      <Route path="/explore" element={<ExplorePage />} />
+      <Route path="/institution/signup" element={<Navigate to="/explore" replace />} />
       <Route path="/institution/setup" element={<InstitutionSetupPage />} />
       <Route path="/admin/institution" element={<InstitutionAdminPage />} />
       {/* Route modules — inserted as real Route fragments for React Router v7 */}
@@ -131,7 +132,7 @@ function AuthenticatedRoutesTree({ roleHomePath }) {
 }
 
 function AppContent() {
-  const { user, profile, loading, role, rejectionStatus, isReadOnlyAccount, isBlocked } = useAuth();
+  const { user, profile, loading, role, appContext, rejectionStatus, isReadOnlyAccount, isBlocked } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -186,13 +187,15 @@ function AppContent() {
   // This effect handles the crucial post-login redirect.
   // When the `user` object becomes available (meaning login was successful and context is updated)
   // and the user is still on the login page, we programmatically redirect them to the role-specific home.
+  // IMPORTANT: Wait for appContext to load before computing the role, otherwise getUserRole()
+  // returns 'alumni' (the fail-closed default) and all roles redirect to /alumni-dashboard.
   useEffect(() => {
-    if (user && location.pathname === '/login') {
+    if (user && location.pathname === '/login' && appContext) {
       const homePath = getRoleHomePath(role || 'alumni');
       logger.info('User authenticated, redirect to role home', { homePath });
       navigate(homePath, { replace: true });
     }
-  }, [user, profile, role, location.pathname, navigate]);
+  }, [user, profile, role, appContext, location.pathname, navigate]);
 
   // Simple logging of app state
   useEffect(() => {

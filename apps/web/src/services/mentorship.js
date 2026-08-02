@@ -1,5 +1,5 @@
 // Re-export from TypeScript source for JS consumers
-// TODO: Migrate all JS consumers to import from .ts directly
+// NOTE: Future migration path — JS consumers should import from .ts directly
 export {
   mapMentorshipError,
   createMentorshipRequest,

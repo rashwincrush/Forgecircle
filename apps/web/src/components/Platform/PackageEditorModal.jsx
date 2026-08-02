@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import PropTypes from 'prop-types';
 import {
   XMarkIcon,
@@ -6,6 +6,7 @@ import {
   CubeIcon,
 } from '@heroicons/react/24/outline';
 import { formatCurrency } from '../../utils/money';
+import { trapFocus } from '../../utils/a11y';
 import logger from '../../utils/logger';
 import toast from 'react-hot-toast';
 
@@ -66,6 +67,16 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
     }
     setErrors({});
   }, [pkg]);
+
+  const dialogRef = useRef(null);
+  useEffect(() => {
+    if (dialogRef.current) {
+      const cleanup = trapFocus(dialogRef.current);
+      const firstInput = dialogRef.current.querySelector('input, button');
+      firstInput?.focus();
+      return cleanup;
+    }
+  }, []);
 
   const validate = () => {
     const next = {};
@@ -167,7 +178,7 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="package-editor-title" className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="package-editor-title" className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between p-5 border-b border-slate-200">
           <h2 id="package-editor-title" className="text-lg font-semibold text-slate-900 flex items-center gap-2">
             <CubeIcon className="w-5 h-5 text-blue-600" />

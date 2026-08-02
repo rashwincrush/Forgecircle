@@ -1,9 +1,9 @@
 /**
  * AdminDriveApplicantsPage — Manage applicants for a placement drive
- * FADOS V4 Phase 2
+ * ForgeRouter V4 Phase 2
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   fetchPlacementDrive,
@@ -17,16 +17,21 @@ import {
   notifyInterviewScheduled,
 } from '../../../api/placementApi';
 import { logActivity } from '../../../utils/activityLogger';
+import { trapFocus } from '../../../utils/a11y';
 import { useNotification } from '../../../hooks/useNotification';
+import { useFeatureFlag } from '../../../hooks/useFeatureFlag';
 import PlacementFeatureGate from '../../Placement/PlacementFeatureGate';
 import ApplicantPipelineTable from '../../Placement/ApplicantPipelineTable';
 import InterviewScheduleForm from '../../Placement/InterviewScheduleForm';
 import InterviewFeedbackForm from '../../Placement/InterviewFeedbackForm';
+import { FeatureUnavailable } from '../../shared';
 
 export default function AdminDriveApplicantsPage({ embedded = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const { showSuccess, showError } = useNotification();
+  // VULN-027: Gate applicant tracking with applicant_tracking_enabled
+  const applicantTrackingEnabled = useFeatureFlag('applicant_tracking_enabled');
   const [drive, setDrive] = useState(null);
   const [applicants, setApplicants] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -42,6 +47,16 @@ export default function AdminDriveApplicantsPage({ embedded = false }) {
   const [bulkOverrideModal, setBulkOverrideModal] = useState(false);
   const [bulkOverrideReason, setBulkOverrideReason] = useState('');
   const [bulkOverrideLoading, setBulkOverrideLoading] = useState(false);
+
+  const modalRef = useRef(null);
+  useEffect(() => {
+    if (modalRef.current) {
+      const cleanup = trapFocus(modalRef.current);
+      const firstInput = modalRef.current.querySelector('input, button, select, textarea');
+      firstInput?.focus();
+      return cleanup;
+    }
+  }, [scheduleModal, feedbackModal, bulkOverrideModal]);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -217,6 +232,13 @@ export default function AdminDriveApplicantsPage({ embedded = false }) {
 
   return (
     <PlacementFeatureGate>
+      {/* VULN-027: Applicant tracking sub-feature gate */}
+      {!applicantTrackingEnabled ? (
+        <FeatureUnavailable
+          title="Applicant Tracking Unavailable"
+          message="The Applicant Tracking feature is not enabled for your tenant."
+        />
+      ) : (
       <div className={embedded ? 'space-y-6' : 'container mx-auto p-4 space-y-6'}>
         {!embedded && (
           <div className="flex justify-between items-center mb-6">
@@ -262,7 +284,7 @@ export default function AdminDriveApplicantsPage({ embedded = false }) {
         </div>
 
         {scheduleModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
+          <div ref={modalRef} className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
             <div className="w-full max-w-lg">
               <InterviewScheduleForm
                 application={scheduleModal}
@@ -289,7 +311,7 @@ export default function AdminDriveApplicantsPage({ embedded = false }) {
 
         {/* A5: Bulk eligibility override modal */}
         {bulkOverrideModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
+          <div ref={modalRef} className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" role="dialog" aria-modal="true">
             <div className="w-full max-w-md bg-white rounded-lg shadow-xl p-6 space-y-4">
               <div>
                 <h3 className="text-lg font-semibold text-gray-900">Bulk Override Eligibility</h3>
@@ -329,6 +351,7 @@ export default function AdminDriveApplicantsPage({ embedded = false }) {
           </div>
         )}
       </div>
+      )}
     </PlacementFeatureGate>
   );
 }

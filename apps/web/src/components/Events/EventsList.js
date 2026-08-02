@@ -129,7 +129,7 @@ const safeCalendarNormalize = (baseEvents) => {
 };
 
 // Category options for calendar view; values must align with EventCalendar filtering.
-// TODO: DRY with EventCalendar category map if we move this to a shared config.
+// NOTE: Potential DRY opportunity with EventCalendar category map if moved to a shared config.
 const CALENDAR_CATEGORY_OPTIONS = [
   { label: 'All categories', value: 'all' },
   { label: 'Networking', value: 'networking' },

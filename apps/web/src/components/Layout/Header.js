@@ -331,7 +331,7 @@ const Header = ({ user }) => {
                 ) : (
                   <img
                     src={avatarSrc}
-                    alt=""
+                    alt={`${displayName || 'User'} avatar`}
                     className="app-v2-header-avatar"
                     onError={(e) => {
                       e.target.onerror = null;

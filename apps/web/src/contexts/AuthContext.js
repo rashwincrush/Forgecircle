@@ -34,7 +34,7 @@ const isProdBuild = import.meta.env.PROD === true;
 const AuthContext = createContext({});
 
 /**
- * P1 TODO (FE-005): Components should use useAuth() instead of calling
+ * TECH DEBT (FE-005): Components should use useAuth() instead of calling
  * supabase.auth.getUser() directly. There are currently 55+ instances
  * of direct auth.getUser() calls across the codebase that should be
  * centralized through AuthContext to prevent race conditions and
@@ -714,12 +714,14 @@ export const AuthProvider = ({ children }) => {
     const mockProfile = getDevMockProfile();
     const devTenantId = 'dev-tenant-0000-0000-0000-000000000000';
     const devPermissions = PREVIEW_MOCK_PERMISSIONS[nextRole] || [];
+    const PLATFORM_ROLES = ['platform_owner', 'platform_admin', 'implementation_officer', 'customer_success_manager', 'account_manager', 'platform_support'];
+    const isPlatformRole = PLATFORM_ROLES.includes(nextRole);
     const mockAppContext = {
       authenticated: true,
       user_id: mockUser.id,
       active_tenant_id: devTenantId,
-      platform_roles: [],
-      tenant_roles: [{
+      platform_roles: isPlatformRole ? [{ role: nextRole, is_active: true }] : [],
+      tenant_roles: isPlatformRole ? [] : [{
         tenant_id: devTenantId,
         role: nextRole,
         is_default: true,
@@ -756,12 +758,14 @@ export const AuthProvider = ({ children }) => {
       profileFetchedRef.current = mockUser.id;
       const devTenantId = 'dev-tenant-0000-0000-0000-000000000000';
       const devPermissions = PREVIEW_MOCK_PERMISSIONS[devRole] || [];
+      const PLATFORM_ROLES = ['platform_owner', 'platform_admin', 'implementation_officer', 'customer_success_manager', 'account_manager', 'platform_support'];
+      const isPlatformRole = PLATFORM_ROLES.includes(devRole);
       const mockAppContext = {
         authenticated: true,
         user_id: mockUser.id,
         active_tenant_id: devTenantId,
-        platform_roles: [],
-        tenant_roles: [{
+        platform_roles: isPlatformRole ? [{ role: devRole, is_active: true }] : [],
+        tenant_roles: isPlatformRole ? [] : [{
           tenant_id: devTenantId,
           role: devRole,
           is_default: true,
