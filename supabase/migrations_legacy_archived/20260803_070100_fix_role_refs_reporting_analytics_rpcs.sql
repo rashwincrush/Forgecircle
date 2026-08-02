@@ -1,0 +1,19 @@
+-- 20260803_070100_fix_role_refs_reporting_analytics_rpcs.sql
+-- Fix 26 RPCs that referenced the dropped profiles.role column.
+-- Applied via DO block with replace() for p.role -> p.primary_role.
+-- Also replaced 'super_admin' with 'platform_admin'.
+--
+-- Note: search_jobs_with_education was excluded because it uses a
+-- missing job_education_level type (pre-existing issue, not related to .role).
+--
+-- Functions fixed:
+-- apply_to_placement_drive_secure, create_placement_offer,
+-- get_all_profiles_count_by_role_admin, get_alumni_engagement_scores,
+-- get_batch_placement_report, get_cohort_tracking, get_department_placement_report,
+-- get_directory_profile, get_directory_profiles_search, get_directory_role_counts,
+-- get_eligible_students_for_drive, get_expired_jobs_admin, get_mentorship_progress,
+-- get_naac_alumni_outcome_report, get_nirf_placement_report,
+-- get_outcome_leadership_summary, get_placement_outcome_summary,
+-- get_unplaced_students, manual_eligibility_override, record_interview_feedback,
+-- respond_to_placement_offer, schedule_interview, submit_mentorship_feedback,
+-- toggle_goal_achieved, update_application_pipeline_status, withdraw_placement_offer
