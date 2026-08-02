@@ -4,13 +4,24 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTenant } from '../contexts/TenantContext';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
+import { toast } from 'react-hot-toast';
+import { ConfirmationDialog } from '../components/shared/ConfirmationDialog';
 
 export default function InstitutionAdminPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, tenantRole } = useAuth();
   const { tenant, isLoading: tenantLoading } = useTenant();
   const [members, setMembers] = useState([]);
   const [invites, setInvites] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Transfer ownership state
+  const [transferModalOpen, setTransferModalOpen] = useState(false);
+  const [transferSelectedMember, setTransferSelectedMember] = useState(null);
+  const [transferReason, setTransferReason] = useState('');
+  const [transferConfirmOpen, setTransferConfirmOpen] = useState(false);
+  const [transferLoading2, setTransferLoading2] = useState(false);
+
+  const isOwner = tenantRole === 'institute_owner';
 
   useEffect(() => {
     if (!tenant?.id || tenant.id === '00000000-0000-0000-0000-000000000001') return;
@@ -61,6 +72,45 @@ export default function InstitutionAdminPage() {
 
     load();
   }, [tenant]);
+
+  // Transfer ownership handlers
+  const handleOpenTransferModal = () => {
+    setTransferSelectedMember(null);
+    setTransferReason('');
+    setTransferModalOpen(true);
+  };
+
+  const handleTransferConfirm = () => {
+    if (!transferSelectedMember) {
+      toast.error('Please select a member to transfer ownership to.');
+      return;
+    }
+    setTransferModalOpen(false);
+    setTransferConfirmOpen(true);
+  };
+
+  const handleTransferOwnership = async () => {
+    setTransferLoading2(true);
+    try {
+      const { error: rpcError } = await supabase
+        .schema('public')
+        .rpc('transfer_tenant_ownership', {
+          p_tenant_id: tenant.id,
+          p_new_owner_user_id: transferSelectedMember,
+          p_reason: transferReason || null,
+        });
+      if (rpcError) throw rpcError;
+      toast.success('Ownership transferred successfully. You are now a tenant admin.');
+      setTransferConfirmOpen(false);
+      // Reload the page to reflect role change
+      window.location.reload();
+    } catch (err) {
+      logger.error('Transfer ownership failed', err);
+      toast.error(err.message || 'Failed to transfer ownership.');
+    } finally {
+      setTransferLoading2(false);
+    }
+  };
 
   if (authLoading || tenantLoading) {
     return (
@@ -123,7 +173,17 @@ export default function InstitutionAdminPage() {
         </div>
 
         <div className="fc-card p-6 md:p-8">
-          <h2 className="mb-4 text-lg font-bold text-[var(--fc-text-heading)]">Members</h2>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-[var(--fc-text-heading)]">Members</h2>
+            {isOwner && members.length > 1 && (
+              <button
+                onClick={handleOpenTransferModal}
+                className="rounded-lg bg-[var(--fc-primary)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+              >
+                Transfer Ownership
+              </button>
+            )}
+          </div>
           {loading ? (
             <p className="text-[var(--fc-text-muted)]">Loading…</p>
           ) : members.length === 0 ? (
@@ -173,6 +233,91 @@ export default function InstitutionAdminPage() {
           )}
         </div>
       </div>
+
+      {/* Transfer Ownership Selection Modal */}
+      {transferModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setTransferModalOpen(false)}>
+          <div className="w-full max-w-lg rounded-2xl bg-[var(--fc-surface)] p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="mb-2 text-lg font-bold text-[var(--fc-text-heading)]">Transfer Ownership</h3>
+            <p className="mb-4 text-sm text-[var(--fc-text-muted)]">
+              Select a member to become the new institute owner. You will be demoted to tenant admin.
+            </p>
+            <div className="max-h-60 space-y-2 overflow-y-auto">
+              {members
+                .filter((m) => m.user_id !== user?.id && m.is_active)
+                .map((m) => (
+                  <label
+                    key={m.id}
+                    className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition ${
+                      transferSelectedMember === m.user_id
+                        ? 'border-[var(--fc-primary)] bg-[var(--fc-primary-soft)]'
+                        : 'border-[var(--fc-border)] hover:bg-[var(--fc-surface-soft)]'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="transferMember"
+                      className="sr-only"
+                      checked={transferSelectedMember === m.user_id}
+                      onChange={() => setTransferSelectedMember(m.user_id)}
+                    />
+                    <div className="flex-1">
+                      <div className="text-sm font-semibold text-[var(--fc-text-heading)]">
+                        {m.profiles?.full_name || m.profiles?.email || 'Unknown'}
+                      </div>
+                      <div className="text-xs text-[var(--fc-text-muted)]">
+                        {m.profiles?.email || ''} · {m.tenant_role}
+                      </div>
+                    </div>
+                    {transferSelectedMember === m.user_id && (
+                      <span className="text-xs font-semibold text-[var(--fc-primary)]">Selected</span>
+                    )}
+                  </label>
+                ))}
+            </div>
+            <div className="mt-4">
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--fc-text-muted)]">
+                Reason (optional)
+              </label>
+              <textarea
+                value={transferReason}
+                onChange={(e) => setTransferReason(e.target.value)}
+                placeholder="Reason for transfer (recorded in audit log)"
+                className="w-full rounded-lg border border-[var(--fc-border)] bg-[var(--fc-bg)] p-2 text-sm text-[var(--fc-text-body)]"
+                rows={2}
+              />
+            </div>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                onClick={() => setTransferModalOpen(false)}
+                className="rounded-lg border border-[var(--fc-border)] px-4 py-2 text-sm font-semibold text-[var(--fc-text-body)] hover:bg-[var(--fc-surface-soft)]"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleTransferConfirm}
+                disabled={!transferSelectedMember}
+                className="rounded-lg bg-[var(--fc-primary)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Transfer Ownership Confirmation Dialog */}
+      <ConfirmationDialog
+        isOpen={transferConfirmOpen}
+        onClose={() => setTransferConfirmOpen(false)}
+        onConfirm={handleTransferOwnership}
+        title="Confirm Ownership Transfer"
+        description="This will demote you to tenant admin and promote the selected member to institute owner. This action cannot be undone."
+        confirmText="Transfer Ownership"
+        variant="danger"
+        loading={transferLoading2}
+        itemName={members.find((m) => m.user_id === transferSelectedMember)?.profiles?.full_name || members.find((m) => m.user_id === transferSelectedMember)?.profiles?.email || 'selected member'}
+      />
     </div>
   );
 }

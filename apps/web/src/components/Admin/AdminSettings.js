@@ -23,6 +23,7 @@ import {
   NewspaperIcon,
   EnvelopeIcon,
   ArrowDownTrayIcon,
+  CubeIcon,
 } from '@heroicons/react/24/outline';
 import AdminNewsPage from '../../pages/AdminNewsPage';
 import PermissionGate from '../PermissionGate';
@@ -31,6 +32,7 @@ import MobileTabSheet from '../common/MobileTabSheet';
 import HealthDashboard from './HealthDashboard';
 import AppSettings from './AppSettings';
 import SuperAdminPanel from './SuperAdminPanel';
+import TenantPackageSettings from './TenantPackageSettings';
 import { isSuperAdmin as isSuperAdminRole } from '../../utils/roleIdentity';
 import { ROLE_LABELS } from '../../utils/roleLabels';
 import useDataActionGuard from '../../hooks/useDataActionGuard';
@@ -437,6 +439,13 @@ const AdminSettings = () => {
       permission: 'manage_settings',
       allowedRoles: ['institute_owner'],
       superAdminOnly: true,
+    },
+    {
+      name: 'Package & Billing',
+      icon: CubeIcon,
+      component: <TenantPackageSettings />,
+      permission: 'tenant.settings.manage',
+      superAdminOnly: false,
     },
     {
       name: 'Super Admin',

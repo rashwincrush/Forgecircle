@@ -129,7 +129,7 @@ export default function TenantDetailPage() {
         .schema('public')
         .rpc('transfer_tenant_ownership', {
           p_tenant_id: id,
-          p_new_owner_id: transferSelectedMember,
+          p_new_owner_user_id: transferSelectedMember,
         });
       if (rpcError) throw rpcError;
       toast.success('Ownership transferred successfully.');
