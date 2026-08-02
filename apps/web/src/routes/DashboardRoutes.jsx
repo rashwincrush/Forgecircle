@@ -17,10 +17,31 @@ const SuperAdminDashboardV3 = lazy(() => import('../components/Dashboard/SuperAd
  * Includes the /dashboard alias redirect and all V3 role-specific dashboards.
  */
 export default function DashboardRoutes() {
-  const { role } = useAuth();
+  const { role, appContext, loading, user } = useAuth();
   const effectiveRole = role || 'alumni';
   const roleHomePath = getRoleHomePath(effectiveRole);
-  const DashboardRedirect = () => <Navigate to={roleHomePath} replace />;
+  // Wait for appContext to load before redirecting, otherwise role defaults
+  // to 'alumni' and all users land on /alumni-dashboard.
+  const DashboardRedirect = () => {
+    if (loading || (user && !appContext)) {
+      return <div className="flex items-center justify-center min-h-screen"><div className="spinner spinner-lg" /></div>;
+    }
+    return <Navigate to={roleHomePath} replace />;
+  };
+
+  // Role-based dashboard guard: redirects to the user's own home path if they
+  // try to access another role's dashboard. Platform owners with access:all can
+  // still view dashboards via the /dashboard alias (which redirects to their own
+  // home), but direct URL access to other roles' dashboards is blocked.
+  const RoleDashboardGuard = ({ allowedRoles, children }) => {
+    if (loading || (user && !appContext)) {
+      return <div className="flex items-center justify-center min-h-screen"><div className="spinner spinner-lg" /></div>;
+    }
+    if (!allowedRoles.includes(effectiveRole)) {
+      return <Navigate to={roleHomePath} replace />;
+    }
+    return children;
+  };
 
   return (
     <>
@@ -29,14 +50,15 @@ export default function DashboardRoutes() {
       <Route path="/dashboard" element={
         <ProtectedRoute requiredPermission="access:dashboard"><DashboardRedirect /></ProtectedRoute>
       } />
-      {/* V3 role-specific dashboard routes — each renders its own floating sidebar. */}
-      <Route path="/alumni-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
-      <Route path="/student-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><StudentDashboardV3 /></ProtectedRoute>} />
-      <Route path="/employer-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><EmployerDashboardV3 /></ProtectedRoute>} />
-      <Route path="/admin-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><AdminDashboardV3 /></ProtectedRoute>} />
-      <Route path="/super-admin-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><SuperAdminDashboardV3 /></ProtectedRoute>} />
-      <Route path="/placement-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><PlacementDashboardV3 /></ProtectedRoute>} />
-      <Route path="/alumni-dashboard-v3" element={<ProtectedRoute requiredPermission="access:dashboard"><AlumniDashboardV3 /></ProtectedRoute>} />
+      {/* V3 role-specific dashboard routes — each renders its own floating sidebar.
+          RoleDashboardGuard ensures users can only see their own dashboard. */}
+      <Route path="/alumni-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboardGuard allowedRoles={['alumni']}><AlumniDashboardV3 /></RoleDashboardGuard></ProtectedRoute>} />
+      <Route path="/student-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboardGuard allowedRoles={['student']}><StudentDashboardV3 /></RoleDashboardGuard></ProtectedRoute>} />
+      <Route path="/employer-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboardGuard allowedRoles={['employer']}><EmployerDashboardV3 /></RoleDashboardGuard></ProtectedRoute>} />
+      <Route path="/admin-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboardGuard allowedRoles={['admin', 'tenant_admin', 'institute_owner']}><AdminDashboardV3 /></RoleDashboardGuard></ProtectedRoute>} />
+      <Route path="/super-admin-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboardGuard allowedRoles={['platform_owner', 'platform_admin']}><SuperAdminDashboardV3 /></RoleDashboardGuard></ProtectedRoute>} />
+      <Route path="/placement-dashboard" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboardGuard allowedRoles={['placement_officer']}><PlacementDashboardV3 /></RoleDashboardGuard></ProtectedRoute>} />
+      <Route path="/alumni-dashboard-v3" element={<ProtectedRoute requiredPermission="access:dashboard"><RoleDashboardGuard allowedRoles={['alumni']}><AlumniDashboardV3 /></RoleDashboardGuard></ProtectedRoute>} />
     </>
   );
 }

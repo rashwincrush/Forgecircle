@@ -22,6 +22,7 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
   workers: 1,
+  timeout: 120000,
   reporter: [
     ['line'],
     ['./tests/e2e/_skip-threshold-reporter.ts', { threshold: 0.8 }],

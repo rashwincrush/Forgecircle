@@ -74,7 +74,7 @@ export const hasPermission = (appContext, permission) => {
   if (!appContext || !permission) return false;
   const perms = Array.isArray(appContext) ? appContext : appContext.permissions;
   if (!Array.isArray(perms)) return false;
-  return perms.includes(permission) || perms.includes('access:all');
+  return perms.includes(permission);
 };
 
 /**
@@ -88,7 +88,6 @@ export const hasAnyPermission = (appContext, permissions) => {
   if (!appContext || !Array.isArray(permissions) || permissions.length === 0) return false;
   const perms = Array.isArray(appContext) ? appContext : appContext.permissions;
   if (!Array.isArray(perms)) return false;
-  if (perms.includes('access:all')) return true;
   return permissions.some((p) => perms.includes(p));
 };
 

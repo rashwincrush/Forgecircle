@@ -53,7 +53,7 @@ export function filterNavItem(item, ctx) {
   // Role-specific path blocks (preserved from original Navigation.js)
   // FC-UI-12R: Employers can now access Groups (removed /groups block)
   if (isEmployer(ctx.role) && item.path === '/directory') return false;
-  // Alumni Giving: only alumni/admin/super_admin
+  // Alumni Giving: only alumni/admin/platform_owner
   if (item.path?.startsWith('/alumni-giving') && !(isAlumni(ctx.role) || ctx.isAdminLike)) return false;
   // Student Placement portal: only student/alumni
   if (item.path?.startsWith('/placement/') && !(isStudent(ctx.role) || isAlumni(ctx.role))) return false;
@@ -263,7 +263,7 @@ export function findActiveGroupId(visibleGroups, pathname, search) {
  */
 export function useSidebarNavigation() {
   const location = useLocation();
-  const { getUserRole, hasPermission, permissions, profile, appContext } = useAuth();
+  const { getUserRole, hasPermission, permissions, profile, appContext, tenantRole } = useAuth();
   const { data: featureFlags } = useFeatureFlags();
   const { data: entitledFeatures } = useEntitledFeatures();
 
@@ -276,7 +276,8 @@ export function useSidebarNavigation() {
   const isPlatformSupport = isPlatformSupportUser(role);
   // A platform-level user who also has a tenant role should still see tenant-scoped items.
   // Pure platform users (no tenant role) get the streamlined sidebar.
-  const hasTenantRole = !!(appContext?.tenant_role && appContext.tenant_role !== 'student');
+  const hasTenantRole = !!(appContext?.tenant_role && appContext.tenant_role !== 'student')
+    || !!(tenantRole && tenantRole !== 'student' && !isPlatformLevel);
   const plan = profile?.plan || 'alumni_connect';
 
   // Merge: entitlements win over global flags (Phase 3 resolution order)

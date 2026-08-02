@@ -162,9 +162,13 @@ export function useFeatureFlags() {
         throw error;
       }
       const map = {};
-      (data || []).forEach((row) => {
-        map[row.key] = row.enabled;
-      });
+      if (data && typeof data === 'object') {
+        if (Array.isArray(data)) {
+          data.forEach((row) => { map[row.key] = row.enabled; });
+        } else {
+          Object.entries(data).forEach(([key, value]) => { map[key] = value === true; });
+        }
+      }
       return map;
     },
     enabled: !!user?.id,
