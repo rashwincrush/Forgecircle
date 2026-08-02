@@ -58,7 +58,7 @@ export default function TenantOwnerSetupBanner() {
         // Get tenant info to check branding
         const { data: tenantData } = await supabase
           .from('tenants')
-          .select('primary_color, discipline, settings')
+          .select('primary_color, settings')
           .eq('id', appContext?.tenant_id)
           .single();
 

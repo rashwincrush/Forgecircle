@@ -22,6 +22,7 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../utils/supabase';
+import { useAuth } from './AuthContext';
 
 const DEFAULT_TENANT_ID = '00000000-0000-0000-0000-000000000001';
 
@@ -102,21 +103,26 @@ async function fetchIsTenantAdmin() {
 }
 
 export function TenantProvider({ children }) {
+  const { user, loading: authLoading } = useAuth();
+  const authReady = !!user && !authLoading;
+
   const {
     data: tenant,
     isLoading,
     error,
   } = useQuery({
-    queryKey: ['tenant-context', 'current'],
+    queryKey: ['tenant-context', 'current', user?.id],
     queryFn: fetchCurrentTenant,
+    enabled: authReady,
     staleTime: 5 * 60 * 1000,
     retry: 1,
     throwOnError: false,
   });
 
   const { data: isTenantAdmin } = useQuery({
-    queryKey: ['tenant-context', 'is-admin'],
+    queryKey: ['tenant-context', 'is-admin', user?.id],
     queryFn: fetchIsTenantAdmin,
+    enabled: authReady,
     staleTime: 5 * 60 * 1000,
     retry: 1,
     throwOnError: false,
@@ -129,11 +135,12 @@ export function TenantProvider({ children }) {
       error: error || null,
       // resolutionState: 'loading' | 'resolved' | 'no_membership' | 'error'
       // Consumers should check this to show appropriate UI states.
-      resolutionState: tenant?.resolutionState || (isLoading ? 'loading' : 'error'),
+      // If auth is still loading, we're in 'loading' state, not 'error'.
+      resolutionState: tenant?.resolutionState || (isLoading || !authReady ? 'loading' : 'error'),
       resolutionError: tenant?.resolutionError || null,
       isTenantAdmin: isTenantAdmin ?? false,
     }),
-    [tenant, isLoading, error, isTenantAdmin]
+    [tenant, isLoading, error, isTenantAdmin, authReady]
   );
 
   return <TenantContext.Provider value={value}>{children}</TenantContext.Provider>;
