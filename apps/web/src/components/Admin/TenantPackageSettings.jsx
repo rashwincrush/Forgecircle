@@ -9,6 +9,8 @@ import {
   CubeIcon,
   CheckCircleIcon,
   ArrowPathIcon,
+  DocumentTextIcon,
+  ChartBarIcon,
 } from '@heroicons/react/24/outline';
 
 const PACKAGE_COLORS = {
@@ -36,6 +38,9 @@ export default function TenantPackageSettings() {
   const [changeModalOpen, setChangeModalOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [changing, setChanging] = useState(false);
+  const [invoices, setInvoices] = useState([]);
+  const [usage, setUsage] = useState([]);
+  const [billingLoading, setBillingLoading] = useState(true);
 
   const canManage = hasPermission('tenant.settings.manage');
 
@@ -70,6 +75,29 @@ export default function TenantPackageSettings() {
       }
     };
     load();
+  }, [tenant]);
+
+  // Load billing history + usage summary (CIRCLE-1268 + CIRCLE-1269)
+  useEffect(() => {
+    if (!tenant?.id) return;
+    const loadBilling = async () => {
+      setBillingLoading(true);
+      try {
+        const [invoicesRes, usageRes] = await Promise.all([
+          supabase.rpc('get_tenant_invoices', { p_tenant_id: tenant.id }),
+          supabase.rpc('get_tenant_usage', { p_tenant_id: tenant.id, p_period_days: 90 }),
+        ]);
+        if (invoicesRes.error) throw invoicesRes.error;
+        if (usageRes.error) throw usageRes.error;
+        setInvoices(invoicesRes.data || []);
+        setUsage(usageRes.data || []);
+      } catch (err) {
+        logger.error('Billing/usage load failed', err);
+      } finally {
+        setBillingLoading(false);
+      }
+    };
+    loadBilling();
   }, [tenant]);
 
   const basePackages = packages.filter((p) => p.package_type === 'base' && p.package_key !== 'default');
@@ -210,6 +238,109 @@ export default function TenantPackageSettings() {
             );
           })}
         </div>
+      </div>
+
+      {/* Billing History (CIRCLE-1268) */}
+      <div className="fc-card p-6">
+        <div className="mb-4 flex items-center gap-2">
+          <DocumentTextIcon className="h-5 w-5 text-[var(--fc-primary)]" />
+          <h3 className="text-lg font-bold text-[var(--fc-text-heading)]">Billing History</h3>
+        </div>
+        <p className="mb-3 text-xs text-[var(--fc-text-muted)]">
+          Billing periods derived from your package entitlements. Each row represents an active or past entitlement period.
+        </p>
+        {billingLoading ? (
+          <p className="text-[var(--fc-text-muted)]">Loading billing history…</p>
+        ) : invoices.length === 0 ? (
+          <p className="text-[var(--fc-text-muted)]">No billing records found.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-[var(--fc-border)] text-left text-xs uppercase tracking-wide text-[var(--fc-text-muted)]">
+                  <th className="pb-2 pr-4 font-semibold">Invoice</th>
+                  <th className="pb-2 pr-4 font-semibold">Package</th>
+                  <th className="pb-2 pr-4 font-semibold">Cycle</th>
+                  <th className="pb-2 pr-4 font-semibold">Period</th>
+                  <th className="pb-2 pr-4 font-semibold">Amount</th>
+                  <th className="pb-2 pr-4 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {invoices.map((inv) => (
+                  <tr key={inv.invoice_id} className="border-b border-[var(--fc-border-soft)]">
+                    <td className="py-2 pr-4 font-mono text-xs text-[var(--fc-text-muted)]">{inv.invoice_id}</td>
+                    <td className="py-2 pr-4">
+                      <span className="text-sm font-semibold text-[var(--fc-text-heading)]">{inv.display_name}</span>
+                      {inv.is_addon && <span className="ml-2 fc-pill fc-pill-gray text-xs">Add-on</span>}
+                    </td>
+                    <td className="py-2 pr-4 capitalize text-[var(--fc-text-body)]">{inv.billing_cycle}</td>
+                    <td className="py-2 pr-4 text-xs text-[var(--fc-text-muted)]">
+                      {inv.period_start ? new Date(inv.period_start).toLocaleDateString() : '—'}
+                      {' → '}
+                      {inv.period_end && inv.period_end.getFullYear() < 9999 ? new Date(inv.period_end).toLocaleDateString() : '—'}
+                    </td>
+                    <td className="py-2 pr-4 font-semibold text-[var(--fc-text-body)]">
+                      {inv.amount_cents === 0 ? 'Free' : formatPrice(inv.amount_cents, inv.currency)}
+                    </td>
+                    <td className="py-2 pr-4">
+                      <span className={`fc-pill text-xs ${inv.status === 'active' ? 'fc-pill-green' : 'fc-pill-gray'}`}>
+                        {inv.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Usage Summary (CIRCLE-1269) */}
+      <div className="fc-card p-6">
+        <div className="mb-4 flex items-center gap-2">
+          <ChartBarIcon className="h-5 w-5 text-[var(--fc-primary)]" />
+          <h3 className="text-lg font-bold text-[var(--fc-text-heading)]">AI Usage Summary</h3>
+        </div>
+        <p className="mb-3 text-xs text-[var(--fc-text-muted)]">
+          Aggregated AI feature usage over the last 90 days.
+        </p>
+        {billingLoading ? (
+          <p className="text-[var(--fc-text-muted)]">Loading usage…</p>
+        ) : usage.length === 0 ? (
+          <p className="text-[var(--fc-text-muted)]">No AI usage recorded in the last 90 days.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-[var(--fc-border)] text-left text-xs uppercase tracking-wide text-[var(--fc-text-muted)]">
+                  <th className="pb-2 pr-4 font-semibold">Feature</th>
+                  <th className="pb-2 pr-4 font-semibold">Total Calls</th>
+                  <th className="pb-2 pr-4 font-semibold">Successful</th>
+                  <th className="pb-2 pr-4 font-semibold">Failed</th>
+                  <th className="pb-2 pr-4 font-semibold">Input Tokens</th>
+                  <th className="pb-2 pr-4 font-semibold">Output Tokens</th>
+                  <th className="pb-2 pr-4 font-semibold">Last Used</th>
+                </tr>
+              </thead>
+              <tbody>
+                {usage.map((u) => (
+                  <tr key={u.feature} className="border-b border-[var(--fc-border-soft)]">
+                    <td className="py-2 pr-4 font-mono text-xs text-[var(--fc-text-heading)]">{u.feature}</td>
+                    <td className="py-2 pr-4 font-semibold text-[var(--fc-text-body)]">{u.total_calls.toLocaleString()}</td>
+                    <td className="py-2 pr-4 text-emerald-600">{u.successful_calls.toLocaleString()}</td>
+                    <td className="py-2 pr-4 text-red-600">{u.failed_calls.toLocaleString()}</td>
+                    <td className="py-2 pr-4 text-[var(--fc-text-muted)]">{u.total_input_tokens.toLocaleString()}</td>
+                    <td className="py-2 pr-4 text-[var(--fc-text-muted)]">{u.total_output_tokens.toLocaleString()}</td>
+                    <td className="py-2 pr-4 text-xs text-[var(--fc-text-muted)]">
+                      {u.last_used ? new Date(u.last_used).toLocaleDateString() : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Change Package Modal */}
