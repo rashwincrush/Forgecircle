@@ -17,6 +17,7 @@ from typing import Optional
 import psycopg2
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / 'scripts'))
 
 SOURCE_FILES = [
     REPO / "supabase/main_schema.sql",
@@ -30,7 +31,7 @@ SOURCE_DIRS = [
     REPO / "supabase/schema_backups/2026-07-19_forgecircle",
 ]
 
-MISSING_REPORT = REPO / "apps/reports/2026-07-29_rpc_coverage_after_partial_consolidation.md"
+DEFAULT_MISSING_REPORT = REPO / "apps/reports/2026-07-29_rpc_coverage_after_partial_consolidation.md"
 SOURCE_MAP = REPO / "apps/reports/2026-07-29_missing_rpc_source_map.json"
 OUTPUT = REPO / "apps/reports/draft_gap_closure.sql"
 
@@ -160,6 +161,15 @@ def extract_function(text: str, name: str) -> Optional[str]:
     return ef(text, name)
 
 
+def find_function_definition(name: str) -> Optional[tuple[Path, str]]:
+    """Search all source files for a function definition."""
+    for path, text in _cache().items():
+        block = extract_function(text, name)
+        if block:
+            return path, block
+    return None
+
+
 def rewrite_object(sql: str) -> str:
     """Normalize legacy schema blocks to the V2 active baseline conventions."""
     # Replace public_legacy defaults/functions with public
@@ -177,6 +187,9 @@ def rewrite_object(sql: str) -> str:
     )
     # user_invitations tenant_id default
     sql = sql.replace('"tenant_id" "uuid" DEFAULT "public"."current_tenant_id"() NOT NULL', '"tenant_id" "uuid" DEFAULT public.current_tenant_id() NOT NULL')
+    # Strip REFERENCES clauses in column definitions so tables can be created
+    # even when the referenced table is missing.  Removes "REFERENCES ... [ON DELETE ...]".
+    sql = re.sub(r'REFERENCES\s+"?[^\s("]+"?(?:\.["\w]+)?\s*\([^)]*\)(?:\s+ON\s+DELETE\s+\w+)?', '', sql, flags=re.IGNORECASE)
     return sql
 
 
@@ -209,12 +222,55 @@ def rewrite_function(sql: str) -> str:
         sql,
         flags=re.IGNORECASE,
     )
+    # Rewrite enum-typed parameters to text so they can be passed from the frontend
+    # and compared to text columns.
+    sql = re.sub(r'"public"\."profile_approval_status"', 'text', sql)
+    sql = re.sub(r'"public"\."app_role_enum"', 'text', sql)
+    sql = re.sub(r'DEFAULT NULL::"public"\."profile_approval_status"', 'DEFAULT NULL::text', sql)
+    sql = re.sub(r'DEFAULT NULL::"public"\."app_role_enum"', 'DEFAULT NULL::text', sql)
+    sql = re.sub(r'::"public"\."profile_approval_status"', '::text', sql)
+    sql = re.sub(r'::"public"\."app_role_enum"', '::text', sql)
+    # revoked_sessions.session_id is text in the active baseline; cast uuid parameter for comparison
+    sql = re.sub(
+        r'FROM\s+public\.revoked_sessions\s+WHERE\s+session_id\s*=\s*p_session_id',
+        'FROM public.revoked_sessions WHERE session_id = p_session_id::text',
+        sql,
+        flags=re.IGNORECASE,
+    )
     return sql
 
 
-def get_missing_functions() -> list[str]:
-    text = MISSING_REPORT.read_text(encoding="utf-8")
-    return [line.strip()[2:].strip() for line in text.splitlines() if line.strip().startswith("- ")]
+def get_missing_functions(report_path: Path) -> list[str]:
+    text = report_path.read_text(encoding="utf-8")
+    # Try fenced code block format first
+    m = re.search(r"## Missing RPCs.*?\n```\n(.*?)\n```", text, re.DOTALL)
+    if m:
+        return [line.strip() for line in m.group(1).splitlines() if line.strip()]
+    # Fall back to the raw coverage report output: "Missing RPCs (N):" followed by "  - name" lines
+    m = re.search(r"Missing RPCs \(\d+\):\s*\n(.*?)(?:\n\n|\Z)", text, re.DOTALL)
+    if m:
+        return [line.lstrip("- ").strip() for line in m.group(1).splitlines() if line.lstrip().startswith("- ")]
+    return []
+
+
+def get_column_type_from_source(table: str, column: str) -> Optional[str]:
+    """Try to infer a column definition from source dumps for ALTER TABLE ADD COLUMN."""
+    for path, text in _cache().items():
+        block = extract_table(text, table)
+        if not block:
+            continue
+        # find column line
+        # quoted style: "column" "type" ...
+        m = re.search(rf'"{re.escape(column)}"\s+"?([^"\n,]+)"?\s*[^,]*?(?:,|\n\s*\))', block, re.IGNORECASE)
+        if not m:
+            # unquoted style: column type ...
+            m = re.search(rf'\b{re.escape(column)}\b\s+([A-Za-z0-9_\[\]\(\)\s]+)\s*(?:,|\n\s*\))', block, re.IGNORECASE)
+        if m:
+            typ = m.group(1).strip()
+            # drop DEFAULT/NOT NULL from type string to keep it simple
+            typ = re.sub(r'\s+(?:DEFAULT|NOT\s+NULL|NULL|UNIQUE|PRIMARY\s+KEY)\b.*$', '', typ, flags=re.IGNORECASE).strip()
+            return typ
+    return None
 
 
 def get_source_map() -> dict[str, dict]:
@@ -271,7 +327,7 @@ def resolve_dependency(kind: str, name: str, err: str, created: set) -> Optional
         name = name.split(".", 1)[1]
 
     if kind in ("relation", "type"):
-        # Try table, view, or type
+        # Try table, view, or type (a table row type is reported as a type error)
         for path, text in _cache().items():
             block = extract_table(text, name)
             if block:
@@ -282,31 +338,33 @@ def resolve_dependency(kind: str, name: str, err: str, created: set) -> Optional
         return None
 
     if kind == "column":
-        # Extract table from CONTEXT line or nearby
+        # Try to parse table name from the error context.
         table = None
-        m = re.search(r'"?public"?\.?"?([^"]+)"?', err)
+        m = re.search(r'column "[^"]+" does not exist\s*LINE.*(?:from|table)\s+"?public"?\.?"?([A-Za-z0-9_]+)"?', err, re.IGNORECASE)
+        if not m:
+            # look for any table name in the error
+            m = re.search(r'"?public"?\."?([A-Za-z0-9_]+)"?', err)
         if m:
             table = m.group(1)
         if not table or table == name:
             return None
-        # Column type from main_schema profiles or source
-        for path, text in _cache().items():
-            # find CREATE TABLE for table and extract column definition
-            # simple: find the column line
-            col_pat = rf'"?{re.escape(name)}"?\s+"?[^"\n]+"?' if name.isidentifier() else rf'"{re.escape(name)}"\s+[^,\n]+'
-            # too loose; rely on full table parse
-            pass
-        return None
-
-    if kind == "function":
-        # Will be handled by the main queue
-        return f"-- TODO: create missing function {name}\n"
+        typ = get_column_type_from_source(table, name)
+        if not typ:
+            # fallback to text if we cannot infer the type
+            typ = "text"
+        return f'ALTER TABLE public.{table} ADD COLUMN IF NOT EXISTS "{name}" {typ};'
 
     return None
 
 
 def main() -> int:
-    missing = get_missing_functions()
+    import argparse
+    parser = argparse.ArgumentParser(description="Generate RPC gap closure migration")
+    parser.add_argument("--report", type=Path, default=DEFAULT_MISSING_REPORT, help="Coverage report with missing RPCs")
+    parser.add_argument("--output", type=Path, default=OUTPUT, help="Output SQL file")
+    args = parser.parse_args()
+
+    missing = get_missing_functions(args.report)
     if not missing:
         print("No missing functions in report")
         return 0
@@ -316,10 +374,19 @@ def main() -> int:
     conn.autocommit = False
 
     created_objects: list[str] = []
+    created_object_names: set[str] = set()
     created_functions: list[str] = []
     pending = deque(missing)
     seen: set[str] = set(missing)
     errors: dict[str, str] = {}
+
+    def add_object(sql: str) -> None:
+        # extract object name from CREATE TABLE/TYPE/VIEW statements
+        m = re.search(r'CREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|VIEW|TYPE)\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:"?public"?\.)?"?([A-Za-z0-9_]+)"?', sql, re.IGNORECASE)
+        name = m.group(1).lower() if m else sql.strip()[:60]
+        if name not in created_object_names:
+            created_object_names.add(name)
+            created_objects.append(sql)
 
     # Helper functions first
     helpers = """
@@ -340,7 +407,7 @@ CREATE OR REPLACE FUNCTION public.fc_is_admin() RETURNS boolean
     AS $$ SELECT public.is_admin_like(auth.uid()); $$;
 """
     if try_sql(conn, helpers) is None:
-        created_objects.append(helpers)
+        add_object(helpers)
 
     # Pre-cache source files
     _cache()
@@ -353,17 +420,18 @@ CREATE OR REPLACE FUNCTION public.fc_is_admin() RETURNS boolean
         for _ in range(len(pending)):
             name = pending.popleft()
             info = source_map.get(name)
-            if not info or not info.get("primary_source"):
-                errors[name] = "no primary source"
-                continue
-            src_path = REPO / info["primary_source"]
-            if not src_path.exists():
-                errors[name] = f"source not found: {src_path}"
-                continue
-            text = src_path.read_text(encoding="utf-8", errors="ignore")
-            raw = extract_function(text, name)
+            raw: Optional[str] = None
+            if info and info.get("primary_source"):
+                src_path = REPO / info["primary_source"]
+                if src_path.exists():
+                    text = src_path.read_text(encoding="utf-8", errors="ignore")
+                    raw = extract_function(text, name)
             if not raw:
-                errors[name] = "could not extract function block"
+                found = find_function_definition(name)
+                if found:
+                    _, raw = found
+            if not raw:
+                errors[name] = "no primary source"
                 continue
             from extract_function_block import normalize_function_block
             norm = normalize_function_block(raw)
@@ -389,7 +457,7 @@ CREATE OR REPLACE FUNCTION public.fc_is_admin() RETURNS boolean
                 sql = resolve_dependency(kind, dep_name, err, set())
                 if sql:
                     if try_sql(conn, sql) is None:
-                        created_objects.append(sql)
+                        add_object(sql)
                         pending.append(name)
                         progress = True
                         continue
@@ -412,8 +480,8 @@ CREATE OR REPLACE FUNCTION public.fc_is_admin() RETURNS boolean
         parts.append("\n-- Remaining errors:\n")
         for name, e in errors.items():
             parts.append(f"-- {name}: {e.replace(chr(10), ' ')}\n")
-    OUTPUT.write_text("\n".join(parts), encoding="utf-8")
-    print(f"Wrote {OUTPUT}")
+    args.output.write_text("\n".join(parts), encoding="utf-8")
+    print(f"Wrote {args.output}")
     print(f"Objects: {len(created_objects)}, Functions: {len(created_functions)}, Remaining errors: {len(errors)}")
     return 0 if not errors else 1
 

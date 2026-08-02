@@ -233,7 +233,7 @@ CREATE INDEX IF NOT EXISTS idx_{table}_tenant_id ON public.{table} (tenant_id);
 | `supabase/migrations_legacy_archived/` | Archived migration files (after apply + verify) |
 | `supabase/migrations/README_ACTIVE_CHAIN.md` | Active migration chain for fresh local resets |
 | `AGENTS.md` | Project rules, CI/CD info, migration workflow |
-| `.devin/rules/fados-core.md` | Forge OS operating system rules |
+| `.devin/rules/forgerouter-core.md` | Forge OS operating system rules |
 
 ---
 

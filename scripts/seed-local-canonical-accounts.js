@@ -313,6 +313,68 @@ const ACCOUNTS = [
     department: 'Nautical Science',
     degree_program: 'BSC_NS',
   },
+  // VULN-029: Dedicated institute_owner test account.
+  {
+    email: 'acme.institute_owner@forgecircle.test',
+    role: 'institute_owner',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Rajesh',
+    last_name: 'Acme Institute Owner',
+    full_name: 'Rajesh Acme Institute Owner',
+    tenant_id: TENANT_A,
+    department: 'Marine Engineering',
+  },
+  // VULN-030: Platform staff seed accounts with platform_role mappings.
+  {
+    email: 'platform.implementation_officer@forgecircle.test',
+    role: 'implementation_officer',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Karthik',
+    last_name: 'Implementation Officer',
+    full_name: 'Karthik Implementation Officer',
+    tenant_id: TENANT_A,
+    department: 'Engineering',
+  },
+  {
+    email: 'platform.customer_success_manager@forgecircle.test',
+    role: 'customer_success_manager',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Lakshmi',
+    last_name: 'Customer Success Manager',
+    full_name: 'Lakshmi Customer Success Manager',
+    tenant_id: TENANT_A,
+    department: 'Engineering',
+  },
+  {
+    email: 'platform.account_manager@forgecircle.test',
+    role: 'account_manager',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Deepak',
+    last_name: 'Account Manager',
+    full_name: 'Deepak Account Manager',
+    tenant_id: TENANT_A,
+    department: 'Engineering',
+  },
+  {
+    email: 'platform.platform_support@forgecircle.test',
+    role: 'platform_support',
+    approval_status: 'approved',
+    is_active: true,
+    is_approved: true,
+    first_name: 'Sneha',
+    last_name: 'Platform Support',
+    full_name: 'Sneha Platform Support',
+    tenant_id: TENANT_A,
+    department: 'Engineering',
+  },
 ];
 
 async function adminApi(path, method, body) {
@@ -552,11 +614,16 @@ async function ensureFeatureFlags() {
 function mapAccountToTenantRole(account) {
   const role = account.role;
   if (role === 'super_admin') return 'tenant_admin';
+  if (role === 'institute_owner') return 'institute_owner'; // VULN-029
   if (role === 'admin') return 'admin';
   if (role === 'placement_officer') return 'placement_officer';
   if (role === 'alumni') return 'alumni';
   if (role === 'student') return 'student';
   if (role === 'employer') return 'employer';
+  // VULN-030: Platform staff roles get a default tenant_admin role for their tenant.
+  if (['implementation_officer', 'customer_success_manager', 'account_manager', 'platform_support'].includes(role)) {
+    return 'tenant_admin';
+  }
   return 'alumni';
 }
 
@@ -564,6 +631,11 @@ function mapAccountToPlatformRole(account) {
   if (account.email === 'platform.owner@forgecircle.test') return 'platform_owner';
   if (account.email === 'platform.admin@forgecircle.test') return 'platform_admin';
   if (account.role === 'super_admin') return 'platform_owner';
+  // VULN-030: Map platform staff roles to their canonical platform_role.
+  if (account.role === 'implementation_officer') return 'implementation_officer';
+  if (account.role === 'customer_success_manager') return 'customer_success_manager';
+  if (account.role === 'account_manager') return 'account_manager';
+  if (account.role === 'platform_support') return 'platform_support';
   return null;
 }
 

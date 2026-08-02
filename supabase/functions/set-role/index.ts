@@ -139,6 +139,42 @@ serve(async (req) => {
       );
     }
 
+    // P1-SEC (VULN-011): Audit log the successful role change using the service_role client.
+    // Errors are logged but do NOT block the operation — the role change already succeeded.
+    const supabaseAudit = createClient(
+      SUPABASE_URL!,
+      SERVICE_ROLE_KEY!,
+      { db: { schema: 'public' }, auth: { persistSession: false } },
+    );
+    const auditMetadata = {
+      user_id: userId,
+      previous_role: null, // previous role not available in this context
+      new_role: role,
+      timestamp: new Date().toISOString(),
+    };
+    const { error: adminActionErr } = await supabaseAudit.from('admin_actions').insert({
+      admin_id: userId,
+      action_type: 'role_change',
+      target_type: 'user_role',
+      target_id: userId,
+      description: `User self-selected role: ${role}`,
+      metadata: auditMetadata,
+    });
+    if (adminActionErr) {
+      console.error("set-role: Failed to insert admin_actions audit log:", adminActionErr);
+    }
+
+    const { error: securityEventErr } = await supabaseAudit.from('security_events').insert({
+      event_type: 'role_change',
+      user_id: userId,
+      severity: 'info',
+      description: `User self-selected role: ${role}`,
+      metadata: auditMetadata,
+    });
+    if (securityEventErr) {
+      console.error("set-role: Failed to insert security_events audit log:", securityEventErr);
+    }
+
     return addCorsHeaders(
       new Response(JSON.stringify({ success: true }), {
         status: 200,

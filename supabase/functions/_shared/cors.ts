@@ -10,6 +10,7 @@ const PRODUCTION_ORIGINS = [
 // Development origins — only allowed when DENO_DEPLOYMENT_ID is unset (local dev)
 const DEV_ORIGINS = [
   'http://localhost:3000',
+  'http://localhost:3001',
   'http://localhost:5173',
 ];
 

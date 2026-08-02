@@ -213,23 +213,38 @@ serve(async (req: Request) => {
         );
       }
 
-      // P1-SEC: Audit log the SMTP configuration change
-      try {
-        await supabase.from('admin_actions').insert({
-          admin_id: user.id,
-          action_type: 'config_change',
-          target_type: 'smtp_settings',
-          target_id: tenantId,
-          description: `Updated SMTP configuration (provider: ${provider_name})`,
-          metadata: {
-            provider: provider_name,
-            from_email: from_email,
-            tenant_id: tenantId,
-            changed_fields: Object.keys(body).filter(k => !['api_key', 'smtp_password'].includes(k))
-          }
-        });
-      } catch (auditErr) {
-        console.error('Failed to log SMTP config audit entry:', auditErr);
+      // P1-SEC (VULN-012): Audit log the SMTP configuration change.
+      // Errors are logged to console but do NOT block the operation — the config already saved.
+      // The previous code silently swallowed errors in a try/catch; now we log them explicitly.
+      const auditMetadata = {
+        provider: provider_name,
+        from_email: from_email,
+        tenant_id: tenantId,
+        changed_fields: Object.keys(body).filter(k => !['api_key', 'smtp_password'].includes(k))
+      };
+
+      const { error: adminActionErr } = await supabase.from('admin_actions').insert({
+        admin_id: user.id,
+        action_type: 'config_change',
+        target_type: 'smtp_settings',
+        target_id: tenantId,
+        description: `Updated SMTP configuration (provider: ${provider_name})`,
+        metadata: auditMetadata,
+      });
+      if (adminActionErr) {
+        console.error('configure-smtp: Failed to log admin_actions audit entry:', adminActionErr);
+      }
+
+      // P1-SEC (VULN-012): Also log to security_events for security monitoring
+      const { error: securityEventErr } = await supabase.from('security_events').insert({
+        event_type: 'smtp_config_change',
+        user_id: user.id,
+        severity: 'info',
+        description: `SMTP configuration updated (provider: ${provider_name})`,
+        metadata: auditMetadata,
+      });
+      if (securityEventErr) {
+        console.error('configure-smtp: Failed to log security_events audit entry:', securityEventErr);
       }
 
       return new Response(

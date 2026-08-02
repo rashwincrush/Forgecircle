@@ -19222,3 +19222,105 @@ WHERE role_id = (SELECT id FROM public.role_catalog WHERE name = 'customer_succe
 -- Applied: 2026-08-01T17:03:00Z via apply_migration
 -- Purpose: Rename super_admin → _deprecated_super_admin in public_legacy.tenant_role_enum
 -- Verification: 0 enum labels with 'super_admin' across all schemas
+
+-- ============================================================================
+-- SANDBOX EXPLORER MODEL — Phase 1 & Early Phase 2
+-- ============================================================================
+
+-- Migration: restrict_create_institution_to_platform_admins
+-- Applied: 2026-08-02T00:30:00Z via Supabase MCP apply_migration
+-- Purpose: Add platform admin check to create_institution RPC. Only users with
+--          platform.tenants.manage permission can create institutions.
+--          Self-serve institution creation is blocked; prospects use /explore.
+-- Verification: pg_get_functiondef contains 'has_platform_permission_for_user' and
+--               'Only platform administrators' — confirmed via execute_sql
+
+-- Migration: create_sandbox_leads_table
+-- Applied: 2026-08-02T00:35:00Z via Supabase MCP apply_migration
+-- Purpose: Create sandbox_leads table for capturing prospective client info.
+--          Dual unique constraints (email + phone_normalized), RLS enabled.
+--          anon can INSERT (public lead capture), admin can SELECT/UPDATE.
+-- Verification: Table exists in information_schema, RLS enabled, 3 policies created
+
+-- Migration: create_sandbox_rpcs
+-- Applied: 2026-08-02T00:40:00Z via Supabase MCP apply_migration
+-- Purpose: Create 2 RPCs for sandbox flow:
+--   1. check_sandbox_eligibility(p_email, p_phone_normalized) → JSONB {eligible, reasons}
+--   2. create_sandbox_lead(p_email, p_phone, ..., p_country, p_last_name, p_role) → uuid
+-- Verification: Both functions exist in pg_proc, callable via PostgREST
+
+-- Migration: create_sandbox_sessions_table
+-- Applied: 2026-08-02T00:45:00Z via Supabase MCP apply_migration
+-- Purpose: Create sandbox_sessions table with 15-min expiration, analytics JSONB columns.
+--          RLS enabled (admin-only SELECT/INSERT/UPDATE/DELETE).
+-- Verification: Table exists, 3 indexes, 4 RLS policies, RLS enabled
+
+-- Migration: create_sandbox_seed_data_table
+-- Applied: 2026-08-02T00:50:00Z via Supabase MCP apply_migration
+-- Purpose: Create sandbox_seed_data table for discipline x locale seed templates.
+--          UNIQUE(discipline, locale). RLS enabled (admin manage, authenticated read).
+-- Verification: Table exists, UNIQUE constraint, 3 RLS policies
+
+-- Migration: create_sandbox_session_rpcs
+-- Applied: 2026-08-02T00:55:00Z via Supabase MCP apply_migration
+-- Purpose: Create 3 RPCs:
+--   1. start_sandbox_session(p_lead_id, p_discipline) → creates sandbox tenant + session
+--   2. end_sandbox_session(p_session_token) → deletes sandbox tenant, marks expired
+--   3. get_hot_institutions() → sales intelligence (2+ from same domain)
+-- Verification: All 3 functions exist in pg_proc
+
+-- Migration: add_sandbox_to_tenant_status_enum
+-- Applied: 2026-08-02T01:00:00Z via Supabase MCP apply_migration
+-- Purpose: ALTER TYPE tenant_status_enum ADD VALUE 'sandbox'
+-- Verification: enum_range now includes 'sandbox'
+
+-- Migration: create_update_sandbox_lead_verification_rpc
+-- Applied: 2026-08-02T01:05:00Z via Supabase MCP apply_migration
+-- Purpose: Create update_sandbox_lead_verification RPC for DualVerification component.
+--          Updates email_verified, phone_verified, verified_at fields.
+-- Verification: Function exists in pg_proc
+
+-- Migration: create_sandbox_activity_rpcs
+-- Applied: 2026-08-02T01:10:00Z via Supabase MCP apply_migration
+-- Purpose: Create 2 RPCs for sandbox session tracking:
+--   1. track_sandbox_activity(p_session_token, p_field, p_value) — appends to JSONB arrays
+--   2. request_sandbox_demo(p_session_token) — marks lead as demo_requested
+-- Verification: Both functions exist in pg_proc
+
+-- Migration: schedule_sandbox_cleanup_pg_cron
+-- Applied: 2026-08-02T01:30:00Z via Supabase MCP apply_migration
+-- Purpose: Schedule 2 pg_cron jobs for sandbox cleanup:
+--   1. sandbox-cleanup-expired-sessions (every 5 min) — marks expired sessions
+--   2. sandbox-cleanup-delete-tenants (every 10 min) — deletes sandbox tenants
+-- Verification: Both jobs scheduled via cron.schedule
+
+-- Data: sandbox_seed_data seeded for 5 disciplines (en locale)
+-- Applied: 2026-08-02T01:25:00Z via execute_sql
+-- Purpose: Insert seed data for engineering, management, medical, arts, law
+--          Each has 5 alumni, 3 events, 3 jobs, 2 mentorship connections, 2 news items
+-- Verification: 5 rows in sandbox_seed_data, all with correct array lengths
+
+-- Migration: create_get_sandbox_seed_data_rpc (P0 FIX — Live Inspection)
+-- Applied: 2026-08-02T02:15:00Z via Supabase MCP apply_migration
+-- Purpose: Create get_sandbox_seed_data RPC (SECURITY DEFINER) to fix P0 RLS issue.
+--          sandbox_seed_data SELECT was admin-only, causing empty data for sandbox users.
+--          The RPC returns seed data for any caller (seed data is non-sensitive demo data).
+--          Includes locale fallback to English if requested locale has no seed data.
+-- Verification: Function exists, SECURITY DEFINER, anon EXECUTE granted
+
+-- Migration: sandbox_otp_codes_table (2026-08-02)
+-- Applied via Supabase MCP apply_migration
+-- Purpose: Create sandbox_otp_codes table for custom WhatsApp OTP verification flow.
+--          Email and SMS use Supabase Auth's built-in OTP; WhatsApp needs a custom flow.
+--          RLS: admin-only SELECT/INSERT/UPDATE (edge function uses service_role key).
+-- Verification: Table exists, RLS enabled, 3 policies created
+
+-- Migration: sandbox_any_one_verification (2026-08-02)
+-- Applied via Supabase MCP apply_migration
+-- Purpose: Change verification flow from "BOTH email AND phone required" to "ANY ONE of email/SMS/WhatsApp".
+--          Added whatsapp_verified column to sandbox_leads.
+--          Updated start_sandbox_session to check for at least one verification method.
+--          Updated update_sandbox_lead_verification to accept p_whatsapp_verified parameter.
+--          Created verify_sandbox_whatsapp_otp RPC for custom WhatsApp OTP verification.
+--          Dropped old 3-arg version of update_sandbox_lead_verification.
+-- Verification: All 3 RPCs exist with correct signatures, anon EXECUTE granted

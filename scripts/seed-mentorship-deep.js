@@ -138,6 +138,7 @@ async function seed() {
   const menteeProfileIds = {};
   if (ids.student) {
     const studentMentee = await dbUpsert('mentee_profiles', [{
+      tenant_id: TENANT_ID,
       user_id: ids.student,
       career_direction: 'Marine Engineering',
       career_goals: 'Land a design role at a leading maritime firm.',
@@ -150,13 +151,14 @@ async function seed() {
       statement_of_expectations: 'Guidance on portfolio and interview prep.',
       help_needed: 'Career direction and skill roadmap.',
       mentor_visibility_consent: true,
-    }], 'user_id');
+    }], 'tenant_id,user_id');
     menteeProfileIds.student = studentMentee?.[0]?.id || null;
     console.log('  Upserted student mentee profile');
   }
 
   if (ids.alumniMentee) {
     await dbUpsert('mentee_profiles', [{
+      tenant_id: TENANT_ID,
       user_id: ids.alumniMentee,
       career_direction: 'Engineering Management',
       career_goals: 'Transition from IC to Engineering Manager within 2 years.',
@@ -169,7 +171,7 @@ async function seed() {
       statement_of_expectations: 'Leadership coaching and growth plan.',
       help_needed: 'Navigating first management role.',
       mentor_visibility_consent: true,
-    }], 'user_id');
+    }], 'tenant_id,user_id');
     console.log('  Upserted alumni mentee profile');
   }
 
