@@ -44,7 +44,7 @@ export const TEST_ACCOUNTS = {
  * Known tenant IDs from seed data.
  * The all-zeros UUID is the "Alumni Network" tenant used in existing demo tests.
  */
-export const KNOWN_TENANT_ID = '00000000-0000-0000-0000-000000000000';
+export const KNOWN_TENANT_ID = '00000000-0000-0000-0000-000000000001';
 
 /**
  * Login via the standard /login page flow.

@@ -25,8 +25,8 @@ import { login, navigateTo, waitForText, TEST_ACCOUNTS, KNOWN_TENANT_ID } from '
 
 test.describe('Flow 6: Owner Transfer', () => {
   test('Transfer Ownership button is visible on Members tab', async ({ page }) => {
-    // ── Login as platform_owner (has platform.tenants.manage) ──
-    await login(page, TEST_ACCOUNTS.platform_owner.email, TEST_ACCOUNTS.platform_owner.password);
+    // ── Login as platform_admin (has platform.tenants.manage) ──
+    await login(page, TEST_ACCOUNTS.platform_admin.email, TEST_ACCOUNTS.platform_admin.password);
 
     // ── Navigate to Tenant Detail page ──
     await navigateTo(page, `/platform/tenants/${KNOWN_TENANT_ID}`);
@@ -44,8 +44,8 @@ test.describe('Flow 6: Owner Transfer', () => {
   });
 
   test('Clicking Transfer Ownership opens member selection modal', async ({ page }) => {
-    // ── Login as platform_owner ──
-    await login(page, TEST_ACCOUNTS.platform_owner.email, TEST_ACCOUNTS.platform_owner.password);
+    // ── Login as platform_admin ──
+    await login(page, TEST_ACCOUNTS.platform_admin.email, TEST_ACCOUNTS.platform_admin.password);
 
     // ── Navigate to Tenant Detail page ──
     await navigateTo(page, `/platform/tenants/${KNOWN_TENANT_ID}`);
