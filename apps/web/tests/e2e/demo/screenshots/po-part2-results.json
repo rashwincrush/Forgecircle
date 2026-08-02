@@ -1,0 +1,156 @@
+[
+  {
+    "path": "/platform/tenants",
+    "label": "Tenant List",
+    "status": "ok",
+    "finalUrl": "/platform/tenants",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part2/platform_tenants.png",
+    "loadTimeMs": 5841,
+    "hasContent": true,
+    "headingText": "Tenants"
+  },
+  {
+    "path": "/platform/tenants/new",
+    "label": "Tenant Setup Wizard",
+    "status": "ok",
+    "finalUrl": "/platform/tenants/new",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part2/platform_tenants_new.png",
+    "loadTimeMs": 5526,
+    "hasContent": true,
+    "headingText": "Create New Tenant"
+  },
+  {
+    "path": "/admin/tenants",
+    "label": "Legacy /admin/tenants (should redirect)",
+    "status": "redirect",
+    "finalUrl": "/platform/tenants",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part2/admin_tenants.png",
+    "loadTimeMs": 5395,
+    "hasContent": true,
+    "headingText": "Tenants"
+  },
+  {
+    "path": "/admin/tenants/new",
+    "label": "Legacy /admin/tenants/new (should redirect)",
+    "status": "redirect",
+    "finalUrl": "/platform/tenants/new",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part2/admin_tenants_new.png",
+    "loadTimeMs": 5715,
+    "hasContent": true,
+    "headingText": "Create New Tenant"
+  },
+  {
+    "path": "/platform/template-studio",
+    "label": "Template Studio",
+    "status": "ok",
+    "finalUrl": "/platform/template-studio",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part2/platform_template-studio.png",
+    "loadTimeMs": 5765,
+    "hasContent": true,
+    "headingText": "Template Studio"
+  },
+  {
+    "path": "/admin/access-requests",
+    "label": "Tenant Access Requests",
+    "status": "ok",
+    "finalUrl": "/admin/access-requests",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part2/admin_access-requests.png",
+    "loadTimeMs": 5551,
+    "hasContent": true,
+    "headingText": "Access Requests"
+  },
+  {
+    "path": "/platform/tenants/00000000-0000-0000-0000-000000000000",
+    "label": "Tenant Detail (Alumni Network)",
+    "status": "error",
+    "finalUrl": "/platform/tenants/00000000-0000-0000-0000-000000000000",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "TenantDetailPage fetch failed {code: P0001, details: null, hint: null, message: Tenant not found}",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "TenantDetailPage fetch failed {code: P0001, details: null, hint: null, message: Tenant not found}"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_detail",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_detail"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part2/platform_tenants_00000000-0000-0000-0000-000000000000.png",
+    "loadTimeMs": 5570,
+    "hasContent": true,
+    "headingText": ""
+  }
+]

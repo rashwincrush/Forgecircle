@@ -1,0 +1,320 @@
+{
+  "drill": "Full-Spectrum Role Drill (FSRD) + Live Inspection",
+  "role": "platform_owner",
+  "account": "platform.owner@forgecircle.in",
+  "appUrl": "http://localhost:3002",
+  "startTime": "2026-07-31T20:29:47.760Z",
+  "issues": [
+    {
+      "module": "Permissions",
+      "screen": "/admin/worklist",
+      "action": "Access check",
+      "dimension": "Permission Boundaries",
+      "symptom": "Route accessible but should be denied",
+      "rootCause": "Permission gate missing or wrong",
+      "severity": "P1",
+      "fix": "TBD",
+      "status": "OPEN",
+      "timestamp": "2026-07-31T20:29:31.070Z"
+    },
+    {
+      "module": "Permissions",
+      "screen": "/admin/users",
+      "action": "Access check",
+      "dimension": "Permission Boundaries",
+      "symptom": "Route accessible but should be denied",
+      "rootCause": "Permission gate missing or wrong",
+      "severity": "P1",
+      "fix": "TBD",
+      "status": "OPEN",
+      "timestamp": "2026-07-31T20:29:34.323Z"
+    },
+    {
+      "module": "Permissions",
+      "screen": "/admin/settings",
+      "action": "Access check",
+      "dimension": "Permission Boundaries",
+      "symptom": "Route accessible but should be denied",
+      "rootCause": "Permission gate missing or wrong",
+      "severity": "P1",
+      "fix": "TBD",
+      "status": "OPEN",
+      "timestamp": "2026-07-31T20:29:37.617Z"
+    },
+    {
+      "module": "Permissions",
+      "screen": "/founder-cockpit",
+      "action": "Access check",
+      "dimension": "Permission Boundaries",
+      "symptom": "Route accessible but should be denied",
+      "rootCause": "Permission gate missing or wrong",
+      "severity": "P1",
+      "fix": "TBD",
+      "status": "OPEN",
+      "timestamp": "2026-07-31T20:29:44.187Z"
+    },
+    {
+      "module": "Permissions",
+      "screen": "/admin-dashboard",
+      "action": "Access check",
+      "dimension": "Permission Boundaries",
+      "symptom": "Route accessible but should be denied",
+      "rootCause": "Permission gate missing or wrong",
+      "severity": "P1",
+      "fix": "TBD",
+      "status": "OPEN",
+      "timestamp": "2026-07-31T20:29:47.705Z"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "text": "Failed to load resource: the server responded with a status of 401 ()",
+      "url": "http://localhost:3002/login",
+      "timestamp": "2026-07-31T20:28:11.327Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/super-admin-dashboard",
+      "timestamp": "2026-07-31T20:28:22.571Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/platform",
+      "timestamp": "2026-07-31T20:28:25.647Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:28:28.811Z"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:28:28.831Z"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:28:28.831Z"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:28:28.845Z"
+    },
+    {
+      "text": "PlatformHealthDashboard: fetch failed {code: 42883, details: null, hint: No function matches the given name and argument types. You might need to add explicit type casts., message: function public_legacy.get_platform_health() does not exist}",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:28:28.845Z"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:28:28.851Z"
+    },
+    {
+      "text": "PlatformHealthDashboard: fetch failed {code: 42883, details: null, hint: No function matches the given name and argument types. You might need to add explicit type casts., message: function public_legacy.get_platform_health() does not exist}",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:28:28.851Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/super-admin-dashboard",
+      "timestamp": "2026-07-31T20:28:31.881Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/platform",
+      "timestamp": "2026-07-31T20:28:34.801Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/platform/tenants",
+      "timestamp": "2026-07-31T20:28:37.799Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/platform/tenants/new",
+      "timestamp": "2026-07-31T20:28:41.913Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/platform/packages",
+      "timestamp": "2026-07-31T20:28:45.935Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/platform/template-studio",
+      "timestamp": "2026-07-31T20:28:50.175Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/platform/users",
+      "timestamp": "2026-07-31T20:28:54.208Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/platform/feature-coverage",
+      "timestamp": "2026-07-31T20:28:58.495Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/platform/access-control",
+      "timestamp": "2026-07-31T20:29:02.933Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:29:06.982Z"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:29:07.127Z"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:29:07.139Z"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:29:07.142Z"
+    },
+    {
+      "text": "PlatformHealthDashboard: fetch failed {code: 42883, details: null, hint: No function matches the given name and argument types. You might need to add explicit type casts., message: function public_legacy.get_platform_health() does not exist}",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:29:07.142Z"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 ()",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:29:07.172Z"
+    },
+    {
+      "text": "PlatformHealthDashboard: fetch failed {code: 42883, details: null, hint: No function matches the given name and argument types. You might need to add explicit type casts., message: function public_legacy.get_platform_health() does not exist}",
+      "url": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:29:07.173Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/admin/support",
+      "timestamp": "2026-07-31T20:29:11.227Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/admin/invites",
+      "timestamp": "2026-07-31T20:29:15.376Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/admin/super-admin",
+      "timestamp": "2026-07-31T20:29:19.804Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/admin/package-builder",
+      "timestamp": "2026-07-31T20:29:23.907Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/admin/worklist",
+      "timestamp": "2026-07-31T20:29:28.433Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/admin/users",
+      "timestamp": "2026-07-31T20:29:31.530Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/admin/settings",
+      "timestamp": "2026-07-31T20:29:34.793Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/founder-cockpit",
+      "timestamp": "2026-07-31T20:29:38.007Z"
+    },
+    {
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3002/admin-dashboard",
+      "timestamp": "2026-07-31T20:29:44.737Z"
+    }
+  ],
+  "networkErrors": [
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/tenants?select=*&id=eq.00000000-0000-0000-0000-000000000001",
+      "status": 401,
+      "statusText": "",
+      "page": "http://localhost:3002/login",
+      "timestamp": "2026-07-31T20:28:11.327Z"
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_health_summary",
+      "status": 404,
+      "statusText": "",
+      "page": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:28:28.831Z"
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_platform_health",
+      "status": 404,
+      "statusText": "",
+      "page": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:28:28.831Z"
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_health_summary",
+      "status": 404,
+      "statusText": "",
+      "page": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:28:28.845Z"
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_platform_health",
+      "status": 404,
+      "statusText": "",
+      "page": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:28:28.851Z"
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_health_summary",
+      "status": 404,
+      "statusText": "",
+      "page": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:29:07.127Z"
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_platform_health",
+      "status": 404,
+      "statusText": "",
+      "page": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:29:07.139Z"
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_health_summary",
+      "status": 404,
+      "statusText": "",
+      "page": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:29:07.142Z"
+    },
+    {
+      "url": "https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_platform_health",
+      "status": 404,
+      "statusText": "",
+      "page": "http://localhost:3002/platform/health",
+      "timestamp": "2026-07-31T20:29:07.172Z"
+    }
+  ],
+  "moduleResults": [],
+  "summary": {
+    "totalIssues": 5,
+    "p0Issues": 0,
+    "p1Issues": 5,
+    "p2Issues": 0,
+    "consoleErrorCount": 35,
+    "networkErrorCount": 9
+  }
+}

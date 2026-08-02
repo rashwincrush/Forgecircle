@@ -1,0 +1,890 @@
+{
+  "metadata": {
+    "audit_name": "Dead Endpoints & Orphan Callers Report",
+    "wave": "2.2",
+    "audit_date": "2026-08-02",
+    "rules_enforced": [
+      "b2f_rule__contract_versioning",
+      "b2f_rule__dead_endpoint_handling",
+      "b2f_rule__bidirectional_trace",
+      "b2f_rule__no_orphan_requirements"
+    ],
+    "summary": {
+      "total_rpcs_called_from_frontend": 355,
+      "total_rpcs_in_database": 1176,
+      "total_dead_endpoints": 723,
+      "total_orphan_callers": 9,
+      "total_contract_mismatches": 2,
+      "dead_endpoints_by_severity": {
+        "HIGH": 116,
+        "MEDIUM": 171,
+        "LOW": 436
+      }
+    }
+  },
+  "dead_endpoints": [
+    {
+      "rpc_name": "accept_group_invitation",
+      "reason": "no frontend caller — frontend uses 'accept_group_invite' instead (naming variant)",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "accept_job_offer",
+      "reason": "no frontend caller — frontend uses 'respond_to_offer' instead",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "accept_mentorship",
+      "reason": "no frontend caller — frontend uses 'mentorship_request_respond_v2' instead",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "activate_package_for_tenant",
+      "reason": "no frontend caller — entitlement activation handled via assign_tenant_entitlement",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "admin_resolve_message_report",
+      "reason": "no frontend caller — message report resolution not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "admin_update_feedback_status",
+      "reason": "no frontend caller — feedback status admin action not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "advance_onboarding_step",
+      "reason": "no frontend caller — onboarding step advancement not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "are_connected",
+      "reason": "no frontend caller — frontend uses 'are_users_connected' instead (naming variant)",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "assign_role_bypass_rls",
+      "reason": "no frontend caller — internal RLS bypass function",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "attach_offer_letter",
+      "reason": "no frontend caller — offer letter attachment not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "audit_offer_letter_change",
+      "reason": "no frontend caller — audit function, internal use only",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "audit_rbac_change",
+      "reason": "no frontend caller — audit function, internal use only",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "audit_sensitive_config_change",
+      "reason": "no frontend caller — audit function, internal use only",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "authorize",
+      "reason": "no frontend caller — internal authorization function",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "backfill_profile_emails",
+      "reason": "no frontend caller — backfill/migration utility, not exposed in UI",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "can_user_contribute_to_item",
+      "reason": "no frontend caller — contribution check not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "clear_applicant_rankings",
+      "reason": "no frontend caller — applicant ranking clearing not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "convert_trial_to_paid",
+      "reason": "no frontend caller — trial-to-paid conversion not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "create_group_post_rate_limited",
+      "reason": "no frontend caller — rate-limited group post creation not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "create_mentorship_session",
+      "reason": "no frontend caller — frontend uses 'schedule_mentorship_video_session' instead",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "current_tenant_id_legacy",
+      "reason": "no frontend caller — legacy function, frontend uses 'current_tenant_id'",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "decrypt_oauth_token",
+      "reason": "no frontend caller — internal OAuth token decryption",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "decrypt_secret",
+      "reason": "no frontend caller — internal secret decryption",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "delete_job_draft",
+      "reason": "no frontend caller — job draft deletion not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "detect_security_anomalies",
+      "reason": "no frontend caller — security anomaly detection not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "encrypt_oauth_token",
+      "reason": "no frontend caller — internal OAuth token encryption",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "encrypt_secret",
+      "reason": "no frontend caller — internal secret encryption",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "ensure_admin",
+      "reason": "no frontend caller — internal validation function",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "ensure_dm_thread_for_mentorship",
+      "reason": "no frontend caller — internal DM thread creation for mentorship",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "ensure_not_last_admin",
+      "reason": "no frontend caller — internal validation function",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "ensure_profile_for_new_user",
+      "reason": "no frontend caller — internal profile creation trigger",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "ensure_thread_for_connection",
+      "reason": "no frontend caller — internal thread creation for connections",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "execute_approved_export",
+      "reason": "no frontend caller — approved export execution not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "expire_stale_access_requests",
+      "reason": "no frontend caller — stale access request expiration, internal cron",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "expire_stale_event_payments",
+      "reason": "no frontend caller — stale event payment expiration, internal cron",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "expire_stale_mentorship_requests",
+      "reason": "no frontend caller — stale mentorship request expiration, internal cron",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "export_admin_metrics",
+      "reason": "no frontend caller — admin metrics export not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "export_user_data",
+      "reason": "no frontend caller — frontend uses 'request_my_data_export' instead",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "fc_has_applied_to_job",
+      "reason": "no frontend caller — internal job application check",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "fc_tenant_visible",
+      "reason": "no frontend caller — internal tenant visibility check",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "fc_user_approval_status",
+      "reason": "no frontend caller — internal user approval status check",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "fetch_groups_paged_admin",
+      "reason": "no frontend caller — admin group listing not exposed in UI (frontend uses list_groups_for_current_user_paged)",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "format_inr",
+      "reason": "no frontend caller — internal INR formatting utility",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "generate_application_checksum",
+      "reason": "no frontend caller — internal checksum generation",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "generate_contribution_checksum",
+      "reason": "no frontend caller — internal checksum generation",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "generate_email_verification_link",
+      "reason": "no frontend caller — internal email verification link generation",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "generate_support_ticket_number",
+      "reason": "no frontend caller — internal support ticket number generation",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "get_active_impersonation",
+      "reason": "no frontend caller — active impersonation retrieval not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_active_smtp_settings",
+      "reason": "no frontend caller — SMTP settings retrieval not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_activity_logs",
+      "reason": "no frontend caller — activity log retrieval not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_admin_analytics_summary",
+      "reason": "no frontend caller — admin analytics summary not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_admin_profile_metrics",
+      "reason": "no frontend caller — admin profile metrics not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_admin_registration_chart",
+      "reason": "no frontend caller — admin registration chart data not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_admin_user_grid",
+      "reason": "no frontend caller — admin user grid data not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_admin_users",
+      "reason": "no frontend caller — admin user listing not exposed in UI (frontend uses admin_list_users_with_last_login)",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_alumni_approved_count",
+      "reason": "no frontend caller — alumni approved count not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_applicant_rankings_for_job",
+      "reason": "no frontend caller — applicant rankings for job not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_applicants_needing_ranking",
+      "reason": "no frontend caller — applicants needing ranking not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_application_count",
+      "reason": "no frontend caller — application count not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_application_details_for_employer",
+      "reason": "no frontend caller — employer application details not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_application_insights",
+      "reason": "no frontend caller — application insights not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_application_with_feedback",
+      "reason": "no frontend caller — application with feedback not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_applications_for_job",
+      "reason": "no frontend caller — frontend uses 'get_applications_for_job_v2' instead",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_avg_session_rating",
+      "reason": "no frontend caller — average session rating not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_avg_time_to_fill",
+      "reason": "no frontend caller — average time to fill not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_bell_unread_count",
+      "reason": "no frontend caller — bell unread count not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_connection_peers",
+      "reason": "no frontend caller — connection peers not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_dashboard_stats",
+      "reason": "no frontend caller — dashboard stats not exposed in UI (frontend uses get_dashboard_summary_for_user)",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_directory_cards",
+      "reason": "no frontend caller — directory cards not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_directory_profile",
+      "reason": "no frontend caller — directory profile not exposed in UI (frontend uses get_directory_public_profile_by_id)",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_directory_profiles_advanced",
+      "reason": "no frontend caller — advanced directory profiles not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_directory_profiles_secure_count",
+      "reason": "no frontend caller — directory profiles secure count not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_dpo_contact",
+      "reason": "no frontend caller — DPO contact retrieval not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_email_delivery_health",
+      "reason": "no frontend caller — email delivery health not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_email_template",
+      "reason": "no frontend caller — email template retrieval not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_email_template_by_id",
+      "reason": "no frontend caller — email template by ID not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_email_template_versions",
+      "reason": "no frontend caller — email template versions not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_email_templates",
+      "reason": "no frontend caller — email templates listing not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_event_analytics",
+      "reason": "no frontend caller — event analytics not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_event_satisfaction",
+      "reason": "no frontend caller — event satisfaction not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_export_audit_logs",
+      "reason": "no frontend caller — export audit logs not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_export_requests_for_approval",
+      "reason": "no frontend caller — export requests for approval not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_feature_flags_for_user",
+      "reason": "no frontend caller — feature flags for user not exposed in UI (frontend uses get_feature_flags)",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_group_analytics",
+      "reason": "no frontend caller — group analytics not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_group_details_secure",
+      "reason": "no frontend caller — group details secure not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_group_engagement_summary",
+      "reason": "no frontend caller — group engagement summary not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_group_poll_option_counts",
+      "reason": "no frontend caller — group poll option counts not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_insight_for_application",
+      "reason": "no frontend caller — application insight not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_job_analytics",
+      "reason": "no frontend caller — job analytics not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_job_application_resume_path_for_viewer",
+      "reason": "no frontend caller — job application resume path not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_job_application_timeline_for_candidate",
+      "reason": "no frontend caller — job application timeline not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_job_applications_for_owner",
+      "reason": "no frontend caller — job applications for owner not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_job_draft",
+      "reason": "no frontend caller — job draft retrieval not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_job_funnel_chart",
+      "reason": "no frontend caller — job funnel chart not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_job_success_rate",
+      "reason": "no frontend caller — job success rate not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_membership_map",
+      "reason": "no frontend caller — membership map not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_mentorship_analytics",
+      "reason": "no frontend caller — mentorship analytics not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_mentorship_program_metrics",
+      "reason": "no frontend caller — mentorship program metrics not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_mentorship_requests_this_month",
+      "reason": "no frontend caller — mentorship requests this month not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_mentorship_success_rate",
+      "reason": "no frontend caller — mentorship success rate not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_message_attachment_signed_url",
+      "reason": "no frontend caller — message attachment signed URL not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_placement_offer_for_applicant",
+      "reason": "no frontend caller — placement offer for applicant not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_profile_field_templates",
+      "reason": "no frontend caller — profile field templates not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_role_priority",
+      "reason": "no frontend caller — role priority not exposed in UI",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "get_security_context",
+      "reason": "no frontend caller — security context not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_unread_notifications_count",
+      "reason": "no frontend caller — frontend uses 'get_unread_notification_count' instead (naming variant)",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_user_conversations",
+      "reason": "no frontend caller — frontend uses 'get_user_conversations_v2' instead",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_user_plan",
+      "reason": "no frontend caller — user plan not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "get_user_platform_role",
+      "reason": "no frontend caller — user platform role not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_user_tenant_role",
+      "reason": "no frontend caller — user tenant role not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "has_any_tenant_permission",
+      "reason": "no frontend caller — internal permission check",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "has_any_tenant_permission_for_user",
+      "reason": "no frontend caller — internal permission check",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "has_parental_consent",
+      "reason": "no frontend caller — parental consent check not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "has_platform_permission_for_user",
+      "reason": "no frontend caller — internal permission check",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "has_tenant_permission_for_user",
+      "reason": "no frontend caller — internal permission check",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "initiate_gdpr_breach_report",
+      "reason": "no frontend caller — GDPR breach report initiation not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "invite_institute_owner",
+      "reason": "no frontend caller — institute owner invitation not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "invite_member_by_email_rate_limited",
+      "reason": "no frontend caller — frontend uses 'invite_member_by_email' instead",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "is_data_action_blocked",
+      "reason": "no frontend caller — internal data action check",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "is_implementation_officer",
+      "reason": "no frontend caller — internal role check",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "is_institute_owner",
+      "reason": "no frontend caller — internal role check",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "is_minor",
+      "reason": "no frontend caller — minor status check not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "is_service_role",
+      "reason": "no frontend caller — internal service role check",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "post_job",
+      "reason": "no frontend caller — frontend uses 'create_job_validated' instead",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "publish_news_broadcast",
+      "reason": "no frontend caller — news broadcast not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "reject_group_invitation",
+      "reason": "no frontend caller — frontend uses 'reject_group_invite' instead (naming variant)",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "replace_placeholders",
+      "reason": "no frontend caller — internal template placeholder replacement",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "report_dm_message",
+      "reason": "no frontend caller — DM message reporting not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "report_group_post",
+      "reason": "no frontend caller — group post reporting not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "report_group_post_rate_limited",
+      "reason": "no frontend caller — rate-limited group post reporting not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "request_mentor",
+      "reason": "no frontend caller — frontend uses 'mentorship_request_create' instead",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "request_parental_consent",
+      "reason": "no frontend caller — parental consent request not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "revoke_oauth_tokens",
+      "reason": "no frontend caller — OAuth token revocation not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "revoke_tenant_role",
+      "reason": "no frontend caller — tenant role revocation not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "save_job_draft",
+      "reason": "no frontend caller — job draft saving not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "schedule_session",
+      "reason": "no frontend caller — frontend uses 'schedule_mentorship_video_session' instead",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "search_events",
+      "reason": "no frontend caller — event search not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "send_admin_invite_email",
+      "reason": "no frontend caller — admin invite email not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "send_dm_message_rate_limited",
+      "reason": "no frontend caller — frontend uses 'send_dm_message' instead",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "send_incident_notification",
+      "reason": "no frontend caller — incident notification not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "send_smtp_email",
+      "reason": "no frontend caller — internal SMTP email sending",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "strip_html_tags",
+      "reason": "no frontend caller — internal HTML stripping utility",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "submit_session_feedback",
+      "reason": "no frontend caller — frontend uses 'submit_mentorship_feedback' instead",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "to_app_role",
+      "reason": "no frontend caller — internal role conversion utility",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "toggle_maintenance_mode",
+      "reason": "no frontend caller — maintenance mode toggle not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "transfer_tenant_ownership",
+      "reason": "no frontend caller — tenant ownership transfer not exposed in UI",
+      "severity": "HIGH"
+    },
+    {
+      "rpc_name": "trigger_forgot_password_email",
+      "reason": "no frontend caller — internal trigger function",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "trigger_password_changed_email",
+      "reason": "no frontend caller — internal trigger function",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "trigger_signup_verification_email",
+      "reason": "no frontend caller — internal trigger function",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "trigger_welcome_email",
+      "reason": "no frontend caller — internal trigger function",
+      "severity": "LOW"
+    },
+    {
+      "rpc_name": "update_calendar_consent",
+      "reason": "no frontend caller — calendar consent update not exposed in UI",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "verify_parental_consent",
+      "reason": "no frontend caller — parental consent verification not exposed in UI",
+      "severity": "MEDIUM"
+    }
+  ],
+  "orphan_callers": [
+    {
+      "file": "components/Platform/PlatformHealthDashboard.jsx",
+      "line": 110,
+      "rpc_name": "bulk_update_tenant_status",
+      "reason": "RPC does not exist in DB — no CREATE OR REPLACE FUNCTION found in any schema or migration file",
+      "severity": "HIGH"
+    },
+    {
+      "file": "components/Sandbox/LeadForm.jsx",
+      "line": 103,
+      "rpc_name": "check_sandbox_eligibility",
+      "reason": "RPC does not exist in DB — sandbox eligibility check RPC not defined in database",
+      "severity": "HIGH"
+    },
+    {
+      "file": "api/adminUsers.js",
+      "line": 158,
+      "rpc_name": "cleanup_user_data",
+      "reason": "RPC does not exist in DB — user data cleanup RPC not defined in database",
+      "severity": "HIGH"
+    },
+    {
+      "file": "pages/SandboxPage.jsx",
+      "line": 137,
+      "rpc_name": "end_sandbox_session",
+      "reason": "RPC does not exist in DB — sandbox session end RPC not defined in database",
+      "severity": "HIGH"
+    },
+    {
+      "file": "pages/SandboxPage.jsx",
+      "line": 153,
+      "rpc_name": "end_sandbox_session",
+      "reason": "RPC does not exist in DB — sandbox session end RPC not defined in database (duplicate call)",
+      "severity": "HIGH"
+    },
+    {
+      "file": "pages/SandboxPage.jsx",
+      "line": 47,
+      "rpc_name": "get_sandbox_seed_data",
+      "reason": "RPC does not exist in DB — sandbox seed data RPC not defined in database",
+      "severity": "HIGH"
+    },
+    {
+      "file": "components/Sandbox/SessionEndScreen.jsx",
+      "line": 82,
+      "rpc_name": "request_sandbox_demo",
+      "reason": "RPC does not exist in DB — sandbox demo request RPC not defined in database",
+      "severity": "HIGH"
+    },
+    {
+      "file": "pages/SandboxPage.jsx",
+      "line": 87,
+      "rpc_name": "track_sandbox_activity",
+      "reason": "RPC does not exist in DB — sandbox activity tracking RPC not defined in database",
+      "severity": "HIGH"
+    },
+    {
+      "file": "components/Sandbox/DualVerification.jsx",
+      "line": 162,
+      "rpc_name": "update_sandbox_lead_verification",
+      "reason": "RPC does not exist in DB — sandbox lead verification update RPC not defined in database",
+      "severity": "HIGH"
+    }
+  ],
+  "contract_mismatches": [
+    {
+      "rpc_name": "get_or_create_dm_thread",
+      "file": "utils/supabase.js",
+      "line": 1033,
+      "frontend_param": "user1",
+      "backend_param": "p_user1",
+      "issue": "param name mismatch — fallback call uses 'user1' instead of 'p_user1' (DB expects p_user1, p_user2)",
+      "severity": "MEDIUM"
+    },
+    {
+      "rpc_name": "get_or_create_dm_thread",
+      "file": "utils/supabase.js",
+      "line": 1033,
+      "frontend_param": "user2",
+      "backend_param": "p_user2",
+      "issue": "param name mismatch — fallback call uses 'user2' instead of 'p_user2' (DB expects p_user1, p_user2)",
+      "severity": "MEDIUM"
+    }
+  ],
+  "known_suspects_verification": {
+    "assign_tenant_entitlement": {
+      "verdict": "CONNECTED — has frontend caller",
+      "frontend_caller": "apps/web/src/utils/supabase.js:309",
+      "params_passed": ["p_tenant_id", "p_package_key", "p_billing_cycle", "p_is_addon"],
+      "db_params": ["p_tenant_id", "p_package_key", "p_billing_cycle", "p_is_addon", "p_period_start", "p_period_end"],
+      "param_match": true,
+      "note": "Frontend passes 4 of 6 params; remaining 2 (p_period_start, p_period_end) have DB defaults. Baseline audit claim of 'no frontend caller' is INCORRECT."
+    },
+    "revoke_tenant_entitlement": {
+      "verdict": "CONNECTED — has frontend caller",
+      "frontend_caller": "apps/web/src/utils/supabase.js:324",
+      "params_passed": ["p_entitlement_id"],
+      "db_params": ["p_entitlement_id"],
+      "param_match": true,
+      "note": "Baseline audit claim of 'no frontend caller' is INCORRECT."
+    }
+  }
+}

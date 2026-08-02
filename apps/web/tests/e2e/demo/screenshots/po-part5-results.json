@@ -1,0 +1,386 @@
+[
+  {
+    "path": "/admin/support",
+    "label": "Admin Support Queue",
+    "status": "ok",
+    "finalUrl": "/admin/support",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/admin_support.png",
+    "loadTimeMs": 6643,
+    "hasContent": true,
+    "headingText": "Bugs & Issues Tracker"
+  },
+  {
+    "path": "/admin/support/view-as",
+    "label": "Support View-As (Impersonation)",
+    "status": "ok",
+    "finalUrl": "/admin/support/view-as",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/admin_support_view-as.png",
+    "loadTimeMs": 7095,
+    "hasContent": true,
+    "headingText": "Tenant View-As"
+  },
+  {
+    "path": "/notifications",
+    "label": "Notifications",
+    "status": "ok",
+    "finalUrl": "/notifications",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/notifications.png",
+    "loadTimeMs": 5701,
+    "hasContent": true,
+    "headingText": "Notifications"
+  },
+  {
+    "path": "/news",
+    "label": "News Page",
+    "status": "ok",
+    "finalUrl": "/news",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/news.png",
+    "loadTimeMs": 8115,
+    "hasContent": true,
+    "headingText": "News & Announcements"
+  },
+  {
+    "path": "/pricing",
+    "label": "Pricing Page",
+    "status": "redirect",
+    "finalUrl": "/super-admin-dashboard",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Failed to load resource: the server responded with a status of 400 ()"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/packages?select=id%2Cname%2Cdescription%2Ctier%2Cis_active&is_active=eq.true&order=display_order.asc.nullslast",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/packages?select=id%2Cname%2Cdescription%2Ctier%2Cis_active&is_active=eq.true&order=display_order.asc.nullslast"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/pricing.png",
+    "loadTimeMs": 7178,
+    "hasContent": true,
+    "headingText": "Welcome back, platform.owner@forgecircle.in"
+  },
+  {
+    "path": "/plan-upgrade",
+    "label": "Plan Upgrade Page",
+    "status": "redirect",
+    "finalUrl": "/super-admin-dashboard",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/plan-upgrade.png",
+    "loadTimeMs": 5576,
+    "hasContent": true,
+    "headingText": "Welcome back, platform.owner@forgecircle.in"
+  },
+  {
+    "path": "/support/new",
+    "label": "Create Support Ticket",
+    "status": "ok",
+    "finalUrl": "/support/new",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/support_new.png",
+    "loadTimeMs": 6069,
+    "hasContent": true,
+    "headingText": "Create Support Ticket"
+  },
+  {
+    "path": "/profile",
+    "label": "Profile (expected: access-denied)",
+    "status": "ok",
+    "finalUrl": "/profile",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/profile.png",
+    "loadTimeMs": 6549,
+    "hasContent": true,
+    "headingText": "platform.owner@forgecircle.in"
+  },
+  {
+    "path": "/privacy-center",
+    "label": "Privacy Center (expected: access-denied)",
+    "status": "error",
+    "finalUrl": "/privacy-center",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 400 ()"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=is_private%2Cshow_email%2Cshow_phone%2Cshow_contact_info%2Csearchable_in_directory%2Cprofile_visibility&id=eq.168e6f91-f499-4449-bfad-28aad43080d7"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/privacy-center.png",
+    "loadTimeMs": 5720,
+    "hasContent": true,
+    "headingText": "Privacy Center"
+  },
+  {
+    "path": "/messages",
+    "label": "Messages (expected: access-denied)",
+    "status": "error",
+    "finalUrl": "/messages",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Failed to load resource: the server responded with a status of 403 ()"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "403 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/user_activity_logs?columns=%22user_id%22%2C%22action%22%2C%22route%22%2C%22meta%22%2C%22ua%22",
+      "403 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/user_activity_logs?columns=%22user_id%22%2C%22action%22%2C%22route%22%2C%22meta%22%2C%22ua%22"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/messages.png",
+    "loadTimeMs": 6627,
+    "hasContent": true
+  },
+  {
+    "path": "/directory",
+    "label": "Directory (expected: access-denied)",
+    "status": "error",
+    "finalUrl": "/directory",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Warning: %s: Support for defaultProps will be removed from function components in a future major release. Use JavaScript default parameters instead.%s DirectoryMetricCards \n    at DirectoryMetricCards (http://localhost:3000/src/components/Directory/DirectoryMetricCards.jsx:19:33)\n    at div\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at div\n    at DirectoryPage (http://localhost:3000/src/components/Directory/DirectoryPage.jsx:44:20)\n    at ProtectedRoute (http://localhost:3000/src/components/Auth/ProtectedRoute.js:29:3)\n    at RenderedRoute (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:6647:26)\n    at Routes (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7572:3)\n    at AuthenticatedRoutesTree (http://localhost:3000/src/App.js?t=1785522407379:112:3)\n    at Suspense\n    at PageSuspense (http://localhost:3000/src/App.js?t=1785522407379:99:3)\n    at main\n    at div\n    at div\n    at V3DashboardShellInner (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx:37:34)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at V3DashboardShell (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx:25:44)\n    at AppContent (http://localhost:3000/src/App.js?t=1785522407379:196:7)\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at ThemeProvider (http://localhost:3000/src/hooks/useTheme.js:54:3)\n    at ViewAsRoleProvider (http://localhost:3000/src/contexts/ViewAsRoleContext.jsx:55:38)\n    at RoleplayProvider (http://localhost:3000/src/contexts/RoleplayContext.jsx:45:36)\n    at NotificationProvider (http://localhost:3000/src/components/common/NotificationCenter.js:34:3)\n    at RealtimeProvider (http://localhost:3000/src/utils/supabase.js:526:3)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at AuthProvider (http://localhost:3000/src/contexts/AuthContext.js:56:3)\n    at QueryClientProvider (http://localhost:3000/node_modules/.vite/deps/@tanstack_react-query.js?v=41153676:3188:3)\n    at DefaultPropsProvider (http://localhost:3000/node_modules/.vite/deps/chunk-D2Z6RIME.js?v=41153676:8798:3)\n    at RtlProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1119:5)\n    at ThemeProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1069:5)\n    at ThemeProvider2 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1209:5)\n    at ThemeProvider3 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:3312:12)\n    at MobileNavProvider (http://localhost:3000/src/components/Layout/MobileNavContext.js:30:3)\n    at Router (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7511:13)\n    at BrowserRouter (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:10816:3)\n    at App\n    at Profiler (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31430:5)\n    at profiler(App)\n    at ErrorBoundary (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31580:5)",
+      "Warning: %s: Support for defaultProps will be removed from function components in a future major release. Use JavaScript default parameters instead.%s DirectoryFilterPanel \n    at DirectoryFilterPanel (http://localhost:3000/src/components/Directory/DirectoryFilterPanel.jsx:22:3)\n    at div\n    at aside\n    at div\n    at div\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at div\n    at DirectoryPage (http://localhost:3000/src/components/Directory/DirectoryPage.jsx:44:20)\n    at ProtectedRoute (http://localhost:3000/src/components/Auth/ProtectedRoute.js:29:3)\n    at RenderedRoute (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:6647:26)\n    at Routes (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7572:3)\n    at AuthenticatedRoutesTree (http://localhost:3000/src/App.js?t=1785522407379:112:3)\n    at Suspense\n    at PageSuspense (http://localhost:3000/src/App.js?t=1785522407379:99:3)\n    at main\n    at div\n    at div\n    at V3DashboardShellInner (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx:37:34)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at V3DashboardShell (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx:25:44)\n    at AppContent (http://localhost:3000/src/App.js?t=1785522407379:196:7)\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at ThemeProvider (http://localhost:3000/src/hooks/useTheme.js:54:3)\n    at ViewAsRoleProvider (http://localhost:3000/src/contexts/ViewAsRoleContext.jsx:55:38)\n    at RoleplayProvider (http://localhost:3000/src/contexts/RoleplayContext.jsx:45:36)\n    at NotificationProvider (http://localhost:3000/src/components/common/NotificationCenter.js:34:3)\n    at RealtimeProvider (http://localhost:3000/src/utils/supabase.js:526:3)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at AuthProvider (http://localhost:3000/src/contexts/AuthContext.js:56:3)\n    at QueryClientProvider (http://localhost:3000/node_modules/.vite/deps/@tanstack_react-query.js?v=41153676:3188:3)\n    at DefaultPropsProvider (http://localhost:3000/node_modules/.vite/deps/chunk-D2Z6RIME.js?v=41153676:8798:3)\n    at RtlProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1119:5)\n    at ThemeProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1069:5)\n    at ThemeProvider2 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1209:5)\n    at ThemeProvider3 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:3312:12)\n    at MobileNavProvider (http://localhost:3000/src/components/Layout/MobileNavContext.js:30:3)\n    at Router (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7511:13)\n    at BrowserRouter (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:10816:3)\n    at App\n    at Profiler (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31430:5)\n    at profiler(App)\n    at ErrorBoundary (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31580:5)",
+      "Warning: %s: Support for defaultProps will be removed from function components in a future major release. Use JavaScript default parameters instead.%s DirectoryGrid \n    at DirectoryGrid (http://localhost:3000/src/components/Directory/DirectoryGrid.jsx:24:26)\n    at section\n    at div\n    at div\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at div\n    at DirectoryPage (http://localhost:3000/src/components/Directory/DirectoryPage.jsx:44:20)\n    at ProtectedRoute (http://localhost:3000/src/components/Auth/ProtectedRoute.js:29:3)\n    at RenderedRoute (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:6647:26)\n    at Routes (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7572:3)\n    at AuthenticatedRoutesTree (http://localhost:3000/src/App.js?t=1785522407379:112:3)\n    at Suspense\n    at PageSuspense (http://localhost:3000/src/App.js?t=1785522407379:99:3)\n    at main\n    at div\n    at div\n    at V3DashboardShellInner (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx:37:34)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at V3DashboardShell (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx:25:44)\n    at AppContent (http://localhost:3000/src/App.js?t=1785522407379:196:7)\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at ThemeProvider (http://localhost:3000/src/hooks/useTheme.js:54:3)\n    at ViewAsRoleProvider (http://localhost:3000/src/contexts/ViewAsRoleContext.jsx:55:38)\n    at RoleplayProvider (http://localhost:3000/src/contexts/RoleplayContext.jsx:45:36)\n    at NotificationProvider (http://localhost:3000/src/components/common/NotificationCenter.js:34:3)\n    at RealtimeProvider (http://localhost:3000/src/utils/supabase.js:526:3)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at AuthProvider (http://localhost:3000/src/contexts/AuthContext.js:56:3)\n    at QueryClientProvider (http://localhost:3000/node_modules/.vite/deps/@tanstack_react-query.js?v=41153676:3188:3)\n    at DefaultPropsProvider (http://localhost:3000/node_modules/.vite/deps/chunk-D2Z6RIME.js?v=41153676:8798:3)\n    at RtlProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1119:5)\n    at ThemeProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1069:5)\n    at ThemeProvider2 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1209:5)\n    at ThemeProvider3 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:3312:12)\n    at MobileNavProvider (http://localhost:3000/src/components/Layout/MobileNavContext.js:30:3)\n    at Router (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7511:13)\n    at BrowserRouter (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:10816:3)\n    at App\n    at Profiler (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31430:5)\n    at profiler(App)\n    at ErrorBoundary (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31580:5)",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Failed to load resource: the server responded with a status of 403 ()"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=id&or=%28requester_id.eq.168e6f91-f499-4449-bfad-28aad43080d7%2Crecipient_id.eq.168e6f91-f499-4449-bfad-28aad43080d7%29&status=eq.accepted — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=id&requester_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=id&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=id&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=id&requester_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=id&or=%28requester_id.eq.168e6f91-f499-4449-bfad-28aad43080d7%2Crecipient_id.eq.168e6f91-f499-4449-bfad-28aad43080d7%29&status=eq.accepted — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_profile_bookmarks",
+      "403 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/v_directory_connection_states?select=other_user_id%2Cstatus%2Cpending_side%2Cedge_ts",
+      "403 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/v_directory_connection_states?select=other_user_id%2Cstatus%2Cpending_side%2Cedge_ts"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/directory.png",
+    "loadTimeMs": 6983,
+    "hasContent": true,
+    "headingText": "Alumni Directory"
+  },
+  {
+    "path": "/jobs",
+    "label": "Jobs (expected: access-denied)",
+    "status": "ok",
+    "finalUrl": "/jobs?page=1&sort=created_at%2Cdesc&view=grid",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/jobs.png",
+    "loadTimeMs": 6355,
+    "hasContent": true,
+    "headingText": "Find Your Next Opportunity"
+  },
+  {
+    "path": "/events",
+    "label": "Events (expected: access-denied)",
+    "status": "ok",
+    "finalUrl": "/events",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/events.png",
+    "loadTimeMs": 9226,
+    "hasContent": true,
+    "headingText": "Events"
+  },
+  {
+    "path": "/groups",
+    "label": "Groups (expected: access-denied)",
+    "status": "error",
+    "finalUrl": "/groups/all",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Error loading group data: {code: 22P02, details: null, hint: null, message: invalid input syntax for type uuid: \"all\"}",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Error loading group data: {code: 22P02, details: null, hint: null, message: invalid input syntax for type uuid: \"all\"}"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/groups?select=*&id=eq.all",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/groups?select=*&id=eq.all"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/groups.png",
+    "loadTimeMs": 5774,
+    "hasContent": true,
+    "headingText": "Unable to load this group"
+  },
+  {
+    "path": "/mentorship",
+    "label": "Mentorship (expected: access-denied)",
+    "status": "error",
+    "finalUrl": "/mentorship",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Failed to load resource: the server responded with a status of 400 ()"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/mentorship_requests?select=id&mentor_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/mentorship_relationships?select=id&mentor_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.active — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/mentorship_requests?select=id&mentee_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/mentorship_relationships?select=id&mentee_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.active — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/mentorship_requests?select=id&mentee_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/mentorship_requests?select=id&mentor_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/v_my_mentorship_relationships?select=id%2Cstatus%2Cmentor_id%2Cmentee_id%2Cstart_date%2Cend_date%2Cgoals%2Cprogress_percentage&or=%28mentor_id.eq.168e6f91-f499-4449-bfad-28aad43080d7%2Cmentee_id.eq.168e6f91-f499-4449-bfad-28aad43080d7%29&status=eq.active&order=start_date.desc&limit=6",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/v_my_mentorship_relationships?select=id%2Cstatus%2Cmentor_id%2Cmentee_id%2Cstart_date%2Cend_date%2Cgoals%2Cprogress_percentage&or=%28mentor_id.eq.168e6f91-f499-4449-bfad-28aad43080d7%2Cmentee_id.eq.168e6f91-f499-4449-bfad-28aad43080d7%29&status=eq.active&order=start_date.desc&limit=6",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/v_my_mentorship_relationships?select=id%2Cstatus%2Cmentor_id%2Cmentee_id%2Cstart_date%2Cend_date%2Cgoals%2Cprogress_percentage&or=%28mentor_id.eq.168e6f91-f499-4449-bfad-28aad43080d7%2Cmentee_id.eq.168e6f91-f499-4449-bfad-28aad43080d7%29&status=eq.active&order=start_date.desc&limit=6"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/mentorship.png",
+    "loadTimeMs": 5862,
+    "hasContent": true,
+    "headingText": "Your mentorship workspace"
+  },
+  {
+    "path": "/alumni-giving",
+    "label": "Alumni Giving (expected: access-denied)",
+    "status": "ok",
+    "finalUrl": "/alumni-giving",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part5/alumni-giving.png",
+    "loadTimeMs": 5653,
+    "hasContent": true,
+    "headingText": "Contributions"
+  }
+]

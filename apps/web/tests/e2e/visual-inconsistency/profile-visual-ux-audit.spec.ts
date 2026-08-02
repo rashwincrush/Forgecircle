@@ -99,7 +99,7 @@ test.describe('CIRCLE-27 Profile Visual & UX Audit', () => {
     { name: 'profile', path: '/profile', auth: true },
     { name: 'profile-security', path: '/profile/security', auth: true },
     { name: 'profile-resume', path: '/profile/resume', auth: true },
-    { name: 'complete-profile', path: '/complete-profile', auth: false },
+    { name: 'complete-profile', path: '/complete-profile', auth: true },
     { name: 'settings-notifications', path: '/settings/notifications', auth: true },
     { name: 'profile-public-user', path: `/profile/${publicProfileId}`, auth: true },
   ] as const;

@@ -1,0 +1,132 @@
+[
+  {
+    "path": "/super-admin-dashboard",
+    "label": "Super Admin Dashboard (role home)",
+    "status": "ok",
+    "finalUrl": "/super-admin-dashboard",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part1/super-admin-dashboard.png",
+    "loadTimeMs": 6090,
+    "hasContent": true,
+    "headingText": "Welcome back, platform.owner@forgecircle.in"
+  },
+  {
+    "path": "/dashboard",
+    "label": "Generic Dashboard",
+    "status": "redirect",
+    "finalUrl": "/super-admin-dashboard",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part1/dashboard.png",
+    "loadTimeMs": 5801,
+    "hasContent": true,
+    "headingText": "Welcome back, platform.owner@forgecircle.in"
+  },
+  {
+    "path": "/platform",
+    "label": "Platform Dashboard",
+    "status": "ok",
+    "finalUrl": "/platform",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part1/platform.png",
+    "loadTimeMs": 6992,
+    "hasContent": true,
+    "headingText": "Welcome back, platform.owner@forgecircle.in"
+  },
+  {
+    "path": "/platform/health",
+    "label": "Platform Health Dashboard",
+    "status": "error",
+    "finalUrl": "/platform/health",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 404 ()",
+      "Failed to load resource: the server responded with a status of 404 ()",
+      "Failed to load resource: the server responded with a status of 404 ()",
+      "PlatformHealthDashboard: fetch failed {code: 42883, details: null, hint: No function matches the given name and argument types. You might need to add explicit type casts., message: function public_legacy.get_platform_health() does not exist}",
+      "Failed to load resource: the server responded with a status of 404 ()",
+      "PlatformHealthDashboard: fetch failed {code: 42883, details: null, hint: No function matches the given name and argument types. You might need to add explicit type casts., message: function public_legacy.get_platform_health() does not exist}"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "404 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_platform_health",
+      "404 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_platform_health",
+      "404 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_health_summary",
+      "404 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_tenant_health_summary"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part1/platform_health.png",
+    "loadTimeMs": 5748,
+    "hasContent": true,
+    "headingText": "Platform Health"
+  },
+  {
+    "path": "/founder-cockpit",
+    "label": "Founder QA Cockpit",
+    "status": "error",
+    "finalUrl": "/founder-cockpit",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s whatsapp \n    at div\n    at div\n    at NotificationChannelStatus\n    at div\n    at div\n    at FounderCockpit (http://localhost:3000/src/components/Founder/FounderCockpit.jsx?t=1785522407379:361:42)\n    at Suspense\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at ProtectedRoute (http://localhost:3000/src/components/Auth/ProtectedRoute.js:29:3)\n    at RenderedRoute (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:6647:26)\n    at Routes (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7572:3)\n    at AuthenticatedRoutesTree (http://localhost:3000/src/App.js?t=1785522407379:112:3)\n    at Suspense\n    at PageSuspense (http://localhost:3000/src/App.js?t=1785522407379:99:3)\n    at main\n    at div\n    at div\n    at V3DashboardShellInner (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx:37:34)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at V3DashboardShell (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx:25:44)\n    at AppContent (http://localhost:3000/src/App.js?t=1785522407379:196:7)\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at ThemeProvider (http://localhost:3000/src/hooks/useTheme.js:54:3)\n    at ViewAsRoleProvider (http://localhost:3000/src/contexts/ViewAsRoleContext.jsx:55:38)\n    at RoleplayProvider (http://localhost:3000/src/contexts/RoleplayContext.jsx:45:36)\n    at NotificationProvider (http://localhost:3000/src/components/common/NotificationCenter.js:34:3)\n    at RealtimeProvider (http://localhost:3000/src/utils/supabase.js:526:3)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at AuthProvider (http://localhost:3000/src/contexts/AuthContext.js:56:3)\n    at QueryClientProvider (http://localhost:3000/node_modules/.vite/deps/@tanstack_react-query.js?v=41153676:3188:3)\n    at DefaultPropsProvider (http://localhost:3000/node_modules/.vite/deps/chunk-D2Z6RIME.js?v=41153676:8798:3)\n    at RtlProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1119:5)\n    at ThemeProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1069:5)\n    at ThemeProvider2 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1209:5)\n    at ThemeProvider3 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:3312:12)\n    at MobileNavProvider (http://localhost:3000/src/components/Layout/MobileNavContext.js:30:3)\n    at Router (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7511:13)\n    at BrowserRouter (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:10816:3)\n    at App\n    at Profiler (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31430:5)\n    at profiler(App)\n    at ErrorBoundary (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31580:5)",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "[TenantPanel] Failed to fetch: {code: PGRST200, details: Searched for a foreign [REDACTED] between 'tenant_…n the schema 'public', but no matches were found., hint: null, message: Could not find a relationship between 'tenant_memberships' and 'profiles' in the schema cache}",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "[TenantPanel] Failed to fetch: {code: PGRST200, details: Searched for a foreign [REDACTED] between 'tenant_…n the schema 'public', but no matches were found., hint: null, message: Could not find a relationship between 'tenant_memberships' and 'profiles' in the schema cache}",
+      "Failed to load resource: the server responded with a status of 400 ()"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/tenant_memberships?select=id%2Ctenant_id%2Cuser_id%2Ctenant_role%2Ccreated_at%2Cprofiles%3Aprofiles%21tenant_memberships_user_id_fkey%28id%2Cfull_name%29&order=created_at.asc",
+      "[TenantPanel] Failed to fetch: {code: PGRST200, details: Searched for a foreign [REDACTED] between 'tenant_…n the schema 'public', but no matches were found., hint: null, message: Could not find a relationship between 'tenant_memberships' and 'profiles' in the schema cache}",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/email_logs?select=id%2Cto_email%2Csubject%2Ctemplate_key%2Cstatus%2Ccreated_at%2Chtml_body&order=created_at.desc&limit=20",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/tenant_memberships?select=id%2Ctenant_id%2Cuser_id%2Ctenant_role%2Ccreated_at%2Cprofiles%3Aprofiles%21tenant_memberships_user_id_fkey%28id%2Cfull_name%29&order=created_at.asc",
+      "[TenantPanel] Failed to fetch: {code: PGRST200, details: Searched for a foreign [REDACTED] between 'tenant_…n the schema 'public', but no matches were found., hint: null, message: Could not find a relationship between 'tenant_memberships' and 'profiles' in the schema cache}",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/email_logs?select=id%2Cto_email%2Csubject%2Ctemplate_key%2Cstatus%2Ccreated_at%2Chtml_body&order=created_at.desc&limit=20"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part1/founder-cockpit.png",
+    "loadTimeMs": 5640,
+    "hasContent": true,
+    "headingText": "🎭 Founder QA Cockpit"
+  }
+]

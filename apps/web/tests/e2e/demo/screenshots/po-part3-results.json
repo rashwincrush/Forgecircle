@@ -1,0 +1,236 @@
+[
+  {
+    "path": "/platform/packages",
+    "label": "Platform Packages",
+    "status": "ok",
+    "finalUrl": "/platform/packages",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part3/platform_packages.png",
+    "loadTimeMs": 5055,
+    "hasContent": true,
+    "headingText": "Packages"
+  },
+  {
+    "path": "/platform/users",
+    "label": "Platform Users",
+    "status": "error",
+    "finalUrl": "/platform/users",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Failed to fetch memberships: {code: 42703, details: null, hint: null, message: column tenant_memberships.tenant_roleasrole does not exist}",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Failed to fetch memberships: {code: 42703, details: null, hint: null, message: column tenant_memberships.tenant_roleasrole does not exist}"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/tenant_memberships?select=id%2Cuser_id%2Ctenant_id%2Ctenant_roleasrole%2Ctenants%28name%2Cslug%29&user_id=in.%288072df2b-6d7e-4b36-83b9-771c29ae2e40%29",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/tenant_memberships?select=id%2Cuser_id%2Ctenant_id%2Ctenant_roleasrole%2Ctenants%28name%2Cslug%29&user_id=in.%288072df2b-6d7e-4b36-83b9-771c29ae2e40%29"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part3/platform_users.png",
+    "loadTimeMs": 5524,
+    "hasContent": true,
+    "headingText": "Platform Users & Roles"
+  },
+  {
+    "path": "/platform/feature-coverage",
+    "label": "Feature Coverage Console",
+    "status": "ok",
+    "finalUrl": "/platform/feature-coverage",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part3/platform_feature-coverage.png",
+    "loadTimeMs": 5367,
+    "hasContent": true
+  },
+  {
+    "path": "/platform/access-control",
+    "label": "Access Control (Super Admin Panel)",
+    "status": "error",
+    "finalUrl": "/platform/access-control",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Error fetching pending requests: {code: 42703, details: null, hint: Perhaps you meant to reference the column \"super_admin_role_changes.created_at\"., message: column super_admin_role_changes.updated_at does not exist}",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Error fetching pending requests: {code: 42703, details: null, hint: Perhaps you meant to reference the column \"super_admin_role_changes.created_at\"., message: column super_admin_role_changes.updated_at does not exist}"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/super_admin_role_changes?select=id%2Ctarget_user_id%2Crequested_by%2Cold_role%2Cnew_role%2Cstatus%2Creason%2Ccreated_at%2Cupdated_at%2Creviewed_by%2Creviewed_at%2Crejection_reason%2Ctarget%3Atarget_user_id%28id%2Cfirst_name%2Clast_name%2Cemail%2Crole%29%2Crequester%3Arequested_by%28id%2Cfirst_name%2Clast_name%2Cemail%2Crole%29&status=eq.pending&order=created_at.desc",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/super_admin_role_changes?select=id%2Ctarget_user_id%2Crequested_by%2Cold_role%2Cnew_role%2Cstatus%2Creason%2Ccreated_at%2Cupdated_at%2Creviewed_by%2Creviewed_at%2Crejection_reason%2Ctarget%3Atarget_user_id%28id%2Cfirst_name%2Clast_name%2Cemail%2Crole%29%2Crequester%3Arequested_by%28id%2Cfirst_name%2Clast_name%2Cemail%2Crole%29&status=eq.pending&order=created_at.desc"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part3/platform_access-control.png",
+    "loadTimeMs": 4790,
+    "hasContent": true
+  },
+  {
+    "path": "/admin/super-admin",
+    "label": "Legacy /admin/super-admin (redirect)",
+    "status": "redirect",
+    "finalUrl": "/platform/access-control",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Error fetching pending requests: {code: 42703, details: null, hint: Perhaps you meant to reference the column \"super_admin_role_changes.created_at\"., message: column super_admin_role_changes.updated_at does not exist}",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Error fetching pending requests: {code: 42703, details: null, hint: Perhaps you meant to reference the column \"super_admin_role_changes.created_at\"., message: column super_admin_role_changes.updated_at does not exist}"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/super_admin_role_changes?select=id%2Ctarget_user_id%2Crequested_by%2Cold_role%2Cnew_role%2Cstatus%2Creason%2Ccreated_at%2Cupdated_at%2Creviewed_by%2Creviewed_at%2Crejection_reason%2Ctarget%3Atarget_user_id%28id%2Cfirst_name%2Clast_name%2Cemail%2Crole%29%2Crequester%3Arequested_by%28id%2Cfirst_name%2Clast_name%2Cemail%2Crole%29&status=eq.pending&order=created_at.desc",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/super_admin_role_changes?select=id%2Ctarget_user_id%2Crequested_by%2Cold_role%2Cnew_role%2Cstatus%2Creason%2Ccreated_at%2Cupdated_at%2Creviewed_by%2Creviewed_at%2Crejection_reason%2Ctarget%3Atarget_user_id%28id%2Cfirst_name%2Clast_name%2Cemail%2Crole%29%2Crequester%3Arequested_by%28id%2Cfirst_name%2Clast_name%2Cemail%2Crole%29&status=eq.pending&order=created_at.desc"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part3/admin_super-admin.png",
+    "loadTimeMs": 4884,
+    "hasContent": true
+  },
+  {
+    "path": "/admin/package-builder",
+    "label": "Legacy /admin/package-builder (redirect)",
+    "status": "redirect",
+    "finalUrl": "/platform/packages",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part3/admin_package-builder.png",
+    "loadTimeMs": 4833,
+    "hasContent": true,
+    "headingText": "Packages"
+  },
+  {
+    "path": "/admin/packages",
+    "label": "Legacy /admin/packages (redirect)",
+    "status": "redirect",
+    "finalUrl": "/platform/packages",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part3/admin_packages.png",
+    "loadTimeMs": 5228,
+    "hasContent": true,
+    "headingText": "Packages"
+  },
+  {
+    "path": "/admin/platform-users",
+    "label": "Legacy /admin/platform-users (redirect)",
+    "status": "redirect",
+    "finalUrl": "/platform/users",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Failed to fetch memberships: {code: 42703, details: null, hint: null, message: column tenant_memberships.tenant_roleasrole does not exist}",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Failed to fetch memberships: {code: 42703, details: null, hint: null, message: column tenant_memberships.tenant_roleasrole does not exist}"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/tenant_memberships?select=id%2Cuser_id%2Ctenant_id%2Ctenant_roleasrole%2Ctenants%28name%2Cslug%29&user_id=in.%288072df2b-6d7e-4b36-83b9-771c29ae2e40%29",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/tenant_memberships?select=id%2Cuser_id%2Ctenant_id%2Ctenant_roleasrole%2Ctenants%28name%2Cslug%29&user_id=in.%288072df2b-6d7e-4b36-83b9-771c29ae2e40%29"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part3/admin_platform-users.png",
+    "loadTimeMs": 5217,
+    "hasContent": true,
+    "headingText": "Platform Users & Roles"
+  },
+  {
+    "path": "/admin/feature-coverage",
+    "label": "Legacy /admin/feature-coverage (redirect)",
+    "status": "redirect",
+    "finalUrl": "/platform/feature-coverage",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part3/admin_feature-coverage.png",
+    "loadTimeMs": 5143,
+    "hasContent": true
+  },
+  {
+    "path": "/admin/invites",
+    "label": "Invite Users Page",
+    "status": "ok",
+    "finalUrl": "/admin/invites",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part3/admin_invites.png",
+    "loadTimeMs": 5573,
+    "hasContent": true,
+    "headingText": "Invite Users"
+  }
+]

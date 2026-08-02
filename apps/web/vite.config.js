@@ -75,11 +75,11 @@ export default defineConfig(({ mode }) => {
       headers: {
         'Content-Security-Policy': [
           "default-src 'self'",
-          "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net",
+          "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://va.vercel-scripts.com",
           "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
           "font-src 'self' https://fonts.gstatic.com data:",
-          "img-src 'self' data: blob: https://*.supabase.co https://avatars.githubusercontent.com https://lh3.googleusercontent.com https://res.cloudinary.com",
-          "connect-src 'self' https://*.supabase.co wss://*.supabase.co http://127.0.0.1:54321 ws://127.0.0.1:54321 http://localhost:54321 ws://localhost:54321 https://api.groq.com https://api.openrouter.ai https://api.cerebras.ai https://api.resend.com",
+          "img-src 'self' data: blob: https: https://*.supabase.co https://avatars.githubusercontent.com https://lh3.googleusercontent.com https://res.cloudinary.com",
+          "connect-src 'self' https://*.supabase.co wss://*.supabase.co http://127.0.0.1:54321 ws://127.0.0.1:54321 http://localhost:54321 ws://localhost:54321 https://api.groq.com https://api.openrouter.ai https://api.cerebras.ai https://api.resend.com https://va.vercel-scripts.com https://fonts.googleapis.com",
           "frame-ancestors 'none'",
           "base-uri 'self'",
           "form-action 'self'",

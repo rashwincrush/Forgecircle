@@ -1,0 +1,700 @@
+{
+  "role": "tenant_admin",
+  "email": "acme.admin@forgecircle.test",
+  "baseUrl": "http://localhost:3000",
+  "runAt": "2026-07-31T01:37:22.227Z",
+  "totalErrors": 83,
+  "summaryByType": {
+    "requestfailed": 60,
+    "console.error": 23
+  },
+  "summaryByScreen": {
+    "login": 2,
+    "admin-dashboard": 3,
+    "worklist": 11,
+    "users": 3,
+    "groups": 3,
+    "news": 3,
+    "alumni-giving": 3,
+    "activity-logs": 3,
+    "settings": 3,
+    "analytics": 7,
+    "invites": 3,
+    "csv": 3,
+    "data-tools": 3,
+    "verify": 3,
+    "mentor-approvals": 3,
+    "directory": 12,
+    "jobs": 3,
+    "events": 3,
+    "groups-list": 3,
+    "alumni-giving-public": 3,
+    "mentorship": 3
+  },
+  "errors": [
+    {
+      "timestamp": "2026-07-31T01:35:54.073Z",
+      "screen": "login",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:35:54.087Z",
+      "screen": "login",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:35:59.289Z",
+      "screen": "admin-dashboard",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:35:59.388Z",
+      "screen": "admin-dashboard",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:35:59.392Z",
+      "screen": "admin-dashboard",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:02.884Z",
+      "screen": "worklist",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:02.985Z",
+      "screen": "worklist",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:03.034Z",
+      "screen": "worklist",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/jobs?select=id&approval_status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:03.035Z",
+      "screen": "worklist",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/profiles?select=id&approval_status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:03.036Z",
+      "screen": "worklist",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/mentors?select=id&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:03.036Z",
+      "screen": "worklist",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/profiles?select=id&approval_status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:03.040Z",
+      "screen": "worklist",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/events?select=id&approval_status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:03.053Z",
+      "screen": "worklist",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/jobs?select=id&approval_status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:03.054Z",
+      "screen": "worklist",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/events?select=id&approval_status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:03.054Z",
+      "screen": "worklist",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:03.054Z",
+      "screen": "worklist",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/mentors?select=id&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:06.403Z",
+      "screen": "users",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:06.579Z",
+      "screen": "users",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:06.612Z",
+      "screen": "users",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:10.039Z",
+      "screen": "groups",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:10.168Z",
+      "screen": "groups",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:10.200Z",
+      "screen": "groups",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:13.585Z",
+      "screen": "news",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:13.671Z",
+      "screen": "news",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:13.700Z",
+      "screen": "news",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:17.681Z",
+      "screen": "alumni-giving",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:17.948Z",
+      "screen": "alumni-giving",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:17.952Z",
+      "screen": "alumni-giving",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:21.563Z",
+      "screen": "activity-logs",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:21.772Z",
+      "screen": "activity-logs",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:21.795Z",
+      "screen": "activity-logs",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:25.276Z",
+      "screen": "settings",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:25.626Z",
+      "screen": "settings",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:25.640Z",
+      "screen": "settings",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:29.013Z",
+      "screen": "analytics",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:29.118Z",
+      "screen": "analytics",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/event_attendees?select=*&attendance_status=in.%28going%2Cattended%29",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:29.147Z",
+      "screen": "analytics",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/event_attendees?select=*&attendance_status=in.%28going%2Cattended%29",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:29.167Z",
+      "screen": "analytics",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:29.167Z",
+      "screen": "analytics",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:29.174Z",
+      "screen": "analytics",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/events?select=*",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:29.174Z",
+      "screen": "analytics",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/events?select=*",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:32.510Z",
+      "screen": "invites",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:32.559Z",
+      "screen": "invites",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:32.583Z",
+      "screen": "invites",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:35.963Z",
+      "screen": "csv",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:36.166Z",
+      "screen": "csv",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:36.184Z",
+      "screen": "csv",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:39.740Z",
+      "screen": "data-tools",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:40.002Z",
+      "screen": "data-tools",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:40.015Z",
+      "screen": "data-tools",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:43.525Z",
+      "screen": "verify",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:43.651Z",
+      "screen": "verify",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:43.685Z",
+      "screen": "verify",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:50.551Z",
+      "screen": "mentor-approvals",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:50.691Z",
+      "screen": "mentor-approvals",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:50.815Z",
+      "screen": "mentor-approvals",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:54.235Z",
+      "screen": "directory",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:54.338Z",
+      "screen": "directory",
+      "type": "console.error",
+      "text": "Warning: %s: Support for defaultProps will be removed from function components in a future major release. Use JavaScript default parameters instead.%s DirectoryMetricCards \n    at DirectoryMetricCards (http://localhost:3000/src/components/Directory/DirectoryMetricCards.jsx:19:33)\n    at div\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at div\n    at DirectoryPage (http://localhost:3000/src/components/Directory/DirectoryPage.jsx?t=1785461544720:44:20)\n    at ProtectedRoute (http://localhost:3000/src/components/Auth/ProtectedRoute.js?t=1785461544720:29:3)\n    at RenderedRoute (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:6647:26)\n    at Routes (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7572:3)\n    at AuthenticatedRoutesTree (http://localhost:3000/src/App.js?t=1785461660432:112:3)\n    at Suspense\n    at PageSuspense (http://localhost:3000/src/App.js?t=1785461660432:99:3)\n    at main\n    at div\n    at div\n    at V3DashboardShellInner (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx?t=1785461660432:37:34)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at V3DashboardShell (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx?t=1785461660432:25:44)\n    at AppContent (http://localhost:3000/src/App.js?t=1785461660432:196:7)\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at ThemeProvider (http://localhost:3000/src/hooks/useTheme.js:54:3)\n    at ViewAsRoleProvider (http://localhost:3000/src/contexts/ViewAsRoleContext.jsx?t=1785461544720:43:38)\n    at RoleplayProvider (http://localhost:3000/src/contexts/RoleplayContext.jsx?t=1785461544720:45:36)\n    at NotificationProvider (http://localhost:3000/src/components/common/NotificationCenter.js:34:3)\n    at RealtimeProvider (http://localhost:3000/src/utils/supabase.js:526:3)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at AuthProvider (http://localhost:3000/src/contexts/AuthContext.js?t=1785461544720:56:3)\n    at QueryClientProvider (http://localhost:3000/node_modules/.vite/deps/@tanstack_react-query.js?v=41153676:3188:3)\n    at DefaultPropsProvider (http://localhost:3000/node_modules/.vite/deps/chunk-D2Z6RIME.js?v=41153676:8798:3)\n    at RtlProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1119:5)\n    at ThemeProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1069:5)\n    at ThemeProvider2 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1209:5)\n    at ThemeProvider3 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:3312:12)\n    at MobileNavProvider (http://localhost:3000/src/components/Layout/MobileNavContext.js:30:3)\n    at Router (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7511:13)\n    at BrowserRouter (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:10816:3)\n    at App\n    at Profiler (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31430:5)\n    at profiler(App)\n    at ErrorBoundary (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31580:5)",
+      "url": "http://localhost:3000/node_modules/.vite/deps/chunk-MFWIQPAS.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/chunk-MFWIQPAS.js?v=41153676:520:37"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:54.341Z",
+      "screen": "directory",
+      "type": "console.error",
+      "text": "Warning: %s: Support for defaultProps will be removed from function components in a future major release. Use JavaScript default parameters instead.%s DirectoryFilterPanel \n    at DirectoryFilterPanel (http://localhost:3000/src/components/Directory/DirectoryFilterPanel.jsx:22:3)\n    at div\n    at aside\n    at div\n    at div\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at div\n    at DirectoryPage (http://localhost:3000/src/components/Directory/DirectoryPage.jsx?t=1785461544720:44:20)\n    at ProtectedRoute (http://localhost:3000/src/components/Auth/ProtectedRoute.js?t=1785461544720:29:3)\n    at RenderedRoute (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:6647:26)\n    at Routes (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7572:3)\n    at AuthenticatedRoutesTree (http://localhost:3000/src/App.js?t=1785461660432:112:3)\n    at Suspense\n    at PageSuspense (http://localhost:3000/src/App.js?t=1785461660432:99:3)\n    at main\n    at div\n    at div\n    at V3DashboardShellInner (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx?t=1785461660432:37:34)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at V3DashboardShell (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx?t=1785461660432:25:44)\n    at AppContent (http://localhost:3000/src/App.js?t=1785461660432:196:7)\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at ThemeProvider (http://localhost:3000/src/hooks/useTheme.js:54:3)\n    at ViewAsRoleProvider (http://localhost:3000/src/contexts/ViewAsRoleContext.jsx?t=1785461544720:43:38)\n    at RoleplayProvider (http://localhost:3000/src/contexts/RoleplayContext.jsx?t=1785461544720:45:36)\n    at NotificationProvider (http://localhost:3000/src/components/common/NotificationCenter.js:34:3)\n    at RealtimeProvider (http://localhost:3000/src/utils/supabase.js:526:3)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at AuthProvider (http://localhost:3000/src/contexts/AuthContext.js?t=1785461544720:56:3)\n    at QueryClientProvider (http://localhost:3000/node_modules/.vite/deps/@tanstack_react-query.js?v=41153676:3188:3)\n    at DefaultPropsProvider (http://localhost:3000/node_modules/.vite/deps/chunk-D2Z6RIME.js?v=41153676:8798:3)\n    at RtlProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1119:5)\n    at ThemeProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1069:5)\n    at ThemeProvider2 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1209:5)\n    at ThemeProvider3 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:3312:12)\n    at MobileNavProvider (http://localhost:3000/src/components/Layout/MobileNavContext.js:30:3)\n    at Router (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7511:13)\n    at BrowserRouter (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:10816:3)\n    at App\n    at Profiler (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31430:5)\n    at profiler(App)\n    at ErrorBoundary (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31580:5)",
+      "url": "http://localhost:3000/node_modules/.vite/deps/chunk-MFWIQPAS.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/chunk-MFWIQPAS.js?v=41153676:520:37"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:54.364Z",
+      "screen": "directory",
+      "type": "console.error",
+      "text": "Warning: %s: Support for defaultProps will be removed from function components in a future major release. Use JavaScript default parameters instead.%s DirectoryGrid \n    at DirectoryGrid (http://localhost:3000/src/components/Directory/DirectoryGrid.jsx?t=1785461544720:24:26)\n    at section\n    at div\n    at div\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at div\n    at DirectoryPage (http://localhost:3000/src/components/Directory/DirectoryPage.jsx?t=1785461544720:44:20)\n    at ProtectedRoute (http://localhost:3000/src/components/Auth/ProtectedRoute.js?t=1785461544720:29:3)\n    at RenderedRoute (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:6647:26)\n    at Routes (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7572:3)\n    at AuthenticatedRoutesTree (http://localhost:3000/src/App.js?t=1785461660432:112:3)\n    at Suspense\n    at PageSuspense (http://localhost:3000/src/App.js?t=1785461660432:99:3)\n    at main\n    at div\n    at div\n    at V3DashboardShellInner (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx?t=1785461660432:37:34)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at V3DashboardShell (http://localhost:3000/src/components/Layout/V3DashboardShell.jsx?t=1785461660432:25:44)\n    at AppContent (http://localhost:3000/src/App.js?t=1785461660432:196:7)\n    at ErrorBoundary (http://localhost:3000/src/components/shared/ErrorBoundary.jsx:10:5)\n    at ThemeProvider (http://localhost:3000/src/hooks/useTheme.js:54:3)\n    at ViewAsRoleProvider (http://localhost:3000/src/contexts/ViewAsRoleContext.jsx?t=1785461544720:43:38)\n    at RoleplayProvider (http://localhost:3000/src/contexts/RoleplayContext.jsx?t=1785461544720:45:36)\n    at NotificationProvider (http://localhost:3000/src/components/common/NotificationCenter.js:34:3)\n    at RealtimeProvider (http://localhost:3000/src/utils/supabase.js:526:3)\n    at TenantProvider (http://localhost:3000/src/contexts/TenantContext.js:83:3)\n    at AuthProvider (http://localhost:3000/src/contexts/AuthContext.js?t=1785461544720:56:3)\n    at QueryClientProvider (http://localhost:3000/node_modules/.vite/deps/@tanstack_react-query.js?v=41153676:3188:3)\n    at DefaultPropsProvider (http://localhost:3000/node_modules/.vite/deps/chunk-D2Z6RIME.js?v=41153676:8798:3)\n    at RtlProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1119:5)\n    at ThemeProvider (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1069:5)\n    at ThemeProvider2 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:1209:5)\n    at ThemeProvider3 (http://localhost:3000/node_modules/.vite/deps/chunk-QXHQXD26.js?v=41153676:3312:12)\n    at MobileNavProvider (http://localhost:3000/src/components/Layout/MobileNavContext.js:30:3)\n    at Router (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:7511:13)\n    at BrowserRouter (http://localhost:3000/node_modules/.vite/deps/react-router-dom.js?v=41153676:10816:3)\n    at App\n    at Profiler (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31430:5)\n    at profiler(App)\n    at ErrorBoundary (http://localhost:3000/node_modules/.vite/deps/@sentry_react.js?v=41153676:31580:5)",
+      "url": "http://localhost:3000/node_modules/.vite/deps/chunk-MFWIQPAS.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/chunk-MFWIQPAS.js?v=41153676:520:37"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:54.485Z",
+      "screen": "directory",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:54.499Z",
+      "screen": "directory",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:54.727Z",
+      "screen": "directory",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=id&requester_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:54.729Z",
+      "screen": "directory",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=id&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:54.731Z",
+      "screen": "directory",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=id&or=%28requester_id.eq.7b52551c-e03f-4497-bd74-5287bafd8131%2Crecipient_id.eq.7b52551c-e03f-4497-bd74-5287bafd8131%29&status=eq.accepted",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:54.769Z",
+      "screen": "directory",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=id&requester_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:54.770Z",
+      "screen": "directory",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=id&or=%28requester_id.eq.7b52551c-e03f-4497-bd74-5287bafd8131%2Crecipient_id.eq.7b52551c-e03f-4497-bd74-5287bafd8131%29&status=eq.accepted",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:54.770Z",
+      "screen": "directory",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=id&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:58.534Z",
+      "screen": "jobs",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:58.926Z",
+      "screen": "jobs",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:36:59.053Z",
+      "screen": "jobs",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:37:03.122Z",
+      "screen": "events",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:37:06.049Z",
+      "screen": "events",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:37:06.088Z",
+      "screen": "events",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:37:10.454Z",
+      "screen": "groups-list",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:37:10.856Z",
+      "screen": "groups-list",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:37:10.928Z",
+      "screen": "groups-list",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:37:14.828Z",
+      "screen": "alumni-giving-public",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:37:15.135Z",
+      "screen": "alumni-giving-public",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:37:15.161Z",
+      "screen": "alumni-giving-public",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:37:18.721Z",
+      "screen": "mentorship",
+      "type": "console.error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "url": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676",
+      "location": "http://localhost:3000/node_modules/.vite/deps/@axe-core_react.js?v=41153676:33976:10"
+    },
+    {
+      "timestamp": "2026-07-31T01:37:19.022Z",
+      "screen": "mentorship",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    },
+    {
+      "timestamp": "2026-07-31T01:37:19.074Z",
+      "screen": "mentorship",
+      "type": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:54321/rest/v1/connections?select=*&recipient_id=eq.7b52551c-e03f-4497-bd74-5287bafd8131&status=eq.pending",
+      "method": "HEAD"
+    }
+  ]
+}

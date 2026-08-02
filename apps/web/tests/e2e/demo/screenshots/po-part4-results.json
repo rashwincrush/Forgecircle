@@ -1,0 +1,526 @@
+[
+  {
+    "path": "/admin/worklist",
+    "label": "Admin Worklist",
+    "status": "error",
+    "finalUrl": "/admin/worklist",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Failed to load resource: the server responded with a status of 400 ()"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/notification_digest_queue?select=digest_type%2Cstatus&status=eq.queued",
+      "400 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/notification_digest_queue?select=digest_type%2Cstatus&status=eq.queued"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_worklist.png",
+    "loadTimeMs": 6044,
+    "hasContent": true,
+    "headingText": "Admin Worklist"
+  },
+  {
+    "path": "/admin/analytics",
+    "label": "Analytics",
+    "status": "error",
+    "finalUrl": "/admin/analytics",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Error fetching analytics metrics: {code: 42501, details: null, hint: null, message: Only admins can access dashboard metrics}",
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Error fetching analytics metrics: {code: 42501, details: null, hint: null, message: Only admins can access dashboard metrics}"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/event_attendees?select=*&attendance_status=in.%28going%2Cattended%29 — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/events?select=* — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/event_attendees?select=*&attendance_status=in.%28going%2Cattended%29 — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/events?select=* — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "403 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_admin_dashboard_metrics",
+      "403 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/get_admin_dashboard_metrics"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_analytics.png",
+    "loadTimeMs": 5980,
+    "hasContent": true,
+    "headingText": "Analytics Dashboard"
+  },
+  {
+    "path": "/admin/users",
+    "label": "Admin Users",
+    "status": "ok",
+    "finalUrl": "/admin/users",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_users.png",
+    "loadTimeMs": 5598,
+    "hasContent": true,
+    "headingText": "User Management"
+  },
+  {
+    "path": "/admin/activity-logs",
+    "label": "Activity Logs",
+    "status": "ok",
+    "finalUrl": "/admin/activity-logs",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_activity-logs.png",
+    "loadTimeMs": 5501,
+    "hasContent": true,
+    "headingText": "Activity Logs"
+  },
+  {
+    "path": "/admin/settings",
+    "label": "Admin Settings",
+    "status": "ok",
+    "finalUrl": "/admin/settings",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_settings.png",
+    "loadTimeMs": 5726,
+    "hasContent": true,
+    "headingText": "Admin Settings"
+  },
+  {
+    "path": "/admin/csv",
+    "label": "CSV Import/Export",
+    "status": "ok",
+    "finalUrl": "/admin/csv",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_csv.png",
+    "loadTimeMs": 5730,
+    "hasContent": true
+  },
+  {
+    "path": "/admin/data-tools",
+    "label": "Data Tools",
+    "status": "ok",
+    "finalUrl": "/admin/data-tools",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_data-tools.png",
+    "loadTimeMs": 5408,
+    "hasContent": true,
+    "headingText": "Data Tools"
+  },
+  {
+    "path": "/admin/mentor-approvals",
+    "label": "Mentor Approvals",
+    "status": "ok",
+    "finalUrl": "/admin/mentor-approvals",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_mentor-approvals.png",
+    "loadTimeMs": 5581,
+    "hasContent": true,
+    "headingText": "Mentor Approvals"
+  },
+  {
+    "path": "/admin/verify",
+    "label": "Data Verification Dashboard",
+    "status": "ok",
+    "finalUrl": "/admin/verify",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_verify.png",
+    "loadTimeMs": 5786,
+    "hasContent": true,
+    "headingText": "Admin: Data Verification"
+  },
+  {
+    "path": "/admin/groups",
+    "label": "Admin Groups",
+    "status": "ok",
+    "finalUrl": "/admin/groups",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_groups.png",
+    "loadTimeMs": 6694,
+    "hasContent": true,
+    "headingText": "Groups/Chapters Administration"
+  },
+  {
+    "path": "/admin/email-templates",
+    "label": "Email Template Manager",
+    "status": "ok",
+    "finalUrl": "/admin/email-templates",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_email-templates.png",
+    "loadTimeMs": 5817,
+    "hasContent": true,
+    "headingText": "Email Templates"
+  },
+  {
+    "path": "/admin/email-templates/new",
+    "label": "Email Template Editor (new)",
+    "status": "ok",
+    "finalUrl": "/admin/email-templates/new",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_email-templates_new.png",
+    "loadTimeMs": 5531,
+    "hasContent": true,
+    "headingText": "New Email Template"
+  },
+  {
+    "path": "/admin/payments",
+    "label": "Payment Verification Queue",
+    "status": "ok",
+    "finalUrl": "/admin/payments",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_payments.png",
+    "loadTimeMs": 6105,
+    "hasContent": true,
+    "headingText": "Event Payment Verification"
+  },
+  {
+    "path": "/admin/campaigns",
+    "label": "Campaign Review Queue",
+    "status": "ok",
+    "finalUrl": "/admin/campaigns",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "POST https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/rpc/has_platform_permission — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_campaigns.png",
+    "loadTimeMs": 5533,
+    "hasContent": true,
+    "headingText": "Campaign Review Queue"
+  },
+  {
+    "path": "/admin/alumni-giving",
+    "label": "Admin Alumni Giving",
+    "status": "ok",
+    "finalUrl": "/admin/alumni-giving",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_alumni-giving.png",
+    "loadTimeMs": 5736,
+    "hasContent": true,
+    "headingText": "Giving & Contributions — Admin"
+  },
+  {
+    "path": "/admin/alumni-giving/verification",
+    "label": "Alumni Giving Verification",
+    "status": "ok",
+    "finalUrl": "/admin/alumni-giving/verification",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_alumni-giving_verification.png",
+    "loadTimeMs": 5619,
+    "hasContent": true,
+    "headingText": "Giving & Contributions — Admin"
+  },
+  {
+    "path": "/admin/notifications",
+    "label": "Notification Analytics",
+    "status": "ok",
+    "finalUrl": "/admin/notifications",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_notifications.png",
+    "loadTimeMs": 5726,
+    "hasContent": true,
+    "headingText": "Notification Analytics"
+  },
+  {
+    "path": "/admin/insights",
+    "label": "Institutional Insights",
+    "status": "ok",
+    "finalUrl": "/admin/insights",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Access to fetch at 'https://sjksibkuxvduuuvakwqx.supabase.co/functions/v1/admin-narrative' from origin 'http://localhost:3000' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: The 'Access-Control-Allow-Origin' header has a value 'https://circle.forgeash.in' that is not equal to the supplied origin. Have the server send the header with a valid value.",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "consoleWarnings": [
+      "Admin narrative fetch failed: {name: FunctionsFetchError, message: Failed to send a request to the Edge Function, context: Object}"
+    ],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=*&created_at=gte.2026-07-24T18%3A31%3A34.140Z&is_deleted=eq.false — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles_with_roles?select=*&effective_role=eq.student&is_deleted=eq.false — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles_with_roles?select=*&effective_role=eq.alumni&is_deleted=eq.false — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=*&created_at=gte.2026-07-24T18%3A31%3A34.139Z&is_deleted=eq.false — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles_with_roles?select=*&effective_role=eq.student&is_deleted=eq.false — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles_with_roles?select=*&effective_role=eq.alumni&is_deleted=eq.false — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=*&approval_status=eq.pending&is_deleted=eq.false — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/jobs?select=*&approval_status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/profiles?select=*&approval_status=eq.pending&is_deleted=eq.false — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/jobs?select=*&approval_status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/events?select=*&start_at=gte.2026-07-31T18%3A31%3A34.139Z&start_at=lt.2026-08-30T18%3A31%3A34.139Z — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/events?select=*&start_at=gte.2026-07-31T18%3A31%3A34.140Z&start_at=lt.2026-08-30T18%3A31%3A34.140Z — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "POST https://sjksibkuxvduuuvakwqx.supabase.co/functions/v1/admin-narrative — net::ERR_FAILED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_insights.png",
+    "loadTimeMs": 5651,
+    "hasContent": true,
+    "headingText": "Institutional Insights"
+  },
+  {
+    "path": "/admin/news",
+    "label": "Admin News",
+    "status": "error",
+    "finalUrl": "/admin/news",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Failed to load resource: the server responded with a status of 403 ()"
+    ],
+    "consoleWarnings": [
+      "logNewsAnalyticsAccess: non-fatal insert error new row violates row-level security policy for table \"admin_analytics_audit_log\"",
+      "logNewsAnalyticsAccess: non-fatal insert error new row violates row-level security policy for table \"admin_analytics_audit_log\""
+    ],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [
+      "403 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/admin_analytics_audit_log",
+      "403 https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/admin_analytics_audit_log"
+    ],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_news.png",
+    "loadTimeMs": 6154,
+    "hasContent": true,
+    "headingText": "News Management"
+  },
+  {
+    "path": "/admin/breach",
+    "label": "Breach Workflow",
+    "status": "ok",
+    "finalUrl": "/admin/breach",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_breach.png",
+    "loadTimeMs": 9379,
+    "hasContent": true,
+    "headingText": "Privacy Incident & Breach Workflow"
+  },
+  {
+    "path": "/admin/reports",
+    "label": "Support Reports Dashboard",
+    "status": "ok",
+    "finalUrl": "/admin/reports",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_reports.png",
+    "loadTimeMs": 8147,
+    "hasContent": true,
+    "headingText": "Support & Reports"
+  },
+  {
+    "path": "/admin/messaging",
+    "label": "Messaging (redirect to reports)",
+    "status": "redirect",
+    "finalUrl": "/admin/reports",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_messaging.png",
+    "loadTimeMs": 11088,
+    "hasContent": true,
+    "headingText": "Support & Reports"
+  },
+  {
+    "path": "/admin/feedback",
+    "label": "Feedback (redirect to reports)",
+    "status": "redirect",
+    "finalUrl": "/admin/reports",
+    "httpStatus": 200,
+    "consoleErrors": [
+      "Fix any of the following:\n  Some page content is not contained by landmarks"
+    ],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkErrors": [
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED",
+      "HEAD https://sjksibkuxvduuuvakwqx.supabase.co/rest/v1/connections?select=*&recipient_id=eq.168e6f91-f499-4449-bfad-28aad43080d7&status=eq.pending — net::ERR_ABORTED"
+    ],
+    "rpcErrors": [],
+    "screenshot": "tests/e2e/demo/screenshots/po-part4/admin_feedback.png",
+    "loadTimeMs": 6805,
+    "hasContent": true,
+    "headingText": "Support & Reports"
+  }
+]

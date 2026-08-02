@@ -1,0 +1,456 @@
+{
+  "$schema": "forgecircle.wave-3.2.role-route-matrix.v1",
+  "generatedAt": "2026-08-02",
+  "source": {
+    "roleRouting": "apps/web/src/utils/roleRouting.js",
+    "sidebarNav": "apps/web/src/navigation/sidebarNav.js",
+    "roleLabels": "apps/web/src/utils/roleLabels.js",
+    "roleIdentity": "apps/web/src/utils/roleIdentity.js",
+    "capabilityAdapter": "apps/web/src/utils/capabilityAdapter.js",
+    "adminRoutes": "apps/web/src/routes/AdminRoutes.jsx",
+    "dashboardRoutes": "apps/web/src/routes/DashboardRoutes.jsx",
+    "protectedRoute": "apps/web/src/components/Auth/ProtectedRoute.js",
+    "useSidebarNavigation": "apps/web/src/hooks/useSidebarNavigation.js",
+    "previewMockPermissions": "apps/web/src/utils/authUtils.js"
+  },
+  "rules": {
+    "b2f_rule__bidirectional_trace": "Every role must have traceable routes",
+    "b2f_rule__no_orphan_requirements": "No route without backend support",
+    "b2f_rule__claim_safety_labels": "Label every claim"
+  },
+  "claimSafetyLabels": {
+    "VERIFIED": "Confirmed by reading source code",
+    "INFERRED": "Derived from code logic but not directly tested",
+    "GAP": "Missing or inconsistent — needs attention"
+  },
+  "roles": {
+    "platform_owner": {
+      "label": "Platform Owner",
+      "layer": "platform",
+      "homePath": "/platform",
+      "homePathSource": "roleRouting.js:90-92",
+      "sidebarGroups": ["home", "platform-operations"],
+      "sidebarGroupSource": "sidebarNav.js:329-346 (platformOnly), useSidebarNavigation.js:186-211 (general filter, no role-exclusive block)",
+      "accessibleRoutes": [
+        { "path": "/platform", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:217-228", "component": "PlatformDashboard" },
+        { "path": "/platform/health", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:295-306", "component": "PlatformHealthDashboard" },
+        { "path": "/platform/tenants", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:230-241", "component": "TenantListPage" },
+        { "path": "/platform/tenants/new", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:256-267", "component": "TenantSetupWizard" },
+        { "path": "/platform/tenants/:id", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:243-254", "component": "TenantDetailPage" },
+        { "path": "/platform/packages", "permission": "platform.packages.manage", "source": "AdminRoutes.jsx:269-280", "component": "PlatformPackagesPage" },
+        { "path": "/platform/template-studio", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:282-293", "component": "TemplateStudio" },
+        { "path": "/platform/users", "permission": "platform.users.invite", "source": "AdminRoutes.jsx:308-319", "component": "PlatformUsersPage" },
+        { "path": "/platform/feature-coverage", "permission": "platform.packages.manage", "source": "AdminRoutes.jsx:321-332", "component": "FeatureCoverageConsole" },
+        { "path": "/platform/access-control", "permission": "platform.security.alert", "source": "AdminRoutes.jsx:334-345", "component": "SuperAdminPanel" },
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "component": "FounderCockpit" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /platform" },
+        { "path": "/super-admin-dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:37", "component": "SuperAdminDashboardV3" }
+      ],
+      "forbiddenRoutes": [],
+      "forbiddenRoutesNote": "platform_owner has access:all via PREVIEW_MOCK_PERMISSIONS (authUtils.js:118-124); in production, backend RLS is the authority",
+      "keyComponents": ["PlatformDashboard", "PlatformHealthDashboard", "TenantListPage", "TenantDetailPage", "TenantSetupWizard", "PlatformPackagesPage", "TemplateStudio", "PlatformUsersPage", "FeatureCoverageConsole", "SuperAdminPanel", "FounderCockpit"],
+      "testAccount": { "email": "platform.owner@forgecircle.test", "password": "CANONICAL_TEST_PASSWORD", "source": "seed-local-canonical-accounts.js:165", "loginMethod": "real" },
+      "claimSafety": "VERIFIED"
+    },
+    "platform_admin": {
+      "label": "Platform Admin",
+      "layer": "platform",
+      "homePath": "/platform",
+      "homePathSource": "roleRouting.js:90-92",
+      "sidebarGroups": ["home", "platform-operations"],
+      "sidebarGroupSource": "sidebarNav.js:329-346 (platformOnly), useSidebarNavigation.js:186-211",
+      "accessibleRoutes": [
+        { "path": "/platform", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:217-228", "component": "PlatformDashboard" },
+        { "path": "/platform/health", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:295-306", "component": "PlatformHealthDashboard" },
+        { "path": "/platform/tenants", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:230-241", "component": "TenantListPage" },
+        { "path": "/platform/tenants/new", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:256-267", "component": "TenantSetupWizard" },
+        { "path": "/platform/tenants/:id", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:243-254", "component": "TenantDetailPage" },
+        { "path": "/platform/packages", "permission": "platform.packages.manage", "source": "AdminRoutes.jsx:269-280", "component": "PlatformPackagesPage" },
+        { "path": "/platform/template-studio", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:282-293", "component": "TemplateStudio" },
+        { "path": "/platform/users", "permission": "platform.users.invite", "source": "AdminRoutes.jsx:308-319", "component": "PlatformUsersPage" },
+        { "path": "/platform/feature-coverage", "permission": "platform.packages.manage", "source": "AdminRoutes.jsx:321-332", "component": "FeatureCoverageConsole" },
+        { "path": "/platform/access-control", "permission": "platform.security.alert", "source": "AdminRoutes.jsx:334-345", "component": "SuperAdminPanel" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /platform" },
+        { "path": "/super-admin-dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:37", "component": "SuperAdminDashboardV3" }
+      ],
+      "forbiddenRoutes": [
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "reason": "RC-7 fix: only platform_owner has platform.roleplay.swap (AdminRoutes.jsx:347-351)" }
+      ],
+      "keyComponents": ["PlatformDashboard", "PlatformHealthDashboard", "TenantListPage", "TenantDetailPage", "TenantSetupWizard", "PlatformPackagesPage", "TemplateStudio", "PlatformUsersPage", "FeatureCoverageConsole", "SuperAdminPanel"],
+      "testAccount": { "email": "platform.admin@forgecircle.test", "password": "CANONICAL_TEST_PASSWORD", "source": "seed-local-canonical-accounts.js:177", "loginMethod": "real" },
+      "claimSafety": "VERIFIED"
+    },
+    "implementation_officer": {
+      "label": "IO",
+      "layer": "platform",
+      "homePath": "/implementation",
+      "homePathSource": "roleRouting.js:93-94",
+      "sidebarGroups": ["home", "implementation-console"],
+      "sidebarGroupSource": "useSidebarNavigation.js:149-158 (role-exclusive IO_ALLOWED_GROUPS), sidebarNav.js:367-376 (implementationOnly)",
+      "accessibleRoutes": [
+        { "path": "/implementation", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:195", "component": "ImplementationDashboard" },
+        { "path": "/implementation/onboarding", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:196", "component": "OnboardingQueue" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /implementation" }
+      ],
+      "forbiddenRoutes": [
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "reason": "Only platform_owner has platform.roleplay.swap" },
+        { "path": "/platform/access-control", "permission": "platform.security.alert", "source": "AdminRoutes.jsx:334-345", "reason": "IO does not have platform.security.alert" }
+      ],
+      "forbiddenRoutesNote": "IO has platform.tenants.manage for /implementation routes but NOT platform.security.alert or platform.roleplay.swap. /platform/* routes are technically accessible via URL but hidden from sidebar by role-exclusive filter.",
+      "keyComponents": ["ImplementationDashboard", "OnboardingQueue"],
+      "testAccount": { "email": null, "loginMethod": "dev-bypass", "note": "No canonical seed account for implementation_officer. Uses dev bypass (localStorage FC_DEV_BYPASS_AUTH=1, FC_DEV_BYPASS_ROLE=implementation_officer)" },
+      "claimSafety": "VERIFIED"
+    },
+    "customer_success_manager": {
+      "label": "CSM",
+      "layer": "platform",
+      "homePath": "/customer-success",
+      "homePathSource": "roleRouting.js:95-96",
+      "sidebarGroups": ["home", "customer-success"],
+      "sidebarGroupSource": "useSidebarNavigation.js:162-171 (role-exclusive CSM_ALLOWED_GROUPS), sidebarNav.js:380-392 (customerSuccessOnly)",
+      "accessibleRoutes": [
+        { "path": "/customer-success", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:201", "component": "CustomerSuccessDashboard" },
+        { "path": "/customer-success/health", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:202", "component": "TenantHealthPage" },
+        { "path": "/customer-success/renewals", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:203", "component": "RenewalsPipeline" },
+        { "path": "/customer-success/qbrs", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:204", "component": "QBRSessions" },
+        { "path": "/customer-success/engagement", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:205", "component": "EngagementMetrics" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /customer-success" }
+      ],
+      "forbiddenRoutes": [
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "reason": "Only platform_owner has platform.roleplay.swap" },
+        { "path": "/platform/access-control", "permission": "platform.security.alert", "source": "AdminRoutes.jsx:334-345", "reason": "CSM does not have platform.security.alert" }
+      ],
+      "keyComponents": ["CustomerSuccessDashboard", "TenantHealthPage", "RenewalsPipeline", "QBRSessions", "EngagementMetrics"],
+      "testAccount": { "email": null, "loginMethod": "dev-bypass", "note": "No canonical seed account for customer_success_manager. Uses dev bypass." },
+      "claimSafety": "VERIFIED"
+    },
+    "account_manager": {
+      "label": "AM",
+      "layer": "platform",
+      "homePath": "/account-management",
+      "homePathSource": "roleRouting.js:97-98",
+      "sidebarGroups": ["home", "account-management"],
+      "sidebarGroupSource": "useSidebarNavigation.js:175-184 (role-exclusive AM_ALLOWED_GROUPS), sidebarNav.js:396-408 (accountManagerOnly)",
+      "accessibleRoutes": [
+        { "path": "/account-management", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:210", "component": "AccountManagementDashboard" },
+        { "path": "/account-management/renewals", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:211", "component": "RenewalsPipeline" },
+        { "path": "/account-management/expansion", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:212", "component": "ExpansionOpportunities" },
+        { "path": "/account-management/contracts", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:213", "component": "ContractsManagement" },
+        { "path": "/account-management/nrr", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:214", "component": "NRRSnapshots" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /account-management" }
+      ],
+      "forbiddenRoutes": [
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "reason": "Only platform_owner has platform.roleplay.swap" },
+        { "path": "/platform/access-control", "permission": "platform.security.alert", "source": "AdminRoutes.jsx:334-345", "reason": "AM does not have platform.security.alert" }
+      ],
+      "keyComponents": ["AccountManagementDashboard", "RenewalsPipeline", "ExpansionOpportunities", "ContractsManagement", "NRRSnapshots"],
+      "testAccount": { "email": null, "loginMethod": "dev-bypass", "note": "No canonical seed account for account_manager. Uses dev bypass." },
+      "claimSafety": "VERIFIED"
+    },
+    "platform_support": {
+      "label": "Platform Support",
+      "layer": "platform",
+      "homePath": "/admin/support",
+      "homePathSource": "roleRouting.js:103-104",
+      "sidebarGroups": ["home", "platform-support"],
+      "sidebarGroupSource": "useSidebarNavigation.js:135-144 (role-exclusive SUPPORT_ALLOWED_GROUPS), sidebarNav.js:352-361 (platformSupportOnly)",
+      "accessibleRoutes": [
+        { "path": "/admin/support", "permission": "platform.support.access", "source": "AdminRoutes.jsx:179", "component": "AdminSupportQueue" },
+        { "path": "/admin/support/:ticketId", "permission": "platform.support.access", "source": "AdminRoutes.jsx:180", "component": "AdminSupportTicketDetail" },
+        { "path": "/admin/support/view-as", "permission": "platform.impersonation.start", "source": "AdminRoutes.jsx:182", "component": "SupportViewAsPage" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /admin/support" }
+      ],
+      "forbiddenRoutes": [
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "reason": "platform_support does not have platform.roleplay.swap" },
+        { "path": "/platform", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:217-228", "reason": "platform_support does not have platform.tenants.manage" },
+        { "path": "/admin/worklist", "permission": "admin.console.access", "source": "AdminRoutes.jsx:126", "reason": "platform_support does not have admin.console.access (RC-1 fix, capabilityAdapter.js:30-37)" }
+      ],
+      "forbiddenRoutesNote": "platform_support is NOT admin-level. RC-4 fix removed AdminGate wrapper from support routes (AdminRoutes.jsx:174-176). Data actions blocked (capabilityAdapter.js:223-278).",
+      "keyComponents": ["AdminSupportQueue", "AdminSupportTicketDetail", "SupportViewAsPage"],
+      "testAccount": { "email": null, "loginMethod": "dev-bypass", "note": "No canonical seed account for platform_support. Uses dev bypass." },
+      "claimSafety": "VERIFIED"
+    },
+    "institute_owner": {
+      "label": "Institute Owner",
+      "layer": "tenant",
+      "homePath": "/admin-dashboard",
+      "homePathSource": "roleRouting.js:99-102",
+      "sidebarGroups": ["home", "directory", "opportunities", "mentorship", "communities", "admin-people", "admin-content", "admin-analytics", "admin-data", "admin-governance", "admin-security"],
+      "sidebarGroupSource": "sidebarNav.js:232-320 (adminOnly groups), useSidebarNavigation.js:186-211 (general filter, no role-exclusive block for institute_owner)",
+      "accessibleRoutes": [
+        { "path": "/admin-dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:36", "component": "AdminDashboardV3" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /admin-dashboard" },
+        { "path": "/admin/worklist", "permission": "admin.console.access", "source": "AdminRoutes.jsx:126", "component": "AdminWorklistPage" },
+        { "path": "/admin/users", "permission": "tenant.members.manage", "source": "AdminRoutes.jsx:128", "component": "AdminUsersPage" },
+        { "path": "/admin/settings", "permission": "tenant.settings.manage", "source": "AdminRoutes.jsx:130", "component": "AdminSettings" },
+        { "path": "/admin/analytics", "permission": "tenant.content.moderate", "source": "AdminRoutes.jsx:127", "component": "Analytics" },
+        { "path": "/admin/activity-logs", "permission": "admin.console.access", "source": "AdminRoutes.jsx:129", "component": "ActivityLogs" },
+        { "path": "/admin/csv", "permission": "admin.console.access", "source": "AdminRoutes.jsx:132", "component": "CSVImportExport" },
+        { "path": "/admin/data-tools", "permission": "admin.console.access", "source": "AdminRoutes.jsx:134", "component": "DataTools" },
+        { "path": "/admin/verify", "permission": "admin.console.access", "source": "AdminRoutes.jsx:137", "component": "DataVerificationDashboard" },
+        { "path": "/admin/groups", "permission": "admin.console.access", "source": "AdminRoutes.jsx:138", "component": "AdminGroupsPage" },
+        { "path": "/admin/news", "permission": "admin.console.access", "source": "AdminRoutes.jsx:150", "component": "AdminNewsPage" },
+        { "path": "/admin/breach", "permission": "admin.console.access", "source": "AdminRoutes.jsx:151", "component": "AdminBreachWorkflow" },
+        { "path": "/directory", "permission": "view:alumni_directory", "source": "AlumniRoutes.jsx:35-42", "component": "DirectoryPage" },
+        { "path": "/jobs", "permission": "view:jobs", "source": "JobsRoutes.jsx:53", "component": "JobListingsPage" },
+        { "path": "/events", "permission": "access:events", "source": "EventsRoutes.jsx:49", "component": "EventsPage" },
+        { "path": "/groups", "permission": "access:groups", "source": "GroupsRoutes.jsx:24-31", "component": "GroupsPage" },
+        { "path": "/mentorship", "permission": "request:mentorship", "source": "AlumniRoutes.jsx:62-71", "component": "MentorshipLayout" },
+        { "path": "/profile", "permission": "access:profile_settings", "source": "ProfileRoutes.jsx:29", "component": "Profile" }
+      ],
+      "forbiddenRoutes": [
+        { "path": "/platform", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:217-228", "reason": "institute_owner is a tenant role, does not have platform.tenants.manage" },
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "reason": "institute_owner does not have platform.roleplay.swap" },
+        { "path": "/implementation", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:195", "reason": "institute_owner does not have platform.tenants.manage" }
+      ],
+      "keyComponents": ["AdminDashboardV3", "AdminWorklistPage", "AdminUsersPage", "AdminSettings", "Analytics", "ActivityLogs", "CSVImportExport", "DataTools", "DataVerificationDashboard", "AdminGroupsPage", "AdminNewsPage", "AdminBreachWorkflow"],
+      "testAccount": { "email": "acme.owner@forgecircle.test", "password": "CANONICAL_TEST_PASSWORD", "source": "seed-local-canonical-accounts.js:189", "loginMethod": "real", "note": "Seed maps acme.owner to tenant_role 'admin', not 'institute_owner'. GAP: no canonical account with institute_owner tenant_role." },
+      "claimSafety": "GAP"
+    },
+    "tenant_admin": {
+      "label": "Institute Admin",
+      "layer": "tenant",
+      "homePath": "/admin-dashboard",
+      "homePathSource": "roleRouting.js:99-102",
+      "sidebarGroups": ["home", "directory", "opportunities", "mentorship", "communities", "admin-people", "admin-content", "admin-analytics", "admin-data", "admin-governance", "admin-security"],
+      "sidebarGroupSource": "sidebarNav.js:232-320 (adminOnly groups), useSidebarNavigation.js:186-211",
+      "accessibleRoutes": [
+        { "path": "/admin-dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:36", "component": "AdminDashboardV3" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /admin-dashboard" },
+        { "path": "/admin/worklist", "permission": "admin.console.access", "source": "AdminRoutes.jsx:126", "component": "AdminWorklistPage" },
+        { "path": "/admin/users", "permission": "tenant.members.manage", "source": "AdminRoutes.jsx:128", "component": "AdminUsersPage" },
+        { "path": "/admin/settings", "permission": "tenant.settings.manage", "source": "AdminRoutes.jsx:130", "component": "AdminSettings" },
+        { "path": "/admin/analytics", "permission": "tenant.content.moderate", "source": "AdminRoutes.jsx:127", "component": "Analytics" },
+        { "path": "/admin/activity-logs", "permission": "admin.console.access", "source": "AdminRoutes.jsx:129", "component": "ActivityLogs" },
+        { "path": "/admin/csv", "permission": "admin.console.access", "source": "AdminRoutes.jsx:132", "component": "CSVImportExport" },
+        { "path": "/admin/data-tools", "permission": "admin.console.access", "source": "AdminRoutes.jsx:134", "component": "DataTools" },
+        { "path": "/admin/verify", "permission": "admin.console.access", "source": "AdminRoutes.jsx:137", "component": "DataVerificationDashboard" },
+        { "path": "/admin/groups", "permission": "admin.console.access", "source": "AdminRoutes.jsx:138", "component": "AdminGroupsPage" },
+        { "path": "/admin/news", "permission": "admin.console.access", "source": "AdminRoutes.jsx:150", "component": "AdminNewsPage" },
+        { "path": "/admin/breach", "permission": "admin.console.access", "source": "AdminRoutes.jsx:151", "component": "AdminBreachWorkflow" },
+        { "path": "/directory", "permission": "view:alumni_directory", "source": "AlumniRoutes.jsx:35-42", "component": "DirectoryPage" },
+        { "path": "/jobs", "permission": "view:jobs", "source": "JobsRoutes.jsx:53", "component": "JobListingsPage" },
+        { "path": "/events", "permission": "access:events", "source": "EventsRoutes.jsx:49", "component": "EventsPage" },
+        { "path": "/groups", "permission": "access:groups", "source": "GroupsRoutes.jsx:24-31", "component": "GroupsPage" },
+        { "path": "/mentorship", "permission": "request:mentorship", "source": "AlumniRoutes.jsx:62-71", "component": "MentorshipLayout" },
+        { "path": "/profile", "permission": "access:profile_settings", "source": "ProfileRoutes.jsx:29", "component": "Profile" }
+      ],
+      "forbiddenRoutes": [
+        { "path": "/platform", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:217-228", "reason": "tenant_admin is a tenant role, does not have platform.tenants.manage" },
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "reason": "tenant_admin does not have platform.roleplay.swap" },
+        { "path": "/implementation", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:195", "reason": "tenant_admin does not have platform.tenants.manage" }
+      ],
+      "keyComponents": ["AdminDashboardV3", "AdminWorklistPage", "AdminUsersPage", "AdminSettings", "Analytics", "ActivityLogs", "CSVImportExport", "DataTools", "DataVerificationDashboard", "AdminGroupsPage", "AdminNewsPage", "AdminBreachWorkflow"],
+      "testAccount": { "email": "platform.owner@forgecircle.test", "password": "CANONICAL_TEST_PASSWORD", "source": "seed-local-canonical-accounts.js:165", "loginMethod": "real", "note": "platform.owner@forgecircle.test maps to tenant_role 'tenant_admin' (seed-local-canonical-accounts.js:566 mapAccountToTenantRole for super_admin → tenant_admin). Used for tenant_admin role testing." },
+      "claimSafety": "VERIFIED"
+    },
+    "admin": {
+      "label": "Program Admin",
+      "layer": "tenant",
+      "homePath": "/admin-dashboard",
+      "homePathSource": "roleRouting.js:99-102",
+      "sidebarGroups": ["home", "directory", "opportunities", "mentorship", "communities", "admin-people", "admin-content", "admin-analytics", "admin-data", "admin-governance", "admin-security"],
+      "sidebarGroupSource": "sidebarNav.js:232-320 (adminOnly groups), useSidebarNavigation.js:186-211",
+      "accessibleRoutes": [
+        { "path": "/admin-dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:36", "component": "AdminDashboardV3" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /admin-dashboard" },
+        { "path": "/admin/worklist", "permission": "admin.console.access", "source": "AdminRoutes.jsx:126", "component": "AdminWorklistPage" },
+        { "path": "/admin/users", "permission": "tenant.members.manage", "source": "AdminRoutes.jsx:128", "component": "AdminUsersPage" },
+        { "path": "/admin/settings", "permission": "tenant.settings.manage", "source": "AdminRoutes.jsx:130", "component": "AdminSettings" },
+        { "path": "/admin/analytics", "permission": "tenant.content.moderate", "source": "AdminRoutes.jsx:127", "component": "Analytics" },
+        { "path": "/admin/activity-logs", "permission": "admin.console.access", "source": "AdminRoutes.jsx:129", "component": "ActivityLogs" },
+        { "path": "/admin/csv", "permission": "admin.console.access", "source": "AdminRoutes.jsx:132", "component": "CSVImportExport" },
+        { "path": "/admin/data-tools", "permission": "admin.console.access", "source": "AdminRoutes.jsx:134", "component": "DataTools" },
+        { "path": "/admin/verify", "permission": "admin.console.access", "source": "AdminRoutes.jsx:137", "component": "DataVerificationDashboard" },
+        { "path": "/admin/groups", "permission": "admin.console.access", "source": "AdminRoutes.jsx:138", "component": "AdminGroupsPage" },
+        { "path": "/admin/news", "permission": "admin.console.access", "source": "AdminRoutes.jsx:150", "component": "AdminNewsPage" },
+        { "path": "/admin/breach", "permission": "admin.console.access", "source": "AdminRoutes.jsx:151", "component": "AdminBreachWorkflow" },
+        { "path": "/directory", "permission": "view:alumni_directory", "source": "AlumniRoutes.jsx:35-42", "component": "DirectoryPage" },
+        { "path": "/jobs", "permission": "view:jobs", "source": "JobsRoutes.jsx:53", "component": "JobListingsPage" },
+        { "path": "/events", "permission": "access:events", "source": "EventsRoutes.jsx:49", "component": "EventsPage" },
+        { "path": "/groups", "permission": "access:groups", "source": "GroupsRoutes.jsx:24-31", "component": "GroupsPage" },
+        { "path": "/mentorship", "permission": "request:mentorship", "source": "AlumniRoutes.jsx:62-71", "component": "MentorshipLayout" },
+        { "path": "/profile", "permission": "access:profile_settings", "source": "ProfileRoutes.jsx:29", "component": "Profile" }
+      ],
+      "forbiddenRoutes": [
+        { "path": "/platform", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:217-228", "reason": "admin is a tenant role, does not have platform.tenants.manage" },
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "reason": "admin does not have platform.roleplay.swap" },
+        { "path": "/implementation", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:195", "reason": "admin does not have platform.tenants.manage" }
+      ],
+      "keyComponents": ["AdminDashboardV3", "AdminWorklistPage", "AdminUsersPage", "AdminSettings", "Analytics", "ActivityLogs", "CSVImportExport", "DataTools", "DataVerificationDashboard", "AdminGroupsPage", "AdminNewsPage", "AdminBreachWorkflow"],
+      "testAccount": { "email": "acme.admin@forgecircle.test", "password": "CANONICAL_TEST_PASSWORD", "source": "seed-local-canonical-accounts.js:201", "loginMethod": "real" },
+      "claimSafety": "VERIFIED"
+    },
+    "placement_officer": {
+      "label": "Placement Officer",
+      "layer": "tenant",
+      "homePath": "/placement-dashboard",
+      "homePathSource": "roleRouting.js:105-106",
+      "sidebarGroups": ["home", "placement", "communities"],
+      "sidebarGroupSource": "useSidebarNavigation.js:121-130 (role-exclusive PLACEMENT_ALLOWED_GROUPS), sidebarNav.js:167-181 (placementOnly), sidebarNav.js:207-218 (communities)",
+      "accessibleRoutes": [
+        { "path": "/placement-dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:38", "component": "PlacementDashboardV3" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /placement-dashboard" },
+        { "path": "/admin/companies", "permission": "manage:company_crm", "source": "PlacementRoutes.jsx:77", "component": "AdminCompaniesPage" },
+        { "path": "/admin/placement-drives", "permission": "manage:placement_drives", "source": "PlacementRoutes.jsx:81", "component": "AdminPlacementDrivesPage" },
+        { "path": "/admin/outcomes", "permission": "view:placement_reports", "source": "PlacementRoutes.jsx:104", "component": "OutcomeEvidenceCenterPage" },
+        { "path": "/admin/placement-referrals", "permission": "manage:placement_drives", "source": "PlacementRoutes.jsx:98", "component": "AdminReferralImpactPage" },
+        { "path": "/admin/placement-audit-trail", "permission": "view:placement_reports", "source": "PlacementRoutes.jsx:99", "component": "AdminPlacementAuditTrailPage" },
+        { "path": "/events", "permission": "access:events", "source": "EventsRoutes.jsx:49", "component": "EventsPage" },
+        { "path": "/groups", "permission": "access:groups", "source": "GroupsRoutes.jsx:24-31", "component": "GroupsPage" },
+        { "path": "/profile", "permission": "access:profile_settings", "source": "ProfileRoutes.jsx:29", "component": "Profile" }
+      ],
+      "forbiddenRoutes": [
+        { "path": "/platform", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:217-228", "reason": "placement_officer does not have platform.tenants.manage" },
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "reason": "placement_officer does not have platform.roleplay.swap" },
+        { "path": "/admin/worklist", "permission": "admin.console.access", "source": "AdminRoutes.jsx:126", "reason": "placement_officer does not have admin.console.access" }
+      ],
+      "keyComponents": ["PlacementDashboardV3", "AdminCompaniesPage", "AdminPlacementDrivesPage", "OutcomeEvidenceCenterPage", "AdminReferralImpactPage", "AdminPlacementAuditTrailPage"],
+      "testAccount": { "email": "acme.placement@forgecircle.test", "password": "CANONICAL_TEST_PASSWORD", "source": "seed-local-canonical-accounts.js:213", "loginMethod": "real" },
+      "claimSafety": "VERIFIED"
+    },
+    "student": {
+      "label": "Student",
+      "layer": "tenant",
+      "homePath": "/student-dashboard",
+      "homePathSource": "roleRouting.js:109-110",
+      "sidebarGroups": ["home", "directory", "opportunities", "mentorship", "communities"],
+      "sidebarGroupSource": "sidebarNav.js:117-126 (directory), 133-153 (opportunities), 188-198 (mentorship), 207-218 (communities). No adminOnly groups visible.",
+      "accessibleRoutes": [
+        { "path": "/student-dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:34", "component": "StudentDashboardV3" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /student-dashboard" },
+        { "path": "/jobs", "permission": "view:jobs", "source": "JobsRoutes.jsx:53", "component": "JobListingsPage" },
+        { "path": "/jobs/saved", "permission": "view:jobs", "source": "JobsRoutes.jsx:55", "component": "SavedJobsPage" },
+        { "path": "/jobs/alerts", "permission": "view:jobs", "source": "JobsRoutes.jsx:54", "component": "JobAlerts" },
+        { "path": "/my-applications", "permission": "apply:jobs", "source": "JobsRoutes.jsx:82", "component": "JobApplicationStatus" },
+        { "path": "/directory", "permission": "view:alumni_directory", "source": "AlumniRoutes.jsx:35-42", "component": "DirectoryPage" },
+        { "path": "/mentorship", "permission": "request:mentorship", "source": "AlumniRoutes.jsx:62-71", "component": "MentorshipLayout" },
+        { "path": "/events", "permission": "access:events", "source": "EventsRoutes.jsx:49", "component": "EventsPage" },
+        { "path": "/groups", "permission": "access:groups", "source": "GroupsRoutes.jsx:24-31", "component": "GroupsPage" },
+        { "path": "/profile", "permission": "access:profile_settings", "source": "ProfileRoutes.jsx:29", "component": "Profile" },
+        { "path": "/placement/drives", "permission": "access:profile_settings", "source": "PlacementRoutes.jsx:66", "component": "StudentPlacementDrivesSection" }
+      ],
+      "forbiddenRoutes": [
+        { "path": "/platform", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:217-228", "reason": "student does not have platform.tenants.manage" },
+        { "path": "/admin/worklist", "permission": "admin.console.access", "source": "AdminRoutes.jsx:126", "reason": "student does not have admin.console.access" },
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "reason": "student does not have platform.roleplay.swap" },
+        { "path": "/jobs/manage", "permission": "post:jobs", "source": "JobsRoutes.jsx:63", "reason": "student does not have post:jobs" }
+      ],
+      "keyComponents": ["StudentDashboardV3", "JobListingsPage", "SavedJobsPage", "JobAlerts", "JobApplicationStatus", "DirectoryPage", "MentorshipLayout", "EventsPage", "GroupsPage"],
+      "testAccount": { "email": "acme.student@forgecircle.test", "password": "CANONICAL_TEST_PASSWORD", "source": "seed-local-canonical-accounts.js:239", "loginMethod": "real" },
+      "claimSafety": "VERIFIED"
+    },
+    "alumni": {
+      "label": "Alumni",
+      "layer": "tenant",
+      "homePath": "/alumni-dashboard",
+      "homePathSource": "roleRouting.js:111-113 (default case)",
+      "sidebarGroups": ["home", "directory", "opportunities", "mentorship", "communities"],
+      "sidebarGroupSource": "sidebarNav.js:117-126 (directory), 133-153 (opportunities), 188-198 (mentorship), 207-218 (communities). No adminOnly groups visible.",
+      "accessibleRoutes": [
+        { "path": "/alumni-dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:33", "component": "AlumniDashboardV3" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /alumni-dashboard" },
+        { "path": "/jobs", "permission": "view:jobs", "source": "JobsRoutes.jsx:53", "component": "JobListingsPage" },
+        { "path": "/jobs/saved", "permission": "view:jobs", "source": "JobsRoutes.jsx:55", "component": "SavedJobsPage" },
+        { "path": "/jobs/alerts", "permission": "view:jobs", "source": "JobsRoutes.jsx:54", "component": "JobAlerts" },
+        { "path": "/my-applications", "permission": "apply:jobs", "source": "JobsRoutes.jsx:82", "component": "JobApplicationStatus" },
+        { "path": "/directory", "permission": "view:alumni_directory", "source": "AlumniRoutes.jsx:35-42", "component": "DirectoryPage" },
+        { "path": "/mentorship", "permission": "request:mentorship", "source": "AlumniRoutes.jsx:62-71", "component": "MentorshipLayout" },
+        { "path": "/events", "permission": "access:events", "source": "EventsRoutes.jsx:49", "component": "EventsPage" },
+        { "path": "/groups", "permission": "access:groups", "source": "GroupsRoutes.jsx:24-31", "component": "GroupsPage" },
+        { "path": "/profile", "permission": "access:profile_settings", "source": "ProfileRoutes.jsx:29", "component": "Profile" },
+        { "path": "/alumni-giving", "permission": "access:profile_settings", "source": "AlumniRoutes.jsx:104", "component": "AlumniGivingPage" }
+      ],
+      "forbiddenRoutes": [
+        { "path": "/platform", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:217-228", "reason": "alumni does not have platform.tenants.manage" },
+        { "path": "/admin/worklist", "permission": "admin.console.access", "source": "AdminRoutes.jsx:126", "reason": "alumni does not have admin.console.access" },
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "reason": "alumni does not have platform.roleplay.swap" },
+        { "path": "/jobs/manage", "permission": "post:jobs", "source": "JobsRoutes.jsx:63", "reason": "alumni does not have post:jobs" }
+      ],
+      "keyComponents": ["AlumniDashboardV3", "JobListingsPage", "SavedJobsPage", "JobAlerts", "JobApplicationStatus", "DirectoryPage", "MentorshipLayout", "EventsPage", "GroupsPage", "AlumniGivingPage"],
+      "testAccount": { "email": "acme.alumni@forgecircle.test", "password": "CANONICAL_TEST_PASSWORD", "source": "seed-local-canonical-accounts.js:225", "loginMethod": "real" },
+      "claimSafety": "VERIFIED"
+    },
+    "employer": {
+      "label": "Employer",
+      "layer": "tenant",
+      "homePath": "/employer-dashboard",
+      "homePathSource": "roleRouting.js:107-108",
+      "sidebarGroups": ["home", "opportunities", "employer-company", "communities"],
+      "sidebarGroupSource": "sidebarNav.js:133-153 (opportunities — employerHidden items filtered out, employerOnly items visible), 156-164 (employer-company), 207-218 (communities — employerHidden items filtered). Directory group hidden (employerHidden, sidebarNav.js:121). Mentorship group hidden (employerHidden, sidebarNav.js:193).",
+      "accessibleRoutes": [
+        { "path": "/employer-dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:35", "component": "EmployerDashboardV3" },
+        { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /employer-dashboard" },
+        { "path": "/jobs", "permission": "view:jobs", "source": "JobsRoutes.jsx:53", "component": "JobListingsPage" },
+        { "path": "/jobs/manage", "permission": "post:jobs", "source": "JobsRoutes.jsx:63", "component": "MyJobPostings" },
+        { "path": "/jobs/post", "permission": "post:jobs", "source": "JobsRoutes.jsx:56", "component": "PostJob" },
+        { "path": "/jobs/applicants", "permission": "view:job_applications", "source": "JobsRoutes.jsx:65", "component": "CandidatePipeline" },
+        { "path": "/company", "permission": "manage:company_profile", "source": "ProfileRoutes.jsx:41", "component": "EmployerCompanyProfile" },
+        { "path": "/events", "permission": "access:events", "source": "EventsRoutes.jsx:49", "component": "EventsPage" },
+        { "path": "/profile", "permission": "access:profile_settings", "source": "ProfileRoutes.jsx:29", "component": "Profile" }
+      ],
+      "forbiddenRoutes": [
+        { "path": "/platform", "permission": "platform.tenants.manage", "source": "AdminRoutes.jsx:217-228", "reason": "employer does not have platform.tenants.manage" },
+        { "path": "/admin/worklist", "permission": "admin.console.access", "source": "AdminRoutes.jsx:126", "reason": "employer does not have admin.console.access" },
+        { "path": "/founder-cockpit", "permission": "platform.roleplay.swap", "source": "AdminRoutes.jsx:352-363", "reason": "employer does not have platform.roleplay.swap" },
+        { "path": "/directory", "permission": "view:alumni_directory", "source": "AlumniRoutes.jsx:35-42", "reason": "employer sidebar hides directory (employerHidden, sidebarNav.js:121). Route is technically accessible if employer has view:alumni_directory but sidebar hides it." },
+        { "path": "/mentorship", "permission": "request:mentorship", "source": "AlumniRoutes.jsx:62-71", "reason": "EmployerRestrictedRoute blocks employer access (AlumniRoutes.jsx:65)" }
+      ],
+      "keyComponents": ["EmployerDashboardV3", "JobListingsPage", "MyJobPostings", "PostJob", "CandidatePipeline", "EmployerCompanyProfile", "EventsPage"],
+      "testAccount": { "email": "forgeash83@gmail.com", "password": "CANONICAL_TEST_PASSWORD", "source": "seed-local-canonical-accounts.js:127", "loginMethod": "real" },
+      "claimSafety": "VERIFIED"
+    }
+  },
+  "findings": {
+    "rolesWithNoHomePath": [],
+    "rolesWithNoAccessibleRoutes": [],
+    "routesAccessibleByWrongRole": [
+      {
+        "severity": "MEDIUM",
+        "description": "implementation_officer, customer_success_manager, and account_manager can access /platform routes via direct URL (all require platform.tenants.manage which these roles have), but the sidebar hides them via role-exclusive group filters.",
+        "evidence": "AdminRoutes.jsx:195-214 (IO/CSM/AM routes require platform.tenants.manage), useSidebarNavigation.js:149-184 (role-exclusive filters hide platform-operations group)",
+        "claimSafety": "INFERRED",
+        "note": "This is by design — sidebar is UX-only (sidebarNav.js:22-25). Route guards (ProtectedRoute) are the authority. The role-exclusive sidebar filters prevent discovery but not access."
+      }
+    ],
+    "sidebarItemsWithoutRoute": [
+      {
+        "severity": "LOW",
+        "description": "Sidebar item '/admin/support' appears in both platform-operations group (sidebarNav.js:344, platformOnly) and platform-support group (sidebarNav.js:358, platformSupportOnly). The route exists (AdminRoutes.jsx:179) but the duplicate sidebar entry could cause confusion.",
+        "evidence": "sidebarNav.js:344 and sidebarNav.js:358 both define '/admin/support'",
+        "claimSafety": "VERIFIED"
+      }
+    ],
+    "componentsWithoutRoute": [],
+    "gaps": [
+      {
+        "severity": "HIGH",
+        "description": "GAP: No canonical seed account for institute_owner. The seed script (seed-local-canonical-accounts.js) maps acme.owner@forgecircle.test to tenant_role 'admin' (line 566), not 'institute_owner'. There is no account with institute_owner tenant_role in the seed.",
+        "evidence": "seed-local-canonical-accounts.js:566 (mapAccountToTenantRole returns 'admin' for super_admin), seed-local-canonical-accounts.js:189-200 (acme.owner has role: 'admin')",
+        "claimSafety": "VERIFIED",
+        "impact": "institute_owner role cannot be tested via real login. Test uses dev bypass as fallback."
+      },
+      {
+        "severity": "HIGH",
+        "description": "GAP: No canonical seed account for implementation_officer, customer_success_manager, account_manager, or platform_support. These 4 platform roles have no seeded user accounts.",
+        "evidence": "seed-local-canonical-accounts.js:568-571 (mapAccountToPlatformRole only returns platform_owner for platform.owner@forgecircle.test and platform_admin for platform.admin@forgecircle.test — no other platform roles are seeded)",
+        "claimSafety": "VERIFIED",
+        "impact": "These 4 roles cannot be tested via real login. Tests use dev bypass as fallback."
+      },
+      {
+        "severity": "MEDIUM",
+        "description": "GAP: PREVIEW_MOCK_PERMISSIONS (authUtils.js:80-174) does not include entries for tenant_admin, institute_owner, customer_success_manager, account_manager, or platform_support. Only 7 of 13 roles have mock permission definitions.",
+        "evidence": "authUtils.js:80-174 (only alumni, employer, admin, platform_owner, institute_owner, student, placement_officer, viewer, platform_admin, implementation_officer defined — missing tenant_admin, customer_success_manager, account_manager, platform_support)",
+        "claimSafety": "VERIFIED",
+        "impact": "Dev bypass for missing roles will use empty permissions array (authUtils.js fallback), which may cause routes to redirect to /access-denied unexpectedly."
+      },
+      {
+        "severity": "LOW",
+        "description": "GAP: /super-admin-dashboard route exists (DashboardRoutes.jsx:37) but no canonical role maps to it as a home path. platform_owner and platform_admin both map to /platform (roleRouting.js:90-92). The route is accessible but orphaned as a home destination.",
+        "evidence": "DashboardRoutes.jsx:37 (/super-admin-dashboard), roleRouting.js:90-92 (platform_owner → /platform, not /super-admin-dashboard)",
+        "claimSafety": "VERIFIED",
+        "impact": "Legacy route kept for backward compat. No role lands here by default."
+      }
+    ]
+  }
+}

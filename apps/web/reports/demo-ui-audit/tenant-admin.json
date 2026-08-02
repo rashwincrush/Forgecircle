@@ -1,0 +1,3403 @@
+{
+  "role": "tenant_admin",
+  "email": "acme.admin@forgecircle.test",
+  "baseUrl": "http://localhost:3000",
+  "runAt": "2026-07-31T00:24:21.053Z",
+  "screenCount": 10,
+  "screens": [
+    {
+      "url": "http://localhost:3000/admin-dashboard",
+      "title": "Forgecircle",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "scroll": {
+        "height": 720,
+        "viewport": 720,
+        "needsScroll": false
+      },
+      "bodyStyle": {
+        "bg": "rgb(240, 244, 248)",
+        "color": "rgb(15, 23, 42)",
+        "font": "\"Plus Jakarta Sans\", -apple-system, \"system-ui\", \"Segoe UI\","
+      },
+      "layout": {
+        "hasMain": true,
+        "hasSidebar": true,
+        "mainWidth": 1008,
+        "sidebarWidth": 260
+      },
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Welcome back, Sneha"
+        },
+        {
+          "tag": "h2",
+          "text": "Admin Worklist"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Placement",
+          "disabled": false
+        },
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Communities",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "People",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Content & Approvals",
+          "disabled": false
+        },
+        {
+          "text": "7",
+          "disabled": false
+        },
+        {
+          "text": "Analytics",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Data Tools",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Platform Settings",
+          "disabled": false
+        },
+        {
+          "text": "2",
+          "disabled": false
+        },
+        {
+          "text": "Security & Support",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "disabled": false
+        },
+        {
+          "text": "Invite",
+          "disabled": false
+        },
+        {
+          "text": "Sneha Acme AdminAdministrator",
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "disabled": false
+        }
+      ],
+      "mainLinks": [],
+      "formFields": [
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search modules...",
+          "ariaLabel": "Search modules",
+          "label": "",
+          "required": false
+        }
+      ],
+      "emptyStateTexts": [
+        "Admin WorklistNo pending itemsThe worklist is clear. Check back for approvals.",
+        "Admin WorklistNo pending itemsThe worklist is clear. Check back for approvals.",
+        "No pending itemsThe worklist is clear. Check back for approvals.",
+        "No pending items"
+      ],
+      "errorTexts": [
+        "Some dashboard data could not load. Please refresh."
+      ],
+      "accessDenied": [],
+      "sidebarItems": [
+        {
+          "text": "Dashboard",
+          "href": "/admin-dashboard"
+        },
+        {
+          "text": "Alumni Directory",
+          "href": "/directory"
+        },
+        {
+          "text": "Opportunities",
+          "href": "/jobs"
+        },
+        {
+          "text": "Campus Placement",
+          "href": "/jobs?source=campus"
+        },
+        {
+          "text": "Employer Jobs",
+          "href": "/jobs?source=employer"
+        },
+        {
+          "text": "Alumni / Referrals",
+          "href": "/jobs?source=alumni"
+        },
+        {
+          "text": "Saved Jobs",
+          "href": "/jobs/saved"
+        },
+        {
+          "text": "Companies",
+          "href": "/admin/companies"
+        },
+        {
+          "text": "Drives",
+          "href": "/admin/placement-drives"
+        },
+        {
+          "text": "Referral Impact",
+          "href": "/admin/placement-referrals"
+        },
+        {
+          "text": "Audit Trail",
+          "href": "/admin/placement-audit-trail"
+        },
+        {
+          "text": "Events",
+          "href": "/events"
+        },
+        {
+          "text": "Groups",
+          "href": "/groups"
+        },
+        {
+          "text": "Contributions",
+          "href": "/alumni-giving"
+        },
+        {
+          "text": "Users",
+          "href": "/admin/users"
+        },
+        {
+          "text": "Invite Users",
+          "href": "/admin/invites"
+        },
+        {
+          "text": "Activity Logs",
+          "href": "/admin/activity-logs"
+        },
+        {
+          "text": "Worklist",
+          "href": "/admin/worklist"
+        },
+        {
+          "text": "Mentor Approvals",
+          "href": "/admin/mentor-approvals"
+        },
+        {
+          "text": "Group Moderation",
+          "href": "/admin/groups"
+        },
+        {
+          "text": "News",
+          "href": "/admin/news"
+        },
+        {
+          "text": "Event Moderation",
+          "href": "/admin/events/moderation"
+        },
+        {
+          "text": "Campaigns",
+          "href": "/admin/campaigns"
+        },
+        {
+          "text": "Contribution Reports",
+          "href": "/admin/alumni-giving"
+        },
+        {
+          "text": "Analytics",
+          "href": "/admin/analytics"
+        },
+        {
+          "text": "Notification Analytics",
+          "href": "/admin/notifications"
+        },
+        {
+          "text": "Insights",
+          "href": "/admin/insights"
+        },
+        {
+          "text": "Data Verification",
+          "href": "/admin/verify"
+        },
+        {
+          "text": "Data Tools",
+          "href": "/admin/data-tools"
+        },
+        {
+          "text": "CSV Import/Export",
+          "href": "/admin/csv"
+        }
+      ],
+      "loadingIndicators": [],
+      "images": [
+        {
+          "src": "http://localhost:3000/default-avatar.svg",
+          "alt": "",
+          "width": 150,
+          "height": 150
+        }
+      ],
+      "tables": [],
+      "cards": [
+        "Total Users0 PlatformPending Approvals0 Need reviewOpen Jobs0 Active",
+        "Total Users0 Platform",
+        "Total Users0 Platform",
+        "Total Users",
+        "0",
+        "Platform",
+        "Pending Approvals0 Need review",
+        "Pending Approvals0 Need review",
+        "Pending Approvals",
+        "0",
+        "Need review",
+        "Open Jobs0 Active"
+      ],
+      "a11y": {
+        "ariaLabelCount": 24,
+        "roleCount": 3,
+        "imgWithoutAlt": 1,
+        "buttonWithoutText": 0,
+        "inputWithoutLabel": 0
+      },
+      "overflowCount": 0,
+      "totalInteractiveElements": 24,
+      "screenName": "login-landed",
+      "capturedAt": "2026-07-31T00:21:51.952Z"
+    },
+    {
+      "url": "http://localhost:3000/admin-dashboard",
+      "title": "Forgecircle",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "scroll": {
+        "height": 720,
+        "viewport": 720,
+        "needsScroll": false
+      },
+      "bodyStyle": {
+        "bg": "rgb(240, 244, 248)",
+        "color": "rgb(15, 23, 42)",
+        "font": "\"Plus Jakarta Sans\", -apple-system, \"system-ui\", \"Segoe UI\","
+      },
+      "layout": {
+        "hasMain": true,
+        "hasSidebar": true,
+        "mainWidth": 1008,
+        "sidebarWidth": 260
+      },
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Welcome back, Sneha"
+        },
+        {
+          "tag": "h2",
+          "text": "Admin Worklist"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Placement",
+          "disabled": false
+        },
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Communities",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "People",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Content & Approvals",
+          "disabled": false
+        },
+        {
+          "text": "7",
+          "disabled": false
+        },
+        {
+          "text": "Analytics",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Data Tools",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Platform Settings",
+          "disabled": false
+        },
+        {
+          "text": "2",
+          "disabled": false
+        },
+        {
+          "text": "Security & Support",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "disabled": false
+        },
+        {
+          "text": "Invite",
+          "disabled": false
+        },
+        {
+          "text": "Sneha Acme AdminAdministrator",
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "disabled": false
+        }
+      ],
+      "mainLinks": [],
+      "formFields": [
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search modules...",
+          "ariaLabel": "Search modules",
+          "label": "",
+          "required": false
+        }
+      ],
+      "emptyStateTexts": [
+        "Admin WorklistNo pending itemsThe worklist is clear. Check back for approvals.",
+        "Admin WorklistNo pending itemsThe worklist is clear. Check back for approvals.",
+        "No pending itemsThe worklist is clear. Check back for approvals.",
+        "No pending items"
+      ],
+      "errorTexts": [
+        "Some dashboard data could not load. Please refresh."
+      ],
+      "accessDenied": [],
+      "sidebarItems": [
+        {
+          "text": "Dashboard",
+          "href": "/admin-dashboard"
+        },
+        {
+          "text": "Alumni Directory",
+          "href": "/directory"
+        },
+        {
+          "text": "Opportunities",
+          "href": "/jobs"
+        },
+        {
+          "text": "Campus Placement",
+          "href": "/jobs?source=campus"
+        },
+        {
+          "text": "Employer Jobs",
+          "href": "/jobs?source=employer"
+        },
+        {
+          "text": "Alumni / Referrals",
+          "href": "/jobs?source=alumni"
+        },
+        {
+          "text": "Saved Jobs",
+          "href": "/jobs/saved"
+        },
+        {
+          "text": "Companies",
+          "href": "/admin/companies"
+        },
+        {
+          "text": "Drives",
+          "href": "/admin/placement-drives"
+        },
+        {
+          "text": "Referral Impact",
+          "href": "/admin/placement-referrals"
+        },
+        {
+          "text": "Audit Trail",
+          "href": "/admin/placement-audit-trail"
+        },
+        {
+          "text": "Events",
+          "href": "/events"
+        },
+        {
+          "text": "Groups",
+          "href": "/groups"
+        },
+        {
+          "text": "Contributions",
+          "href": "/alumni-giving"
+        },
+        {
+          "text": "Users",
+          "href": "/admin/users"
+        },
+        {
+          "text": "Invite Users",
+          "href": "/admin/invites"
+        },
+        {
+          "text": "Activity Logs",
+          "href": "/admin/activity-logs"
+        },
+        {
+          "text": "Worklist",
+          "href": "/admin/worklist"
+        },
+        {
+          "text": "Mentor Approvals",
+          "href": "/admin/mentor-approvals"
+        },
+        {
+          "text": "Group Moderation",
+          "href": "/admin/groups"
+        },
+        {
+          "text": "News",
+          "href": "/admin/news"
+        },
+        {
+          "text": "Event Moderation",
+          "href": "/admin/events/moderation"
+        },
+        {
+          "text": "Campaigns",
+          "href": "/admin/campaigns"
+        },
+        {
+          "text": "Contribution Reports",
+          "href": "/admin/alumni-giving"
+        },
+        {
+          "text": "Analytics",
+          "href": "/admin/analytics"
+        },
+        {
+          "text": "Notification Analytics",
+          "href": "/admin/notifications"
+        },
+        {
+          "text": "Insights",
+          "href": "/admin/insights"
+        },
+        {
+          "text": "Data Verification",
+          "href": "/admin/verify"
+        },
+        {
+          "text": "Data Tools",
+          "href": "/admin/data-tools"
+        },
+        {
+          "text": "CSV Import/Export",
+          "href": "/admin/csv"
+        }
+      ],
+      "loadingIndicators": [],
+      "images": [
+        {
+          "src": "http://localhost:3000/default-avatar.svg",
+          "alt": "",
+          "width": 150,
+          "height": 150
+        }
+      ],
+      "tables": [],
+      "cards": [
+        "Total Users0 PlatformPending Approvals0 Need reviewOpen Jobs0 Active",
+        "Total Users0 Platform",
+        "Total Users0 Platform",
+        "Total Users",
+        "0",
+        "Platform",
+        "Pending Approvals0 Need review",
+        "Pending Approvals0 Need review",
+        "Pending Approvals",
+        "0",
+        "Need review",
+        "Open Jobs0 Active"
+      ],
+      "a11y": {
+        "ariaLabelCount": 24,
+        "roleCount": 3,
+        "imgWithoutAlt": 1,
+        "buttonWithoutText": 0,
+        "inputWithoutLabel": 0
+      },
+      "overflowCount": 0,
+      "totalInteractiveElements": 24,
+      "screenName": "admin-dashboard",
+      "capturedAt": "2026-07-31T00:22:05.657Z"
+    },
+    {
+      "url": "http://localhost:3000/admin/worklist",
+      "title": "Forgecircle",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "scroll": {
+        "height": 720,
+        "viewport": 720,
+        "needsScroll": false
+      },
+      "bodyStyle": {
+        "bg": "rgb(240, 244, 248)",
+        "color": "rgb(15, 23, 42)",
+        "font": "\"Plus Jakarta Sans\", -apple-system, \"system-ui\", \"Segoe UI\","
+      },
+      "layout": {
+        "hasMain": true,
+        "hasSidebar": true,
+        "mainWidth": 1008,
+        "sidebarWidth": 260
+      },
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Admin Worklist"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Placement",
+          "disabled": false
+        },
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Communities",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "People",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Content & Approvals",
+          "disabled": false
+        },
+        {
+          "text": "7",
+          "disabled": false
+        },
+        {
+          "text": "Analytics",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Data Tools",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Platform Settings",
+          "disabled": false
+        },
+        {
+          "text": "2",
+          "disabled": false
+        },
+        {
+          "text": "Security & Support",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "disabled": false
+        },
+        {
+          "text": "Invite",
+          "disabled": false
+        },
+        {
+          "text": "Sneha Acme AdminAdministrator",
+          "disabled": false
+        },
+        {
+          "text": "Profile Approvals0 pending",
+          "disabled": false
+        },
+        {
+          "text": "Job Approvals0 pending",
+          "disabled": false
+        },
+        {
+          "text": "Event Approvals0 pending",
+          "disabled": false
+        },
+        {
+          "text": "Mentor Approvals0 pending",
+          "disabled": false
+        },
+        {
+          "text": "Group Approvals0 pending",
+          "disabled": false
+        },
+        {
+          "text": "Content Flagged0 pending",
+          "disabled": false
+        },
+        {
+          "text": "Refresh",
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "disabled": false
+        }
+      ],
+      "mainLinks": [
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/admin/mentor-approvals"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/admin/mentor-approvals"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/admin/mentor-approvals"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/events"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/events"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/events"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/events"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        },
+        {
+          "text": "Review",
+          "href": "http://localhost:3000/jobs"
+        }
+      ],
+      "formFields": [
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search modules...",
+          "ariaLabel": "Search modules",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search approvals...",
+          "ariaLabel": "Search approvals",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "select-one",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Filter by category",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select all items",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Pending Mentor Three",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Pending Mentor Two",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Pending Mentor Applicant",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Tenant A Only Job-1785298654212-11",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Stage Job-1785298651963-162",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Acme Only Event",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Tenant A Only Job-1785297839502-713",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Stage Job-1785297837744-799",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Acme Only Event",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Tenant A Only Job-1785297341102-683",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Stage Job-1785297339344-921",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Acme Only Event",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Tenant A Only Job-1785295983842-13",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Stage Job-1785295980975-507",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Acme Only Event",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "checkbox",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Select Stage Job-1785295912798-152",
+          "label": "",
+          "required": false
+        }
+      ],
+      "emptyStateTexts": [],
+      "errorTexts": [],
+      "accessDenied": [],
+      "sidebarItems": [
+        {
+          "text": "Dashboard",
+          "href": "/admin-dashboard"
+        },
+        {
+          "text": "Alumni Directory",
+          "href": "/directory"
+        },
+        {
+          "text": "Opportunities",
+          "href": "/jobs"
+        },
+        {
+          "text": "Campus Placement",
+          "href": "/jobs?source=campus"
+        },
+        {
+          "text": "Employer Jobs",
+          "href": "/jobs?source=employer"
+        },
+        {
+          "text": "Alumni / Referrals",
+          "href": "/jobs?source=alumni"
+        },
+        {
+          "text": "Saved Jobs",
+          "href": "/jobs/saved"
+        },
+        {
+          "text": "Companies",
+          "href": "/admin/companies"
+        },
+        {
+          "text": "Drives",
+          "href": "/admin/placement-drives"
+        },
+        {
+          "text": "Referral Impact",
+          "href": "/admin/placement-referrals"
+        },
+        {
+          "text": "Audit Trail",
+          "href": "/admin/placement-audit-trail"
+        },
+        {
+          "text": "Events",
+          "href": "/events"
+        },
+        {
+          "text": "Groups",
+          "href": "/groups"
+        },
+        {
+          "text": "Contributions",
+          "href": "/alumni-giving"
+        },
+        {
+          "text": "Users",
+          "href": "/admin/users"
+        },
+        {
+          "text": "Invite Users",
+          "href": "/admin/invites"
+        },
+        {
+          "text": "Activity Logs",
+          "href": "/admin/activity-logs"
+        },
+        {
+          "text": "Worklist",
+          "href": "/admin/worklist"
+        },
+        {
+          "text": "Mentor Approvals",
+          "href": "/admin/mentor-approvals"
+        },
+        {
+          "text": "Group Moderation",
+          "href": "/admin/groups"
+        },
+        {
+          "text": "News",
+          "href": "/admin/news"
+        },
+        {
+          "text": "Event Moderation",
+          "href": "/admin/events/moderation"
+        },
+        {
+          "text": "Campaigns",
+          "href": "/admin/campaigns"
+        },
+        {
+          "text": "Contribution Reports",
+          "href": "/admin/alumni-giving"
+        },
+        {
+          "text": "Analytics",
+          "href": "/admin/analytics"
+        },
+        {
+          "text": "Notification Analytics",
+          "href": "/admin/notifications"
+        },
+        {
+          "text": "Insights",
+          "href": "/admin/insights"
+        },
+        {
+          "text": "Data Verification",
+          "href": "/admin/verify"
+        },
+        {
+          "text": "Data Tools",
+          "href": "/admin/data-tools"
+        },
+        {
+          "text": "CSV Import/Export",
+          "href": "/admin/csv"
+        }
+      ],
+      "loadingIndicators": [],
+      "images": [
+        {
+          "src": "http://localhost:3000/default-avatar.svg",
+          "alt": "",
+          "width": 150,
+          "height": 150
+        }
+      ],
+      "tables": [
+        {
+          "rows": 34,
+          "headers": [
+            "",
+            "Item",
+            "Category",
+            "Submitted",
+            "Action"
+          ]
+        }
+      ],
+      "cards": [],
+      "a11y": {
+        "ariaLabelCount": 61,
+        "roleCount": 3,
+        "imgWithoutAlt": 1,
+        "buttonWithoutText": 0,
+        "inputWithoutLabel": 0
+      },
+      "overflowCount": 0,
+      "totalInteractiveElements": 70,
+      "screenName": "module-worklist",
+      "capturedAt": "2026-07-31T00:22:22.543Z"
+    },
+    {
+      "url": "http://localhost:3000/admin/users",
+      "title": "Forgecircle",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "scroll": {
+        "height": 720,
+        "viewport": 720,
+        "needsScroll": false
+      },
+      "bodyStyle": {
+        "bg": "rgb(240, 244, 248)",
+        "color": "rgb(15, 23, 42)",
+        "font": "\"Plus Jakarta Sans\", -apple-system, \"system-ui\", \"Segoe UI\","
+      },
+      "layout": {
+        "hasMain": true,
+        "hasSidebar": true,
+        "mainWidth": 1008,
+        "sidebarWidth": 260
+      },
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "User Management"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Placement",
+          "disabled": false
+        },
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Communities",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "People",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Content & Approvals",
+          "disabled": false
+        },
+        {
+          "text": "7",
+          "disabled": false
+        },
+        {
+          "text": "Analytics",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Data Tools",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Platform Settings",
+          "disabled": false
+        },
+        {
+          "text": "2",
+          "disabled": false
+        },
+        {
+          "text": "Security & Support",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "disabled": false
+        },
+        {
+          "text": "Invite",
+          "disabled": false
+        },
+        {
+          "text": "Sneha Acme AdminAdministrator",
+          "disabled": false
+        },
+        {
+          "text": "Invite User",
+          "disabled": false
+        },
+        {
+          "text": "0Pending ApprovalNeeds review",
+          "disabled": false
+        },
+        {
+          "text": "0Approved UsersActive",
+          "disabled": false
+        },
+        {
+          "text": "0Rejected—",
+          "disabled": false
+        },
+        {
+          "text": "0DeletedSoft-deleted",
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "disabled": false
+        }
+      ],
+      "mainLinks": [],
+      "formFields": [
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search modules...",
+          "ariaLabel": "Search modules",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search by name, email, or role…",
+          "ariaLabel": "",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "select-one",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Filter by role",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "select-one",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Filter by status",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "select-one",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Filter by mentor status",
+          "label": "",
+          "required": false
+        }
+      ],
+      "emptyStateTexts": [],
+      "errorTexts": [],
+      "accessDenied": [],
+      "sidebarItems": [
+        {
+          "text": "Dashboard",
+          "href": "/admin-dashboard"
+        },
+        {
+          "text": "Alumni Directory",
+          "href": "/directory"
+        },
+        {
+          "text": "Opportunities",
+          "href": "/jobs"
+        },
+        {
+          "text": "Campus Placement",
+          "href": "/jobs?source=campus"
+        },
+        {
+          "text": "Employer Jobs",
+          "href": "/jobs?source=employer"
+        },
+        {
+          "text": "Alumni / Referrals",
+          "href": "/jobs?source=alumni"
+        },
+        {
+          "text": "Saved Jobs",
+          "href": "/jobs/saved"
+        },
+        {
+          "text": "Companies",
+          "href": "/admin/companies"
+        },
+        {
+          "text": "Drives",
+          "href": "/admin/placement-drives"
+        },
+        {
+          "text": "Referral Impact",
+          "href": "/admin/placement-referrals"
+        },
+        {
+          "text": "Audit Trail",
+          "href": "/admin/placement-audit-trail"
+        },
+        {
+          "text": "Events",
+          "href": "/events"
+        },
+        {
+          "text": "Groups",
+          "href": "/groups"
+        },
+        {
+          "text": "Contributions",
+          "href": "/alumni-giving"
+        },
+        {
+          "text": "Users",
+          "href": "/admin/users"
+        },
+        {
+          "text": "Invite Users",
+          "href": "/admin/invites"
+        },
+        {
+          "text": "Activity Logs",
+          "href": "/admin/activity-logs"
+        },
+        {
+          "text": "Worklist",
+          "href": "/admin/worklist"
+        },
+        {
+          "text": "Mentor Approvals",
+          "href": "/admin/mentor-approvals"
+        },
+        {
+          "text": "Group Moderation",
+          "href": "/admin/groups"
+        },
+        {
+          "text": "News",
+          "href": "/admin/news"
+        },
+        {
+          "text": "Event Moderation",
+          "href": "/admin/events/moderation"
+        },
+        {
+          "text": "Campaigns",
+          "href": "/admin/campaigns"
+        },
+        {
+          "text": "Contribution Reports",
+          "href": "/admin/alumni-giving"
+        },
+        {
+          "text": "Analytics",
+          "href": "/admin/analytics"
+        },
+        {
+          "text": "Notification Analytics",
+          "href": "/admin/notifications"
+        },
+        {
+          "text": "Insights",
+          "href": "/admin/insights"
+        },
+        {
+          "text": "Data Verification",
+          "href": "/admin/verify"
+        },
+        {
+          "text": "Data Tools",
+          "href": "/admin/data-tools"
+        },
+        {
+          "text": "CSV Import/Export",
+          "href": "/admin/csv"
+        }
+      ],
+      "loadingIndicators": [
+        {
+          "tag": "div",
+          "class": "au-loading-row"
+        }
+      ],
+      "images": [
+        {
+          "src": "http://localhost:3000/default-avatar.svg",
+          "alt": "",
+          "width": 150,
+          "height": 150
+        }
+      ],
+      "tables": [],
+      "cards": [
+        "0Pending ApprovalNeeds review0Approved UsersActive0Rejected—0DeletedSoft-deleted",
+        "0Pending ApprovalNeeds review",
+        "0",
+        "Pending Approval",
+        "Needs review",
+        "0Approved UsersActive",
+        "0",
+        "Approved Users",
+        "Active",
+        "0Rejected—",
+        "0",
+        "Rejected"
+      ],
+      "a11y": {
+        "ariaLabelCount": 27,
+        "roleCount": 3,
+        "imgWithoutAlt": 1,
+        "buttonWithoutText": 0,
+        "inputWithoutLabel": 0
+      },
+      "overflowCount": 0,
+      "totalInteractiveElements": 33,
+      "screenName": "module-users",
+      "capturedAt": "2026-07-31T00:22:39.448Z"
+    },
+    {
+      "url": "http://localhost:3000/admin/groups",
+      "title": "Forgecircle",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "scroll": {
+        "height": 720,
+        "viewport": 720,
+        "needsScroll": false
+      },
+      "bodyStyle": {
+        "bg": "rgb(240, 244, 248)",
+        "color": "rgb(15, 23, 42)",
+        "font": "\"Plus Jakarta Sans\", -apple-system, \"system-ui\", \"Segoe UI\","
+      },
+      "layout": {
+        "hasMain": true,
+        "hasSidebar": true,
+        "mainWidth": 1008,
+        "sidebarWidth": 260
+      },
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Groups/Chapters Administration"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Placement",
+          "disabled": false
+        },
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Communities",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "People",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Content & Approvals",
+          "disabled": false
+        },
+        {
+          "text": "7",
+          "disabled": false
+        },
+        {
+          "text": "Analytics",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Data Tools",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Platform Settings",
+          "disabled": false
+        },
+        {
+          "text": "2",
+          "disabled": false
+        },
+        {
+          "text": "Security & Support",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "disabled": false
+        },
+        {
+          "text": "Invite",
+          "disabled": false
+        },
+        {
+          "text": "Sneha Acme AdminAdministrator",
+          "disabled": false
+        },
+        {
+          "text": "Refresh",
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "disabled": false
+        }
+      ],
+      "mainLinks": [
+        {
+          "text": "Acme Alumni Network",
+          "href": "http://localhost:3000/groups/00000000-0000-0000-0000-00000000003a"
+        },
+        {
+          "text": "V2 Pilot Acme Group",
+          "href": "http://localhost:3000/groups/51fd6368-415b-40c4-b5bb-85ace2cb9265"
+        }
+      ],
+      "formFields": [
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search modules...",
+          "ariaLabel": "Search modules",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search groups/chapters by name or description...",
+          "ariaLabel": "Search groups/chapters",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "select-one",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Filter by status",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "select-one",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "Filter by privacy",
+          "label": "",
+          "required": false
+        }
+      ],
+      "emptyStateTexts": [],
+      "errorTexts": [],
+      "accessDenied": [],
+      "sidebarItems": [
+        {
+          "text": "Dashboard",
+          "href": "/admin-dashboard"
+        },
+        {
+          "text": "Alumni Directory",
+          "href": "/directory"
+        },
+        {
+          "text": "Opportunities",
+          "href": "/jobs"
+        },
+        {
+          "text": "Campus Placement",
+          "href": "/jobs?source=campus"
+        },
+        {
+          "text": "Employer Jobs",
+          "href": "/jobs?source=employer"
+        },
+        {
+          "text": "Alumni / Referrals",
+          "href": "/jobs?source=alumni"
+        },
+        {
+          "text": "Saved Jobs",
+          "href": "/jobs/saved"
+        },
+        {
+          "text": "Companies",
+          "href": "/admin/companies"
+        },
+        {
+          "text": "Drives",
+          "href": "/admin/placement-drives"
+        },
+        {
+          "text": "Referral Impact",
+          "href": "/admin/placement-referrals"
+        },
+        {
+          "text": "Audit Trail",
+          "href": "/admin/placement-audit-trail"
+        },
+        {
+          "text": "Events",
+          "href": "/events"
+        },
+        {
+          "text": "Groups",
+          "href": "/groups"
+        },
+        {
+          "text": "Contributions",
+          "href": "/alumni-giving"
+        },
+        {
+          "text": "Users",
+          "href": "/admin/users"
+        },
+        {
+          "text": "Invite Users",
+          "href": "/admin/invites"
+        },
+        {
+          "text": "Activity Logs",
+          "href": "/admin/activity-logs"
+        },
+        {
+          "text": "Worklist",
+          "href": "/admin/worklist"
+        },
+        {
+          "text": "Mentor Approvals",
+          "href": "/admin/mentor-approvals"
+        },
+        {
+          "text": "Group Moderation",
+          "href": "/admin/groups"
+        },
+        {
+          "text": "News",
+          "href": "/admin/news"
+        },
+        {
+          "text": "Event Moderation",
+          "href": "/admin/events/moderation"
+        },
+        {
+          "text": "Campaigns",
+          "href": "/admin/campaigns"
+        },
+        {
+          "text": "Contribution Reports",
+          "href": "/admin/alumni-giving"
+        },
+        {
+          "text": "Analytics",
+          "href": "/admin/analytics"
+        },
+        {
+          "text": "Notification Analytics",
+          "href": "/admin/notifications"
+        },
+        {
+          "text": "Insights",
+          "href": "/admin/insights"
+        },
+        {
+          "text": "Data Verification",
+          "href": "/admin/verify"
+        },
+        {
+          "text": "Data Tools",
+          "href": "/admin/data-tools"
+        },
+        {
+          "text": "CSV Import/Export",
+          "href": "/admin/csv"
+        }
+      ],
+      "loadingIndicators": [],
+      "images": [
+        {
+          "src": "http://localhost:3000/default-avatar.svg",
+          "alt": "",
+          "width": 150,
+          "height": 150
+        }
+      ],
+      "tables": [
+        {
+          "rows": 2,
+          "headers": [
+            "Group",
+            "Status",
+            "Privacy",
+            "Members",
+            "Created",
+            "Actions"
+          ]
+        }
+      ],
+      "cards": [],
+      "a11y": {
+        "ariaLabelCount": 33,
+        "roleCount": 4,
+        "imgWithoutAlt": 1,
+        "buttonWithoutText": 0,
+        "inputWithoutLabel": 0
+      },
+      "overflowCount": 0,
+      "totalInteractiveElements": 30,
+      "screenName": "module-groups",
+      "capturedAt": "2026-07-31T00:22:56.111Z"
+    },
+    {
+      "url": "http://localhost:3000/admin/news",
+      "title": "Forgecircle",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "scroll": {
+        "height": 720,
+        "viewport": 720,
+        "needsScroll": false
+      },
+      "bodyStyle": {
+        "bg": "rgb(240, 244, 248)",
+        "color": "rgb(15, 23, 42)",
+        "font": "\"Plus Jakarta Sans\", -apple-system, \"system-ui\", \"Segoe UI\","
+      },
+      "layout": {
+        "hasMain": true,
+        "hasSidebar": true,
+        "mainWidth": 1008,
+        "sidebarWidth": 260
+      },
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "News Management"
+        },
+        {
+          "tag": "h3",
+          "text": "No news items"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Placement",
+          "disabled": false
+        },
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Communities",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "People",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Content & Approvals",
+          "disabled": false
+        },
+        {
+          "text": "7",
+          "disabled": false
+        },
+        {
+          "text": "Analytics",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Data Tools",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Platform Settings",
+          "disabled": false
+        },
+        {
+          "text": "2",
+          "disabled": false
+        },
+        {
+          "text": "Security & Support",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "disabled": false
+        },
+        {
+          "text": "Invite",
+          "disabled": false
+        },
+        {
+          "text": "Sneha Acme AdminAdministrator",
+          "disabled": false
+        },
+        {
+          "text": "Export",
+          "disabled": false
+        },
+        {
+          "text": "Create News",
+          "disabled": false
+        },
+        {
+          "text": "Articles",
+          "disabled": false
+        },
+        {
+          "text": "Comments",
+          "disabled": false
+        },
+        {
+          "text": "Create News",
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "disabled": false
+        }
+      ],
+      "mainLinks": [
+        {
+          "text": "Admin",
+          "href": "http://localhost:3000/admin/settings"
+        }
+      ],
+      "formFields": [
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search modules...",
+          "ariaLabel": "Search modules",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search news...",
+          "ariaLabel": "",
+          "label": "",
+          "required": false
+        },
+        {
+          "type": "select-one",
+          "name": "",
+          "placeholder": "",
+          "ariaLabel": "",
+          "label": "",
+          "required": false
+        }
+      ],
+      "emptyStateTexts": [
+        "No news itemsCreate your first news article to share with your alumni community.Create News",
+        "No news items"
+      ],
+      "errorTexts": [],
+      "accessDenied": [],
+      "sidebarItems": [
+        {
+          "text": "Dashboard",
+          "href": "/admin-dashboard"
+        },
+        {
+          "text": "Alumni Directory",
+          "href": "/directory"
+        },
+        {
+          "text": "Opportunities",
+          "href": "/jobs"
+        },
+        {
+          "text": "Campus Placement",
+          "href": "/jobs?source=campus"
+        },
+        {
+          "text": "Employer Jobs",
+          "href": "/jobs?source=employer"
+        },
+        {
+          "text": "Alumni / Referrals",
+          "href": "/jobs?source=alumni"
+        },
+        {
+          "text": "Saved Jobs",
+          "href": "/jobs/saved"
+        },
+        {
+          "text": "Companies",
+          "href": "/admin/companies"
+        },
+        {
+          "text": "Drives",
+          "href": "/admin/placement-drives"
+        },
+        {
+          "text": "Referral Impact",
+          "href": "/admin/placement-referrals"
+        },
+        {
+          "text": "Audit Trail",
+          "href": "/admin/placement-audit-trail"
+        },
+        {
+          "text": "Events",
+          "href": "/events"
+        },
+        {
+          "text": "Groups",
+          "href": "/groups"
+        },
+        {
+          "text": "Contributions",
+          "href": "/alumni-giving"
+        },
+        {
+          "text": "Users",
+          "href": "/admin/users"
+        },
+        {
+          "text": "Invite Users",
+          "href": "/admin/invites"
+        },
+        {
+          "text": "Activity Logs",
+          "href": "/admin/activity-logs"
+        },
+        {
+          "text": "Worklist",
+          "href": "/admin/worklist"
+        },
+        {
+          "text": "Mentor Approvals",
+          "href": "/admin/mentor-approvals"
+        },
+        {
+          "text": "Group Moderation",
+          "href": "/admin/groups"
+        },
+        {
+          "text": "News",
+          "href": "/admin/news"
+        },
+        {
+          "text": "Event Moderation",
+          "href": "/admin/events/moderation"
+        },
+        {
+          "text": "Campaigns",
+          "href": "/admin/campaigns"
+        },
+        {
+          "text": "Contribution Reports",
+          "href": "/admin/alumni-giving"
+        },
+        {
+          "text": "Analytics",
+          "href": "/admin/analytics"
+        },
+        {
+          "text": "Notification Analytics",
+          "href": "/admin/notifications"
+        },
+        {
+          "text": "Insights",
+          "href": "/admin/insights"
+        },
+        {
+          "text": "Data Verification",
+          "href": "/admin/verify"
+        },
+        {
+          "text": "Data Tools",
+          "href": "/admin/data-tools"
+        },
+        {
+          "text": "CSV Import/Export",
+          "href": "/admin/csv"
+        }
+      ],
+      "loadingIndicators": [],
+      "images": [
+        {
+          "src": "http://localhost:3000/default-avatar.svg",
+          "alt": "",
+          "width": 150,
+          "height": 150
+        }
+      ],
+      "tables": [],
+      "cards": [],
+      "a11y": {
+        "ariaLabelCount": 25,
+        "roleCount": 3,
+        "imgWithoutAlt": 1,
+        "buttonWithoutText": 0,
+        "inputWithoutLabel": 0
+      },
+      "overflowCount": 0,
+      "totalInteractiveElements": 32,
+      "screenName": "module-news",
+      "capturedAt": "2026-07-31T00:23:12.726Z"
+    },
+    {
+      "url": "http://localhost:3000/admin/alumni-giving",
+      "title": "Forgecircle",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "scroll": {
+        "height": 720,
+        "viewport": 720,
+        "needsScroll": false
+      },
+      "bodyStyle": {
+        "bg": "rgb(240, 244, 248)",
+        "color": "rgb(15, 23, 42)",
+        "font": "\"Plus Jakarta Sans\", -apple-system, \"system-ui\", \"Segoe UI\","
+      },
+      "layout": {
+        "hasMain": true,
+        "hasSidebar": true,
+        "mainWidth": 1008,
+        "sidebarWidth": 260
+      },
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Giving & Contributions — Admin"
+        },
+        {
+          "tag": "h2",
+          "text": "Giving Items"
+        },
+        {
+          "tag": "h3",
+          "text": "Enterprise Audit Export"
+        },
+        {
+          "tag": "h3",
+          "text": "Enterprise Analytics Export"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Placement",
+          "disabled": false
+        },
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Communities",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "People",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Content & Approvals",
+          "disabled": false
+        },
+        {
+          "text": "7",
+          "disabled": false
+        },
+        {
+          "text": "Analytics",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Data Tools",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Platform Settings",
+          "disabled": false
+        },
+        {
+          "text": "2",
+          "disabled": false
+        },
+        {
+          "text": "Security & Support",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "disabled": false
+        },
+        {
+          "text": "Invite",
+          "disabled": false
+        },
+        {
+          "text": "Sneha Acme AdminAdministrator",
+          "disabled": false
+        },
+        {
+          "text": "Contribution Items",
+          "disabled": false
+        },
+        {
+          "text": "Verification Queue",
+          "disabled": false
+        },
+        {
+          "text": "Backfill Readiness",
+          "disabled": false
+        },
+        {
+          "text": "Create Item",
+          "disabled": false
+        },
+        {
+          "text": "Export Audit Events",
+          "disabled": false
+        },
+        {
+          "text": "Export Analytics",
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "disabled": false
+        }
+      ],
+      "mainLinks": [],
+      "formFields": [
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search modules...",
+          "ariaLabel": "Search modules",
+          "label": "",
+          "required": false
+        }
+      ],
+      "emptyStateTexts": [],
+      "errorTexts": [],
+      "accessDenied": [],
+      "sidebarItems": [
+        {
+          "text": "Dashboard",
+          "href": "/admin-dashboard"
+        },
+        {
+          "text": "Alumni Directory",
+          "href": "/directory"
+        },
+        {
+          "text": "Opportunities",
+          "href": "/jobs"
+        },
+        {
+          "text": "Campus Placement",
+          "href": "/jobs?source=campus"
+        },
+        {
+          "text": "Employer Jobs",
+          "href": "/jobs?source=employer"
+        },
+        {
+          "text": "Alumni / Referrals",
+          "href": "/jobs?source=alumni"
+        },
+        {
+          "text": "Saved Jobs",
+          "href": "/jobs/saved"
+        },
+        {
+          "text": "Companies",
+          "href": "/admin/companies"
+        },
+        {
+          "text": "Drives",
+          "href": "/admin/placement-drives"
+        },
+        {
+          "text": "Referral Impact",
+          "href": "/admin/placement-referrals"
+        },
+        {
+          "text": "Audit Trail",
+          "href": "/admin/placement-audit-trail"
+        },
+        {
+          "text": "Events",
+          "href": "/events"
+        },
+        {
+          "text": "Groups",
+          "href": "/groups"
+        },
+        {
+          "text": "Contributions",
+          "href": "/alumni-giving"
+        },
+        {
+          "text": "Users",
+          "href": "/admin/users"
+        },
+        {
+          "text": "Invite Users",
+          "href": "/admin/invites"
+        },
+        {
+          "text": "Activity Logs",
+          "href": "/admin/activity-logs"
+        },
+        {
+          "text": "Worklist",
+          "href": "/admin/worklist"
+        },
+        {
+          "text": "Mentor Approvals",
+          "href": "/admin/mentor-approvals"
+        },
+        {
+          "text": "Group Moderation",
+          "href": "/admin/groups"
+        },
+        {
+          "text": "News",
+          "href": "/admin/news"
+        },
+        {
+          "text": "Event Moderation",
+          "href": "/admin/events/moderation"
+        },
+        {
+          "text": "Campaigns",
+          "href": "/admin/campaigns"
+        },
+        {
+          "text": "Contribution Reports",
+          "href": "/admin/alumni-giving"
+        },
+        {
+          "text": "Analytics",
+          "href": "/admin/analytics"
+        },
+        {
+          "text": "Notification Analytics",
+          "href": "/admin/notifications"
+        },
+        {
+          "text": "Insights",
+          "href": "/admin/insights"
+        },
+        {
+          "text": "Data Verification",
+          "href": "/admin/verify"
+        },
+        {
+          "text": "Data Tools",
+          "href": "/admin/data-tools"
+        },
+        {
+          "text": "CSV Import/Export",
+          "href": "/admin/csv"
+        }
+      ],
+      "loadingIndicators": [],
+      "images": [
+        {
+          "src": "http://localhost:3000/default-avatar.svg",
+          "alt": "",
+          "width": 150,
+          "height": 150
+        }
+      ],
+      "tables": [],
+      "cards": [],
+      "a11y": {
+        "ariaLabelCount": 26,
+        "roleCount": 7,
+        "imgWithoutAlt": 1,
+        "buttonWithoutText": 0,
+        "inputWithoutLabel": 0
+      },
+      "overflowCount": 0,
+      "totalInteractiveElements": 30,
+      "screenName": "module-alumni-giving",
+      "capturedAt": "2026-07-31T00:23:29.449Z"
+    },
+    {
+      "url": "http://localhost:3000/admin/activity-logs",
+      "title": "Forgecircle",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "scroll": {
+        "height": 720,
+        "viewport": 720,
+        "needsScroll": false
+      },
+      "bodyStyle": {
+        "bg": "rgb(240, 244, 248)",
+        "color": "rgb(15, 23, 42)",
+        "font": "\"Plus Jakarta Sans\", -apple-system, \"system-ui\", \"Segoe UI\","
+      },
+      "layout": {
+        "hasMain": true,
+        "hasSidebar": true,
+        "mainWidth": 1008,
+        "sidebarWidth": 260
+      },
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Activity Logs"
+        },
+        {
+          "tag": "h3",
+          "text": "Failed to load activity logs"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Placement",
+          "disabled": false
+        },
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Communities",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "People",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Content & Approvals",
+          "disabled": false
+        },
+        {
+          "text": "7",
+          "disabled": false
+        },
+        {
+          "text": "Analytics",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Data Tools",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Platform Settings",
+          "disabled": false
+        },
+        {
+          "text": "2",
+          "disabled": false
+        },
+        {
+          "text": "Security & Support",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "disabled": false
+        },
+        {
+          "text": "Invite",
+          "disabled": false
+        },
+        {
+          "text": "Sneha Acme AdminAdministrator",
+          "disabled": false
+        },
+        {
+          "text": "Filters",
+          "disabled": false
+        },
+        {
+          "text": "Refresh",
+          "disabled": false
+        },
+        {
+          "text": "Try again",
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "disabled": false
+        }
+      ],
+      "mainLinks": [],
+      "formFields": [
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search modules...",
+          "ariaLabel": "Search modules",
+          "label": "",
+          "required": false
+        }
+      ],
+      "emptyStateTexts": [],
+      "errorTexts": [],
+      "accessDenied": [],
+      "sidebarItems": [
+        {
+          "text": "Dashboard",
+          "href": "/admin-dashboard"
+        },
+        {
+          "text": "Alumni Directory",
+          "href": "/directory"
+        },
+        {
+          "text": "Opportunities",
+          "href": "/jobs"
+        },
+        {
+          "text": "Campus Placement",
+          "href": "/jobs?source=campus"
+        },
+        {
+          "text": "Employer Jobs",
+          "href": "/jobs?source=employer"
+        },
+        {
+          "text": "Alumni / Referrals",
+          "href": "/jobs?source=alumni"
+        },
+        {
+          "text": "Saved Jobs",
+          "href": "/jobs/saved"
+        },
+        {
+          "text": "Companies",
+          "href": "/admin/companies"
+        },
+        {
+          "text": "Drives",
+          "href": "/admin/placement-drives"
+        },
+        {
+          "text": "Referral Impact",
+          "href": "/admin/placement-referrals"
+        },
+        {
+          "text": "Audit Trail",
+          "href": "/admin/placement-audit-trail"
+        },
+        {
+          "text": "Events",
+          "href": "/events"
+        },
+        {
+          "text": "Groups",
+          "href": "/groups"
+        },
+        {
+          "text": "Contributions",
+          "href": "/alumni-giving"
+        },
+        {
+          "text": "Users",
+          "href": "/admin/users"
+        },
+        {
+          "text": "Invite Users",
+          "href": "/admin/invites"
+        },
+        {
+          "text": "Activity Logs",
+          "href": "/admin/activity-logs"
+        },
+        {
+          "text": "Worklist",
+          "href": "/admin/worklist"
+        },
+        {
+          "text": "Mentor Approvals",
+          "href": "/admin/mentor-approvals"
+        },
+        {
+          "text": "Group Moderation",
+          "href": "/admin/groups"
+        },
+        {
+          "text": "News",
+          "href": "/admin/news"
+        },
+        {
+          "text": "Event Moderation",
+          "href": "/admin/events/moderation"
+        },
+        {
+          "text": "Campaigns",
+          "href": "/admin/campaigns"
+        },
+        {
+          "text": "Contribution Reports",
+          "href": "/admin/alumni-giving"
+        },
+        {
+          "text": "Analytics",
+          "href": "/admin/analytics"
+        },
+        {
+          "text": "Notification Analytics",
+          "href": "/admin/notifications"
+        },
+        {
+          "text": "Insights",
+          "href": "/admin/insights"
+        },
+        {
+          "text": "Data Verification",
+          "href": "/admin/verify"
+        },
+        {
+          "text": "Data Tools",
+          "href": "/admin/data-tools"
+        },
+        {
+          "text": "CSV Import/Export",
+          "href": "/admin/csv"
+        }
+      ],
+      "loadingIndicators": [],
+      "images": [
+        {
+          "src": "http://localhost:3000/default-avatar.svg",
+          "alt": "",
+          "width": 150,
+          "height": 150
+        }
+      ],
+      "tables": [],
+      "cards": [],
+      "a11y": {
+        "ariaLabelCount": 24,
+        "roleCount": 3,
+        "imgWithoutAlt": 1,
+        "buttonWithoutText": 0,
+        "inputWithoutLabel": 0
+      },
+      "overflowCount": 0,
+      "totalInteractiveElements": 27,
+      "screenName": "module-activity-logs",
+      "capturedAt": "2026-07-31T00:23:44.975Z"
+    },
+    {
+      "url": "http://localhost:3000/access-denied",
+      "title": "Forgecircle",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "scroll": {
+        "height": 720,
+        "viewport": 720,
+        "needsScroll": false
+      },
+      "bodyStyle": {
+        "bg": "rgb(240, 244, 248)",
+        "color": "rgb(15, 23, 42)",
+        "font": "\"Plus Jakarta Sans\", -apple-system, \"system-ui\", \"Segoe UI\","
+      },
+      "layout": {
+        "hasMain": true,
+        "hasSidebar": true,
+        "mainWidth": 1008,
+        "sidebarWidth": 260
+      },
+      "headings": [
+        {
+          "tag": "h2",
+          "text": "Access Denied"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Placement",
+          "disabled": false
+        },
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Communities",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "People",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Content & Approvals",
+          "disabled": false
+        },
+        {
+          "text": "7",
+          "disabled": false
+        },
+        {
+          "text": "Analytics",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Data Tools",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Platform Settings",
+          "disabled": false
+        },
+        {
+          "text": "2",
+          "disabled": false
+        },
+        {
+          "text": "Security & Support",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "disabled": false
+        },
+        {
+          "text": "Invite",
+          "disabled": false
+        },
+        {
+          "text": "Sneha Acme AdminAdministrator",
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "disabled": false
+        }
+      ],
+      "mainLinks": [
+        {
+          "text": "Return to Dashboard",
+          "href": "http://localhost:3000/dashboard"
+        }
+      ],
+      "formFields": [
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search modules...",
+          "ariaLabel": "Search modules",
+          "label": "",
+          "required": false
+        }
+      ],
+      "emptyStateTexts": [],
+      "errorTexts": [],
+      "accessDenied": [
+        "InviteSneha Acme AdminAdministratorAccess DeniedSorry, you don't have permission to access this page. Contact your administrator for more information.Return to Dashboard",
+        "Access DeniedSorry, you don't have permission to access this page. Contact your administrator for more information.Return to Dashboard",
+        "Access DeniedSorry, you don't have permission to access this page. Contact your administrator for more information.Return to Dashboard",
+        "Access DeniedSorry, you don't have permission to access this page. Contact your administrator for more information.Return to Dashboard",
+        "Access DeniedSorry, you don't have permission to access this page. Contact your administrator for more information.Return to Dashboard"
+      ],
+      "sidebarItems": [
+        {
+          "text": "Dashboard",
+          "href": "/admin-dashboard"
+        },
+        {
+          "text": "Alumni Directory",
+          "href": "/directory"
+        },
+        {
+          "text": "Opportunities",
+          "href": "/jobs"
+        },
+        {
+          "text": "Campus Placement",
+          "href": "/jobs?source=campus"
+        },
+        {
+          "text": "Employer Jobs",
+          "href": "/jobs?source=employer"
+        },
+        {
+          "text": "Alumni / Referrals",
+          "href": "/jobs?source=alumni"
+        },
+        {
+          "text": "Saved Jobs",
+          "href": "/jobs/saved"
+        },
+        {
+          "text": "Companies",
+          "href": "/admin/companies"
+        },
+        {
+          "text": "Drives",
+          "href": "/admin/placement-drives"
+        },
+        {
+          "text": "Referral Impact",
+          "href": "/admin/placement-referrals"
+        },
+        {
+          "text": "Audit Trail",
+          "href": "/admin/placement-audit-trail"
+        },
+        {
+          "text": "Events",
+          "href": "/events"
+        },
+        {
+          "text": "Groups",
+          "href": "/groups"
+        },
+        {
+          "text": "Contributions",
+          "href": "/alumni-giving"
+        },
+        {
+          "text": "Users",
+          "href": "/admin/users"
+        },
+        {
+          "text": "Invite Users",
+          "href": "/admin/invites"
+        },
+        {
+          "text": "Activity Logs",
+          "href": "/admin/activity-logs"
+        },
+        {
+          "text": "Worklist",
+          "href": "/admin/worklist"
+        },
+        {
+          "text": "Mentor Approvals",
+          "href": "/admin/mentor-approvals"
+        },
+        {
+          "text": "Group Moderation",
+          "href": "/admin/groups"
+        },
+        {
+          "text": "News",
+          "href": "/admin/news"
+        },
+        {
+          "text": "Event Moderation",
+          "href": "/admin/events/moderation"
+        },
+        {
+          "text": "Campaigns",
+          "href": "/admin/campaigns"
+        },
+        {
+          "text": "Contribution Reports",
+          "href": "/admin/alumni-giving"
+        },
+        {
+          "text": "Analytics",
+          "href": "/admin/analytics"
+        },
+        {
+          "text": "Notification Analytics",
+          "href": "/admin/notifications"
+        },
+        {
+          "text": "Insights",
+          "href": "/admin/insights"
+        },
+        {
+          "text": "Data Verification",
+          "href": "/admin/verify"
+        },
+        {
+          "text": "Data Tools",
+          "href": "/admin/data-tools"
+        },
+        {
+          "text": "CSV Import/Export",
+          "href": "/admin/csv"
+        }
+      ],
+      "loadingIndicators": [],
+      "images": [
+        {
+          "src": "http://localhost:3000/default-avatar.svg",
+          "alt": "",
+          "width": 150,
+          "height": 150
+        }
+      ],
+      "tables": [],
+      "cards": [],
+      "a11y": {
+        "ariaLabelCount": 24,
+        "roleCount": 3,
+        "imgWithoutAlt": 1,
+        "buttonWithoutText": 0,
+        "inputWithoutLabel": 0
+      },
+      "overflowCount": 0,
+      "totalInteractiveElements": 25,
+      "screenName": "module-settings",
+      "capturedAt": "2026-07-31T00:24:01.608Z"
+    },
+    {
+      "url": "http://localhost:3000/admin-dashboard",
+      "title": "Forgecircle",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "scroll": {
+        "height": 720,
+        "viewport": 720,
+        "needsScroll": false
+      },
+      "bodyStyle": {
+        "bg": "rgb(240, 244, 248)",
+        "color": "rgb(15, 23, 42)",
+        "font": "\"Plus Jakarta Sans\", -apple-system, \"system-ui\", \"Segoe UI\","
+      },
+      "layout": {
+        "hasMain": true,
+        "hasSidebar": true,
+        "mainWidth": 1008,
+        "sidebarWidth": 260
+      },
+      "headings": [
+        {
+          "tag": "h1",
+          "text": "Welcome back, Sneha"
+        },
+        {
+          "tag": "h2",
+          "text": "Admin Worklist"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Placement",
+          "disabled": false
+        },
+        {
+          "text": "4",
+          "disabled": false
+        },
+        {
+          "text": "Communities",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "People",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Content & Approvals",
+          "disabled": false
+        },
+        {
+          "text": "7",
+          "disabled": false
+        },
+        {
+          "text": "Analytics",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Data Tools",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Platform Settings",
+          "disabled": false
+        },
+        {
+          "text": "2",
+          "disabled": false
+        },
+        {
+          "text": "Security & Support",
+          "disabled": false
+        },
+        {
+          "text": "3",
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "disabled": false
+        },
+        {
+          "text": "Invite",
+          "disabled": false
+        },
+        {
+          "text": "Sneha Acme AdminAdministrator",
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "disabled": false
+        }
+      ],
+      "mainLinks": [],
+      "formFields": [
+        {
+          "type": "text",
+          "name": "",
+          "placeholder": "Search modules...",
+          "ariaLabel": "Search modules",
+          "label": "",
+          "required": false
+        }
+      ],
+      "emptyStateTexts": [
+        "Admin WorklistNo pending itemsThe worklist is clear. Check back for approvals.",
+        "Admin WorklistNo pending itemsThe worklist is clear. Check back for approvals.",
+        "No pending itemsThe worklist is clear. Check back for approvals.",
+        "No pending items"
+      ],
+      "errorTexts": [
+        "Some dashboard data could not load. Please refresh."
+      ],
+      "accessDenied": [],
+      "sidebarItems": [
+        {
+          "text": "Dashboard",
+          "href": "/admin-dashboard"
+        },
+        {
+          "text": "Alumni Directory",
+          "href": "/directory"
+        },
+        {
+          "text": "Opportunities",
+          "href": "/jobs"
+        },
+        {
+          "text": "Campus Placement",
+          "href": "/jobs?source=campus"
+        },
+        {
+          "text": "Employer Jobs",
+          "href": "/jobs?source=employer"
+        },
+        {
+          "text": "Alumni / Referrals",
+          "href": "/jobs?source=alumni"
+        },
+        {
+          "text": "Saved Jobs",
+          "href": "/jobs/saved"
+        },
+        {
+          "text": "Companies",
+          "href": "/admin/companies"
+        },
+        {
+          "text": "Drives",
+          "href": "/admin/placement-drives"
+        },
+        {
+          "text": "Referral Impact",
+          "href": "/admin/placement-referrals"
+        },
+        {
+          "text": "Audit Trail",
+          "href": "/admin/placement-audit-trail"
+        },
+        {
+          "text": "Events",
+          "href": "/events"
+        },
+        {
+          "text": "Groups",
+          "href": "/groups"
+        },
+        {
+          "text": "Contributions",
+          "href": "/alumni-giving"
+        },
+        {
+          "text": "Users",
+          "href": "/admin/users"
+        },
+        {
+          "text": "Invite Users",
+          "href": "/admin/invites"
+        },
+        {
+          "text": "Activity Logs",
+          "href": "/admin/activity-logs"
+        },
+        {
+          "text": "Worklist",
+          "href": "/admin/worklist"
+        },
+        {
+          "text": "Mentor Approvals",
+          "href": "/admin/mentor-approvals"
+        },
+        {
+          "text": "Group Moderation",
+          "href": "/admin/groups"
+        },
+        {
+          "text": "News",
+          "href": "/admin/news"
+        },
+        {
+          "text": "Event Moderation",
+          "href": "/admin/events/moderation"
+        },
+        {
+          "text": "Campaigns",
+          "href": "/admin/campaigns"
+        },
+        {
+          "text": "Contribution Reports",
+          "href": "/admin/alumni-giving"
+        },
+        {
+          "text": "Analytics",
+          "href": "/admin/analytics"
+        },
+        {
+          "text": "Notification Analytics",
+          "href": "/admin/notifications"
+        },
+        {
+          "text": "Insights",
+          "href": "/admin/insights"
+        },
+        {
+          "text": "Data Verification",
+          "href": "/admin/verify"
+        },
+        {
+          "text": "Data Tools",
+          "href": "/admin/data-tools"
+        },
+        {
+          "text": "CSV Import/Export",
+          "href": "/admin/csv"
+        }
+      ],
+      "loadingIndicators": [],
+      "images": [
+        {
+          "src": "http://localhost:3000/default-avatar.svg",
+          "alt": "",
+          "width": 150,
+          "height": 150
+        }
+      ],
+      "tables": [],
+      "cards": [
+        "Total Users0 PlatformPending Approvals0 Need reviewOpen Jobs0 Active",
+        "Total Users0 Platform",
+        "Total Users0 Platform",
+        "Total Users",
+        "0",
+        "Platform",
+        "Pending Approvals0 Need review",
+        "Pending Approvals0 Need review",
+        "Pending Approvals",
+        "0",
+        "Need review",
+        "Open Jobs0 Active"
+      ],
+      "a11y": {
+        "ariaLabelCount": 24,
+        "roleCount": 3,
+        "imgWithoutAlt": 1,
+        "buttonWithoutText": 0,
+        "inputWithoutLabel": 0
+      },
+      "overflowCount": 0,
+      "totalInteractiveElements": 24,
+      "screenName": "sidebar-nav",
+      "capturedAt": "2026-07-31T00:24:13.609Z"
+    }
+  ]
+}

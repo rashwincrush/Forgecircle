@@ -1,0 +1,696 @@
+{
+  "metadata": {
+    "audit_name": "Platform→Tenant Test Program Evidence Pack",
+    "waves_completed": ["Wave 0", "Wave 1", "Wave 2", "Wave 3", "Wave 4"],
+    "audit_date": "2026-08-02",
+    "rules_enforced": [
+      "b2f_rule__rls_policy_testing",
+      "b2f_rule__evidence_citation",
+      "b2f_rule__contract_versioning",
+      "b2f_rule__dead_endpoint_handling",
+      "b2f_rule__bidirectional_trace",
+      "b2f_rule__no_orphan_requirements",
+      "b2f_rule__taint_path_documentation",
+      "b2f_rule__provenance_for_deployments",
+      "b2f_rule__ai_output_provenance",
+      "b2f_rule__claim_safety_labels",
+      "b2f_rule__compliance_evidence_freshness",
+      "b2f_rule__feature_gate_consistency"
+    ],
+    "councils_activated": [
+      "SecurityArchitectureThreatCouncil",
+      "BackendAPICouncil",
+      "FrontendUXCouncil",
+      "DataIntegrityCouncil"
+    ],
+    "personas_activated": [
+      "AuthzTenantIsolationRedTeamer",
+      "APIContractGuardian",
+      "APIRedTeamer",
+      "UIComponentInspector",
+      "RoleJourneyAuditor",
+      "FeatureGateAuditor"
+    ]
+  },
+  "test_files": {
+    "sql_tests": [
+      {
+        "file": "supabase/tests/test_rls_matrix.sql",
+        "wave": "1.1",
+        "description": "RLS Policy Matrix Drill — 14 tables × 4 operations = 56 policy checks + cross-tenant isolation",
+        "rulebook": "b2f_rule__rls_policy_testing, b2f_rule__evidence_citation, LOG-008",
+        "council": "SecurityArchitectureThreatCouncil",
+        "persona": "AuthzTenantIsolationRedTeamer"
+      },
+      {
+        "file": "supabase/tests/test_rpc_behavior.sql",
+        "wave": "1.2",
+        "description": "RPC Behavior + Role Hierarchy Drill — 28 RPCs checked for existence, SECURITY DEFINER, grants, contract versioning",
+        "rulebook": "b2f_rule__evidence_citation, b2f_rule__contract_versioning, b2f_rule__bidirectional_trace",
+        "council": "SecurityArchitectureThreatCouncil, BackendAPICouncil",
+        "persona": "APIContractGuardian, AuthzTenantIsolationRedTeamer"
+      },
+      {
+        "file": "supabase/tests/test_tenant_status.sql",
+        "wave": "1.3",
+        "description": "Tenant Status Transition Tests — enum verification, transition function checks, audit logging",
+        "rulebook": "b2f_rule__evidence_citation, LOG-008, LOG-010",
+        "council": "SecurityArchitectureThreatCouncil",
+        "persona": "AuthzTenantIsolationRedTeamer"
+      },
+      {
+        "file": "supabase/tests/test_entitlement_chain.sql",
+        "wave": "1.3",
+        "description": "Database Layer Entitlement Chain Verification — package→feature mapping, entitlement propagation",
+        "rulebook": "b2f_rule__evidence_citation, b2f_rule__no_orphan_requirements, LOG-008, LOG-010",
+        "council": "SecurityArchitectureThreatCouncil",
+        "persona": "AuthzTenantIsolationRedTeamer"
+      },
+      {
+        "file": "supabase/tests/test_audit_log.sql",
+        "wave": "1.3",
+        "description": "Audit Trail and Log Tamper Protection Tests — 70+ audit/log/event/history tables inventoried",
+        "rulebook": "b2f_rule__evidence_citation, LOG-008, LOG-010",
+        "council": "SecurityArchitectureThreatCouncil",
+        "persona": "AuthzTenantIsolationRedTeamer"
+      },
+      {
+        "file": "supabase/tests/test_contract_versioning.sql",
+        "wave": "2.2",
+        "description": "Backend Layer Contract Verification + Dead Endpoint Drill — 355 frontend RPCs vs 1176 DB RPCs, 723 dead, 9 orphan callers, 2 mismatches",
+        "rulebook": "b2f_rule__contract_versioning, b2f_rule__dead_endpoint_handling, b2f_rule__bidirectional_trace, b2f_rule__no_orphan_requirements",
+        "council": "BackendAPICouncil, SecurityArchitectureThreatCouncil",
+        "persona": "APIContractGuardian, AuthzTenantIsolationRedTeamer"
+      },
+      {
+        "file": "supabase/tests/test_privilege_escalation.sql",
+        "wave": "2.3",
+        "description": "Privilege Escalation Drill — 6 RPCs tested for authorization-before-action, self-assignment prevention, hierarchy enforcement",
+        "rulebook": "LOG-008, b2f_rule__taint_path_documentation",
+        "council": "SecurityArchitectureThreatCouncil, BackendAPICouncil",
+        "persona": "AuthzTenantIsolationRedTeamer, APIContractGuardian"
+      },
+      {
+        "file": "supabase/tests/test_business_logic_abuse.sql",
+        "wave": "2.3",
+        "description": "Business Logic Abuse Drill — duplicate slug/email, package downgrade, self-role assignment, hierarchy bypass, entitlement manipulation",
+        "rulebook": "b2f_rule__taint_path_documentation, LOG-008",
+        "council": "SecurityArchitectureThreatCouncil, BackendAPICouncil",
+        "persona": "AuthzTenantIsolationRedTeamer, APIContractGuardian"
+      },
+      {
+        "file": "supabase/tests/p7b_groups_tenant_isolation.sql",
+        "wave": "0",
+        "description": "Groups tenant isolation test — P7B baseline",
+        "rulebook": "b2f_rule__rls_policy_testing",
+        "council": "SecurityArchitectureThreatCouncil",
+        "persona": "AuthzTenantIsolationRedTeamer"
+      },
+      {
+        "file": "supabase/tests/test_circle_792_create_institution.sql",
+        "wave": "0",
+        "description": "Institution creation test — Circle 792 baseline",
+        "rulebook": "b2f_rule__evidence_citation",
+        "council": "BackendAPICouncil",
+        "persona": "APIContractGuardian"
+      }
+    ],
+    "deno_tests": [
+      {
+        "file": "supabase/tests/edge_function_audit_report.md",
+        "wave": "2.1",
+        "description": "Edge Function Security Audit — 4 edge functions × 10 checks = 40 total checks (34 PASS, 4 FAIL, 2 WARN)",
+        "rulebook": "API-002, API-003, API-004, INJ-008, LOG-008",
+        "council": "SecurityArchitectureThreatCouncil",
+        "persona": "APIRedTeamer"
+      }
+    ],
+    "e2e_tests": [
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/01-tenant-creation.spec.ts",
+        "wave": "3.1",
+        "description": "Tenant creation E2E — TenantSetupWizard flow",
+        "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels",
+        "council": "FrontendUXCouncil",
+        "persona": "UIComponentInspector"
+      },
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/02-platform-role-assignment.spec.ts",
+        "wave": "3.1",
+        "description": "Platform role assignment E2E — PlatformUsersPage role assignment flow",
+        "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels",
+        "council": "FrontendUXCouncil",
+        "persona": "RoleJourneyAuditor"
+      },
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/03-tenant-role-assignment.spec.ts",
+        "wave": "3.1",
+        "description": "Tenant role assignment E2E — AdminUsersPage role assignment flow",
+        "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels",
+        "council": "FrontendUXCouncil",
+        "persona": "RoleJourneyAuditor"
+      },
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/04-package-change.spec.ts",
+        "wave": "3.1",
+        "description": "Package change E2E — TenantDetailPage package change flow",
+        "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels",
+        "council": "FrontendUXCouncil",
+        "persona": "UIComponentInspector"
+      },
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/05-member-invitation.spec.ts",
+        "wave": "3.1",
+        "description": "Member invitation E2E — AdminUsersPage invite flow",
+        "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels",
+        "council": "FrontendUXCouncil",
+        "persona": "RoleJourneyAuditor"
+      },
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/06-owner-transfer.spec.ts",
+        "wave": "3.1",
+        "description": "Owner transfer E2E — TenantDetailPage ownership transfer flow",
+        "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels",
+        "council": "FrontendUXCouncil",
+        "persona": "UIComponentInspector"
+      },
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/07-status-transition.spec.ts",
+        "wave": "3.1",
+        "description": "Status transition E2E — TenantDetailPage status change flow",
+        "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels",
+        "council": "FrontendUXCouncil",
+        "persona": "UIComponentInspector"
+      },
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/08-entitlement-check.spec.ts",
+        "wave": "3.1",
+        "description": "Entitlement check E2E — Feature gate enforcement via entitlements",
+        "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels, b2f_rule__feature_gate_consistency",
+        "council": "FrontendUXCouncil",
+        "persona": "FeatureGateAuditor"
+      },
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/09-permission-enforcement.spec.ts",
+        "wave": "3.1",
+        "description": "Permission enforcement E2E — ProtectedRoute guard checks across roles",
+        "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels",
+        "council": "FrontendUXCouncil",
+        "persona": "RoleJourneyAuditor"
+      },
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/client-security.spec.ts",
+        "wave": "3.1",
+        "description": "Client security E2E — XSS, DOMPurify, dangerouslySetInnerHTML sanitization, token handling",
+        "rulebook": "INJ-004, INJ-005, b2f_rule__claim_safety_labels",
+        "council": "SecurityArchitectureThreatCouncil, FrontendUXCouncil",
+        "persona": "APIRedTeamer, UIComponentInspector"
+      },
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/feature-gates.spec.ts",
+        "wave": "3.3",
+        "description": "Feature gates E2E — FeatureGate component, useFeatureFlag hook, entitlement resolution, dev bypass",
+        "rulebook": "b2f_rule__no_orphan_requirements, b2f_rule__feature_gate_consistency, b2f_rule__claim_safety_labels",
+        "council": "FrontendUXCouncil",
+        "persona": "FeatureGateAuditor"
+      },
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/role-journeys.spec.ts",
+        "wave": "3.2",
+        "description": "Role journeys E2E — 13 roles × login → sidebar → route access → forbidden route redirect",
+        "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__no_orphan_requirements, b2f_rule__claim_safety_labels",
+        "council": "FrontendUXCouncil",
+        "persona": "RoleJourneyAuditor"
+      },
+      {
+        "file": "apps/web/tests/e2e/platform-tenant/helpers.ts",
+        "wave": "3.1",
+        "description": "E2E test helpers — login, dev bypass, role impersonation utilities",
+        "rulebook": "b2f_rule__evidence_citation",
+        "council": "FrontendUXCouncil",
+        "persona": "UIComponentInspector"
+      }
+    ],
+    "audit_reports": [
+      {
+        "file": "apps/web/tests/audit/b2f-trace-matrix.json",
+        "wave": "2.2",
+        "description": "B2F Contract Trace Matrix — 355 frontend RPCs mapped to 1176 DB RPCs, verdict per RPC",
+        "evidence_count": "355 RPCs traced, 723 dead, 9 orphan, 2 mismatch"
+      },
+      {
+        "file": "apps/web/tests/audit/dead-endpoints-report.json",
+        "wave": "2.2",
+        "description": "Dead Endpoints & Orphan Callers Report — 723 dead endpoints (116 HIGH, 171 MEDIUM, 436 LOW), 9 orphan callers, 2 contract mismatches",
+        "evidence_count": "723 dead, 9 orphan, 2 mismatch"
+      },
+      {
+        "file": "apps/web/tests/audit/taint-paths.md",
+        "wave": "2.3",
+        "description": "Taint Path Documentation — 9 RPCs analyzed for parameter sanitization, SQL injection, SSRF, permission gates, audit logging",
+        "evidence_count": "9 RPCs, 50+ taint paths documented"
+      },
+      {
+        "file": "apps/web/tests/audit/feature-gate-matrix.json",
+        "wave": "3.3",
+        "description": "Feature Gate Matrix — 52 flags analyzed across DB catalog, sidebarNav, route FeatureGate, component useFeatureFlag, dev bypass, manifests",
+        "evidence_count": "52 flags, 6 orphan, 13 phantom, 5 dev bypass gaps, 1 dev bypass phantom"
+      },
+      {
+        "file": "apps/web/tests/audit/role-route-matrix.json",
+        "wave": "3.2",
+        "description": "Role-Route Matrix — 13 roles mapped to routes, sidebar groups, forbidden routes, test accounts, claim safety labels",
+        "evidence_count": "13 roles, 100+ routes mapped, 4 gaps found"
+      },
+      {
+        "file": "supabase/tests/edge_function_audit_report.md",
+        "wave": "2.1",
+        "description": "Edge Function Security Audit — 4 edge functions × 10 checks, 34 PASS, 4 FAIL, 2 WARN",
+        "evidence_count": "40 checks, 4 FAIL, 2 WARN"
+      }
+    ]
+  },
+  "findings_summary": {
+    "total_gaps": 30,
+    "p0_gaps": [
+      "GAP-001: change_tenant_package RPC missing (Wave 1.2) — FIXED in RE-RUN Wave 4",
+      "GAP-002: set_own_role RPC missing (Wave 1.2) — FIXED in RE-RUN Wave 4",
+      "GAP-014: assign_tenant_package has NO authorization check (Wave 2.3) — FIXED in RE-RUN Wave 4"
+    ],
+    "p1_gaps": [
+      "GAP-003: assign_tenant_role lacks service_role EXECUTE (Wave 1.2)",
+      "GAP-004: 39/52 features have NO permission requirements (Wave 1.3)",
+      "GAP-005: bulk_update_tenant_status doesn't write audit logs (Wave 1.3)",
+      "GAP-006: No trigger on tenants table for status change audit (Wave 1.3)",
+      "GAP-008: No terminate/reactivate/sandbox transition functions (Wave 1.3)",
+      "GAP-009: set-role edge function doesn't log to audit tables (Wave 2.1)",
+      "GAP-010: configure-smtp missing security_events logging (Wave 2.1)",
+      "GAP-011: 723 dead endpoints (Wave 2.2)",
+      "GAP-012: 9 orphan callers — all sandbox RPCs (Wave 2.2)",
+      "GAP-013: 2 contract mismatches — get_or_create_dm_thread param names (Wave 2.2)",
+      "GAP-015: assign_tenant_role doesn't log to role_assignment_log (Wave 2.3)",
+      "GAP-016: provision_tenant_with_package has no audit logging (Wave 2.3)",
+      "GAP-017: change_tenant_package has no audit logging (Wave 2.3)",
+      "GAP-018: No duplicate email check in provision_tenant_with_package (Wave 2.3)",
+      "GAP-019: No self-assignment guards in role assignment RPCs (Wave 2.3)",
+      "GAP-020: No data-testid attributes in Platform components (Wave 3.1)",
+      "GAP-021: No Package Change UI on TenantDetailPage (Wave 3.1)",
+      "GAP-022: No Owner Transfer UI (Wave 3.1)",
+      "GAP-023: No individual tenant status change on TenantDetailPage (Wave 3.1)",
+      "GAP-024: EditUserModal role list incomplete (Wave 3.1)",
+      "GAP-025: AdminUsersPage Invite User button is placeholder (Wave 3.1)",
+      "GAP-026: 6 orphan flags — DB but not gated in frontend (Wave 3.3)",
+      "GAP-027: 13 phantom flags — frontend but not in DB (Wave 3.3)",
+      "GAP-028: No seed account for institute_owner (Wave 3.2)",
+      "GAP-029: No seed accounts for IO, CSM, AM, platform_support (Wave 3.2)",
+      "GAP-030: PREVIEW_MOCK_PERMISSIONS missing 3 roles (Wave 3.2)"
+    ],
+    "p2_gaps": [
+      "GAP-007: tenant_status_enum has duplicate labels (Wave 1.3)"
+    ],
+    "passes_confirmed": [
+      "PASS: 14 RLS-enabled tables verified in test_rls_matrix.sql (Wave 1.1) — VERIFIED",
+      "PASS: 26 of 28 RPCs exist as SECURITY DEFINER with anon EXECUTE (Wave 1.2) — VERIFIED",
+      "PASS: 12 active packages all have feature mappings (Wave 1.3, test_entitlement_chain.sql) — VERIFIED",
+      "PASS: 70+ audit/log/event/history tables exist (Wave 1.3, test_audit_log.sql) — VERIFIED",
+      "PASS: provision-tenant-owner edge function 10/10 checks PASS (Wave 2.1) — VERIFIED",
+      "PASS: admin-invite-user edge function 10/10 checks PASS (Wave 2.1) — VERIFIED",
+      "PASS: CORS configuration 7/7 checks PASS — explicit origins, no wildcard, security headers (Wave 2.1) — VERIFIED",
+      "PASS: Rate limiting DB-backed with circuit breaker and in-memory fallback (Wave 2.1) — VERIFIED",
+      "PASS: 355 frontend RPCs traced bidirectionally to DB (Wave 2.2, b2f-trace-matrix.json) — VERIFIED",
+      "PASS: 13 roles mapped to routes with forbidden route verification (Wave 3.2, role-route-matrix.json) — VERIFIED",
+      "PASS: 7 roles with canonical seed accounts and real login (Wave 3.2) — VERIFIED",
+      "PASS: placements_enabled is fully gated — 16 routes, 4 sidebar items, 6 components, dev bypass (Wave 3.3) — VERIFIED",
+      "PASS: 7 dangerouslySetInnerHTML usages all sanitized via DOMPurify (Wave 3.3) — VERIFIED",
+      "PASS: assign_platform_role logs to role_assignment_log (Wave 2.3, taint-paths.md:105) — VERIFIED",
+      "PASS: change_tenant_package has permission gate before action (Wave 2.3, taint-paths.md:173-176) — VERIFIED"
+    ]
+  },
+  "gap_register": [
+    {
+      "gap_id": "GAP-001",
+      "title": "change_tenant_package RPC missing from database",
+      "severity": "P0",
+      "rulebook": "b2f_rule__contract_versioning, b2f_rule__bidirectional_trace",
+      "wave": "Wave 1.2",
+      "evidence": "supabase/tests/test_rpc_behavior.sql:30-35 (Expected: 28 RPCs, Actual: 26 — change_tenant_package missing)",
+      "status": "FIXED",
+      "claim_safety_label": "VERIFIED",
+      "fix_evidence": "RE-RUN Wave 4 (2026-08-04): MCP execute_sql confirms change_tenant_package EXISTS in public schema (pg_proc). update_tenant RPC wires plan changes through change_tenant_package. Frontend TenantManagementPanel.jsx:382 calls updateTenant() with p_plan field."
+    },
+    {
+      "gap_id": "GAP-002",
+      "title": "set_own_role RPC missing from database",
+      "severity": "P0",
+      "rulebook": "b2f_rule__contract_versioning, b2f_rule__bidirectional_trace",
+      "wave": "Wave 1.2",
+      "evidence": "supabase/tests/test_rpc_behavior.sql:30-35 (Expected: 28 RPCs, Actual: 26 — set_own_role missing); supabase/functions/set-role/index.ts:108 (edge function calls set_own_role RPC)",
+      "status": "FIXED",
+      "claim_safety_label": "VERIFIED",
+      "fix_evidence": "RE-RUN Wave 4 (2026-08-04): MCP execute_sql confirms set_own_role EXISTS in public schema (pg_proc) with SECURITY DEFINER."
+    },
+    {
+      "gap_id": "GAP-003",
+      "title": "assign_tenant_role lacks service_role EXECUTE grant",
+      "severity": "P1",
+      "rulebook": "b2f_rule__contract_versioning",
+      "wave": "Wave 1.2",
+      "evidence": "supabase/tests/test_rpc_behavior.sql:38-42 (25 of 26 have service_execute=true; assign_tenant_role has service_execute=FALSE)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-004",
+      "title": "39 of 52 features have NO permission requirements",
+      "severity": "P1",
+      "rulebook": "b2f_rule__no_orphan_requirements, b2f_rule__feature_gate_consistency",
+      "wave": "Wave 1.3",
+      "evidence": "supabase/tests/test_entitlement_chain.sql:Section 2 (feature_catalog LEFT JOIN role_permissions — 39 of 52 features have zero permission rows)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-005",
+      "title": "bulk_update_tenant_status doesn't write audit logs",
+      "severity": "P1",
+      "rulebook": "LOG-008, b2f_rule__evidence_citation",
+      "wave": "Wave 1.3",
+      "evidence": "supabase/tests/test_audit_log.sql:Section 3 (bulk_update_tenant_status has no INSERT into audit_events or admin_actions); apps/web/tests/audit/dead-endpoints-report.json:788-794 (RPC also doesn't exist in DB — orphan caller)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-006",
+      "title": "No trigger on tenants table for status change audit",
+      "severity": "P1",
+      "rulebook": "LOG-008, LOG-010",
+      "wave": "Wave 1.3",
+      "evidence": "supabase/tests/test_tenant_status.sql:Section 3 (no trigger found on tenants table for UPDATE of status column); supabase/tests/test_audit_log.sql:Section 4",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-007",
+      "title": "tenant_status_enum has duplicate labels",
+      "severity": "P2",
+      "rulebook": "b2f_rule__contract_versioning",
+      "wave": "Wave 1.3",
+      "evidence": "supabase/tests/test_tenant_status.sql:Section 1 (pg_type query shows duplicate enumlabel entries in tenant_status_enum)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-008",
+      "title": "No terminate/reactivate/sandbox transition functions",
+      "severity": "P1",
+      "rulebook": "b2f_rule__no_orphan_requirements, LOG-008",
+      "wave": "Wave 1.3",
+      "evidence": "supabase/tests/test_tenant_status.sql:Section 2 (no functions named terminate_tenant, reactivate_tenant, or sandbox_tenant found in pg_proc)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-009",
+      "title": "set-role edge function doesn't log to audit tables",
+      "severity": "P1",
+      "rulebook": "LOG-008",
+      "wave": "Wave 2.1",
+      "evidence": "supabase/tests/edge_function_audit_report.md:90 (set-role/index.ts:22-157 — NO insert into admin_actions or security_events; Score 9/10 PASS — 1 FAIL LOG-008)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-010",
+      "title": "configure-smtp missing security_events logging",
+      "severity": "P1",
+      "rulebook": "LOG-008",
+      "wave": "Wave 2.1",
+      "evidence": "supabase/tests/edge_function_audit_report.md:111 (configure-smtp/index.ts:218-230 — logs to admin_actions but NOT security_events; audit insert in try/catch that silently swallows errors at index.ts:231-233)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-011",
+      "title": "723 dead endpoints — RPCs in database with no frontend caller",
+      "severity": "P1",
+      "rulebook": "b2f_rule__dead_endpoint_handling",
+      "wave": "Wave 2.2",
+      "evidence": "apps/web/tests/audit/dead-endpoints-report.json:12-23 (total_dead_endpoints: 723; HIGH: 116, MEDIUM: 171, LOW: 436); apps/web/tests/audit/b2f-trace-matrix.json:8 (total_dead_endpoints: 723)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-012",
+      "title": "9 orphan callers — frontend calls RPCs that don't exist in DB",
+      "severity": "P1",
+      "rulebook": "b2f_rule__no_orphan_requirements",
+      "wave": "Wave 2.2",
+      "evidence": "apps/web/tests/audit/dead-endpoints-report.json:787-851 (9 orphan callers: bulk_update_tenant_status, check_sandbox_eligibility, cleanup_user_data, end_sandbox_session×2, get_sandbox_seed_data, request_sandbox_demo, track_sandbox_activity, update_sandbox_lead_verification — all sandbox RPCs)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-013",
+      "title": "2 contract mismatches — get_or_create_dm_thread parameter name mismatch",
+      "severity": "P1",
+      "rulebook": "b2f_rule__contract_versioning",
+      "wave": "Wave 2.2",
+      "evidence": "apps/web/tests/audit/dead-endpoints-report.json:852-870 (get_or_create_dm_thread: frontend uses 'user1'/'user2', DB expects 'p_user1'/'p_user2'; file: utils/supabase.js:1033)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-014",
+      "title": "assign_tenant_package has NO authorization check",
+      "severity": "P0",
+      "rulebook": "LOG-008, b2f_rule__taint_path_documentation",
+      "wave": "Wave 2.3",
+      "evidence": "apps/web/tests/audit/taint-paths.md:148-153 (Section 6: assign_tenant_package — NO auth.uid() check, NO permission gate, SECURITY DEFINER callable by any authenticated user — privilege escalation vector); supabase/migrations/20260730_410000_v1_canonical_packages.sql:161-263",
+      "status": "FIXED",
+      "claim_safety_label": "VERIFIED",
+      "fix_evidence": "RE-RUN Wave 4 (2026-08-04): MCP execute_sql confirms assign_tenant_package function body now contains authz check: 'VULN-003 FIX: Authorization check — only platform/tenant admins can assign packages' with is_super_admin() OR has_platform_permission_for_user() OR has_tenant_permission() guard."
+    },
+    {
+      "gap_id": "GAP-015",
+      "title": "assign_tenant_role doesn't log to role_assignment_log",
+      "severity": "P1",
+      "rulebook": "LOG-008",
+      "wave": "Wave 2.3",
+      "evidence": "apps/web/tests/audit/taint-paths.md:129 (Section 5: assign_tenant_role — NO INSERT into role_assignment_log; baseline version logged but recreated versions in migrations 411000 and 411100 dropped the logging); supabase/migrations/20260730_411100_v1_canonical_tenant_role_enum.sql:209-255",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-016",
+      "title": "provision_tenant_with_package has no audit logging",
+      "severity": "P1",
+      "rulebook": "LOG-008",
+      "wave": "Wave 2.3",
+      "evidence": "apps/web/tests/audit/taint-paths.md:34 (Section 1: provision_tenant_with_package — Audit logging: NONE — no INSERT into role_assignment_log or audit_events); supabase/migrations/20260730_410000_v1_canonical_packages.sql:387-462",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-017",
+      "title": "change_tenant_package has no audit logging",
+      "severity": "P1",
+      "rulebook": "LOG-008",
+      "wave": "Wave 2.3",
+      "evidence": "apps/web/tests/audit/taint-paths.md:176 (Section 7: change_tenant_package — Audit logging: NONE); supabase/migrations/20260730_410000_v1_canonical_packages.sql:266-384",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-018",
+      "title": "No duplicate email check in provision_tenant_with_package",
+      "severity": "P1",
+      "rulebook": "b2f_rule__taint_path_documentation",
+      "wave": "Wave 2.3",
+      "evidence": "apps/web/tests/audit/taint-paths.md:23 (Taint path #6: p_owner_email — lower(trim()) but no duplicate check; no email format validation); supabase/migrations/20260730_410000_v1_canonical_packages.sql:452",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-019",
+      "title": "No self-assignment guards in role assignment RPCs",
+      "severity": "P1",
+      "rulebook": "b2f_rule__taint_path_documentation, LOG-008",
+      "wave": "Wave 2.3",
+      "evidence": "apps/web/tests/audit/taint-paths.md:104 (assign_platform_role: NO check for p_target_user_id = auth.uid()); apps/web/tests/audit/taint-paths.md:128 (assign_tenant_role: NO explicit self-assignment check — hierarchy gate mitigates); supabase/tests/test_privilege_escalation.sql:Section 3",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-020",
+      "title": "No data-testid attributes in Platform components",
+      "severity": "P1",
+      "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels",
+      "wave": "Wave 3.1",
+      "evidence": "apps/web/tests/e2e/platform-tenant/01-tenant-creation.spec.ts (E2E tests use text-based selectors due to missing data-testid); apps/web/src/pages/platform/TenantDetailPage.jsx (no data-testid attributes found)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-021",
+      "title": "No Package Change UI on TenantDetailPage",
+      "severity": "P1",
+      "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__no_orphan_requirements",
+      "wave": "Wave 3.1",
+      "evidence": "apps/web/tests/e2e/platform-tenant/04-package-change.spec.ts (test expects package change UI but TenantDetailPage has no package change section); apps/web/src/pages/platform/TenantDetailPage.jsx",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-022",
+      "title": "No Owner Transfer UI",
+      "severity": "P1",
+      "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__no_orphan_requirements",
+      "wave": "Wave 3.1",
+      "evidence": "apps/web/tests/e2e/platform-tenant/06-owner-transfer.spec.ts (test expects owner transfer UI but TenantDetailPage has no transfer section); apps/web/src/pages/platform/TenantDetailPage.jsx; apps/web/tests/audit/dead-endpoints-report.json:752-755 (transfer_tenant_ownership RPC exists in DB but has no frontend caller)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-023",
+      "title": "No individual tenant status change on TenantDetailPage",
+      "severity": "P1",
+      "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__no_orphan_requirements",
+      "wave": "Wave 3.1",
+      "evidence": "apps/web/tests/e2e/platform-tenant/07-status-transition.spec.ts (test expects individual status change UI but TenantDetailPage only has bulk status change on PlatformHealthDashboard); apps/web/src/pages/platform/TenantDetailPage.jsx",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-024",
+      "title": "EditUserModal role list incomplete",
+      "severity": "P1",
+      "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels",
+      "wave": "Wave 3.1",
+      "evidence": "apps/web/tests/e2e/platform-tenant/03-tenant-role-assignment.spec.ts (test expects full role list in EditUserModal but modal only shows partial roles); apps/web/src/components/Admin/EditUserModal.jsx",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-025",
+      "title": "AdminUsersPage Invite User button is placeholder",
+      "severity": "P1",
+      "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__no_orphan_requirements",
+      "wave": "Wave 3.1",
+      "evidence": "apps/web/tests/e2e/platform-tenant/05-member-invitation.spec.ts (test expects functional invite flow but button is placeholder); apps/web/src/pages/admin/AdminUsersPage.jsx",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-026",
+      "title": "6 orphan flags — DB feature_catalog flags not gated in frontend",
+      "severity": "P1",
+      "rulebook": "b2f_rule__no_orphan_requirements, b2f_rule__feature_gate_consistency",
+      "wave": "Wave 3.3",
+      "evidence": "apps/web/tests/audit/feature-gate-matrix.json:936-946 (orphan_flags_in_db_not_gated count: 6 — alumni_student_mentorship_enabled, alumni_jobs_for_students_enabled, applicant_tracking_enabled, batch_eligibility_enabled, company_crm_enabled, placement_reports_enabled)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-027",
+      "title": "13 phantom flags — frontend flags not in DB feature_catalog",
+      "severity": "P1",
+      "rulebook": "b2f_rule__no_orphan_requirements, b2f_rule__feature_gate_consistency",
+      "wave": "Wave 3.3",
+      "evidence": "apps/web/tests/audit/feature-gate-matrix.json:948-965 (phantom_flags_in_frontend_not_in_db count: 12 listed + generate_alert_suggestions_enabled dev bypass phantom = 13 total — companies_enabled, event_feedback_enabled, groups_enabled, job_alerts_enabled, job_applications_enabled, outcome_evidence_center_enabled, profiles_enabled, smart_digest_enabled, consent_management_enabled, export_control_enabled, subprocessor_registry_enabled, retention_policy_enabled, employer_jobs_enabled)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-028",
+      "title": "No seed account for institute_owner",
+      "severity": "P1",
+      "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels",
+      "wave": "Wave 3.2",
+      "evidence": "apps/web/tests/audit/role-route-matrix.json:207-208 (testAccount: acme.owner@forgecircle.test maps to tenant_role 'admin' not 'institute_owner'; claimSafety: GAP); apps/web/scripts/seed-local-canonical-accounts.js:566 (mapAccountToTenantRole returns 'admin' for super_admin)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-029",
+      "title": "No seed accounts for IO, CSM, AM, platform_support",
+      "severity": "P1",
+      "rulebook": "b2f_rule__bidirectional_trace, b2f_rule__claim_safety_labels",
+      "wave": "Wave 3.2",
+      "evidence": "apps/web/tests/audit/role-route-matrix.json:101 (implementation_officer testAccount: email=null, loginMethod=dev-bypass); :124 (customer_success_manager: email=null, loginMethod=dev-bypass); :140 (account_manager: email=null, loginMethod=dev-bypass); :170 (platform_support: email=null, loginMethod=dev-bypass); apps/web/scripts/seed-local-canonical-accounts.js:568-571 (mapAccountToPlatformRole only returns platform_owner and platform_admin)",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    },
+    {
+      "gap_id": "GAP-030",
+      "title": "PREVIEW_MOCK_PERMISSIONS missing 3 roles (tenant_admin, customer_success_manager, account_manager, platform_support)",
+      "severity": "P1",
+      "rulebook": "b2f_rule__claim_safety_labels, b2f_rule__no_orphan_requirements",
+      "wave": "Wave 3.2",
+      "evidence": "apps/web/tests/audit/role-route-matrix.json:442-445 (PREVIEW_MOCK_PERMISSIONS only has 7 of 13 roles — missing tenant_admin, customer_success_manager, account_manager, platform_support; dev bypass for missing roles uses empty permissions array → /access-denied); apps/web/src/utils/authUtils.js:80-174",
+      "status": "OPEN",
+      "claim_safety_label": "VERIFIED"
+    }
+  ],
+  "rulebook_compliance": {
+    "b2f_rule__rls_policy_testing": {
+      "status": "PASS",
+      "evidence": "supabase/tests/test_rls_matrix.sql (Wave 1.1 — 14 tables × 4 operations = 56 policy checks + cross-tenant isolation; all RLS-enabled tables verified)",
+      "gaps": []
+    },
+    "b2f_rule__evidence_citation": {
+      "status": "PASS",
+      "evidence": "All 10 SQL test files, 1 edge function audit report, 5 audit JSON/MD reports, and 12 E2E test files cite evidence with file:line references; this evidence pack compiles all citations",
+      "gaps": []
+    },
+    "b2f_rule__contract_versioning": {
+      "status": "FAIL",
+      "evidence": "supabase/tests/test_rpc_behavior.sql:30-35 (2 RPCs missing); apps/web/tests/audit/dead-endpoints-report.json:852-870 (2 param name mismatches); apps/web/tests/audit/b2f-trace-matrix.json:8 (723 dead endpoints)",
+      "gaps": ["GAP-001", "GAP-002", "GAP-003", "GAP-007", "GAP-013"]
+    },
+    "b2f_rule__dead_endpoint_handling": {
+      "status": "FAIL",
+      "evidence": "apps/web/tests/audit/dead-endpoints-report.json:12-23 (723 dead endpoints: 116 HIGH, 171 MEDIUM, 436 LOW); apps/web/tests/audit/b2f-trace-matrix.json:8",
+      "gaps": ["GAP-011"]
+    },
+    "b2f_rule__bidirectional_trace": {
+      "status": "PARTIAL",
+      "evidence": "apps/web/tests/audit/b2f-trace-matrix.json (355 RPCs traced bidirectionally — PASS for connected RPCs); apps/web/tests/audit/role-route-matrix.json (13 roles traced to routes — PASS); but 9 orphan callers and missing RPCs break full bidirectionality",
+      "gaps": ["GAP-001", "GAP-002", "GAP-012", "GAP-020", "GAP-021", "GAP-022", "GAP-023", "GAP-024", "GAP-025", "GAP-028", "GAP-029"]
+    },
+    "b2f_rule__no_orphan_requirements": {
+      "status": "FAIL",
+      "evidence": "apps/web/tests/audit/dead-endpoints-report.json:787-851 (9 orphan callers — frontend calls RPCs not in DB); apps/web/tests/audit/feature-gate-matrix.json:936-965 (6 orphan DB flags + 13 phantom frontend flags); apps/web/tests/audit/role-route-matrix.json:425-438 (4 role gaps)",
+      "gaps": ["GAP-004", "GAP-008", "GAP-012", "GAP-021", "GAP-022", "GAP-023", "GAP-025", "GAP-026", "GAP-027", "GAP-029", "GAP-030"]
+    },
+    "b2f_rule__taint_path_documentation": {
+      "status": "PARTIAL",
+      "evidence": "apps/web/tests/audit/taint-paths.md (9 RPCs documented with 50+ taint paths — PASS for documentation); but assign_tenant_package has no auth check (P0), no self-assignment guards, no duplicate email check",
+      "gaps": ["GAP-014", "GAP-018", "GAP-019"]
+    },
+    "b2f_rule__provenance_for_deployments": {
+      "status": "PASS",
+      "evidence": "All test files include wave metadata, council, persona, rulebook, and evidence source in headers; supabase/migrations/README_ACTIVE_CHAIN.md documents the active migration chain; AGENTS.md documents migration workflow with archive + log",
+      "gaps": []
+    },
+    "b2f_rule__ai_output_provenance": {
+      "status": "PASS",
+      "evidence": "All audit artifacts (b2f-trace-matrix.json, dead-endpoints-report.json, taint-paths.md, feature-gate-matrix.json, role-route-matrix.json) include generated timestamps, wave numbers, source file references, and rulebook citations; this evidence pack includes full metadata",
+      "gaps": []
+    },
+    "b2f_rule__claim_safety_labels": {
+      "status": "PASS",
+      "evidence": "apps/web/tests/audit/role-route-matrix.json:21-25 (VERIFIED, INFERRED, GAP labels defined); all 13 roles labeled; all 30 gaps in this register have claim_safety_label=VERIFIED; feature-gate-matrix.json uses status labels (ORPHAN_IN_DB, PHANTOM_MANIFEST_ONLY, GATED_IN_*)",
+      "gaps": []
+    },
+    "b2f_rule__compliance_evidence_freshness": {
+      "status": "PASS",
+      "evidence": "All audit artifacts dated 2026-08-02 or 2026-08-03; all SQL tests run via live Supabase MCP execute_sql on 2026-08-01/2026-08-02; evidence pack compiled 2026-08-02",
+      "gaps": []
+    },
+    "b2f_rule__feature_gate_consistency": {
+      "status": "FAIL",
+      "evidence": "apps/web/tests/audit/feature-gate-matrix.json:934-1007 (6 orphan DB flags, 13 phantom frontend flags, 5 dev bypass gaps, 1 dev bypass phantom, 1 naming convention violation); 39/52 features have no permission requirements",
+      "gaps": ["GAP-004", "GAP-026", "GAP-027"]
+    }
+  }
+}

@@ -6,7 +6,7 @@
  *
  * Allowed writes:
  *   - apps/web/tests/e2e/profile/profile-cross-module-smoke.spec.ts
- *   - .fados/runs/2026-07-21-0538/FADOS_PROFILE_05_CROSS_MODULE_AUDIT.md
+ *   - .forgerouter/runs/2026-07-21-0538/ForgeRouter_PROFILE_05_CROSS_MODULE_AUDIT.md
  *
  * Forbidden: editing source modules, committing/pushing, touching secrets.
  */
@@ -99,7 +99,7 @@ test.describe('CIRCLE-27 Profile cross-module integration smoke', () => {
     try {
       // Update the profile via the service-role client (the UI save path is
       // currently blocked by an unloaded degree/department catalog for this
-      // seed account; see FADOS_PROFILE_05_CROSS_MODULE_AUDIT.md).
+      // seed account; see ForgeRouter_PROFILE_05_CROSS_MODULE_AUDIT.md).
       const { error: updateError } = await adminClient
         .from('profiles')
         .update({ company_name: newCompany, current_job_title: newPosition })

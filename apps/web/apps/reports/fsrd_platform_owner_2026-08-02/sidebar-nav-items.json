@@ -1,0 +1,58 @@
+[
+  {
+    "href": "/super-admin-dashboard",
+    "text": "Dashboard"
+  },
+  {
+    "href": "/admin/breach",
+    "text": "Breach Report"
+  },
+  {
+    "href": "/platform",
+    "text": "Dashboard"
+  },
+  {
+    "href": "/platform/health",
+    "text": "Platform Health"
+  },
+  {
+    "href": "/platform/tenants",
+    "text": "Tenants"
+  },
+  {
+    "href": "/platform/tenants/new",
+    "text": "Create Tenant"
+  },
+  {
+    "href": "/platform/packages",
+    "text": "Packages"
+  },
+  {
+    "href": "/platform/template-studio",
+    "text": "Template Studio"
+  },
+  {
+    "href": "/platform/users",
+    "text": "Platform Users"
+  },
+  {
+    "href": "/platform/feature-coverage",
+    "text": "Feature Coverage"
+  },
+  {
+    "href": "/platform/access-control",
+    "text": "Access Control"
+  },
+  {
+    "href": "/admin/support",
+    "text": "Support Tickets"
+  },
+  {
+    "href": "/admin/support",
+    "text": "Support Tickets"
+  },
+  {
+    "href": "/admin/support/view-as",
+    "text": "Tenant View-As"
+  }
+]

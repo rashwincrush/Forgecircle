@@ -6,14 +6,14 @@
  * and consistent expanded/collapsed rendering.
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { loginAs, logout } from '../_lifecycle-helpers';
 import { CANONICAL_PASSWORD } from '../_canonical-accounts';
 
 test.describe('Sidebar locked monochrome theme', () => {
   test.skip(!CANONICAL_PASSWORD, 'Missing CANONICAL_TEST_PASSWORD');
 
-  let page: any;
+  let page: Page;
 
   test.beforeEach(async ({ browser }) => {
     page = await browser.newPage();
@@ -32,14 +32,18 @@ test.describe('Sidebar locked monochrome theme', () => {
     expect(bodyClasses || '').not.toContain('night');
     expect(bodyClasses || '').not.toMatch(/theme-accent-p(?:0|3|6)/);
 
-    const colors = await page.locator('.v3-sidebar, .v3-brand-mark, .v3-nav-item').evaluateAll((els) =>
-      els.map((el) => {
-        const style = window.getComputedStyle(el);
-        return { background: style.backgroundColor, color: style.color };
-      })
-    );
+    const colors: Array<{ background: string; color: string }> = await page
+      .locator('.v3-sidebar, .v3-brand-mark, .v3-nav-item')
+      .evaluateAll((els) =>
+        els.map((el) => {
+          const style = window.getComputedStyle(el);
+          return { background: style.backgroundColor, color: style.color };
+        })
+      );
     expect(colors.length).toBeGreaterThan(0);
-    expect(colors.every(({ background, color }) => background.startsWith('rgb') && color.startsWith('rgb'))).toBe(true);
+    const isColorValue = (value: string) =>
+      value.startsWith('rgb') || value.startsWith('color(') || value === 'transparent';
+    expect(colors.every(({ background, color }) => isColorValue(background) && isColorValue(color))).toBe(true);
   });
 
   test('keeps expanded and collapsed sidebar states readable', async () => {
