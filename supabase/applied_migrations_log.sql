@@ -19324,3 +19324,20 @@ WHERE role_id = (SELECT id FROM public.role_catalog WHERE name = 'customer_succe
 --          Created verify_sandbox_whatsapp_otp RPC for custom WhatsApp OTP verification.
 --          Dropped old 3-arg version of update_sandbox_lead_verification.
 -- Verification: All 3 RPCs exist with correct signatures, anon EXECUTE granted
+
+-- Migration: sandbox_rate_limiting_and_scraping_guards
+-- Applied: 2026-08-04 via Supabase MCP apply_migration
+-- Purpose: Add rate limiting, IP tracking, and scraping guards to sandbox lead creation.
+--          - Added ip_address, user_agent, honeypot_triggered columns to sandbox_leads
+--          - Created sandbox_attempt_log table for rate limit tracking
+--          - Updated create_sandbox_lead RPC with:
+--            * IP-based rate limiting (max 3/hour)
+--            * Email-based rate limiting (max 3/24h)
+--            * Phone-based rate limiting (max 3/24h)
+--            * Global rate limiting (max 100/hour)
+--            * Server-side educational domain validation
+--            * Honeypot field detection (silent rejection for bots)
+--            * IP address and user agent logging
+--          - Updated check_sandbox_eligibility to warn on approaching rate limits
+--          - pg_cron job for 7-day attempt log cleanup
+-- Verification: Migration applied successfully, RPCs exist with new signatures

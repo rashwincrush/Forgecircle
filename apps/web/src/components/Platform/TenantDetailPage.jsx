@@ -19,11 +19,13 @@ import {
   TrashIcon,
   BeakerIcon,
   CheckCircleIcon,
+  ChartBarIcon,
 } from '@heroicons/react/24/outline';
 
 const TABS = [
   { key: 'overview', label: 'Overview', icon: BuildingOffice2Icon },
   { key: 'package', label: 'Package', icon: KeyIcon },
+  { key: 'seats', label: 'Seats', icon: ChartBarIcon },
   { key: 'members', label: 'Members', icon: UsersIcon },
   { key: 'feature-flags', label: 'Feature Flags', icon: FlagIcon },
   { key: 'activity', label: 'Activity', icon: ClockIcon },
@@ -58,6 +60,16 @@ export default function TenantDetailPage() {
   // VULN-023: Tenant status change confirmation state
   const [statusConfirm, setStatusConfirm] = useState(null); // { action, label, rpc, params }
   const [statusLoading, setStatusLoading] = useState(false);
+
+  // Package Change modal state
+  const [packageModalOpen, setPackageModalOpen] = useState(false);
+  const [availablePackages, setAvailablePackages] = useState([]);
+  const [availableAddons, setAvailableAddons] = useState([]);
+  const [selectedPackage, setSelectedPackage] = useState('');
+  const [selectedAddons, setSelectedAddons] = useState([]);
+  const [selectedBillingCycle, setSelectedBillingCycle] = useState('monthly');
+  const [packageChangeLoading, setPackageChangeLoading] = useState(false);
+  const [packageConfirmOpen, setPackageConfirmOpen] = useState(false);
 
   const fetch = useCallback(async () => {
     setLoading(true);
@@ -189,6 +201,67 @@ export default function TenantDetailPage() {
   const base = data?.entitlements?.find((e) => e.package_type === 'base' && e.status === 'active');
   const addons = data?.entitlements?.filter((e) => e.is_addon && e.status === 'active') || [];
 
+  // ─── Package Change handlers ─────────────────────────────────────
+  const handleOpenPackageModal = async () => {
+    setPackageModalOpen(true);
+    try {
+      const { data: pkgs, error: pkgError } = await supabase
+        .from('packages')
+        .select('*')
+        .eq('is_active', true)
+        .order('tier_order');
+      if (pkgError) throw pkgError;
+      const basePkgs = (pkgs || []).filter((p) => p.package_type === 'base');
+      const addonPkgs = (pkgs || []).filter((p) => p.package_type === 'addon');
+      setAvailablePackages(basePkgs);
+      setAvailableAddons(addonPkgs);
+      // Pre-select current package
+      setSelectedPackage(base?.package_key || '');
+      setSelectedAddons(addons.map((a) => a.package_key));
+      setSelectedBillingCycle(base?.billing_cycle || 'monthly');
+    } catch (err) {
+      logger.error('Failed to load packages', err);
+      toast.error('Failed to load available packages.');
+    }
+  };
+
+  const handleToggleAddon = (key) => {
+    setSelectedAddons((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
+
+  const handlePackageConfirm = () => {
+    setPackageModalOpen(false);
+    setPackageConfirmOpen(true);
+  };
+
+  const handleChangePackage = async () => {
+    if (!selectedPackage) {
+      toast.error('Please select a package.');
+      return;
+    }
+    setPackageChangeLoading(true);
+    try {
+      const { error: rpcError } = await supabase.rpc('change_tenant_package', {
+        p_tenant_id: id,
+        p_new_package_key: selectedPackage,
+        p_addon_keys: selectedAddons,
+        p_billing_cycle: selectedBillingCycle,
+        p_force: false,
+      });
+      if (rpcError) throw rpcError;
+      toast.success('Package changed successfully.');
+      setPackageConfirmOpen(false);
+      fetch();
+    } catch (err) {
+      logger.error('Package change failed', err);
+      toast.error(err.message || 'Failed to change package.');
+    } finally {
+      setPackageChangeLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-8">
       <div className="max-w-4xl mx-auto">
@@ -297,10 +370,21 @@ export default function TenantDetailPage() {
               </div>
             ) : tab === 'package' ? (
               <div className="space-y-4">
-                <div className="rounded-lg border border-slate-200 p-4">
-                  <div className="text-sm text-slate-500">Base package</div>
-                  <div className="text-lg font-semibold text-slate-900">{base?.display_name || '—'}</div>
-                  <div className="text-sm text-slate-500 mt-1">{base?.billing_cycle ? `${base.billing_cycle} · ends ${formatDate(base.current_period_end)}` : ''}</div>
+                <div className="flex justify-between items-start">
+                  <div className="rounded-lg border border-slate-200 p-4 flex-1">
+                    <div className="text-sm text-slate-500">Base package</div>
+                    <div className="text-lg font-semibold text-slate-900">{base?.display_name || '—'}</div>
+                    <div className="text-sm text-slate-500 mt-1">{base?.billing_cycle ? `${base.billing_cycle} · ends ${formatDate(base.current_period_end)}` : ''}</div>
+                  </div>
+                  <button
+                    data-testid="change-package-button"
+                    onClick={handleOpenPackageModal}
+                    disabled={loading}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 ml-4"
+                  >
+                    <KeyIcon className="w-4 h-4" />
+                    Change Package
+                  </button>
                 </div>
                 {addons.length > 0 ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -351,6 +435,8 @@ export default function TenantDetailPage() {
                   </tbody>
                 </table>
               </div>
+            ) : tab === 'seats' ? (
+              <TenantSeatPools tenantId={id} />
             ) : tab === 'feature-flags' ? (
               <TenantFeatureFlags tenantId={id} />
             ) : (
@@ -475,6 +561,159 @@ export default function TenantDetailPage() {
         confirmText={statusConfirm?.label || 'Confirm'}
         variant={statusConfirm?.variant || 'warning'}
         loading={statusLoading}
+      />
+
+      {/* ─── Package Change Modal ─────────────────────────────────── */}
+      {packageModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30" data-testid="change-package-modal">
+          <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-slate-900">Change Package</h2>
+              <button
+                onClick={() => setPackageModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600"
+                aria-label="Close"
+              >
+                <ArrowLeftIcon className="w-5 h-5 rotate-45" />
+              </button>
+            </div>
+
+            {/* Base Package Selection */}
+            <div className="mb-6">
+              <h3 className="text-sm font-semibold text-slate-700 mb-3">Base Package</h3>
+              <div className="space-y-2">
+                {availablePackages.map((p) => (
+                  <label
+                    key={p.package_key}
+                    htmlFor={`pkg-${p.package_key}`}
+                    className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${
+                      selectedPackage === p.package_key
+                        ? 'border-blue-500 bg-blue-50'
+                        : 'border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    <input
+                      id={`pkg-${p.package_key}`}
+                      type="radio"
+                      name="base-package"
+                      value={p.package_key}
+                      checked={selectedPackage === p.package_key}
+                      onChange={(e) => setSelectedPackage(e.target.value)}
+                      className="w-4 h-4 text-blue-600"
+                    />
+                    <div className="flex-1">
+                      <div className="text-sm font-medium text-slate-900">{p.display_name}</div>
+                      <div className="text-xs text-slate-500">{p.description || ''}</div>
+                    </div>
+                    <div className="text-sm text-slate-600">
+                      {selectedBillingCycle === 'annual'
+                        ? `₹${(p.price_annual_cents / 100).toLocaleString()}/yr`
+                        : `₹${(p.price_monthly_cents / 100).toLocaleString()}/mo`}
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Billing Cycle Toggle */}
+            <div className="mb-6">
+              <h3 className="text-sm font-semibold text-slate-700 mb-3">Billing Cycle</h3>
+              <div className="flex gap-3">
+                <label className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition ${
+                  selectedBillingCycle === 'monthly' ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:bg-slate-50'
+                }`}>
+                  <input
+                    type="radio"
+                    name="billing-cycle"
+                    value="monthly"
+                    checked={selectedBillingCycle === 'monthly'}
+                    onChange={(e) => setSelectedBillingCycle(e.target.value)}
+                    className="w-4 h-4 text-blue-600"
+                  />
+                  <span className="text-sm font-medium">Monthly</span>
+                </label>
+                <label className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition ${
+                  selectedBillingCycle === 'annual' ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:bg-slate-50'
+                }`}>
+                  <input
+                    type="radio"
+                    name="billing-cycle"
+                    value="annual"
+                    checked={selectedBillingCycle === 'annual'}
+                    onChange={(e) => setSelectedBillingCycle(e.target.value)}
+                    className="w-4 h-4 text-blue-600"
+                  />
+                  <span className="text-sm font-medium">Annual</span>
+                </label>
+              </div>
+            </div>
+
+            {/* Add-ons Selection */}
+            {availableAddons.length > 0 && (
+              <div className="mb-6">
+                <h3 className="text-sm font-semibold text-slate-700 mb-3">Add-ons</h3>
+                <div className="space-y-2">
+                  {availableAddons.map((a) => (
+                    <label
+                      key={a.package_key}
+                      htmlFor={`addon-${a.package_key}`}
+                      className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${
+                        selectedAddons.includes(a.package_key)
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <input
+                        id={`addon-${a.package_key}`}
+                        type="checkbox"
+                        checked={selectedAddons.includes(a.package_key)}
+                        onChange={() => handleToggleAddon(a.package_key)}
+                        className="w-4 h-4 text-blue-600 rounded"
+                      />
+                      <div className="flex-1">
+                        <div className="text-sm font-medium text-slate-900">{a.display_name}</div>
+                        <div className="text-xs text-slate-500">{a.description || ''}</div>
+                      </div>
+                      <div className="text-sm text-slate-600">
+                        {selectedBillingCycle === 'annual'
+                          ? `₹${(a.price_annual_cents / 100).toLocaleString()}/yr`
+                          : `₹${(a.price_monthly_cents / 100).toLocaleString()}/mo`}
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setPackageModalOpen(false)}
+                className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handlePackageConfirm}
+                disabled={!selectedPackage}
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Package Change Confirmation */}
+      <ConfirmationDialog
+        isOpen={packageConfirmOpen}
+        onClose={() => setPackageConfirmOpen(false)}
+        onConfirm={handleChangePackage}
+        title="Confirm Package Change"
+        description={`Change package to "${availablePackages.find((p) => p.package_key === selectedPackage)?.display_name || selectedPackage}"${selectedAddons.length > 0 ? ` with ${selectedAddons.length} add-on(s)` : ''} (${selectedBillingCycle})? This will update the tenant's entitlements immediately.`}
+        confirmText="Change Package"
+        variant="warning"
+        loading={packageChangeLoading}
       />
     </div>
   );
@@ -611,3 +850,245 @@ TenantFeatureFlags.propTypes = {
 };
 
 TenantDetailPage.propTypes = {};
+
+// ─── Tenant Seat Pools ─────────────────────────────────────────────
+function TenantSeatPools({ tenantId }) {
+  const [pools, setPools] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [editingPool, setEditingPool] = useState(null);
+  const [editForm, setEditForm] = useState({ seats_limit: 0, seats_reserved: 0, status: 'active' });
+  const [saving, setSaving] = useState(false);
+
+  const fetch = useCallback(async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('tenant_seat_pools')
+        .select('*, packages(display_name)')
+        .eq('tenant_id', tenantId)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      setPools(data || []);
+    } catch (err) {
+      logger.error('TenantSeatPools fetch failed', err);
+      toast.error('Failed to load seat pools.');
+    } finally {
+      setLoading(false);
+    }
+  }, [tenantId]);
+
+  useEffect(() => { fetch(); }, [fetch]);
+
+  const handleRefresh = async () => {
+    try {
+      const { error } = await supabase.rpc('refresh_tenant_seat_pool', { p_tenant_id: tenantId });
+      if (error) throw error;
+      toast.success('Seat pool refreshed.');
+      fetch();
+    } catch (err) {
+      logger.error('Seat pool refresh failed', err);
+      toast.error('Failed to refresh seat pool.');
+    }
+  };
+
+  const handleOpenEdit = (pool) => {
+    setEditingPool(pool);
+    setEditForm({
+      seats_limit: pool.seats_limit,
+      seats_reserved: pool.seats_reserved,
+      status: pool.status,
+    });
+  };
+
+  const handleSave = async () => {
+    if (!editingPool) return;
+    setSaving(true);
+    try {
+      const { error } = await supabase
+        .from('tenant_seat_pools')
+        .update({
+          seats_limit: parseInt(editForm.seats_limit) || 0,
+          seats_reserved: parseInt(editForm.seats_reserved) || 0,
+          status: editForm.status,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', editingPool.id);
+      if (error) throw error;
+      toast.success('Seat pool updated.');
+      setEditingPool(null);
+      fetch();
+    } catch (err) {
+      logger.error('Seat pool update failed', err);
+      toast.error(err.message || 'Failed to update seat pool.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return <div className="text-sm text-slate-500">Loading seat pools…</div>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between mb-3">
+        <div>
+          <h3 className="text-sm font-semibold text-slate-700">Seat Pools</h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Manage seat limits and reservations per package. Used seats are computed automatically.
+          </p>
+        </div>
+        <button
+          onClick={handleRefresh}
+          data-testid="refresh-seat-pool-button"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-200 text-slate-700 bg-white hover:bg-slate-50"
+        >
+          <ArrowPathIcon className="w-4 h-4" />
+          Recompute Used Seats
+        </button>
+      </div>
+
+      {pools.length === 0 ? (
+        <div className="text-center py-8 rounded-lg border border-slate-200">
+          <p className="text-slate-500 mb-1">No seat pools configured.</p>
+          <p className="text-sm text-slate-400">Seat pools are created when a package is assigned to this tenant.</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {pools.map((pool) => {
+            const totalLimit = pool.seats_limit;
+            const used = pool.seats_used;
+            const reserved = pool.seats_reserved;
+            const available = Math.max(0, totalLimit - used - reserved);
+            const pct = totalLimit > 0 ? Math.min(100, Math.round((used / totalLimit) * 100)) : 0;
+            const isCritical = available === 0;
+            const isWarning = available > 0 && available <= Math.ceil(totalLimit * 0.1);
+
+            return (
+              <div key={pool.id} className="rounded-lg border border-slate-200 p-4">
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <div className="text-sm font-semibold text-slate-900">
+                      {pool.packages?.display_name || 'Package'}
+                    </div>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      Status: <span className={`inline-flex px-1.5 py-0.5 rounded text-xs ${pool.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{pool.status}</span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => handleOpenEdit(pool)}
+                    data-testid={`edit-seat-pool-${pool.id}`}
+                    className="text-xs text-blue-600 hover:text-blue-700 font-medium"
+                  >
+                    Edit limits →
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-4 gap-3 mb-3">
+                  <div className="rounded bg-slate-50 p-2 text-center">
+                    <div className="text-lg font-semibold text-slate-900">{totalLimit}</div>
+                    <div className="text-xs text-slate-500">Total</div>
+                  </div>
+                  <div className="rounded bg-blue-50 p-2 text-center">
+                    <div className="text-lg font-semibold text-blue-700">{used}</div>
+                    <div className="text-xs text-blue-600">Used</div>
+                  </div>
+                  <div className="rounded bg-amber-50 p-2 text-center">
+                    <div className="text-lg font-semibold text-amber-700">{reserved}</div>
+                    <div className="text-xs text-amber-600">Reserved</div>
+                  </div>
+                  <div className={`rounded p-2 text-center ${isCritical ? 'bg-red-50' : isWarning ? 'bg-amber-50' : 'bg-emerald-50'}`}>
+                    <div className={`text-lg font-semibold ${isCritical ? 'text-red-700' : isWarning ? 'text-amber-700' : 'text-emerald-700'}`}>{available}</div>
+                    <div className={`text-xs ${isCritical ? 'text-red-600' : isWarning ? 'text-amber-600' : 'text-emerald-600'}`}>Available</div>
+                  </div>
+                </div>
+
+                {/* Usage bar */}
+                <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div
+                    className={`h-2 rounded-full transition-all ${isCritical ? 'bg-red-500' : isWarning ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <div className="flex justify-between text-xs text-slate-400 mt-1">
+                  <span>{pct}% used</span>
+                  <span>Updated {formatDate(pool.updated_at)}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingPool && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30" data-testid="edit-seat-pool-modal">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full mx-4 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-slate-900">Edit Seat Pool</h2>
+              <button onClick={() => setEditingPool(null)} className="text-slate-400 hover:text-slate-600" aria-label="Close">
+                <ArrowLeftIcon className="w-5 h-5 rotate-45" />
+              </button>
+            </div>
+            <p className="text-sm text-slate-500 mb-4">
+              {editingPool.packages?.display_name || 'Package'} · Currently {editingPool.seats_used} seats in use.
+            </p>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1">Seats Limit</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={editForm.seats_limit}
+                  onChange={(e) => setEditForm({ ...editForm, seats_limit: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+                <p className="text-xs text-slate-400 mt-1">Must be ≥ used + reserved</p>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1">Seats Reserved</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={editForm.seats_reserved}
+                  onChange={(e) => setEditForm({ ...editForm, seats_reserved: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+                <p className="text-xs text-slate-400 mt-1">Held for future invites</p>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1">Status</label>
+                <select
+                  value={editForm.status}
+                  onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                >
+                  <option value="active">Active</option>
+                  <option value="exhausted">Exhausted</option>
+                  <option value="suspended">Suspended</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 mt-6">
+              <button onClick={() => setEditingPool(null)} className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+                Cancel
+              </button>
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                data-testid="save-seat-pool-button"
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {saving ? 'Saving…' : 'Save Changes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+TenantSeatPools.propTypes = {
+  tenantId: PropTypes.string,
+};

@@ -13,6 +13,7 @@ import {
 } from '@heroicons/react/24/outline';
 import './alumni-dashboard-v3.css';
 import '../Layout/v3-unified-components.css';
+import TenantOwnerSetupBanner from './TenantOwnerSetupBanner';
 
 export default function AdminDashboardV3() {
   const { user, profile } = useAuth();
@@ -65,6 +66,7 @@ export default function AdminDashboardV3() {
         <h1>{`Welcome back, ${userName.split(' ')[0] || 'Admin'}`}</h1>
         <p>Administration overview and pending actions.</p>
       </header>
+      <TenantOwnerSetupBanner />
       {dataUnavailable && (
         <div className="fc-error-banner" role="alert" aria-live="assertive">
           <ExclamationCircleIcon className="fc-error-icon" />

@@ -238,7 +238,7 @@ function Step3OwnerInvite({ form, onChange, errors }) {
   return (
     <div className="space-y-5">
       <div className="bg-slate-50 rounded-xl p-4 text-sm text-slate-600 border border-slate-200">
-        The first owner will be invited as <strong>tenant_owner</strong> and can manage the tenant.
+        The first owner will be invited as <strong>institute_owner</strong> and can manage the tenant.
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <Input

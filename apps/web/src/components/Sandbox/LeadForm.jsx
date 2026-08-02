@@ -69,6 +69,8 @@ export default function LeadForm({ discipline, onBack }) {
     institutionName: '',
     role: 'Principal',
     country: 'India',
+    // Honeypot field — hidden from real users, bots fill it automatically
+    website: '',
   });
   const [eligibility, setEligibility] = useState(null);
   const [checking, setChecking] = useState(false);
@@ -179,6 +181,7 @@ export default function LeadForm({ discipline, onBack }) {
           p_country: form.country,
           p_last_name: form.lastName.trim() || null,
           p_role: form.role,
+          p_honeypot: form.website || null,
         }
       );
       if (leadError) throw leadError;
@@ -409,6 +412,29 @@ export default function LeadForm({ discipline, onBack }) {
               ))}
             </select>
           </div>
+        </div>
+
+        {/* Honeypot field — hidden from real users, bots fill it automatically */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            left: '-9999px',
+            width: '1px',
+            height: '1px',
+            overflow: 'hidden',
+          }}
+        >
+          <label htmlFor="website">Website (leave blank)</label>
+          <input
+            id="website"
+            name="website"
+            type="text"
+            value={form.website}
+            onChange={handleChange}
+            tabIndex={-1}
+            autoComplete="off"
+          />
         </div>
 
         {/* Error */}

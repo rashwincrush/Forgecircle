@@ -238,6 +238,8 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'manage_settings',
     'admin.console.access',
     'tenant.members.manage',
+    'tenant.settings.manage',
+    'tenant.content.moderate',
   ],
   viewer: [
     'access:dashboard',
