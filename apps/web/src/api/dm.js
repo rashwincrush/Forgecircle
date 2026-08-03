@@ -129,11 +129,12 @@ export async function sendDmMessage(threadId, body, metadata = null) {
 
   const messageId = await withRetry(call, { maxRetries: 2, delayMs: 800, timeoutMs: 15000 });
 
-  // TS-MSG-10: Fire-and-forget notification to recipient
-  notifyDmRecipient(threadId).catch((e) => {
-    // eslint-disable-next-line no-console
-    console.warn('notifyDmRecipient: non-fatal failure', e?.message || e);
-  });
+  // TS-MSG-10: Notification now handled by trg_dispatch_dm_messages DB trigger
+  // calling dispatch_notification(). Frontend call removed to prevent duplicates.
+  // notifyDmRecipient(threadId).catch((e) => {
+  //   // eslint-disable-next-line no-console
+  //   console.warn('notifyDmRecipient: non-fatal failure', e?.message || e);
+  // });
 
   return messageId;
 }

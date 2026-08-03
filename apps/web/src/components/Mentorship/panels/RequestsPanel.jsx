@@ -114,10 +114,8 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     try {
       const { relationshipId } = await respondToMentorshipRequest(request.id, 'accepted');
       toast.success('Mentorship request accepted');
-      if (request.mentee_id) {
-        const mentorName = request.mentor?.full_name || request.mentor?.name || 'Your mentor';
-        notifyMentorshipRequestResponded(request.mentee_id, 'accepted', mentorName).catch(() => {});
-      }
+      // Notification now handled by trg_dispatch_mentorship_requests DB trigger.
+      // notifyMentorshipRequestResponded(request.mentee_id, 'accepted', mentorName).catch(() => {});
       refetchReceived();
       if (relationshipId) {
         openChat(relationshipId);
@@ -133,10 +131,8 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
       await respondToMentorshipRequest(requestId, 'rejected', reason);
       toast.success('Request declined');
       const request = receivedRequests?.find((r) => r.id === requestId);
-      if (request?.mentee_id) {
-        const mentorName = request.mentor?.full_name || request.mentor?.name || 'Your mentor';
-        notifyMentorshipRequestResponded(request.mentee_id, 'rejected', mentorName, reason).catch(() => {});
-      }
+      // Notification now handled by trg_dispatch_mentorship_requests DB trigger.
+      // notifyMentorshipRequestResponded(request.mentee_id, 'rejected', mentorName, reason).catch(() => {});
       refetchReceived();
     } catch (error) {
       const mapped = mapMentorshipError(error);

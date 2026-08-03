@@ -53,16 +53,11 @@ export default function RequestMentorshipButton({
       // MEN-01: Pass message and goals as context
       await createMutation.mutateAsync({ mentorId, message: message.trim(), goals: goals.trim() || undefined });
 
-      // Send email notification to mentor
-      try {
-        await sendMentorshipNotification(mentorId, user?.id, 'request');
-      } catch (emailErr) {
-        // Email failed but don't block the flow
-      }
-
-      // MEN-02: Send in-app notification to mentor
-      const menteeName = user?.user_metadata?.full_name || user?.email || 'A student';
-      notifyMentorshipRequestCreated(mentorId, menteeName).catch(() => {});
+      // MEN-02: In-app notification + email now handled by
+      // trg_dispatch_mentorship_requests DB trigger calling dispatch_notification().
+      // Frontend calls removed to prevent duplicates.
+      // await sendMentorshipNotification(mentorId, user?.id, 'request');
+      // notifyMentorshipRequestCreated(mentorId, menteeName).catch(() => {});
 
       setSuccess(true);
       setShowModal(false);

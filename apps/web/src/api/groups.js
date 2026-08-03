@@ -209,12 +209,13 @@ export const joinGroup = withErrorHandler(async (groupId) => {
   );
   if (error) throw error;
 
-  // TS-GRP-12: If the join resulted in a pending request, notify group admins
-  if (data === 'pending') {
-    notifyGroupAdminsJoinRequest(groupId).catch((e) => {
-      logger.warn('[joinGroup] notifyGroupAdminsJoinRequest: non-fatal failure', e?.message || e);
-    });
-  }
+  // TS-GRP-12: Notification now handled by trg_dispatch_group_memberships DB trigger
+  // calling dispatch_notification(). Frontend call removed to prevent duplicates.
+  // if (data === 'pending') {
+  //   notifyGroupAdminsJoinRequest(groupId).catch((e) => {
+  //     logger.warn('[joinGroup] notifyGroupAdminsJoinRequest: non-fatal failure', e?.message || e);
+  //   });
+  // }
 
   return data; // expected to be 'joined' or 'pending'
 });
@@ -250,10 +251,11 @@ export async function approveGroupMember(groupId, userId) {
   );
   if (error) throw error;
 
-  // TS-GRP-12: Notify the approved user
-  notifyUserJoinApproved(userId, groupId).catch((e) => {
-    logger.warn('[approveGroupMember] notifyUserJoinApproved: non-fatal failure', e?.message || e);
-  });
+  // TS-GRP-12: Notification now handled by trg_dispatch_group_memberships DB trigger
+  // calling dispatch_notification(). Frontend call removed to prevent duplicates.
+  // notifyUserJoinApproved(userId, groupId).catch((e) => {
+  //   logger.warn('[approveGroupMember] notifyUserJoinApproved: non-fatal failure', e?.message || e);
+  // });
 }
 
 export async function rejectGroupMember(groupId, userId) {
@@ -264,10 +266,11 @@ export async function rejectGroupMember(groupId, userId) {
   );
   if (error) throw error;
 
-  // TS-GRP-12: Notify the rejected user
-  notifyUserJoinRejected(userId, groupId).catch((e) => {
-    logger.warn('[rejectGroupMember] notifyUserJoinRejected: non-fatal failure', e?.message || e);
-  });
+  // TS-GRP-12: Notification now handled by trg_dispatch_group_memberships DB trigger
+  // calling dispatch_notification(). Frontend call removed to prevent duplicates.
+  // notifyUserJoinRejected(userId, groupId).catch((e) => {
+  //   logger.warn('[rejectGroupMember] notifyUserJoinRejected: non-fatal failure', e?.message || e);
+  // });
 }
 
 export async function setMemberRoleRpc(groupId, userId, role) {

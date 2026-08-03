@@ -124,8 +124,9 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
     if (blockedGuard()) return;
     await acceptPending(meId, peerId);
     logActivity({ action: 'connection_accepted', meta: { peer_id: peerId } }).catch(() => {});
-    // NET-07: Notify the requester that their connection was accepted
-    notifyConnectionAccepted(meId, peerId).catch(() => {});
+    // NET-07: Notification now handled by trg_dispatch_connection DB trigger
+    // calling dispatch_notification(). Frontend call removed to prevent duplicates.
+    // notifyConnectionAccepted(meId, peerId).catch(() => {});
   });
   const doDecline = safe(async () => {
     if (blockedGuard()) return;

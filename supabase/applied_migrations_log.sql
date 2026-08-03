@@ -19456,3 +19456,43 @@ COMMIT;
 --
 -- Verification: 68 active templates (was 36), 53 registry types with email (was 21),
 --   26 types without email (intentional: generic parent types, admin-only, low-priority)
+
+-- ============================================================================
+-- 2026-08-03: Notification system fix — wire dispatch_notification triggers
+-- ============================================================================
+
+-- Migration: fix_dispatch_should_send_param (20260803_140000)
+-- Applied: 2026-08-03 via MCP execute_sql
+-- Purpose: Fix dispatch_notification() to pass p_type (not category) to should_send_via_channel_v2()
+-- Verified: Function updated, has_type_fix=true, has_tenant_fix=true
+
+-- Migration: wire_dispatch_triggers_part1 (20260803_140100)
+-- Applied: 2026-08-03 via MCP execute_sql
+-- Purpose: Create triggers on public.connections, public.jobs, public.job_applications
+-- Verified: 3 triggers confirmed on public tables
+
+-- Migration: wire_dispatch_triggers_part2 (20260803_140200)
+-- Applied: 2026-08-03 via MCP execute_sql
+-- Purpose: Create triggers on public.mentorship_requests, public.mentorship_relationships, public.group_memberships
+-- Verified: 3 triggers confirmed on public tables
+
+-- Migration: wire_dispatch_triggers_part3 (20260803_140300)
+-- Applied: 2026-08-03 via MCP execute_sql
+-- Purpose: Create triggers on public.event_attendees, public.event_feedback, public.dm_messages
+-- Verified: 3 triggers confirmed on public tables
+
+-- Migration: fix_moderation_notifications (20260803_140400)
+-- Applied: 2026-08-03 via MCP execute_sql
+-- Purpose: Add moderation_blocked to admin_block_user(), create admin_unblock_user() with moderation_reinstated
+-- Verified: Both functions have dispatch_notification calls
+
+-- Migration: fix_dispatch_tenant_id (20260803_140500)
+-- Applied: 2026-08-03 via MCP execute_sql
+-- Purpose: Fix dispatch_notification() to resolve tenant_id from profiles when current_tenant_id() is NULL
+--         (trigger context has no authenticated user). Pass tenant_id explicitly to email_queue and
+--         notification_delivery_log INSERTs.
+-- Verified: Test connection insert → notification created + email queued + delivery logged
+
+-- Total new triggers: 9 (connections, jobs, job_applications, mentorship_requests,
+--   mentorship_relationships, group_memberships, event_attendees, event_feedback, dm_messages)
+-- DB health check: for_all_missing_using=0, security_definer_unsafe_search_path=0, tenant_root_nullable_tenant_id=0
