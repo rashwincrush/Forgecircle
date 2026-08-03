@@ -254,7 +254,7 @@ export default function AdminPlacementDrivesPage() {
 
       {loading ? (
         /* P1-7: Loading skeleton for drives list */
-        <div className="space-y-3" data-testid="drives-list-skeleton">
+        <div className="space-y-3" data-testid="drives-list-skeleton" role="status" aria-live="polite">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="rounded-2xl border border-[var(--fc-border)] bg-[var(--fc-surface)] p-4 shadow-sm animate-pulse">
               <div className="flex items-center justify-between">

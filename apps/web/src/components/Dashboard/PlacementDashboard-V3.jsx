@@ -131,10 +131,10 @@ export default function PlacementDashboardV3() {
         <p>Track drives, manage companies, and monitor placement progress.</p>
       </header>
       {error && !loading && (
-        <div className="fc-error-banner">
+        <div className="fc-error-banner" role="alert" aria-live="assertive">
           <ExclamationCircleIcon className="fc-error-icon" />
           <span>Placement data unavailable. Check your connection or retry.</span>
-          <button onClick={handleRetry} className="fc-error-retry-btn" style={{ marginLeft: '12px', background: 'transparent', border: '1px solid currentColor', borderRadius: '6px', padding: '4px 10px', cursor: 'pointer', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+          <button onClick={handleRetry} className="fc-error-retry-btn" style={{ marginLeft: '12px', background: 'transparent', border: '1px solid currentColor', borderRadius: '6px', padding: '4px 10px', cursor: 'pointer', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '4px' }} aria-label="Retry loading dashboard data">
             <ArrowPathIcon className="h-4 w-4" /> Retry
           </button>
         </div>
