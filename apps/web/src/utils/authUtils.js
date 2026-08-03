@@ -198,6 +198,7 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'view:placement_reports',
     'view:jobs',
     'access:events',
+    'events:create',
     'access:groups',
     'message:users',
     'access:profile_settings',

@@ -33,7 +33,7 @@ export default function PlacementDashboardV3() {
   // so these RPCs return 403 and cause error spam if rendered unconditionally.
   const canViewMentorshipReports = hasPermission('mentorship.manage');
   const canViewAlumniEngagement = hasPermission('directory.alumni.view');
-  const canViewNirfNaac = hasPermission('placement_reports.view') && hasPermission('admin.console.access');
+  const canViewNirfNaac = hasPermission('placement_reports.view');
 
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -81,7 +81,7 @@ export default function PlacementDashboardV3() {
     return () => { isMounted = false; };
   }, []);
 
-  const counts = summary?.counts || {};
+  const counts = summary || {};
 
   return (
     <div>
@@ -97,30 +97,30 @@ export default function PlacementDashboardV3() {
       )}
 
       <section className="v3-stats-grid">
-        <div className="v3-stat-card">
+        <Link to="/admin/companies" className="v3-stat-card v3-stat-card-clickable">
           <div className="v3-stat-icon teal"><BuildingOffice2Icon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Companies</div>
             <div className="v3-stat-value">{loading ? '—' : (counts.total_companies ?? 0)}</div>
             <div className="v3-stat-change up"><ArrowUpIcon /> CRM</div>
           </div>
-        </div>
-        <div className="v3-stat-card">
+        </Link>
+        <Link to="/admin/placement-drives" className="v3-stat-card v3-stat-card-clickable">
           <div className="v3-stat-icon purple"><RocketLaunchIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Active Drives</div>
             <div className="v3-stat-value">{loading ? '—' : (counts.active_drives ?? 0)}</div>
             <div className="v3-stat-change up"><ArrowUpIcon /> Running</div>
           </div>
-        </div>
-        <div className="v3-stat-card">
+        </Link>
+        <Link to="/admin/placement-reports" className="v3-stat-card v3-stat-card-clickable">
           <div className="v3-stat-icon amber"><ChartBarIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Outcomes</div>
             <div className="v3-stat-value">{loading ? '—' : (counts.placement_outcomes ?? 0)}</div>
             <div className="v3-stat-change neutral"><MinusIcon /> Recorded</div>
           </div>
-        </div>
+        </Link>
       </section>
 
       {/* Feature H1 + H2: Placement funnel + department report */}

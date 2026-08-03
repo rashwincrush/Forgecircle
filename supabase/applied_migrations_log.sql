@@ -19496,3 +19496,30 @@ COMMIT;
 -- Total new triggers: 9 (connections, jobs, job_applications, mentorship_requests,
 --   mentorship_relationships, group_memberships, event_attendees, event_feedback, dm_messages)
 -- DB health check: for_all_missing_using=0, security_definer_unsafe_search_path=0, tenant_root_nullable_tenant_id=0
+
+-- 2026-08-03 14:00:00 | create_3_missing_rpcs | CIRCLE-1310
+-- Created: request_connection(uuid), get_outcome_leadership_summary_filtered(date,date), get_job_application_resume_path_for_viewer(uuid)
+-- Verified: all 3 functions exist in information_schema.routines
+-- Archived to: supabase/migrations_legacy_archived/20260803_140000_create_3_missing_rpcs.sql
+
+-- 2026-08-03 14:30:00 | fix_push_tokens_rls_and_enable_provider | CIRCLE-1282
+-- Fixed: push_tokens RLS INSERT/UPDATE/DELETE to allow self-registration (user_id = auth.uid())
+-- Enabled: push_fcm provider config (enabled=true, is_mock=false)
+-- Verified: for_all_missing_using = 0 violations
+
+-- 2026-08-03 14:45:00 | fix_mentorship_programs_schema_and_rls | CIRCLE-1312
+-- Added: created_by column to mentorship_programs
+-- Fixed: RLS INSERT to allow approved mentors (is_accepting_mentees=true) to create programs
+-- Fixed: RLS UPDATE/DELETE to allow creators (created_by = auth.uid()) to manage their programs
+-- Verified: for_all_missing_using = 0 violations
+
+-- 2026-08-03: fix_db_health_3_failures
+-- Fixed: auth_rls_initplan (7 policies), multiple_permissive (2 dupes), unindexed_fk (1 missing index)
+-- Verification: All 3 checks now PASS (re-ran db_health_check.sql)
+
+-- 2026-08-04: add_po_branch_to_dashboard_rpc + fix_po_branch_remove_is_deleted
+-- Run ID: 2026-08-04-placement-officer
+-- Added placement_officer branch to get_dashboard_summary_for_user role_data CASE.
+-- Removed is_deleted references on job_applications/offer_letters (columns don't exist).
+-- Verification: SELECT get_dashboard_summary_for_user('ab03b5b8-...') returns role_data with PO counts.
+-- Status: APPLIED + VERIFIED

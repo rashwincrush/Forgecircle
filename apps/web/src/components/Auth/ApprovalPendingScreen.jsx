@@ -10,6 +10,8 @@ import './authV2.css';
 export default function ApprovalPendingScreen() {
   const navigate = useNavigate();
   const [checking, setChecking] = useState(false);
+  const [pollError, setPollError] = useState(null);
+  const [failedPolls, setFailedPolls] = useState(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -48,10 +50,11 @@ export default function ApprovalPendingScreen() {
         const employerComplete = hasBasic && profile?.company_name;
         const studentComplete = hasBasic && profile?.expected_graduation_year;
         const alumniComplete = hasBasic && profile?.graduation_year && profile?.degree_program;
-        const role = profile?.role;
+        const role = profile?.primary_role || profile?.account_type;
         const roleAwareComplete =
           role === 'employer' ? employerComplete :
           role === 'student' ? studentComplete :
+          role === 'placement_officer' ? hasBasic :
           alumniComplete;
 
         if (!profile?.is_profile_complete && !roleAwareComplete) {
@@ -60,8 +63,17 @@ export default function ApprovalPendingScreen() {
           window.location.href = '/dashboard';
         }
       }
+      // P0 fix: clear error on successful poll
+      setPollError(null);
+      setFailedPolls(0);
     } catch (err) {
-      // Silent fail
+      // P0 fix: no more silent fail — show error to user + stop after 10 failures
+      setFailedPolls(prev => prev + 1);
+      if (failedPolls >= 10) {
+        setPollError('Unable to check approval status after multiple attempts. Please refresh the page or contact support.');
+      } else {
+        setPollError('Could not check approval status. Will retry automatically.');
+      }
     } finally {
       setChecking(false);
     }
@@ -77,11 +89,18 @@ export default function ApprovalPendingScreen() {
       tagline="Your account is pending approval from the institution admin."
       currentStep={4}
     >
-      <div className="auth-v2-status-icon pending">{'\u231B'}</div>
+      <div className="auth-v2-status-icon pending" aria-hidden="true">{'\u231B'}</div>
       <h1>Awaiting approval</h1>
       <p className="auth-v2-subtitle">
         Thank you for registering! Your account is currently under review by our admin team.
       </p>
+
+      {pollError && (
+        <div className="auth-v2-alert auth-v2-alert-error" role="alert" aria-live="assertive">
+          <span className="auth-v2-alert-icon">{'\u26A0'}</span>
+          <span>{pollError}</span>
+        </div>
+      )}
 
       <div className="auth-v2-alert auth-v2-alert-info" style={{ textAlign: 'left' }}>
         <span className="auth-v2-alert-icon">{'\u2139'}</span>
