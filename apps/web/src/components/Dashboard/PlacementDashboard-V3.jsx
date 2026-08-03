@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePermissions } from '../../hooks/usePermissions';
@@ -8,7 +8,7 @@ import {
   BuildingOffice2Icon,
   RocketLaunchIcon,
   ChartBarIcon,
-  ArrowUpIcon,
+  ArrowPathIcon,
   MinusIcon,
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
@@ -39,13 +39,15 @@ export default function PlacementDashboardV3() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [defaultJobId, setDefaultJobId] = useState(null);
+  const abortRef = useRef(null);
 
   useEffect(() => {
     let isMounted = true;
-    async function fetchSummary() {
+    async function fetchSummary(attempt = 0) {
       if (!user?.id) return;
-      setLoading(true);
+      if (attempt === 0) setLoading(true);
       setError(null);
+      abortRef.current = new AbortController();
       try {
         const rpcPromise = getDashboardSummaryForUser(user.id);
         const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000));
@@ -54,19 +56,24 @@ export default function PlacementDashboardV3() {
         setSummary(data || {});
       } catch (err) {
         if (!isMounted) return;
-        logger.error('PlacementDashboardV3 summary error:', err);
+        logger.error('PlacementDashboardV3 summary error (attempt ' + attempt + '):', err);
+        if (attempt < 2) {
+          // P1-1: exponential backoff retry
+          setTimeout(() => fetchSummary(attempt + 1), 1000 * Math.pow(2, attempt));
+          return;
+        }
         setError(err);
-        // No toast — inline alert is the single error surface
       } finally {
         if (isMounted) setLoading(false);
       }
     }
     fetchSummary();
-    return () => { isMounted = false; };
+    return () => { isMounted = false; abortRef.current?.abort(); };
   }, [user?.id]);
 
   useEffect(() => {
     let isMounted = true;
+    const abort = new AbortController();
     async function fetchDefaultJob() {
       try {
         const data = await getLatestActiveJob();
@@ -78,8 +85,42 @@ export default function PlacementDashboardV3() {
       }
     }
     fetchDefaultJob();
-    return () => { isMounted = false; };
+    return () => { isMounted = false; abort.abort(); };
   }, []);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setError(null);
+    // Re-trigger fetch by changing the dependency
+    const event = new Event('retry-dashboard');
+    window.dispatchEvent(event);
+  };
+
+  // P1-1: Listen for retry events
+  useEffect(() => {
+    const handler = () => {
+      let isMounted = true;
+      async function refetch() {
+        if (!user?.id) return;
+        setLoading(true);
+        setError(null);
+        try {
+          const data = await getDashboardSummaryForUser(user.id);
+          if (!isMounted) return;
+          setSummary(data || {});
+        } catch (err) {
+          if (!isMounted) return;
+          setError(err);
+        } finally {
+          if (isMounted) setLoading(false);
+        }
+      }
+      refetch();
+      return () => { isMounted = false; };
+    };
+    window.addEventListener('retry-dashboard', handler);
+    return () => window.removeEventListener('retry-dashboard', handler);
+  }, [user?.id]);
 
   const counts = summary || {};
 
@@ -87,33 +128,36 @@ export default function PlacementDashboardV3() {
     <div>
       <header className="v3-dashboard-page-header">
         <h1>{`Welcome back, ${userName.split(' ')[0] || 'Placement'}`}</h1>
-        <p>Placement drives, companies, and outcomes.</p>
+        <p>Track drives, manage companies, and monitor placement progress.</p>
       </header>
       {error && !loading && (
         <div className="fc-error-banner">
           <ExclamationCircleIcon className="fc-error-icon" />
-          <span>Some dashboard data could not load. Please refresh.</span>
+          <span>Placement data unavailable. Check your connection or retry.</span>
+          <button onClick={handleRetry} className="fc-error-retry-btn" style={{ marginLeft: '12px', background: 'transparent', border: '1px solid currentColor', borderRadius: '6px', padding: '4px 10px', cursor: 'pointer', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <ArrowPathIcon className="h-4 w-4" /> Retry
+          </button>
         </div>
       )}
 
-      <section className="v3-stats-grid">
-        <Link to="/admin/companies" className="v3-stat-card v3-stat-card-clickable">
+      <section className="v3-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+        <Link to="/admin/companies" className="v3-stat-card v3-stat-card-clickable" style={{ cursor: 'pointer' }}>
           <div className="v3-stat-icon teal"><BuildingOffice2Icon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Companies</div>
             <div className="v3-stat-value">{loading ? '—' : (counts.total_companies ?? 0)}</div>
-            <div className="v3-stat-change up"><ArrowUpIcon /> CRM</div>
+            <div className="v3-stat-change neutral"><MinusIcon /> Total</div>
           </div>
         </Link>
-        <Link to="/admin/placement-drives" className="v3-stat-card v3-stat-card-clickable">
+        <Link to="/admin/placement-drives" className="v3-stat-card v3-stat-card-clickable" style={{ cursor: 'pointer' }}>
           <div className="v3-stat-icon purple"><RocketLaunchIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Active Drives</div>
             <div className="v3-stat-value">{loading ? '—' : (counts.active_drives ?? 0)}</div>
-            <div className="v3-stat-change up"><ArrowUpIcon /> Running</div>
+            <div className="v3-stat-change up"><ArrowPathIcon /> Running</div>
           </div>
         </Link>
-        <Link to="/admin/placement-reports" className="v3-stat-card v3-stat-card-clickable">
+        <Link to="/admin/placement-reports" className="v3-stat-card v3-stat-card-clickable" style={{ cursor: 'pointer' }}>
           <div className="v3-stat-icon amber"><ChartBarIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Outcomes</div>
@@ -126,7 +170,7 @@ export default function PlacementDashboardV3() {
       {/* Feature H1 + H2: Placement funnel + department report */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
         gap: '20px',
         marginBottom: '20px',
       }}>
@@ -143,7 +187,7 @@ export default function PlacementDashboardV3() {
       {canViewAlumniEngagement && (
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
           gap: '20px',
           marginBottom: '20px',
         }}>
@@ -163,7 +207,7 @@ export default function PlacementDashboardV3() {
       {canViewNirfNaac && (
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
           gap: '20px',
           marginBottom: '20px',
         }}>
@@ -172,22 +216,16 @@ export default function PlacementDashboardV3() {
         </div>
       )}
 
-      <div className="fc-dashboard-content">
-        <section className="v3-card">
-          <div className="v3-card-header"><h2>Placement Pipeline</h2></div>
-          {loading ? (
+      {/* KIL-1: Removed redundant "Placement Pipeline" card — stat cards already provide navigation to drives */}
+      {loading ? (
+        <div className="fc-dashboard-content">
+          <div className="v3-card">
             <div className="fc-skeleton-list"><div className="fc-skeleton-row" /><div className="fc-skeleton-row" /></div>
-          ) : (counts.active_drives ?? 0) > 0 ? (
-            <div className="fc-job-list">
-              <Link to="/admin/placement-drives" className="fc-job-row fc-clickable-row">
-                <div className="fc-job-info">
-                  <div className="fc-job-title">{counts.active_drives} active drive{counts.active_drives === 1 ? '' : 's'}</div>
-                  <div className="fc-job-meta">View and manage placement drives in progress</div>
-                </div>
-                <span className="fc-status-pill fc-status-success">Active</span>
-              </Link>
-            </div>
-          ) : (
+          </div>
+        </div>
+      ) : (counts.active_drives ?? 0) === 0 ? (
+        <div className="fc-dashboard-content">
+          <div className="v3-card">
             <div className="fc-empty-state">
               <RocketLaunchIcon className="fc-empty-icon" />
               <div className="fc-empty-title">No active drives</div>
@@ -199,9 +237,9 @@ export default function PlacementDashboardV3() {
                 Create a Drive
               </Link>
             </div>
-          )}
-        </section>
-      </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

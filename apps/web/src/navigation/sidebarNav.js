@@ -128,7 +128,7 @@ export const NAV_GROUPS = [
   // ─── OPPORTUNITIES (student: 3 source-filtered children; employer: 1 manage link) ───
   // FC-UI-10R: Student Opportunities IA — one coherent opportunity system.
   // Parent "Opportunities" opens /jobs (all opportunities).
-  // Students see exactly 3 children: Campus Placement / Employer Jobs / Alumni Referrals.
+  // Students see exactly 3 children: Campus Placements / Company Jobs / Alumni Referrals.
   // Employers see My Postings only.
   {
     id: 'opportunities',
@@ -137,12 +137,12 @@ export const NAV_GROUPS = [
     path: '/jobs',
     tenantScoped: true,
     items: [
-      // Students/Alumni: Campus Placement (drive-linked jobs only)
-      { path: '/jobs?source=campus', label: 'Campus Placement', icon: AcademicCapIcon, permission: 'view:jobs', testId: 'nav-jobs-campus', flag: 'jobs_enabled', employerHidden: true },
-      // Students/Alumni: Employer Jobs (employer-posted only)
-      { path: '/jobs?source=employer', label: 'Employer Jobs', icon: BuildingOffice2Icon, permission: 'view:jobs', testId: 'nav-jobs-employer', flag: 'jobs_enabled', employerHidden: true },
-      // Students/Alumni: Alumni / Referrals (alumni-shared leads only)
-      { path: '/jobs?source=alumni', label: 'Alumni / Referrals', icon: UserPlusIcon, permission: 'view:jobs', testId: 'nav-jobs-alumni', flag: 'jobs_enabled', employerHidden: true },
+      // Students/Alumni: Campus Placements (drive-linked jobs only)
+      { path: '/jobs?source=campus', label: 'Campus Placements', icon: AcademicCapIcon, permission: 'view:jobs', testId: 'nav-jobs-campus', flag: 'jobs_enabled', employerHidden: true },
+      // Students/Alumni: Company Jobs (employer-posted only)
+      { path: '/jobs?source=employer', label: 'Company Jobs', icon: BuildingOffice2Icon, permission: 'view:jobs', testId: 'nav-jobs-employer', flag: 'jobs_enabled', employerHidden: true },
+      // Students/Alumni: Alumni Referrals (alumni-shared leads only)
+      { path: '/jobs?source=alumni', label: 'Alumni Referrals', icon: UserPlusIcon, permission: 'view:jobs', testId: 'nav-jobs-alumni', flag: 'jobs_enabled', employerHidden: true },
       // Students/Alumni: Saved Jobs (bookmarked jobs)
       { path: '/jobs/saved', label: 'Saved Jobs', icon: HeartIcon, permission: 'view:jobs', testId: 'nav-jobs-saved', flag: 'jobs_enabled', employerHidden: true },
       // Students/Alumni: Job Alerts
@@ -163,11 +163,13 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // ─── PLACEMENT (4 items → expandable; genuine sub-modules for placement staff) ───
+  // ─── PLACEMENT (5 items → expandable; genuine sub-modules for placement staff) ───
+  // P3-3: Parent has a path so clicking it navigates to drives list
   {
     id: 'placement',
     label: 'Placement',
     icon: BuildingOffice2Icon,
+    path: '/admin/placement-drives',
     placementOnly: true,
     employerHidden: true,
     tenantScoped: true,
@@ -243,21 +245,34 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // Hub 2: Content & Approvals (7 items)
+  // Hub 2: Moderation (4 items — approval workflows only)
+  // Split from former "Content & Approvals" (7 items) per Miller's Law (7±2)
+  // Moderation = approval/rejection workflows; Content = publishing management
   {
-    id: 'admin-content',
-    label: 'Content & Approvals',
+    id: 'admin-moderation',
+    label: 'Moderation',
     icon: DocumentCheckIcon,
     adminOnly: true,
     tenantScoped: true,
     items: [
-      { path: '/admin/worklist', label: 'Worklist', icon: DocumentCheckIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/worklist', label: 'Approval Inbox', icon: DocumentCheckIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/mentor-approvals', label: 'Mentor Approvals', icon: AcademicCapIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-mentor-approvals', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/groups', label: 'Group Moderation', icon: UserGroupIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-groups', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/news', label: 'News', icon: NewspaperIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-news', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/events/moderation', label: 'Event Moderation', icon: CalendarIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-event-moderation', flag: 'events_enabled', adminOnly: true },
+    ],
+  },
+
+  // Hub 2b: Content (3 items — publishing & campaigns)
+  {
+    id: 'admin-content',
+    label: 'Content',
+    icon: NewspaperIcon,
+    adminOnly: true,
+    tenantScoped: true,
+    items: [
+      { path: '/admin/news', label: 'News', icon: NewspaperIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-news', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/campaigns', label: 'Campaigns', icon: MegaphoneIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-campaigns', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/alumni-giving', label: 'Contribution Reports', icon: HeartIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-alumni-giving', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/alumni-giving', label: 'Giving Reports', icon: HeartIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-alumni-giving', flag: 'admin_console_enabled', adminOnly: true },
     ],
   },
 
@@ -289,11 +304,11 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // Hub 5: Platform Settings (3 items — admin-only, no more mixed permissions)
-  // P1-1: Super-admin-only items (Super Admin, Feature Coverage) moved to Hub 7.
+  // Hub 5: Institution Settings (2 items — admin-only, institution-scoped)
+  // Renamed from "Platform Settings" — these are institution-level settings, not platform-level
   {
     id: 'admin-governance',
-    label: 'Platform Settings',
+    label: 'Institution Settings',
     icon: CogIcon,
     adminOnly: true,
     tenantScoped: true,
@@ -334,8 +349,8 @@ export const NAV_GROUPS = [
     items: [
       { path: '/platform', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-dashboard', flag: 'admin_console_enabled', platformOnly: true },
       { path: '/platform/health', label: 'Platform Health', icon: HeartIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-health', flag: 'admin_console_enabled', platformOnly: true },
-      { path: '/platform/tenants', label: 'Tenants', icon: BuildingOffice2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants', flag: 'admin_console_enabled', platformOnly: true },
-      { path: '/platform/tenants/new', label: 'Create Tenant', icon: PlusIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants-new', flag: 'admin_console_enabled', platformOnly: true },
+      { path: '/platform/tenants', label: 'Institutions', icon: BuildingOffice2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants', flag: 'admin_console_enabled', platformOnly: true },
+      { path: '/platform/tenants/new', label: 'Create Institution', icon: PlusIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-tenants-new', flag: 'admin_console_enabled', platformOnly: true },
       { path: '/platform/packages', label: 'Packages', icon: CubeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-packages', flag: 'admin_console_enabled', platformOnly: true },
       { path: '/platform/template-studio', label: 'Template Studio', icon: Squares2X2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-template-studio', flag: 'admin_console_enabled', platformOnly: true },
       { path: '/platform/users', label: 'Platform Users', icon: UsersIcon, permission: 'platform.users.invite', testId: 'nav-platform-users', flag: 'admin_console_enabled', platformOnly: true },
@@ -356,7 +371,7 @@ export const NAV_GROUPS = [
     platformSupportOnly: true,
     items: [
       { path: '/admin/support', label: 'Support Tickets', icon: TicketIcon, permission: 'platform.support.access', testId: 'nav-support-tickets', flag: 'support_assistant_enabled' },
-      { path: '/admin/support/view-as', label: 'Tenant View-As', icon: EyeIcon, permission: 'platform.impersonation.start', testId: 'nav-support-view-as', flag: 'support_assistant_enabled' },
+      { path: '/admin/support/view-as', label: 'Institution View-As', icon: EyeIcon, permission: 'platform.impersonation.start', testId: 'nav-support-view-as', flag: 'support_assistant_enabled' },
     ],
   },
 
@@ -384,7 +399,7 @@ export const NAV_GROUPS = [
     customerSuccessOnly: true,
     items: [
       { path: '/customer-success', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-dashboard' },
-      { path: '/customer-success/health', label: 'Tenant Health', icon: HeartIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-health' },
+      { path: '/customer-success/health', label: 'Institution Health', icon: HeartIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-health' },
       { path: '/customer-success/renewals', label: 'Renewals', icon: DocumentCheckIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-renewals' },
       { path: '/customer-success/qbrs', label: 'QBRs', icon: CalendarIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-qbrs' },
       { path: '/customer-success/engagement', label: 'Engagement', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-engagement' },

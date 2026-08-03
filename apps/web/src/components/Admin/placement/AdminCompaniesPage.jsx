@@ -240,6 +240,37 @@ export default function AdminCompaniesPage() {
     setDragOverColumn(null);
   }, []);
 
+  // P1-3: Keyboard accessibility for kanban — Tab to select, arrow keys to move, Enter to drop
+  const handleKeyDown = useCallback(async (e, company) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setDraggedCompany(draggedCompany?.id === company.id ? null : company);
+      return;
+    }
+    if (!draggedCompany || draggedCompany.id !== company.id) return;
+    const currentStatus = draggedCompany.relationship_status || 'prospect';
+    const colIdx = KANBAN_COLUMNS.findIndex((c) => c.key === currentStatus);
+    let newIdx = colIdx;
+    if (e.key === 'ArrowRight') newIdx = Math.min(KANBAN_COLUMNS.length - 1, colIdx + 1);
+    else if (e.key === 'ArrowLeft') newIdx = Math.max(0, colIdx - 1);
+    else return;
+    e.preventDefault();
+    const newKey = KANBAN_COLUMNS[newIdx].key;
+    if (newKey === currentStatus) return;
+    const { error } = await updateCompanyCrm(company.id, { relationship_status: newKey });
+    if (error) {
+      showError('Failed to update company status');
+    } else {
+      showSuccess(`Moved ${company.name} to ${newKey}`);
+      setCompanies((prev) =>
+        prev.map((c) =>
+          c.id === company.id ? { ...c, relationship_status: newKey } : c
+        )
+      );
+      reloadCompanies();
+    }
+  }, [draggedCompany, showError, showSuccess, reloadCompanies]);
+
   return (
     <div className="container mx-auto p-4 space-y-4">
       {/* Header */}
@@ -387,8 +418,20 @@ export default function AdminCompaniesPage() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-500"></div>
+        /* P1-7: Loading skeleton instead of generic spinner */
+        <div className="space-y-3" data-testid="company-list-skeleton">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="bg-white rounded-lg border border-gray-100 p-4 shadow-sm animate-pulse">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-lg bg-gray-200" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 bg-gray-200 rounded w-1/3" />
+                  <div className="h-3 bg-gray-200 rounded w-1/4" />
+                </div>
+                <div className="h-6 w-20 bg-gray-200 rounded-full" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white rounded-lg shadow p-8 text-center">
@@ -439,8 +482,13 @@ export default function AdminCompaniesPage() {
                         draggable
                         onDragStart={(e) => handleDragStart(e, company)}
                         onDragEnd={handleDragEnd}
-                        className={`block bg-white rounded-lg border border-gray-200 p-3 hover:shadow-md hover:border-ocean-300 transition-all cursor-grab active:cursor-grabbing ${
-                          draggedCompany?.id === company.id ? 'opacity-50' : ''
+                        onKeyDown={(e) => handleKeyDown(e, company)}
+                        tabIndex={0}
+                        role="button"
+                        aria-label={`${company.name} — ${col.label}. Press Enter to select, arrow keys to move.`}
+                        aria-pressed={draggedCompany?.id === company.id}
+                        className={`block bg-white rounded-lg border border-gray-200 p-3 hover:shadow-md hover:border-ocean-300 transition-all cursor-grab active:cursor-grabbing focus:outline-none focus:ring-2 focus:ring-ocean-400 ${
+                          draggedCompany?.id === company.id ? 'opacity-50 ring-2 ring-ocean-400' : ''
                         }`}
                       >
                         <Link

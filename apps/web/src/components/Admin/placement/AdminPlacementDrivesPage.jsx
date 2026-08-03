@@ -156,9 +156,9 @@ export default function AdminPlacementDrivesPage() {
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Placement drive summary">
         {[
-          { label: 'Open now', value: driveCounts.open, icon: RocketLaunchIcon, tone: 'bg-emerald-50 text-emerald-700 ring-emerald-100' },
-          { label: 'In draft', value: driveCounts.draft, icon: ClipboardDocumentListIcon, tone: 'bg-amber-50 text-amber-700 ring-amber-100' },
-          { label: 'Closed', value: driveCounts.closed, icon: ArchiveBoxIcon, tone: 'bg-slate-100 text-slate-700 ring-slate-200' },
+          { label: 'Open now', value: driveCounts.open, icon: RocketLaunchIcon, tone: 'bg-[var(--fc-success-soft)] text-[var(--fc-success-text)] ring-[var(--fc-success-soft)]' },
+          { label: 'In draft', value: driveCounts.draft, icon: ClipboardDocumentListIcon, tone: 'bg-[var(--fc-warning-soft)] text-[var(--fc-warning-text)] ring-[var(--fc-warning-soft)]' },
+          { label: 'Closed', value: driveCounts.closed, icon: ArchiveBoxIcon, tone: 'bg-[var(--fc-surface-soft)] text-[var(--fc-text-muted)] ring-[var(--fc-border)]' },
           { label: 'Companies', value: new Set(drives.filter((d) => !d.is_deleted && d.companies?.name).map((d) => d.companies.name)).size, icon: BuildingOffice2Icon, tone: 'bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)] ring-[var(--fc-primary-soft)]' },
         ].map(({ label, value, icon: Icon, tone }) => (
           <div key={label} className="rounded-2xl border border-[var(--fc-border)] bg-[var(--fc-surface)] p-4 shadow-sm">
@@ -183,16 +183,32 @@ export default function AdminPlacementDrivesPage() {
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
-            {recentDrives.map((rd) => (
+            {recentDrives.map((rd) => {
+              // P2-5: Show relative timestamp for recently viewed drives
+              const viewedAt = rd.viewed_at ? new Date(rd.viewed_at) : null;
+              const relativeTime = viewedAt ? (() => {
+                const diffMs = Date.now() - viewedAt.getTime();
+                const diffMin = Math.floor(diffMs / 60000);
+                if (diffMin < 1) return 'just now';
+                if (diffMin < 60) return `${diffMin}m ago`;
+                const diffHr = Math.floor(diffMin / 60);
+                if (diffHr < 24) return `${diffHr}h ago`;
+                const diffDay = Math.floor(diffHr / 24);
+                return `${diffDay}d ago`;
+              })() : '';
+              return (
               <Link
                 key={rd.id}
                 to={`/admin/placement-drives/${rd.id}`}
                 className="inline-flex items-center rounded-full bg-[var(--fc-surface-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--fc-text-body)] transition hover:bg-[var(--fc-primary-soft)] hover:text-[var(--fc-primary-text)]"
                 data-testid={`recent-drive-${rd.id}`}
+                title={viewedAt ? `Viewed ${relativeTime}` : undefined}
               >
                 {rd.title}
+                {relativeTime && <span className="ml-1.5 text-[10px] font-normal text-[var(--fc-text-muted)]">{relativeTime}</span>}
               </Link>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -237,8 +253,19 @@ export default function AdminPlacementDrivesPage() {
       </section>
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-500"></div>
+        /* P1-7: Loading skeleton for drives list */
+        <div className="space-y-3" data-testid="drives-list-skeleton">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="rounded-2xl border border-[var(--fc-border)] bg-[var(--fc-surface)] p-4 shadow-sm animate-pulse">
+              <div className="flex items-center justify-between">
+                <div className="space-y-2">
+                  <div className="h-4 bg-gray-200 rounded w-1/3" />
+                  <div className="h-3 bg-gray-200 rounded w-1/4" />
+                </div>
+                <div className="h-6 w-20 bg-gray-200 rounded-full" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : (
         <>
@@ -275,7 +302,11 @@ export default function AdminPlacementDrivesPage() {
                             </Link>
                           </div>
                         ) : (
-                          <p className="text-gray-500">No results on this page.</p>
+                          <div className="text-center py-6" role="status">
+                            <ArchiveBoxIcon className="h-10 w-10 mx-auto text-gray-300 mb-2" aria-hidden="true" />
+                            <p className="text-sm text-gray-500">No results on this page.</p>
+                            <p className="text-xs text-gray-400 mt-1">Try adjusting your filters or search query.</p>
+                          </div>
                         )}
                       </td>
                     </tr>

@@ -20,6 +20,10 @@ const EditCompanyProfileContent = ({ user }) => {
     industry: '',
     location: '',
     company_size: '',
+    description: '',
+    contact_email: '',
+    founded_year: '',
+    linkedin_url: '',
   });
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState(null);
@@ -50,6 +54,10 @@ const EditCompanyProfileContent = ({ user }) => {
         industry: companyData.industry || '',
         location: companyData.location || '',
         company_size: companyData.company_size || '',
+        description: companyData.description || '',
+        contact_email: companyData.contact_email || '',
+        founded_year: companyData.founded_year || '',
+        linkedin_url: companyData.linkedin_url || '',
       });
       setLogoPreview(companyData.logo_url);
     } catch (error) {
@@ -81,7 +89,7 @@ const EditCompanyProfileContent = ({ user }) => {
       // Magic bytes validation — prevent forged uploads
       const magicCheck = await validateImageFile(file);
       if (!magicCheck.valid) {
-        showError(`File validation failed: ${magicCheck.error}`);
+        showError('This file is not a valid image. Please upload a JPG, PNG, or WebP file.');
         return;
       }
       if (file.size > MAX) {
@@ -209,8 +217,41 @@ const EditCompanyProfileContent = ({ user }) => {
           </div>
         </div>
 
+        {/* P2-3: Added missing fields that were fetched but never shown */}
+        <div className="space-y-6">
+          <div>
+            <label htmlFor="description" className="block text-sm font-medium text-gray-700">Description</label>
+            <textarea name="description" id="description" value={formData.description} onChange={handleInputChange} rows={3} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm" placeholder="Brief company description..." />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <label htmlFor="contact_email" className="block text-sm font-medium text-gray-700">Contact Email</label>
+              <input type="email" name="contact_email" id="contact_email" value={formData.contact_email} onChange={handleInputChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm" placeholder="contact@company.com" />
+            </div>
+            <div>
+              <label htmlFor="founded_year" className="block text-sm font-medium text-gray-700">Founded Year</label>
+              <input type="number" name="founded_year" id="founded_year" value={formData.founded_year} onChange={handleInputChange} min="1800" max="2100" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm" placeholder="e.g., 2015" />
+            </div>
+            <div>
+              <label htmlFor="linkedin_url" className="block text-sm font-medium text-gray-700">LinkedIn URL</label>
+              <input type="url" name="linkedin_url" id="linkedin_url" value={formData.linkedin_url} onChange={handleInputChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm" placeholder="https://linkedin.com/company/..." />
+            </div>
+          </div>
+        </div>
+
         <div className="flex justify-end pt-4">
-          <button type="submit" disabled={saving} className="inline-flex justify-center rounded-md border border-transparent bg-ocean-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-ocean-700 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:ring-offset-2 disabled:bg-gray-400">
+          <button
+            type="submit"
+            disabled={saving}
+            aria-busy={saving}
+            className="inline-flex items-center justify-center rounded-md border border-transparent bg-ocean-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-ocean-700 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:ring-offset-2 disabled:bg-gray-400 disabled:cursor-not-allowed"
+          >
+            {saving && (
+              <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              </svg>
+            )}
             {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </div>

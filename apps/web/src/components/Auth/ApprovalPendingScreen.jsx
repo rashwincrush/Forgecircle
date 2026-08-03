@@ -12,6 +12,7 @@ export default function ApprovalPendingScreen() {
   const [checking, setChecking] = useState(false);
   const [pollError, setPollError] = useState(null);
   const [failedPolls, setFailedPolls] = useState(0);
+  const [countdown, setCountdown] = useState(30);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -20,6 +21,20 @@ export default function ApprovalPendingScreen() {
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // P2-6: Visible countdown timer for auto-refresh
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCountdown((prev) => (prev <= 1 ? 30 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Reset countdown when a manual check runs
+  const handleManualCheck = () => {
+    setCountdown(30);
+    checkApproval();
+  };
 
   const checkApproval = async () => {
     setChecking(true);
@@ -72,7 +87,10 @@ export default function ApprovalPendingScreen() {
       if (failedPolls >= 10) {
         setPollError('Unable to check approval status after multiple attempts. Please refresh the page or contact support.');
       } else {
-        setPollError('Could not check approval status. Will retry automatically.');
+        const isNetwork = err?.message?.includes('network') || err?.message?.includes('fetch');
+        setPollError(isNetwork
+          ? 'Network error — will retry automatically.'
+          : 'Could not check approval status — will retry automatically.');
       }
     } finally {
       setChecking(false);
@@ -114,7 +132,7 @@ export default function ApprovalPendingScreen() {
         </div>
       </div>
 
-      <button onClick={checkApproval} disabled={checking} className="auth-v2-btn-primary">
+      <button onClick={handleManualCheck} disabled={checking} className="auth-v2-btn-primary">
         <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
           <ArrowPathIcon style={{ width: '20px', height: '20px', animation: checking ? 'spin 1s linear infinite' : 'none' }} />
           {checking ? 'Checking...' : 'Refresh Status'}
@@ -141,7 +159,7 @@ export default function ApprovalPendingScreen() {
       </button>
 
       <p style={{ fontSize: '12px', color: 'var(--fc-text-muted)', textAlign: 'center', marginTop: '16px' }}>
-        Auto-refreshing every 30 seconds
+        Auto-refreshing in {countdown}s
       </p>
     </AuthLayout>
   );

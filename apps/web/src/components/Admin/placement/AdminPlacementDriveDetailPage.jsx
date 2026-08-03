@@ -31,6 +31,7 @@ import {
 } from '../../../api/placementApi';
 import { useNotification } from '../../../hooks/useNotification';
 import { useAuth } from '../../../contexts/AuthContext';
+import logger from '../../../utils/logger';
 import { Button } from '../../../components/ui/button';
 import {
   Card,
@@ -156,13 +157,19 @@ export default function AdminPlacementDriveDetailPage() {
       showError(`Failed to update status: ${error.message}`);
     } else {
       showSuccess(`Drive status updated to ${status}`);
-      // P2 fix: Notify eligible students when drive is published (fire-and-forget)
+      // P1-5: Notify eligible students when drive is published — show error if notification fails
       if (status === 'open' && drive?.title) {
-        notifyStudentsDrivePublished({ driveId: id, driveTitle: drive.title })
-          .then((res) => {
-            if (res?.notified > 0) showSuccess(`Notified ${res.notified} eligible students.`);
-          })
-          .catch(() => { /* non-critical */ });
+        try {
+          const res = await notifyStudentsDrivePublished({ driveId: id, driveTitle: drive.title });
+          if (res?.notified > 0) {
+            showSuccess(`Notified ${res.notified} eligible students.`);
+          } else {
+            showError('Drive published but no eligible students were notified. Send manual notification.');
+          }
+        } catch (notifyErr) {
+          showError('Drive published but student notification failed. Send manual notification.');
+          logger.error('notifyStudentsDrivePublished failed:', notifyErr);
+        }
       }
       loadAll();
     }
