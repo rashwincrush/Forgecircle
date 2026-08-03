@@ -90,7 +90,7 @@ const ProtectedRoute = ({
   // Canonical permission gate.
   if (requiredPermission && !effectiveHasPermission(requiredPermission)) {
     queueMicrotask(() => permissionMismatchToast(requiredPermission));
-    return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/access-denied" state={{ from: location.pathname, requiredPermission }} replace />;
   }
 
   // Any-of permission gate (user must have at least one of the listed permissions).
@@ -103,7 +103,7 @@ const ProtectedRoute = ({
       : () => hasAnyPermission(requiredAnyPermission);
     if (!effectiveHasAny()) {
       queueMicrotask(() => permissionMismatchToast(requiredAnyPermission.join(' OR ')));
-      return <Navigate to="/access-denied" state={{ from: location.pathname }} replace />;
+      return <Navigate to="/access-denied" state={{ from: location.pathname, requiredPermission: requiredAnyPermission.join(' OR ') }} replace />;
     }
   }
 
@@ -136,6 +136,7 @@ const ProtectedRoute = ({
     const roleAwareComplete =
       effectiveRole === 'employer' ? employerComplete :
       effectiveRole === 'student' ? studentComplete :
+      effectiveRole === 'placement_officer' ? hasBasicProfile :
       alumniComplete;
 
     // User is considered onboarded if ANY of: durable marker, DB flag, role-aware check, or skip
