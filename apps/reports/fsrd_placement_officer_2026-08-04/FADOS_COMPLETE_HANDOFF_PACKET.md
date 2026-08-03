@@ -5,7 +5,7 @@
 **Target Role:** Placement Officer (placement_officer)
 **Playbook:** ForgeAsh Ship-Ready v1.0
 **Date:** 2026-08-04
-**Verdict:** **GO** (with P2/P3 backlog)
+**Verdict:** **GO** (after forensic audit P0 fixes — all 3 new P0s resolved)
 
 ---
 
@@ -193,7 +193,12 @@ All discovery and audit reports saved to:
 
 ## 10. GO/NO-GO Verdict
 
-### **GO** — Placement Officer role is production-ready.
+### **GO** — Placement Officer role is production-ready (after forensic audit).
+
+**Forensic audit found 3 additional P0s that were fixed:**
+- P0-1: RLS policy mismatch — PO couldn't write any data (fixed: RLS now accepts company.crm.manage, placement_drives.manage, events.create)
+- P0-2: ProtectedRoute missing PO case — PO stuck in onboarding loop (fixed: added placement_officer case)
+- P0-3: events.create not in DB — frontend had it, backend didn't (fixed: granted in role_permissions)
 
 **Conditions:**
 1. All P0 and P1 fixes applied and verified (DONE)
