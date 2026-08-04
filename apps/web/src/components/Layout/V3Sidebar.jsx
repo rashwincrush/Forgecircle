@@ -245,7 +245,7 @@ export default function V3Sidebar() {
           <div className="v3-brand-text">
             <div
               className="v3-brand-name"
-              style={resolutionState === 'error' || resolutionState === 'no_membership' ? { color: '#b45309' } : undefined}
+              style={resolutionState === 'error' || resolutionState === 'no_membership' ? { color: '#0f172a' } : undefined}
               title={resolutionState === 'error' ? 'Could not load your institution' : resolutionState === 'no_membership' ? 'You have no institution membership' : undefined}
             >
               {tenantDisplayName}

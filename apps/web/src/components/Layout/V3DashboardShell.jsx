@@ -98,7 +98,7 @@ function V3DashboardShellInner({ children }) {
           {showTenantError && (
             <div
               role="alert"
-              className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+              className="rounded-md border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-800"
               data-testid="tenant-resolution-error"
             >
               {resolutionState === 'no_membership' ? (
@@ -113,7 +113,7 @@ function V3DashboardShellInner({ children }) {
                   {' '}
                   <button
                     onClick={() => window.location.reload()}
-                    className="font-medium text-amber-900 underline hover:no-underline"
+                    className="font-medium text-slate-900 underline hover:no-underline"
                   >
                     Retry
                   </button>

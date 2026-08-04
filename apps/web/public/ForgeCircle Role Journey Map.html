@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ForgeCircle — Role Journeys</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0a0e1a;
+    color: #e0e6ed;
+    min-height: 100vh;
+    padding: 30px 20px 80px;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    max-width: 900px;
+    margin: 0 auto 30px;
+    background: #111b2e;
+    border-radius: 12px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #47556944 #111b2e;
+  }
+  .tabs::-webkit-scrollbar { height: 4px; }
+  .tabs::-webkit-scrollbar-track { background: #111b2e; }
+  .tabs::-webkit-scrollbar-thumb { background: #47556944; border-radius: 2px; }
+  .tab-btn {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: #cbd5e1; }
+  .tab-btn.active {
+    background: #475569;
+    color: #f0f4f8;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #f0f4f8;
+    letter-spacing: 1px;
+  }
+  .header p {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 6px;
+  }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* ── Progress bar ── */
+  .progress-bar {
+    max-width: 540px;
+    margin: 0 auto 20px;
+    background: #111b2e;
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+  .progress-bar .phead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-bar .ptitle {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #94a3b8;
+  }
+  .progress-bar .pcount {
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+  .progress-bar .ptrack {
+    height: 6px;
+    background: #1a2940;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-bar .pfill {
+    height: 100%;
+    background: linear-gradient(90deg, #475569, #334155);
+    border-radius: 3px;
+    transition: width 0.3s;
+    width: 0%;
+  }
+
+  /* ── Timeline ── */
+  .timeline {
+    max-width: 540px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: 20px;
+    bottom: 20px;
+    width: 3px;
+    background: linear-gradient(180deg, #475569 0%, #334155 60%, #1e293b 100%);
+    border-radius: 2px;
+  }
+
+  /* ── Stage ── */
+  .stage {
+    position: relative;
+    padding-left: 64px;
+    margin-bottom: 20px;
+  }
+  .stage .num {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    width: 32px;
+    height: 32px;
+    background: #111b2e;
+    border: 3px solid #64748b;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #cbd5e1;
+    z-index: 2;
+  }
+  .stage.gate .num {
+    border-color: #94a3b8;
+    color: #f0f4f8;
+  }
+
+  .card {
+    background: linear-gradient(135deg, #111b2e 0%, #16213a 100%);
+    border: 1px solid #47556922;
+    border-radius: 14px;
+    padding: 18px 22px;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .card:hover {
+    transform: translateX(4px);
+    border-color: #47556955;
+    box-shadow: 0 4px 20px rgba(71, 85, 105, 0.08);
+  }
+  .stage.gate .card { border-color: #94a3b833; }
+  .stage.gate .card:hover {
+    border-color: #94a3b888;
+    box-shadow: 0 4px 20px rgba(148, 163, 184, 0.08);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .card-head .icon { font-size: 20px; line-height: 1; }
+  .card-head h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #f0f4f8;
+  }
+
+  .tags {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 3px 8px;
+    border-radius: 10px;
+  }
+  .tag-gate { background: #94a3b818; color: #cbd5e1; }
+  .tag-new { background: #47556918; color: #94a3b8; }
+  .tag-missing { background: #64748b18; color: #94a3b8; }
+  .tag-blocked { background: #64748b18; color: #94a3b8; }
+
+  .see, .do { margin-bottom: 8px; }
+  .see-label, .do-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .see-label { color: #94a3b8; }
+  .do-label { color: #cbd5e1; }
+
+  .see-body, .do-body {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #c4d0e0;
+    padding-left: 10px;
+    border-left: 2px solid;
+  }
+  .see-body { border-color: #94a3b844; }
+  .do-body { border-color: #47556944; }
+
+  .see-body .step, .do-body .step {
+    display: block;
+    padding: 1px 0;
+  }
+
+  .end-action {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #4755690d;
+    border: 1px solid #47556922;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+  .end-action .label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.7;
+    margin-right: 6px;
+  }
+
+  /* ── Testing checkboxes ── */
+  .test-grid {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #47556915;
+  }
+  .test-label {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+  .test-checks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+  }
+  .test-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #94a3b8;
+    cursor: pointer;
+    user-select: none;
+    padding: 3px 0;
+    transition: color 0.15s;
+  }
+  .test-check:hover { color: #c4d0e0; }
+  .test-check .box {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #47556944;
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .test-check.done .box {
+    background: #475569;
+    border-color: #475569;
+  }
+  .test-check.done .box::after {
+    content: '✓';
+    color: #f0f4f8;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .test-check.done { color: #cbd5e1; }
+  .test-check .ticon { font-size: 12px; }
+
+  .arrow-down {
+    text-align: center;
+    padding: 0 0 4px 36px;
+    color: #47556944;
+    font-size: 14px;
+  }
+
+  @media (max-width: 520px) {
+    .timeline { max-width: 100%; }
+    .stage { padding-left: 52px; }
+    .timeline::before { left: 20px; }
+    .stage .num { left: 6px; }
+    .arrow-down { padding-left: 28px; }
+    .tabs { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Tabs (populated by JS) ── -->
+<div class="tabs" id="tab-bar"></div>
+
+<!-- ── Dynamic content area ── -->
+<div id="content-area"></div>
+
+<!-- ── Data files ── -->
+<script src="role-data-bridges.js"></script>
+<script src="role-data-employer-po.js"></script>
+<script src="role-data-platform.js"></script>
+<script src="role-data-tenant.js"></script>
+
+<script>
+  const TESTS = [
+    { id: 'eagle',    icon: '🦅', label: 'Eagle Commander Testing' },
+    { id: 'logic',    icon: '🔀', label: 'Logic Flows Testing' },
+    { id: 'workflow', icon: '🔄', label: 'Workflow Testing' },
+    { id: 'ui',       icon: '🖥️', label: 'Screen/Button/Tab per Role' },
+    { id: 'founder',  icon: '👤', label: 'Founder Testing' },
+  ];
+
+  // ── Combine all role data in hierarchy order ──
+  // Cross-Functional Bridges first (overview of shared infrastructure)
+  // Platform roles (by priority: owner → admin → implementation → csm → support → account_mgr)
+  // Then Institute/Tenant admin roles (by hierarchy: institute_owner → tenant_admin → admin)
+  // Then end-user roles (placement_officer → employer → alumni → student)
+  const BRIDGES = window.ROLE_DATA_BRIDGES || [];
+  const PLATFORM = window.ROLE_DATA_PLATFORM || [];
+  const TENANT = window.ROLE_DATA_TENANT || [];
+  const EMP_PO = window.ROLE_DATA_EMPLOYER_PO || [];
+
+  const platformOrder = ['platform_owner', 'platform_admin', 'implementation_officer', 'customer_success_manager', 'platform_support', 'account_manager'];
+  const tenantOrder = ['institute_owner', 'tenant_admin', 'admin'];
+  const endUserOrder = ['placement_officer', 'employer', 'alumni', 'student'];
+
+  const sortByOrder = (arr, order) => order.map(id => arr.find(r => r.id === id)).filter(Boolean);
+
+  const ALL_ROLES = [
+    ...BRIDGES,
+    ...sortByOrder(PLATFORM, platformOrder),
+    ...sortByOrder(TENANT, tenantOrder),
+    ...sortByOrder(EMP_PO, ['placement_officer', 'employer']),
+    ...sortByOrder(TENANT, ['alumni', 'student']),
+  ];
+
+  let activeTab = ALL_ROLES[0]?.id || 'bridges';
+
+  // ── Escape HTML ──
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Render tab bar ──
+  function renderTabs() {
+    const bar = document.getElementById('tab-bar');
+    bar.innerHTML = ALL_ROLES.map(r =>
+      `<button class="tab-btn ${r.id === activeTab ? 'active' : ''}" onclick="showTab('${r.id}')">${esc(r.label)}</button>`
+    ).join('');
+  }
+
+  // ── Render a stage card ──
+  function renderStage(roleId, stage) {
+    const tagHtml = (stage.tags || []).map(t =>
+      `<span class="tag tag-${t.type}">${esc(t.label)}</span>`
+    ).join('');
+
+    const seeHtml = (stage.see || []).map(s => {
+      const isBlocked = s.startsWith('CANNOT') || s.includes('not built') || s.includes('Feature Unavailable');
+      const isWarn = s.startsWith('IF rejected') || s.startsWith('Year-over-year');
+      const isPend = s.startsWith('IF approval') || s.includes('pending approval');
+      const isOk = s.startsWith('IF approved') || s.startsWith('IF published') || s.startsWith('Publishing notifies');
+      const cls = isBlocked ? ' style="color:#94a3b8;font-size:12px"' : isWarn ? ' style="color:#94a3b8;font-style:italic;font-size:12px"' : isPend ? ' style="color:#cbd5e1;font-weight:600"' : isOk ? ' style="color:#cbd5e1;font-weight:600"' : '';
+      return `<span class="step"${cls}>${esc(s)}</span>`;
+    }).join('');
+
+    const doHtml = (stage.do || []).map(d => {
+      const isBlocked = d.startsWith('Cannot') || d.startsWith('CANNOT');
+      const cls = isBlocked ? ' style="color:#94a3b8;font-size:12px"' : '';
+      return `<span class="step"${cls}>${esc(d)}</span>`;
+    }).join('');
+
+    const testChecks = TESTS.map(t => {
+      const key = `${roleId}-s${stage.num}-${t.id}`;
+      return `<div class="test-check" data-key="${key}" onclick="toggleCheck(this)">
+        <div class="box"></div>
+        <span class="ticon">${t.icon}</span>
+        <span>${t.label}</span>
+      </div>`;
+    }).join('');
+
+    return `
+      <div class="stage ${stage.gate ? 'gate' : ''}">
+        <div class="num">${stage.num}</div>
+        <div class="card">
+          <div class="card-head">
+            <span class="icon">${stage.icon}</span>
+            <h2>${esc(stage.title)}</h2>
+          </div>
+          ${tagHtml ? `<div class="tags">${tagHtml}</div>` : ''}
+          <div class="see"><div class="see-label">You See</div><div class="see-body">${seeHtml}</div></div>
+          <div class="do"><div class="do-label">You Do</div><div class="do-body">${doHtml}</div></div>
+          <div class="end-action"><span class="label">End Action</span>${esc(stage.endAction)}</div>
+          <div class="test-grid">
+            <div class="test-label">Testing Checklist</div>
+            <div class="test-checks">${testChecks}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ── Render a role tab ──
+  function renderRole(role) {
+    const stages = role.stages.map(s => renderStage(role.id, s)).join('<div class="arrow-down">▼</div>');
+    return `
+      <div id="tab-${role.id}" class="tab-content active">
+        <div class="header">
+          <h1>${esc(role.label.toUpperCase())} JOURNEY</h1>
+          <p>${esc(role.subtitle)}</p>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#94a3b8"></div>Approval gate</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#475569"></div>Core workflow</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#64748b"></div>Blocked / not built</div>
+        </div>
+        <div class="progress-bar" id="progress-${role.id}">
+          <div class="phead">
+            <span class="ptitle">Testing Progress</span>
+            <span class="pcount" id="pcount-${role.id}">0 / 0</span>
+          </div>
+          <div class="ptrack"><div class="pfill" id="pfill-${role.id}"></div></div>
+        </div>
+        <div class="timeline">${stages}</div>
+      </div>
+    `;
+  }
+
+  // ── Render content area ──
+  function renderContent() {
+    const area = document.getElementById('content-area');
+    const role = ALL_ROLES.find(r => r.id === activeTab);
+    if (!role) { area.innerHTML = '<p style="text-align:center;color:#94a3b8">No role data found.</p>'; return; }
+    area.innerHTML = renderRole(role);
+    restoreState();
+    updateProgress();
+  }
+
+  // ── Tab switching ──
+  function showTab(id) {
+    activeTab = id;
+    renderTabs();
+    renderContent();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Toggle checkbox + save ──
+  function toggleCheck(el) {
+    el.classList.toggle('done');
+    const key = el.dataset.key;
+    const saved = JSON.parse(localStorage.getItem('forge-test-state') || '{}');
+    saved[key] = el.classList.contains('done');
+    localStorage.setItem('forge-test-state', JSON.stringify(saved));
+    updateProgress();
+  }
+
+  // ── Restore saved state ──
+  function restoreState() {
+    const saved = JSON.parse(localStorage.getItem('forge-test-state') || '{}');
+    document.querySelectorAll('.test-check').forEach(el => {
+      if (saved[el.dataset.key]) el.classList.add('done');
+    });
+  }
+
+  // ── Update progress bar ──
+  function updateProgress() {
+    const role = ALL_ROLES.find(r => r.id === activeTab);
+    if (!role) return;
+    const checks = document.querySelectorAll('.test-check');
+    const done = document.querySelectorAll('.test-check.done');
+    const total = checks.length;
+    const count = done.length;
+    const pct = total > 0 ? (count / total * 100) : 0;
+    const countEl = document.getElementById(`pcount-${role.id}`);
+    const fillEl = document.getElementById(`pfill-${role.id}`);
+    if (countEl) countEl.textContent = `${count} / ${total}`;
+    if (fillEl) fillEl.style.width = pct + '%';
+  }
+
+  // ── Init ──
+  window.addEventListener('DOMContentLoaded', () => {
+    renderTabs();
+    renderContent();
+  });
+</script>
+
+</body>
+</html>
