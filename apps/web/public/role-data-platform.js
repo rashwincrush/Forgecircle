@@ -434,7 +434,7 @@ window.ROLE_DATA_PLATFORM = [
   {
     id: 'customer_success_manager',
     label: 'Customer Success Manager',
-    subtitle: 'What a customer success manager sees & does — 6 stages',
+    subtitle: 'What a customer success manager sees & does — 7 stages',
     stages: [
       {
         num: 1,
@@ -457,91 +457,140 @@ window.ROLE_DATA_PLATFORM = [
         icon: '📈',
         title: 'CSM Dashboard',
         gate: false,
-        tags: [{ type: 'new', label: 'Expanded' }],
+        tags: [
+          { type: 'new', label: 'Expanded' },
+          { type: 'missing', label: 'No Tenant Detail View' }
+        ],
         see: [
-          'KPI cards: Active Institutions, Healthy Institutions, At-Risk Institutions, Upcoming Renewals, Scheduled QBRs',
+          'KPI cards: Active Institutions, Healthy (score ≥70), At-Risk (score <50), Upcoming Renewals (30d), Scheduled QBRs',
           'Quick Actions: Institution Health, Renewals, QBRs, Engagement',
+          'Institution Overview table with search and status filter',
           '"CSM" badge in header'
         ],
         do: [
           'Review KPI cards for portfolio health',
-          'Click a Quick Action to jump to the relevant tool'
+          'Click a Quick Action to jump to the relevant tool',
+          'Search or filter the institution overview table'
         ],
-        endAction: 'Portfolio health understood — ready to act on at-risk tenants'
+        endAction: 'Portfolio health understood — but cannot drill into individual tenant profiles'
       },
       {
         num: 3,
         icon: '❤️',
         title: 'Institution Health',
         gate: false,
-        tags: [],
+        tags: [
+          { type: 'missing', label: 'View-Only' },
+          { type: 'missing', label: 'No Sort' },
+          { type: 'missing', label: 'No Tenant Detail' }
+        ],
         see: [
-          'Health scores for each tenant institution',
-          'At-risk tenants highlighted with warning indicators'
+          'Health score cards per institution with color-coded indicators (green ≥70, amber 50-69, red <50)',
+          'Filter by health tier: Healthy (≥70), Watch (50-69), At-Risk (<50)',
+          'Search by tenant name',
+          'Cross-module navigation pills to Renewals, QBRs, Engagement',
+          'Institution status and calculated date per score'
         ],
         do: [
           'Review health scores across the portfolio',
-          'Filter or sort to surface at-risk tenants',
-          'Open a tenant to review its health breakdown'
+          'Filter by health tier or search by tenant name',
+          'View score and status for each institution'
         ],
-        endAction: 'At-risk tenants identified — outreach planned'
+        endAction: 'At-risk tenants identified — but cannot open tenant detail or edit scores'
       },
       {
         num: 4,
         icon: '🔄',
         title: 'Renewals Pipeline',
         gate: false,
-        tags: [],
+        tags: [
+          { type: 'missing', label: 'View-Only' },
+          { type: 'missing', label: 'No Create' },
+          { type: 'missing', label: 'No Edit' },
+          { type: 'missing', label: 'Shared with AM' }
+        ],
         see: [
-          'Upcoming renewals list with dates and status',
-          'Renewal status tracking (on track, at risk, churned)'
+          'Upcoming renewals list with dates, ARR, and status badges',
+          'Status filter (upcoming, in review, renewed, churned, expired)',
+          'Search by tenant name or notes',
+          'Cross-module navigation pills to Health, QBRs, Engagement'
         ],
         do: [
-          'Review upcoming renewals sorted by date',
-          'Update renewal status as conversations progress',
-          'Flag renewals that need executive attention'
+          'Review renewals sorted by date',
+          'Filter by status or search by tenant name',
+          'View renewal notes and ARR values'
         ],
-        endAction: 'Renewals pipeline current — no surprises approaching'
+        endAction: 'Renewals pipeline reviewed — but cannot create, edit, or update status (shared AM component)'
       },
       {
         num: 5,
         icon: '📅',
         title: 'QBR Sessions',
         gate: false,
-        tags: [],
+        tags: [
+          { type: 'missing', label: 'View-Only' },
+          { type: 'missing', label: 'No Schedule' },
+          { type: 'missing', label: 'No Edit' }
+        ],
         see: [
-          'Scheduled and past QBR sessions per tenant',
-          'Engagement metrics alongside each QBR'
+          'QBR session cards per institution with scheduled date, status, and action item count',
+          'Summary card: Total Sessions, Upcoming (scheduled), Completed counts',
+          'Status filter (scheduled, completed, cancelled, rescheduled)',
+          'Search by tenant name or notes',
+          'Cross-module navigation pills to Health, Renewals, Engagement'
         ],
         do: [
-          'Schedule a new QBR for a tenant',
-          'Review engagement metrics from past QBRs',
-          'Update QBR notes and outcomes'
+          'Review QBR sessions across the portfolio',
+          'Filter by status or search by tenant name',
+          'View action item counts and session notes'
         ],
-        endAction: 'QBRs scheduled and tracked — engagement visible'
+        endAction: 'QBR sessions reviewed — but cannot schedule, edit, or update sessions'
       },
       {
         num: 6,
-        icon: '🚫',
+        icon: '�',
+        title: 'Engagement Metrics',
+        gate: false,
+        tags: [
+          { type: 'missing', label: 'View-Only' },
+          { type: 'missing', label: 'No Export' },
+          { type: 'missing', label: 'No Charts' }
+        ],
+        see: [
+          'Engagement metric cards per institution with metric type, value, and recorded date',
+          'Summary card: Total Active Users across all institutions',
+          'Metric types: Active Users, Sessions, Feature Usage, API Calls',
+          'Filter by metric type or search by tenant name',
+          'Cross-module navigation pills to Health, Renewals, QBRs'
+        ],
+        do: [
+          'Review engagement metrics across the portfolio',
+          'Filter by metric type or search by tenant name',
+          'View total active users summary'
+        ],
+        endAction: 'Engagement metrics reviewed — but cannot export, chart, or drill into trends'
+      },
+      {
+        num: 7,
+        icon: '⚙️',
         title: 'Settings & Help',
         gate: false,
         tags: [
           { type: 'missing', label: 'No Messaging' },
-          { type: 'missing', label: 'No Notifications' },
-          { type: 'missing', label: 'No Settings' },
           { type: 'missing', label: 'No Support' }
         ],
         see: [
-          'CANNOT send or receive messages — messaging not available',
-          'CANNOT view notifications — notifications not available',
-          'CANNOT access profile settings — settings not available',
+          'Notification bell in header — CSM CAN view and dismiss notifications',
+          'Profile, security, and notification settings accessible via user menu',
+          'CANNOT send or receive direct messages — messaging not available for platform roles',
           'CANNOT access help center or create support tickets — support not available'
         ],
         do: [
-          'No settings or help actions available for this role',
-          'Contact a platform admin directly for assistance'
+          'Click notification bell to view recent notifications',
+          'Open profile settings, security settings, or notification preferences from user menu',
+          'Contact a platform admin directly for assistance (no in-platform support channel)'
         ],
-        endAction: 'No self-service settings or help — restricted to CS tools'
+        endAction: 'Notifications and settings available — messaging and support not available'
       }
     ]
   },
