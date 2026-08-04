@@ -19556,3 +19556,13 @@ COMMIT;
 -- 10 new tenant health scores (scores 38-95, diverse components)
 -- 3 new onboarding sessions (in_progress, completed, in_progress for new tenants)
 -- 12 new support tickets (diverse: bug, feature, question, payment_issue, access_issue, data_issue; severities: low-critical; statuses: open, in_progress, resolved, waiting_user, closed)
+
+-- 2026-08-04: fix_auth_users_null_email_change
+-- Fixed NULL email_change column in auth.users causing 500 errors on login
+-- for am@forgecircle.test and csm@forgecircle.test
+-- Applied via FoundersOS MCP apply_migration
+
+-- 2026-08-04: fix_test_account_passwords
+-- Reset passwords for am@forgecircle.test, csm@forgecircle.test, platform-owner@forgecircle.test
+-- to ForgeP1lot2026! (canonical test password)
+-- Applied via FoundersOS MCP apply_migration
