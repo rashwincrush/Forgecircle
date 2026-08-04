@@ -1,0 +1,798 @@
+/* role-data-platform.js
+ * Role journey visualization data for 6 platform roles.
+ * Defines window.ROLE_DATA_PLATFORM as an array of role objects.
+ * Written in plain English — no route paths, no RPC names, no file names.
+ */
+
+window.ROLE_DATA_PLATFORM = [
+
+  /* ───────────────────────────────────────────────
+   * 1. PLATFORM_OWNER (Priority 10)
+   * ─────────────────────────────────────────────── */
+  {
+    id: 'platform_owner',
+    label: 'Platform Owner',
+    subtitle: 'What a platform owner sees & does — 9 stages',
+    stages: [
+      {
+        num: 1,
+        icon: '🔑',
+        title: 'Receive Invitation',
+        gate: false,
+        tags: [],
+        see: [
+          'Email invitation from Platform Owner or system admin',
+          'Pre-assigned "Platform Owner" role'
+        ],
+        do: [
+          'Click invitation link → set password → account created',
+          'Auto-redirect to platform dashboard (no onboarding, no approval)'
+        ],
+        endAction: 'Account active — land on platform dashboard'
+      },
+      {
+        num: 2,
+        icon: '📊',
+        title: 'Platform Dashboard',
+        gate: false,
+        tags: [{ type: 'new', label: 'Expanded' }],
+        see: [
+          'KPI cards: Total Institutions, MRR, Active %, Churn Risk',
+          'Package Distribution bar chart',
+          'Quick Actions: Create New Tenant, Manage Packages, Invite User'
+        ],
+        do: [
+          'Review KPI cards for platform-wide health',
+          'Hover over chart bars to inspect package distribution',
+          'Click a Quick Action to jump to the relevant tool'
+        ],
+        endAction: 'Platform overview absorbed — ready to manage'
+      },
+      {
+        num: 3,
+        icon: '🏛️',
+        title: 'Manage Institutions',
+        gate: false,
+        tags: [],
+        see: [
+          'List of all tenant institutions with status indicators',
+          'Create New Tenant button',
+          'Per-tenant detail view with editable fields'
+        ],
+        do: [
+          'Search or scroll the institution list',
+          'Click "Create New Tenant" → fill details → save',
+          'Open a tenant → view detail → edit fields → save'
+        ],
+        endAction: 'Institutions managed — list reflects changes'
+      },
+      {
+        num: 4,
+        icon: '📦',
+        title: 'Manage Packages',
+        gate: false,
+        tags: [],
+        see: [
+          'Package management screen with all defined packages',
+          'Feature Coverage view showing feature adoption across tenants'
+        ],
+        do: [
+          'Create or edit a package and its feature set',
+          'Open Feature Coverage to see which tenants use which features'
+        ],
+        endAction: 'Packages and feature coverage reviewed'
+      },
+      {
+        num: 5,
+        icon: '🎨',
+        title: 'Template Studio',
+        gate: false,
+        tags: [{ type: 'new', label: 'Expanded' }],
+        see: [
+          'Template Studio with all available templates',
+          'Template editor preview'
+        ],
+        do: [
+          'Select a template to view or edit',
+          'Modify template content → save changes'
+        ],
+        endAction: 'Templates updated — available to tenants'
+      },
+      {
+        num: 6,
+        icon: '🩺',
+        title: 'Platform Health',
+        gate: false,
+        tags: [],
+        see: [
+          'System health monitoring dashboard',
+          'Uptime, error rates, and service status indicators'
+        ],
+        do: [
+          'Review health metrics across services',
+          'Drill into a flagged service for details'
+        ],
+        endAction: 'Platform health assessed — no action needed or escalated'
+      },
+      {
+        num: 7,
+        icon: '👥',
+        title: 'Platform Users',
+        gate: false,
+        tags: [],
+        see: [
+          'List of all platform-level users and their roles',
+          'Invite User button'
+        ],
+        do: [
+          'Search or filter platform users',
+          'Click "Invite User" → assign role → send invite',
+          'Edit or remove an existing platform user'
+        ],
+        endAction: 'Platform users managed — access updated'
+      },
+      {
+        num: 8,
+        icon: '🛠️',
+        title: 'Support & View-As',
+        gate: false,
+        tags: [{ type: 'new', label: 'Expanded' }],
+        see: [
+          'Support Tickets queue with open and resolved tickets',
+          'View-As tool to impersonate a tenant user for debugging',
+          'Role Swap option to switch between assigned roles',
+          'CANNOT access Access Control — missing security alert permission (shown in sidebar but blocked for all roles)'
+        ],
+        do: [
+          'Open a support ticket → respond or update status',
+          'Click View-As → select a tenant user → see their view',
+          'Use Role Swap to switch to another assigned role'
+        ],
+        endAction: 'Support handled, debugging done, role swapped as needed'
+      },
+      {
+        num: 9,
+        icon: '⚙️',
+        title: 'Settings & Help',
+        gate: false,
+        tags: [],
+        see: [
+          'Profile settings, security settings, notification settings, privacy center',
+          'Help center with support ticket creation'
+        ],
+        do: [
+          'Update profile details → save',
+          'Review security and notification preferences',
+          'Open Help Center → browse articles or create a support ticket'
+        ],
+        endAction: 'Settings configured — help available when needed'
+      }
+    ]
+  },
+
+  /* ───────────────────────────────────────────────
+   * 2. PLATFORM_ADMIN (Priority 20)
+   * ─────────────────────────────────────────────── */
+  {
+    id: 'platform_admin',
+    label: 'Platform Admin',
+    subtitle: 'What a platform admin sees & does — 8 stages',
+    stages: [
+      {
+        num: 1,
+        icon: '🔑',
+        title: 'Receive Invitation',
+        gate: false,
+        tags: [],
+        see: [
+          'Email invitation from Platform Owner or system admin',
+          'Pre-assigned "Platform Admin" role'
+        ],
+        do: [
+          'Click invitation link → set password → account created',
+          'Auto-redirect to platform dashboard (no onboarding, no approval)'
+        ],
+        endAction: 'Account active — land on platform dashboard'
+      },
+      {
+        num: 2,
+        icon: '📊',
+        title: 'Platform Dashboard',
+        gate: false,
+        tags: [],
+        see: [
+          'KPI cards: Total Institutions, MRR, Active %, Churn Risk',
+          'Package Distribution bar chart',
+          'Quick Actions: Create New Tenant, Manage Packages, Invite User'
+        ],
+        do: [
+          'Review KPI cards for platform-wide health',
+          'Hover over chart bars to inspect package distribution',
+          'Click a Quick Action to jump to the relevant tool'
+        ],
+        endAction: 'Platform overview absorbed — ready to manage'
+      },
+      {
+        num: 3,
+        icon: '🏛️',
+        title: 'Manage Institutions',
+        gate: false,
+        tags: [],
+        see: [
+          'List of all tenant institutions with status indicators',
+          'Create New Tenant button',
+          'Per-tenant detail view with editable fields'
+        ],
+        do: [
+          'Search or scroll the institution list',
+          'Click "Create New Tenant" → fill details → save',
+          'Open a tenant → view detail → edit fields → save'
+        ],
+        endAction: 'Institutions managed — list reflects changes'
+      },
+      {
+        num: 4,
+        icon: '📦',
+        title: 'Manage Packages',
+        gate: false,
+        tags: [],
+        see: [
+          'Package management screen with all defined packages',
+          'Feature Coverage view showing feature adoption across tenants'
+        ],
+        do: [
+          'Create or edit a package and its feature set',
+          'Open Feature Coverage to see which tenants use which features'
+        ],
+        endAction: 'Packages and feature coverage reviewed'
+      },
+      {
+        num: 5,
+        icon: '🎨',
+        title: 'Template Studio',
+        gate: false,
+        tags: [],
+        see: [
+          'Template Studio with all available templates',
+          'Template editor preview'
+        ],
+        do: [
+          'Select a template to view or edit',
+          'Modify template content → save changes'
+        ],
+        endAction: 'Templates updated — available to tenants'
+      },
+      {
+        num: 6,
+        icon: '🩺',
+        title: 'Platform Health',
+        gate: false,
+        tags: [],
+        see: [
+          'System health monitoring dashboard',
+          'Uptime, error rates, and service status indicators'
+        ],
+        do: [
+          'Review health metrics across services',
+          'Drill into a flagged service for details'
+        ],
+        endAction: 'Platform health assessed — no action needed or escalated'
+      },
+      {
+        num: 7,
+        icon: '👥',
+        title: 'Platform Users',
+        gate: false,
+        tags: [],
+        see: [
+          'List of all platform-level users and their roles',
+          'Invite User button'
+        ],
+        do: [
+          'Search or filter platform users',
+          'Click "Invite User" → assign role → send invite',
+          'Edit or remove an existing platform user'
+        ],
+        endAction: 'Platform users managed — access updated'
+      },
+      {
+        num: 8,
+        icon: '⚙️',
+        title: 'Settings & Help',
+        gate: false,
+        tags: [
+          { type: 'missing', label: 'No View-As' },
+          { type: 'missing', label: 'No Role Swap' },
+          { type: 'missing', label: 'No Access Control' }
+        ],
+        see: [
+          'Profile settings, security settings, notification settings, privacy center',
+          'Help center with support ticket creation',
+          'CANNOT use View-As impersonation — missing impersonation permission',
+          'CANNOT swap between roles — role swap not available',
+          'CANNOT access Access Control — missing security alert permission'
+        ],
+        do: [
+          'Update profile details → save',
+          'Review security and notification preferences',
+          'Open Help Center → browse articles or create a support ticket'
+        ],
+        endAction: 'Settings configured — help available when needed'
+      }
+    ]
+  },
+
+  /* ───────────────────────────────────────────────
+   * 3. IMPLEMENTATION_OFFICER (Priority 30)
+   * ─────────────────────────────────────────────── */
+  {
+    id: 'implementation_officer',
+    label: 'Implementation Officer',
+    subtitle: 'What an implementation officer sees & does — 5 stages',
+    stages: [
+      {
+        num: 1,
+        icon: '🔑',
+        title: 'Receive Invitation',
+        gate: false,
+        tags: [],
+        see: [
+          'Email invitation from Platform Owner or system admin',
+          'Pre-assigned "Implementation Officer" role'
+        ],
+        do: [
+          'Click invitation link → set password → account created',
+          'Auto-redirect to implementation dashboard (no onboarding, no approval)'
+        ],
+        endAction: 'Account active — land on implementation dashboard'
+      },
+      {
+        num: 2,
+        icon: '📋',
+        title: 'Implementation Dashboard',
+        gate: false,
+        tags: [{ type: 'new', label: 'Expanded' }],
+        see: [
+          'KPI cards: Active Onboardings, Completed 30d, Failed/Abandoned, Total Sessions',
+          'Onboarding Queue Preview table with recent sessions',
+          '"View Full Queue" link',
+          '"Create Institution" quick action in header',
+          '"Implementation" badge in header'
+        ],
+        do: [
+          'Review KPI cards for onboarding pipeline status',
+          'Scan the queue preview for recent activity',
+          'Click "View Full Queue" to open the full onboarding queue'
+        ],
+        endAction: 'Onboarding pipeline status understood — ready to work the queue'
+      },
+      {
+        num: 3,
+        icon: '🗂️',
+        title: 'Onboarding Queue',
+        gate: false,
+        tags: [],
+        see: [
+          'Full list of all onboarding sessions with status, tenant, and dates',
+          'Filter by status dropdown',
+          'Sortable columns'
+        ],
+        do: [
+          'Filter sessions by status (active, completed, failed, abandoned)',
+          'Sort columns to prioritize work',
+          'Click a session row to open its case detail'
+        ],
+        endAction: 'Queue triaged — session selected for review'
+      },
+      {
+        num: 4,
+        icon: '🔍',
+        title: 'Onboarding Case Detail',
+        gate: false,
+        tags: [],
+        see: [
+          'Individual onboarding session with progress tracker',
+          'Step-by-step completion status',
+          'Troubleshooting notes and error details'
+        ],
+        do: [
+          'Review the session progress tracker',
+          'Identify the failing or stalled step',
+          'Troubleshoot and advance the session to the next step'
+        ],
+        endAction: 'Case reviewed — progress advanced or issue escalated'
+      },
+      {
+        num: 5,
+        icon: '🚫',
+        title: 'Settings & Help',
+        gate: false,
+        tags: [
+          { type: 'missing', label: 'No Messaging' },
+          { type: 'missing', label: 'No Notifications' },
+          { type: 'missing', label: 'No Settings' },
+          { type: 'missing', label: 'No Support' }
+        ],
+        see: [
+          'CANNOT send or receive messages — messaging not available',
+          'CANNOT view notifications — notifications not available',
+          'CANNOT access profile settings — settings not available',
+          'CANNOT access help center or create support tickets — support not available'
+        ],
+        do: [
+          'No settings or help actions available for this role',
+          'Contact a platform admin directly for assistance'
+        ],
+        endAction: 'No self-service settings or help — very restricted role'
+      }
+    ]
+  },
+
+  /* ───────────────────────────────────────────────
+   * 4. CUSTOMER_SUCCESS_MANAGER (Priority 35)
+   * ─────────────────────────────────────────────── */
+  {
+    id: 'customer_success_manager',
+    label: 'Customer Success Manager',
+    subtitle: 'What a customer success manager sees & does — 6 stages',
+    stages: [
+      {
+        num: 1,
+        icon: '🔑',
+        title: 'Receive Invitation',
+        gate: false,
+        tags: [],
+        see: [
+          'Email invitation from Platform Owner or system admin',
+          'Pre-assigned "Customer Success Manager" role'
+        ],
+        do: [
+          'Click invitation link → set password → account created',
+          'Auto-redirect to customer success dashboard (no onboarding, no approval)'
+        ],
+        endAction: 'Account active — land on customer success dashboard'
+      },
+      {
+        num: 2,
+        icon: '📈',
+        title: 'CSM Dashboard',
+        gate: false,
+        tags: [{ type: 'new', label: 'Expanded' }],
+        see: [
+          'KPI cards: Active Institutions, Healthy Institutions, At-Risk Institutions, Upcoming Renewals, Scheduled QBRs',
+          'Quick Actions: Institution Health, Renewals, QBRs, Engagement',
+          '"CSM" badge in header'
+        ],
+        do: [
+          'Review KPI cards for portfolio health',
+          'Click a Quick Action to jump to the relevant tool'
+        ],
+        endAction: 'Portfolio health understood — ready to act on at-risk tenants'
+      },
+      {
+        num: 3,
+        icon: '❤️',
+        title: 'Institution Health',
+        gate: false,
+        tags: [],
+        see: [
+          'Health scores for each tenant institution',
+          'At-risk tenants highlighted with warning indicators'
+        ],
+        do: [
+          'Review health scores across the portfolio',
+          'Filter or sort to surface at-risk tenants',
+          'Open a tenant to review its health breakdown'
+        ],
+        endAction: 'At-risk tenants identified — outreach planned'
+      },
+      {
+        num: 4,
+        icon: '🔄',
+        title: 'Renewals Pipeline',
+        gate: false,
+        tags: [],
+        see: [
+          'Upcoming renewals list with dates and status',
+          'Renewal status tracking (on track, at risk, churned)'
+        ],
+        do: [
+          'Review upcoming renewals sorted by date',
+          'Update renewal status as conversations progress',
+          'Flag renewals that need executive attention'
+        ],
+        endAction: 'Renewals pipeline current — no surprises approaching'
+      },
+      {
+        num: 5,
+        icon: '📅',
+        title: 'QBR Sessions',
+        gate: false,
+        tags: [],
+        see: [
+          'Scheduled and past QBR sessions per tenant',
+          'Engagement metrics alongside each QBR'
+        ],
+        do: [
+          'Schedule a new QBR for a tenant',
+          'Review engagement metrics from past QBRs',
+          'Update QBR notes and outcomes'
+        ],
+        endAction: 'QBRs scheduled and tracked — engagement visible'
+      },
+      {
+        num: 6,
+        icon: '🚫',
+        title: 'Settings & Help',
+        gate: false,
+        tags: [
+          { type: 'missing', label: 'No Messaging' },
+          { type: 'missing', label: 'No Notifications' },
+          { type: 'missing', label: 'No Settings' },
+          { type: 'missing', label: 'No Support' }
+        ],
+        see: [
+          'CANNOT send or receive messages — messaging not available',
+          'CANNOT view notifications — notifications not available',
+          'CANNOT access profile settings — settings not available',
+          'CANNOT access help center or create support tickets — support not available'
+        ],
+        do: [
+          'No settings or help actions available for this role',
+          'Contact a platform admin directly for assistance'
+        ],
+        endAction: 'No self-service settings or help — restricted to CS tools'
+      }
+    ]
+  },
+
+  /* ───────────────────────────────────────────────
+   * 5. PLATFORM_SUPPORT (Priority 36)
+   * ─────────────────────────────────────────────── */
+  {
+    id: 'platform_support',
+    label: 'Platform Support',
+    subtitle: 'What a platform support agent sees & does — 5 stages',
+    stages: [
+      {
+        num: 1,
+        icon: '🔑',
+        title: 'Receive Invitation',
+        gate: false,
+        tags: [],
+        see: [
+          'Email invitation from Platform Owner or system admin',
+          'Pre-assigned "Platform Support" role'
+        ],
+        do: [
+          'Click invitation link → set password → account created',
+          'Auto-redirect to support queue (no onboarding, no approval)'
+        ],
+        endAction: 'Account active — land on support queue'
+      },
+      {
+        num: 2,
+        icon: '🎫',
+        title: 'Support Queue',
+        gate: false,
+        tags: [{ type: 'new', label: 'Expanded' }],
+        see: [
+          'Support ticket queue with all tickets',
+          'Filter by status and priority',
+          '"Support" badge in header'
+        ],
+        do: [
+          'Filter tickets by status (open, pending, resolved) or priority',
+          'Sort the queue to prioritize urgent tickets',
+          'Click a ticket to open its detail view'
+        ],
+        endAction: 'Queue triaged — ticket selected for action'
+      },
+      {
+        num: 3,
+        icon: '📝',
+        title: 'Ticket Detail',
+        gate: false,
+        tags: [],
+        see: [
+          'Individual ticket with full conversation history',
+          'Status, priority, and assignee fields',
+          'Escalation option'
+        ],
+        do: [
+          'Read the ticket conversation and context',
+          'Respond to the reporter inline',
+          'Update ticket status or priority',
+          'Escalate the ticket if needed'
+        ],
+        endAction: 'Ticket handled — response sent or escalated'
+      },
+      {
+        num: 4,
+        icon: '👁️',
+        title: 'View-As',
+        gate: false,
+        tags: [{ type: 'new', label: 'Expanded' }],
+        see: [
+          'View-As tool to impersonate a tenant user for debugging',
+          'Searchable list of tenant users to impersonate'
+        ],
+        do: [
+          'Search for the tenant user experiencing the issue',
+          'Click View-As → see exactly what that user sees',
+          'Reproduce the issue from the user\'s perspective',
+          'Exit View-As to return to the support console'
+        ],
+        endAction: 'Issue reproduced from user\'s view — ready to resolve'
+      },
+      {
+        num: 5,
+        icon: '🚫',
+        title: 'Settings & Help',
+        gate: false,
+        tags: [
+          { type: 'missing', label: 'No Messaging' },
+          { type: 'missing', label: 'No Notifications' },
+          { type: 'missing', label: 'No Settings' }
+        ],
+        see: [
+          'CANNOT send or receive messages — messaging not available',
+          'CANNOT view notifications — notifications not available',
+          'CANNOT access profile settings — settings not available',
+          'Help center and support ticket access IS available (this role has support access)'
+        ],
+        do: [
+          'No profile or notification settings to configure',
+          'Use the help center and support tools as needed'
+        ],
+        endAction: 'No self-service settings — but support tools are available'
+      }
+    ]
+  },
+
+  /* ───────────────────────────────────────────────
+   * 6. ACCOUNT_MANAGER (Priority 40)
+   * ─────────────────────────────────────────────── */
+  {
+    id: 'account_manager',
+    label: 'Account Manager',
+    subtitle: 'What an account manager sees & does — 6 stages',
+    stages: [
+      {
+        num: 1,
+        icon: '🔑',
+        title: 'Receive Invitation',
+        gate: false,
+        tags: [],
+        see: [
+          'Email invitation from Platform Owner or system admin',
+          'Pre-assigned "Account Manager" role'
+        ],
+        do: [
+          'Click invitation link → set password → account created',
+          'Auto-redirect to account management dashboard (no onboarding, no approval)'
+        ],
+        endAction: 'Account active — land on account management dashboard'
+      },
+      {
+        num: 2,
+        icon: '💼',
+        title: 'AM Dashboard',
+        gate: false,
+        tags: [
+          { type: 'new', label: 'Expanded' },
+          { type: 'missing', label: 'Currency Hardcoded $' },
+          { type: 'missing', label: 'No Tenant Detail View' }
+        ],
+        see: [
+          'KPI cards: Total Accounts with ARR, Active Accounts, Renewals 30d, Expansion Ops',
+          'Quick Actions: Renewals Pipeline, Expansion, Contracts, NRR Snapshots',
+          'Account Overview table with tenant name, status, and customer-since date',
+          'Search and status filter for accounts',
+          '"Account Manager" badge in header'
+        ],
+        do: [
+          'Review KPI cards for account portfolio status',
+          'Click a Quick Action to jump to the relevant tool',
+          'Search or filter the account overview table'
+        ],
+        endAction: 'Portfolio status understood — but cannot drill into individual tenant commercial profiles'
+      },
+      {
+        num: 3,
+        icon: '🔄',
+        title: 'Renewals Pipeline',
+        gate: false,
+        tags: [
+          { type: 'missing', label: 'View-Only' },
+          { type: 'missing', label: 'No Create' },
+          { type: 'missing', label: 'No Edit' },
+          { type: 'missing', label: 'Expired Filter Missing' }
+        ],
+        see: [
+          'Upcoming renewals list with dates, ARR, and status badges',
+          'Status filter dropdown (upcoming, in review, renewed, churned)',
+          'Search by tenant name or notes',
+          'Cross-module navigation pills to other AM tools'
+        ],
+        do: [
+          'Review renewals sorted by date',
+          'Filter by status or search by tenant name',
+          'View renewal notes and ARR values'
+        ],
+        endAction: 'Renewals pipeline reviewed — but cannot create, edit, or update status'
+      },
+      {
+        num: 4,
+        icon: '🚀',
+        title: 'Expansion Opportunities',
+        gate: false,
+        tags: [
+          { type: 'missing', label: 'View-Only' },
+          { type: 'missing', label: 'No Create' },
+          { type: 'missing', label: 'No Edit' }
+        ],
+        see: [
+          'Upsell, cross-sell, addon, and tier upgrade opportunities per account',
+          'Total pipeline value summary card',
+          'Qualification status badges (identified, qualified, proposed, won, lost)',
+          'Search and status filter controls'
+        ],
+        do: [
+          'Review expansion opportunities across accounts',
+          'Filter by status or search by tenant name',
+          'View total pipeline value'
+        ],
+        endAction: 'Expansion pipeline reviewed — but cannot create or progress opportunities through stages'
+      },
+      {
+        num: 5,
+        icon: '📄',
+        title: 'Contracts & NRR',
+        gate: false,
+        tags: [
+          { type: 'missing', label: 'View-Only' },
+          { type: 'missing', label: 'No Create' },
+          { type: 'missing', label: 'No Edit' },
+          { type: 'missing', label: 'No Export' }
+        ],
+        see: [
+          'Contract list per account with start/end dates, ARR, and status badges',
+          'Total contract ARR summary card',
+          'NRR snapshots table with starting/ending ARR and NRR percentage',
+          'Average NRR across all institutions with color-coded indicators'
+        ],
+        do: [
+          'Review contracts sorted by end date',
+          'Filter contracts by status or search by tenant name',
+          'Review NRR snapshots to spot retention trends',
+          'Filter NRR by period or search by tenant name'
+        ],
+        endAction: 'Contracts and NRR reviewed — but cannot create, edit, or export data'
+      },
+      {
+        num: 6,
+        icon: '⚙️',
+        title: 'Settings & Help',
+        gate: false,
+        tags: [
+          { type: 'missing', label: 'No Messaging' },
+          { type: 'missing', label: 'No Support' }
+        ],
+        see: [
+          'Notification bell in header — AM CAN view and dismiss notifications',
+          'Profile, security, and notification settings accessible via user menu',
+          'CANNOT send or receive direct messages — messaging not available for platform roles',
+          'CANNOT access help center or create support tickets — support not available'
+        ],
+        do: [
+          'Click notification bell to view recent notifications',
+          'Open profile settings, security settings, or notification preferences from user menu',
+          'Contact a platform admin directly for assistance (no in-platform support channel)'
+        ],
+        endAction: 'Notifications and settings available — messaging and support not available'
+      }
+    ]
+  }
+
+];
