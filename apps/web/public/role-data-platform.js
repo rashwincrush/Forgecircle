@@ -648,6 +648,18 @@ window.ROLE_DATA_PLATFORM = [
     id: 'platform_support',
     label: 'Platform Support',
     subtitle: 'What a platform support agent sees & does — 5 stages',
+    verdict: {
+      status: 'GO',
+      readinessScore: 100,
+      p0Count: 0,
+      p1Count: 0,
+      p1Issues: [],
+      inspectedOn: '2026-08-05',
+      inspector: 'Live Production UI/UX Inspection Playbook (9 phases + 6 UX categories)',
+      evidencePacket: '.fados/runs/2026-08-03-ship-ready/role-2-platform-support/EVIDENCE_PACKET.md',
+      functionalResult: '2/2 routes accessible, 0 RPC errors, 0 network errors, 0 sidebar leaks',
+      uxResult: 'Cat 1-6 ALL PASS — 5 contrast issues fixed (monochrome theme bg-orange-50 → bg-slate-50, text-gray-500 → text-gray-800) and re-verified'
+    },
     stages: [
       {
         num: 1,
@@ -673,7 +685,8 @@ window.ROLE_DATA_PLATFORM = [
         tags: [
           { type: 'new', label: 'Expanded' },
           { type: 'missing', label: 'No Sort' },
-          { type: 'missing', label: 'No Bulk Actions' }
+          { type: 'missing', label: 'No Bulk Actions' },
+          { type: 'fixed', label: 'WCAG Contrast Fixed' }
         ],
         see: [
           'Bugs & Issues Tracker with all tickets across all tenants',
