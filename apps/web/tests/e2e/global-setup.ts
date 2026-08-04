@@ -14,6 +14,14 @@ import * as path from 'path';
 import * as dotenv from 'dotenv';
 
 export default async function globalSetup() {
+  // Production mode: skip seeding if E2E_SKIP_SEED is set.
+  // Canonical accounts already exist in production Supabase.
+  if (process.env.E2E_SKIP_SEED === 'true') {
+    console.log('[globalSetup] E2E_SKIP_SEED=true — skipping all seeding. Using existing production accounts.');
+    console.log('[globalSetup] Seed complete (skipped).');
+    return;
+  }
+
   console.log('[globalSetup] Seeding shared E2E test data...');
 
   // Load frontend env (REACT_APP_SUPABASE_URL, E2E_SUPABASE_SERVICE_ROLE_KEY, CANONICAL_TEST_PASSWORD)
