@@ -269,55 +269,66 @@ window.ROLE_DATA_PLATFORM = [
         gate: false,
         tags: [],
         see: [
-          'System health monitoring dashboard',
-          'Uptime, error rates, and service status indicators'
+          'Cross-tenant health metrics (healthy, warning, over limit, inactive)',
+          'Per-tenant health summary table with health badges',
+          'Bulk tenant operations: activate or suspend selected tenants',
+          'Stat cards for platform-wide health counts'
         ],
         do: [
-          'Review health metrics across services',
-          'Drill into a flagged service for details'
+          'Review health metrics across all tenants',
+          'Select tenants and apply bulk activate/suspend actions',
+          'Identify tenants with warning or over-limit status'
         ],
-        endAction: 'Platform health assessed — no action needed or escalated'
+        endAction: 'Platform health assessed — bulk actions taken if needed'
       },
       {
         num: 7,
         icon: '👥',
         title: 'Platform Users',
         gate: false,
-        tags: [],
+        tags: [
+          { type: 'missing', label: 'No Edit User Account' },
+          { type: 'missing', label: 'No Deactivate' }
+        ],
         see: [
           'List of all platform-level users and their roles',
-          'Invite User button'
+          'Per-user tenant memberships with display names',
+          'Assign Platform Role button (search by email)',
+          'Add user to tenant or remove from tenant'
         ],
         do: [
-          'Search or filter platform users',
-          'Click "Invite User" → assign role → send invite',
-          'Edit or remove an existing platform user'
+          'Search for a user by email and assign a platform role',
+          'Add a user as a member of a specific tenant',
+          'Remove a user from a tenant (revokes tenant access)',
+          'View user tenant memberships and roles'
         ],
-        endAction: 'Platform users managed — access updated'
+        endAction: 'Platform users managed — roles and tenant memberships updated'
       },
       {
         num: 8,
         icon: '⚙️',
-        title: 'Settings & Help',
+        title: 'Settings, Security & Help',
         gate: false,
         tags: [
           { type: 'missing', label: 'No View-As' },
-          { type: 'missing', label: 'No Role Swap' },
-          { type: 'missing', label: 'No Access Control' }
+          { type: 'missing', label: 'No Role Swap' }
         ],
         see: [
           'Profile settings, security settings, notification settings, privacy center',
-          'Help center with support ticket creation',
-          'CANNOT use View-As impersonation — missing impersonation permission',
-          'CANNOT swap between roles — role swap not available',
-          'CANNOT access Access Control — missing security alert permission'
+          'Access Control panel — manage security alerts (PA has platform.security.alert)',
+          'Support Tickets queue — PA has platform.support.access',
+          'Platform settings management — SMTP, storage, feature flags (PA has platform.settings.manage)',
+          'CANNOT use View-As impersonation — missing platform.impersonation.start permission',
+          'CANNOT swap between roles — role swap not available'
         ],
         do: [
           'Update profile details → save',
           'Review security and notification preferences',
-          'Open Help Center → browse articles or create a support ticket'
+          'Open Access Control to manage security alerts',
+          'Open Support Tickets to view and manage tenant support requests',
+          'Configure platform-wide settings (SMTP, storage, feature flags)'
         ],
-        endAction: 'Settings configured — help available when needed'
+        endAction: 'Settings configured — security, support, and platform config accessible'
       }
     ]
   },
