@@ -31,12 +31,12 @@ dayjs.extend(relativeTime);
 
 function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
   const toneBg = {
-    blue: 'bg-blue-600',
-    emerald: 'bg-emerald-600',
-    red: 'bg-red-600',
-    teal: 'bg-teal-600',
-    amber: 'bg-amber-600',
-    rose: 'bg-rose-600',
+    blue: 'bg-slate-800',
+    emerald: 'bg-slate-800',
+    red: 'bg-slate-800',
+    teal: 'bg-slate-800',
+    amber: 'bg-slate-800',
+    rose: 'bg-slate-800',
   };
   return (
     <div className="flex items-start gap-4 p-5 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
@@ -44,9 +44,9 @@ function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
         <Icon className="w-6 h-6" />
       </div>
       <div className="min-w-0">
-        <div className="text-sm text-slate-500 font-medium">{label}</div>
+        <div className="text-sm text-slate-800 font-medium">{label}</div>
         <div className="text-2xl font-semibold text-slate-900 truncate">{value}</div>
-        {subtext && <div className="text-xs text-slate-500 mt-1">{subtext}</div>}
+        {subtext && <div className="text-xs text-slate-800 mt-1">{subtext}</div>}
       </div>
     </div>
   );
@@ -126,14 +126,14 @@ export default function CustomerSuccessDashboard() {
       {/* Header */}
       <div>
         <h1 className="text-xl font-semibold text-gray-900">Customer Success Dashboard</h1>
-        <p className="text-sm text-gray-500 mt-1">Monitor tenant health, renewals, and engagement</p>
+        <p className="text-sm text-gray-800 mt-1">Monitor tenant health, renewals, and engagement</p>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard icon={BuildingOffice2Icon} label="Active Tenants" value={stats.active} subtext={`${stats.total} total`} tone="blue" />
-        <StatCard icon={HeartIcon} label="Healthy Tenants" value={stats.healthy} subtext="Score ≥ 70" tone="emerald" />
-        <StatCard icon={ExclamationTriangleIcon} label="At-Risk Tenants" value={stats.atRisk} subtext="Score < 50" tone="red" />
+        <StatCard icon={BuildingOffice2Icon} label="Active Institutions" value={stats.active} subtext={`${stats.total} total`} tone="blue" />
+        <StatCard icon={HeartIcon} label="Healthy Institutions" value={stats.healthy} subtext="Score ≥ 70" tone="emerald" />
+        <StatCard icon={ExclamationTriangleIcon} label="At-Risk Institutions" value={stats.atRisk} subtext="Score < 50" tone="red" />
         <StatCard icon={CalendarIcon} label="Upcoming Renewals" value={stats.upcomingRenewals} subtext="Next 30 days" tone="amber" />
         <StatCard icon={ClipboardDocumentListIcon} label="Scheduled QBRs" value={stats.upcomingQbrs} subtext="Upcoming sessions" tone="violet" />
       </div>
@@ -142,58 +142,58 @@ export default function CustomerSuccessDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link to="/customer-success/health" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-rose-50 text-rose-600">
+            <div className="p-2.5 rounded-lg bg-slate-100 text-slate-700">
               <HeartIcon className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-sm font-medium text-gray-900">Tenant Health</div>
-              <div className="text-xs text-gray-500">View health scores</div>
+              <div className="text-sm font-medium text-gray-900">Institution Health</div>
+              <div className="text-xs text-gray-800">View health scores</div>
             </div>
           </div>
-          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
+          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-800" />
         </Link>
         <Link to="/customer-success/renewals" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
+            <div className="p-2.5 rounded-lg bg-slate-100 text-slate-700">
               <DocumentCheckIcon className="w-5 h-5" />
             </div>
             <div>
               <div className="text-sm font-medium text-gray-900">Renewals</div>
-              <div className="text-xs text-gray-500">Track upcoming renewals</div>
+              <div className="text-xs text-gray-800">Track upcoming renewals</div>
             </div>
           </div>
-          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
+          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-800" />
         </Link>
         <Link to="/customer-success/qbrs" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-teal-50 text-teal-600">
+            <div className="p-2.5 rounded-lg bg-slate-100 text-slate-700">
               <ClipboardDocumentListIcon className="w-5 h-5" />
             </div>
             <div>
               <div className="text-sm font-medium text-gray-900">QBRs</div>
-              <div className="text-xs text-gray-500">Quarterly business reviews</div>
+              <div className="text-xs text-gray-800">Quarterly business reviews</div>
             </div>
           </div>
-          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
+          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-800" />
         </Link>
         <Link to="/customer-success/engagement" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-violet-50 text-violet-600">
+            <div className="p-2.5 rounded-lg bg-slate-100 text-slate-700">
               <ChartBarSquareIcon className="w-5 h-5" />
             </div>
             <div>
               <div className="text-sm font-medium text-gray-900">Engagement</div>
-              <div className="text-xs text-gray-500">Usage metrics</div>
+              <div className="text-xs text-gray-800">Usage metrics</div>
             </div>
           </div>
-          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
+          <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-800" />
         </Link>
       </div>
 
       {/* Tenant List */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200">
-          <h2 className="text-sm font-semibold text-gray-900">Tenant Overview</h2>
+          <h2 className="text-sm font-semibold text-gray-900">Institution Overview</h2>
         </div>
 
         {loading && (
@@ -209,7 +209,7 @@ export default function CustomerSuccessDashboard() {
             <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
               Could not load tenants: {error}
             </div>
-            <button type="button" onClick={fetchDashboard} className="mt-3 text-sm text-teal-600 hover:text-teal-800 font-medium">
+            <button type="button" onClick={fetchDashboard} className="mt-3 text-sm text-slate-700 hover:text-slate-900 font-medium">
               Retry
             </button>
           </div>
@@ -218,8 +218,8 @@ export default function CustomerSuccessDashboard() {
         {!loading && !error && tenants.length === 0 && (
           <div className="text-center py-12">
             <BuildingOffice2Icon className="mx-auto h-12 w-12 text-gray-400" />
-            <h3 className="mt-2 text-sm font-medium text-gray-900">No tenants found</h3>
-            <p className="mt-1 text-sm text-gray-500">Tenants will appear here once they are provisioned.</p>
+            <h3 className="mt-2 text-sm font-medium text-gray-900">No institutions found</h3>
+            <p className="mt-1 text-sm text-gray-800">Institutions will appear here once they are provisioned.</p>
           </div>
         )}
 
@@ -247,19 +247,19 @@ export default function CustomerSuccessDashboard() {
                 <option value="churned">Churned</option>
               </select>
               {(tenantSearch || tenantStatusFilter) && (
-                <button type="button" onClick={() => { setTenantSearch(''); setTenantStatusFilter(''); }} className="text-xs text-gray-500 hover:text-red-600">
+                <button type="button" onClick={() => { setTenantSearch(''); setTenantStatusFilter(''); }} className="text-xs text-gray-800 hover:text-red-600">
                   Clear filters
                 </button>
               )}
-              <span className="ml-auto text-xs text-gray-500">{filteredTenants.length} of {tenants.length}</span>
+              <span className="ml-auto text-xs text-gray-800">{filteredTenants.length} of {tenants.length}</span>
             </div>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200 text-sm">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tenant</th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Provisioned</th>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Institution</th>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Status</th>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Provisioned</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -272,11 +272,11 @@ export default function CustomerSuccessDashboard() {
                         </div>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${tenant.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'}`}>
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${tenant.status === 'active' ? 'bg-slate-100 text-slate-800' : 'bg-gray-100 text-gray-700'}`}>
                           {tenant.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500" title={dayjs(tenant.created_at).format()}>
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-800" title={dayjs(tenant.created_at).format()}>
                         {dayjs(tenant.created_at).fromNow()}
                       </td>
                     </tr>

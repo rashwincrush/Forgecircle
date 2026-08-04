@@ -29,10 +29,10 @@ import {
 dayjs.extend(relativeTime);
 
 const STATUS_META = {
-  scheduled: { label: 'Scheduled', color: 'bg-blue-100 text-blue-800' },
-  completed: { label: 'Completed', color: 'bg-green-100 text-green-800' },
+  scheduled: { label: 'Scheduled', color: 'bg-slate-100 text-slate-800' },
+  completed: { label: 'Completed', color: 'bg-slate-100 text-slate-800' },
   cancelled: { label: 'Cancelled', color: 'bg-gray-100 text-gray-700' },
-  rescheduled: { label: 'Rescheduled', color: 'bg-amber-100 text-amber-800' },
+  rescheduled: { label: 'Rescheduled', color: 'bg-slate-200 text-slate-800' },
 };
 
 export default function QBRSessions() {
@@ -84,7 +84,7 @@ export default function QBRSessions() {
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-4">
       <div className="flex items-center gap-3">
-        <Link to="/customer-success" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
+        <Link to="/customer-success" className="inline-flex items-center gap-1 text-sm text-gray-800 hover:text-gray-700">
           <ArrowLeftIcon className="w-4 h-4" />
           Dashboard
         </Link>
@@ -93,36 +93,36 @@ export default function QBRSessions() {
 
       {/* Cross-module navigation */}
       <div className="flex flex-wrap gap-2 text-xs">
-        <Link to="/customer-success/health" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
-          <HeartIcon className="w-3.5 h-3.5" /> Tenant Health
+        <Link to="/customer-success/health" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200">
+          <HeartIcon className="w-3.5 h-3.5" /> Institution Health
         </Link>
-        <Link to="/customer-success/renewals" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+        <Link to="/customer-success/renewals" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200">
           <DocumentCheckIcon className="w-3.5 h-3.5" /> Renewals
         </Link>
-        <Link to="/customer-success/engagement" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+        <Link to="/customer-success/engagement" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200">
           <ChartBarSquareIcon className="w-3.5 h-3.5" /> Engagement
         </Link>
       </div>
 
       {/* Summary card */}
       <div className="rounded-xl bg-white shadow-sm border border-slate-200 p-4 flex items-center gap-4">
-        <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-teal-50">
-          <CalendarIcon className="w-5 h-5 text-teal-600" />
+        <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-100">
+          <CalendarIcon className="w-5 h-5 bg-slate-700" />
         </div>
         <div>
-          <p className="text-xs text-gray-500">Total Sessions</p>
+          <p className="text-xs text-gray-800">Total Sessions</p>
           <p className="text-lg font-semibold text-gray-900">{sessions.length}</p>
         </div>
         <div className="h-8 w-px bg-slate-200" />
         <div>
-          <p className="text-xs text-gray-500">Upcoming</p>
+          <p className="text-xs text-gray-800">Upcoming</p>
           <p className="text-lg font-semibold text-gray-900">
             {sessions.filter((s) => s.status === 'scheduled').length}
           </p>
         </div>
         <div className="h-8 w-px bg-slate-200" />
         <div>
-          <p className="text-xs text-gray-500">Completed</p>
+          <p className="text-xs text-gray-800">Completed</p>
           <p className="text-lg font-semibold text-gray-900">
             {sessions.filter((s) => s.status === 'completed').length}
           </p>
@@ -154,12 +154,12 @@ export default function QBRSessions() {
           <button
             type="button"
             onClick={() => { setStatusFilter(''); setSearch(''); }}
-            className="text-xs text-gray-500 hover:text-red-600"
+            className="text-xs text-gray-800 hover:text-red-600"
           >
             Clear filters
           </button>
         )}
-        <span className="ml-auto text-xs text-gray-500">{filtered.length} of {sessions.length}</span>
+        <span className="ml-auto text-xs text-gray-800">{filtered.length} of {sessions.length}</span>
       </div>
 
       {loading && (
@@ -173,7 +173,7 @@ export default function QBRSessions() {
       {error && (
         <div role="alert" className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
           Could not load QBR sessions: {error}
-          <button type="button" onClick={fetchSessions} className="ml-3 text-teal-600 hover:text-teal-800 font-medium">Retry</button>
+          <button type="button" onClick={fetchSessions} className="ml-3 text-slate-700 hover:text-slate-900 font-medium">Retry</button>
         </div>
       )}
 
@@ -181,7 +181,7 @@ export default function QBRSessions() {
         <div className="text-center py-12">
           <ClipboardDocumentListIcon className="mx-auto h-12 w-12 text-gray-400" />
           <h3 className="mt-2 text-sm font-medium text-gray-900">No QBR sessions found</h3>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-800">
             {(statusFilter || search) ? 'Try adjusting your filters.' : 'QBR sessions will appear here once they are scheduled.'}
           </p>
         </div>
@@ -191,22 +191,22 @@ export default function QBRSessions() {
         <div className="space-y-3">
           {filtered.map((session) => {
             const meta = STATUS_META[session.status] || STATUS_META.scheduled;
-            const tenantName = session.tenants?.name || 'Unknown Tenant';
+            const tenantName = session.tenants?.name || 'Unknown Institution';
             const actionItemCount = Array.isArray(session.action_items) ? session.action_items.length : 0;
             return (
               <div key={session.id} className="flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-lg bg-teal-50 text-teal-600">
+                  <div className="p-2.5 rounded-lg bg-slate-100 text-slate-700">
                     <BuildingOffice2Icon className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="text-sm font-medium text-gray-900">{tenantName}</div>
-                    <div className="text-xs text-gray-500 flex items-center gap-1">
+                    <div className="text-xs text-gray-800 flex items-center gap-1">
                       <CalendarIcon className="w-3 h-3" />
                       {session.scheduled_at ? dayjs(session.scheduled_at).format('MMM D, YYYY • h:mm A') : '—'}
                     </div>
                     {session.notes && (
-                      <div className="text-xs text-gray-500 mt-1 line-clamp-1">
+                      <div className="text-xs text-gray-800 mt-1 line-clamp-1">
                         {session.notes}
                       </div>
                     )}
@@ -214,7 +214,7 @@ export default function QBRSessions() {
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <div className="text-xs text-gray-500">Action Items</div>
+                    <div className="text-xs text-gray-800">Action Items</div>
                     <div className="text-sm font-semibold text-gray-900">{actionItemCount}</div>
                   </div>
                   <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${meta.color}`}>

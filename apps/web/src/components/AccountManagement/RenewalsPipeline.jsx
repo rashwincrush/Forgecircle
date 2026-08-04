@@ -178,14 +178,14 @@ export default function RenewalsPipeline() {
           <div className="text-xs text-gray-800">{filteredRenewals.length} of {renewals.length} renewals</div>
           {filteredRenewals.map((entry) => {
             const tenantName = entry.tenants?.name || 'Unknown Institution';
-            const statusColor = entry.status === 'renewed' ? 'bg-green-100 text-green-800'
-              : entry.status === 'churned' ? 'bg-red-100 text-red-800'
-              : entry.status === 'in_review' ? 'bg-amber-100 text-amber-800'
-              : 'bg-blue-100 text-blue-800';
+            const statusColor = entry.status === 'renewed' ? 'bg-slate-100 text-slate-800'
+              : entry.status === 'churned' ? 'bg-slate-200 text-slate-900'
+              : entry.status === 'in_review' ? 'bg-slate-200 text-slate-800'
+              : 'bg-slate-100 text-slate-800';
             return (
               <div key={entry.id} className="flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
+                  <div className="p-2.5 rounded-lg bg-slate-100 text-slate-700">
                     <BuildingOffice2Icon className="w-5 h-5" />
                   </div>
                   <div>

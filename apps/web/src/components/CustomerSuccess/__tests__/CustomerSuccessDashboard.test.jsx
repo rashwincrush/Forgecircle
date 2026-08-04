@@ -112,19 +112,19 @@ describe('CustomerSuccessDashboard', () => {
     renderWithRouter(<CustomerSuccessDashboard />);
 
     await waitFor(() => {
-      expect(screen.getByText('Active Tenants')).toBeInTheDocument();
+      expect(screen.getByText('Active Institutions')).toBeInTheDocument();
     });
 
     // 5 KPI cards
-    expect(screen.getByText('Active Tenants')).toBeInTheDocument();
-    expect(screen.getByText('Healthy Tenants')).toBeInTheDocument();
-    expect(screen.getByText('At-Risk Tenants')).toBeInTheDocument();
+    expect(screen.getByText('Active Institutions')).toBeInTheDocument();
+    expect(screen.getByText('Healthy Institutions')).toBeInTheDocument();
+    expect(screen.getByText('At-Risk Institutions')).toBeInTheDocument();
     expect(screen.getByText('Upcoming Renewals')).toBeInTheDocument();
     expect(screen.getByText('Scheduled QBRs')).toBeInTheDocument();
 
     // KPI values: active=2, healthy=2 (score>=70), atRisk=1 (score<50), renewals=1, qbrs=1 (scheduled)
     // Just verify the KPI labels are present (values are computed from mock data)
-    expect(screen.getByText('Active Tenants')).toBeInTheDocument();
+    expect(screen.getByText('Active Institutions')).toBeInTheDocument();
   });
 
   it('renders 4 quick action cards with correct links', async () => {
@@ -139,10 +139,10 @@ describe('CustomerSuccessDashboard', () => {
     renderWithRouter(<CustomerSuccessDashboard />);
 
     await waitFor(() => {
-      expect(screen.getByText('Tenant Health')).toBeInTheDocument();
+      expect(screen.getByText('Institution Health')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Tenant Health')).toBeInTheDocument();
+    expect(screen.getByText('Institution Health')).toBeInTheDocument();
     expect(screen.getByText('Renewals')).toBeInTheDocument();
     expect(screen.getByText('QBRs')).toBeInTheDocument();
     expect(screen.getByText('Engagement')).toBeInTheDocument();

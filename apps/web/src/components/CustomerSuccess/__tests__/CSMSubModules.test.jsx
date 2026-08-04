@@ -175,10 +175,10 @@ describe('QBRSessions', () => {
     renderWithRouter(<QBRSessions />, '/customer-success/qbrs');
 
     await waitFor(() => {
-      expect(screen.getByText('Tenant Health')).toBeInTheDocument();
+      expect(screen.getByText('Institution Health')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Tenant Health')).toBeInTheDocument();
+    expect(screen.getByText('Institution Health')).toBeInTheDocument();
     expect(screen.getByText('Renewals')).toBeInTheDocument();
     expect(screen.getByText('Engagement')).toBeInTheDocument();
   });
@@ -231,10 +231,10 @@ describe('EngagementMetrics', () => {
     renderWithRouter(<EngagementMetrics />, '/customer-success/engagement');
 
     await waitFor(() => {
-      expect(screen.getByText('Tenant Health')).toBeInTheDocument();
+      expect(screen.getByText('Institution Health')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Tenant Health')).toBeInTheDocument();
+    expect(screen.getByText('Institution Health')).toBeInTheDocument();
     expect(screen.getByText('Renewals')).toBeInTheDocument();
     expect(screen.getByText('QBR Sessions')).toBeInTheDocument();
   });
@@ -287,10 +287,10 @@ describe('RenewalsPipeline (CSM context)', () => {
     renderWithRouter(<RenewalsPipeline />, '/customer-success/renewals');
 
     await waitFor(() => {
-      expect(screen.getByText('Tenant Health')).toBeInTheDocument();
+      expect(screen.getByText('Institution Health')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Tenant Health')).toBeInTheDocument();
+    expect(screen.getByText('Institution Health')).toBeInTheDocument();
     expect(screen.getByText('QBR Sessions')).toBeInTheDocument();
     expect(screen.getByText('Engagement')).toBeInTheDocument();
   });
