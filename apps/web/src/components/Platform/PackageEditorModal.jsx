@@ -184,7 +184,7 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
             <CubeIcon className="w-5 h-5 text-blue-600" />
             {isNew ? 'Create Package' : `Edit ${pkg.display_name}`}
           </h2>
-          <button onClick={onClose} aria-label="Close modal" className="text-slate-400 hover:text-slate-600">
+          <button onClick={onClose} aria-label="Close modal" className="text-slate-400 hover:text-slate-800">
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
@@ -198,7 +198,7 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
                 value={form.package_key}
                 onChange={(e) => handleChange('package_key', e.target.value)}
                 disabled={!isNew}
-                className="v3-form-input disabled:bg-slate-100 disabled:text-slate-500"
+                className="v3-form-input disabled:bg-slate-100 disabled:text-slate-800"
                 placeholder="e.g. placements"
               />
               {errors.package_key && <p className="text-xs text-red-600 mt-1">{errors.package_key}</p>}
@@ -262,7 +262,7 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
               </select>
             </div>
             <div className="flex items-end gap-4">
-              <label className="flex items-center gap-2 text-sm text-slate-700">
+              <label className="flex items-center gap-2 text-sm text-slate-800">
                 <input
                   type="checkbox"
                   checked={form.is_active}
@@ -271,7 +271,7 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
                 />
                 Active
               </label>
-              <label className="flex items-center gap-2 text-sm text-slate-700">
+              <label className="flex items-center gap-2 text-sm text-slate-800">
                 <input
                   type="checkbox"
                   checked={form.is_custom}
@@ -312,18 +312,18 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
 
           <div>
             <h3 className="text-sm font-semibold text-slate-900 mb-3">Feature Catalog</h3>
-            <p className="text-xs text-slate-500 mb-3">
+            <p className="text-xs text-slate-800 mb-3">
               Toggle features to include them. Mark a feature as an add-on if it is only available as an additional purchase.
             </p>
 
             {groupedCatalog.length === 0 && (
-              <p className="text-sm text-slate-500">No features in the catalog.</p>
+              <p className="text-sm text-slate-800">No features in the catalog.</p>
             )}
 
             <div className="space-y-4 max-h-80 overflow-y-auto border border-slate-200 rounded-xl p-4">
               {groupedCatalog.map(([module, features]) => (
                 <div key={module}>
-                  <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">{module}</h4>
+                  <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wider mb-2">{module}</h4>
                   <div className="space-y-2">
                     {features.map((f) => {
                       const state = featureMap.get(f.feature_key) || { is_included: false, is_addon: false };
@@ -342,11 +342,11 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
                             </button>
                             <div className="min-w-0">
                               <div className="text-sm font-medium text-slate-900 truncate">{f.display_name}</div>
-                              <div className="text-xs text-slate-500 truncate">{f.feature_key}</div>
+                              <div className="text-xs text-slate-800 truncate">{f.feature_key}</div>
                             </div>
                           </div>
 
-                          <label className="flex items-center gap-2 text-xs text-slate-600 shrink-0 ml-2">
+                          <label className="flex items-center gap-2 text-xs text-slate-800 shrink-0 ml-2">
                             <input
                               type="checkbox"
                               checked={state.is_addon}

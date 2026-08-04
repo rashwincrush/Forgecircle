@@ -225,7 +225,7 @@ export default function PlatformUsersPage() {
             <ShieldExclamationIcon className="w-6 h-6 text-red-600" />
             <div>
               <h3 className="text-lg font-semibold text-red-800">Access Denied</h3>
-              <p className="text-sm text-red-700 mt-1">Platform user management requires super admin access.</p>
+              <p className="text-sm text-slate-900 mt-1">Platform user management requires super admin access.</p>
             </div>
           </div>
         </div>
@@ -241,14 +241,14 @@ export default function PlatformUsersPage() {
             <UsersIcon className="w-7 h-7 text-blue-600" />
             Platform Users & Roles
           </h1>
-          <p className="text-slate-500 mt-1">
+          <p className="text-slate-800 mt-1">
             Manage implementation team, support staff, and tenant memberships.
           </p>
         </div>
 
         <div className="v3-card bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
-            <MagnifyingGlassIcon className="w-5 h-5 text-slate-500" />
+            <MagnifyingGlassIcon className="w-5 h-5 text-slate-800" />
             Find & Assign Platform User
           </h2>
           <div className="flex flex-col md:flex-row gap-3 items-end">
@@ -302,8 +302,8 @@ export default function PlatformUsersPage() {
               <span className="font-semibold text-slate-900">
                 {foundUser.first_name || ''} {foundUser.last_name || ''}
               </span>
-              <span className="text-slate-500 ml-2">{foundUser.email}</span>
-              <span className="ml-2 rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700 border border-blue-100">
+              <span className="text-slate-800 ml-2">{foundUser.email}</span>
+              <span className="ml-2 rounded-full bg-blue-50 px-2 py-0.5 text-xs text-slate-800 border border-slate-200">
                 {foundUser.role}
               </span>
             </div>
@@ -315,8 +315,8 @@ export default function PlatformUsersPage() {
 
         <div className="v3-card bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
-            <UserPlusIcon className="w-5 h-5 text-slate-500" />
-            Assign Tenant Membership
+            <UserPlusIcon className="w-5 h-5 text-slate-800" />
+            Assign Institution Membership
           </h2>
           <form onSubmit={handleAddToTenant} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
             <div>
@@ -337,26 +337,26 @@ export default function PlatformUsersPage() {
               </select>
             </div>
             <div>
-              <label className="v3-form-label">Tenant</label>
+              <label className="v3-form-label">Institution</label>
               <select
                 value={addMember.tenantId}
                 onChange={(e) => setAddMember({ ...addMember, tenantId: e.target.value })}
                 required
-                aria-label="Tenant"
+                aria-label="Institution"
                 className="v3-form-select"
               >
-                <option value="">Select tenant</option>
+                <option value="">Select institution</option>
                 {tenants.map((t) => (
                   <option key={t.id} value={t.id}>{t.display_name}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="v3-form-label">Tenant Role</label>
+              <label className="v3-form-label">Institute Role</label>
               <select
                 value={addMember.role}
                 onChange={(e) => setAddMember({ ...addMember, role: e.target.value })}
-                aria-label="Tenant role"
+                aria-label="Institute role"
                 className="v3-form-select"
               >
                 {TENANT_ROLE_OPTIONS.map((r) => (
@@ -386,7 +386,7 @@ export default function PlatformUsersPage() {
               ))}
             </div>
           ) : users.length === 0 ? (
-            <p className="text-slate-500">No platform users found.</p>
+            <p className="text-slate-800">No platform users found.</p>
           ) : (
             <div className="divide-y divide-slate-100">
               {users.map((u) => (
@@ -396,34 +396,34 @@ export default function PlatformUsersPage() {
                       <div className="text-sm font-semibold text-slate-900">
                         {(u.first_name || u.last_name) ? `${u.first_name || ''} ${u.last_name || ''}`.trim() : 'Unnamed'}
                       </div>
-                      <div className="text-xs text-slate-500">{u.email}</div>
+                      <div className="text-xs text-slate-800">{u.email}</div>
                       <div className="mt-1 flex gap-2">
-                        <span className={`rounded-full px-2 py-0.5 text-xs border ${PLATFORM_ADMIN_ROLES.has(u.role) ? 'bg-blue-50 text-blue-700 border-blue-100' : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-xs border ${PLATFORM_ADMIN_ROLES.has(u.role) ? 'bg-slate-100 text-slate-800 border-slate-200' : 'bg-slate-100 text-slate-800 border-slate-200'}`}>
                           {ROLE_LABELS[u.role] || u.role}
                         </span>
-                        <span className={`rounded-full px-2 py-0.5 text-xs ${u.is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-red-50 text-red-700 border border-red-100'}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-xs ${u.is_active ? 'bg-slate-100 text-slate-800 border border-slate-200' : 'bg-slate-200 text-slate-900 border border-slate-200'}`}>
                           {u.is_active ? 'active' : 'inactive'}
                         </span>
                       </div>
                     </div>
                   </div>
                   <div className="mt-2">
-                    <div className="text-xs font-semibold text-slate-900">Tenant memberships</div>
+                    <div className="text-xs font-semibold text-slate-900">Institution memberships</div>
                     {membershipsForUser(u.id).length === 0 ? (
-                      <p className="text-xs text-slate-500">No tenant memberships.</p>
+                      <p className="text-xs text-slate-800">No institution memberships.</p>
                     ) : (
                       <ul className="mt-1 space-y-1">
                         {membershipsForUser(u.id).map((m) => (
                           <li key={m.id} className="flex items-center justify-between text-sm">
-                            <span className="text-slate-700">
-                              {m.tenants?.display_name || m.tenant_id} — <span className="text-slate-500">{m.role}</span>
+                            <span className="text-slate-800">
+                              {m.tenants?.display_name || m.tenant_id} — <span className="text-slate-800">{m.role}</span>
                             </span>
                             <button
                               type="button"
                               onClick={() => handleRemoveFromTenant(m.tenant_id, u.id, m.tenants?.display_name || 'tenant')}
                               disabled={processing}
                               aria-label="Remove user from tenant"
-                              className="text-xs text-red-600 hover:text-red-700 disabled:opacity-50 inline-flex items-center gap-1"
+                              className="text-xs text-red-600 hover:text-slate-900 disabled:opacity-50 inline-flex items-center gap-1"
                             >
                               <TrashIcon className="w-3 h-3" />
                               Remove

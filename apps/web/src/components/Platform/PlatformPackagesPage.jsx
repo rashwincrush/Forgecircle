@@ -27,7 +27,7 @@ const TYPE_LABELS = {
 };
 
 const TYPE_COLORS = {
-  base: 'bg-blue-50 text-blue-700 border-blue-100',
+  base: 'bg-slate-100 text-slate-800 border-slate-200',
   addon: 'bg-violet-50 text-violet-700 border-violet-100',
 };
 
@@ -47,16 +47,16 @@ const PackageCard = React.memo(function PackageCard({ pkg, catalog, onEdit }) {
               {TYPE_LABELS[pkg.package_type] || pkg.package_type}
             </span>
             {!pkg.is_active && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200">
                 Inactive
               </span>
             )}
           </div>
-          <p className="text-sm text-slate-500 mt-1 truncate">{pkg.package_key}</p>
+          <p className="text-sm text-slate-800 mt-1 truncate">{pkg.package_key}</p>
         </div>
         <button
           onClick={() => onEdit(pkg)}
-          className="v3-btn v3-btn-ghost text-slate-600 p-2"
+          className="v3-btn v3-btn-ghost text-slate-800 p-2"
           title="Edit package"
         >
           <PencilIcon className="w-4 h-4" />
@@ -64,18 +64,18 @@ const PackageCard = React.memo(function PackageCard({ pkg, catalog, onEdit }) {
       </div>
 
       {pkg.description && (
-        <p className="text-sm text-slate-600 mt-3 line-clamp-2">{pkg.description}</p>
+        <p className="text-sm text-slate-800 mt-3 line-clamp-2">{pkg.description}</p>
       )}
 
       <div className="grid grid-cols-2 gap-3 mt-4">
         <div className="bg-slate-50 rounded-lg p-3">
-          <div className="text-xs text-slate-500">Monthly</div>
+          <div className="text-xs text-slate-800">Monthly</div>
           <div className="text-sm font-semibold text-slate-900">
             {monthly === 0 ? 'Free' : formatCurrency(monthly, pkg.currency)}
           </div>
         </div>
         <div className="bg-slate-50 rounded-lg p-3">
-          <div className="text-xs text-slate-500">Annual</div>
+          <div className="text-xs text-slate-800">Annual</div>
           <div className="text-sm font-semibold text-slate-900">
             {annual === 0 ? 'Free' : formatCurrency(annual, pkg.currency)}
           </div>
@@ -83,7 +83,7 @@ const PackageCard = React.memo(function PackageCard({ pkg, catalog, onEdit }) {
       </div>
 
       <div className="mt-4 pt-4 border-t border-slate-100">
-        <div className="text-xs text-slate-500 mb-2">
+        <div className="text-xs text-slate-800 mb-2">
           {count} included feature{count !== 1 ? 's' : ''}
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -92,7 +92,7 @@ const PackageCard = React.memo(function PackageCard({ pkg, catalog, onEdit }) {
             return (
               <span
                 key={f.feature_key}
-                className={`text-xs px-2 py-0.5 rounded-full border ${f.is_addon ? 'bg-violet-50 text-violet-700 border-violet-100' : 'bg-emerald-50 text-emerald-700 border-emerald-100'}`}
+                className={`text-xs px-2 py-0.5 rounded-full border ${f.is_addon ? 'bg-violet-50 text-violet-700 border-violet-100' : 'bg-slate-100 text-slate-800 border-slate-200'}`}
                 title={feat?.description || f.feature_key}
               >
                 {feat?.display_name || f.feature_key}
@@ -100,7 +100,7 @@ const PackageCard = React.memo(function PackageCard({ pkg, catalog, onEdit }) {
             );
           })}
           {count > 8 && (
-            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200">
               +{count - 8}
             </span>
           )}
@@ -203,7 +203,7 @@ export default function PlatformPackagesPage() {
             <ShieldExclamationIcon className="w-6 h-6 text-red-600" />
             <div>
               <h3 className="text-lg font-semibold text-red-800">Access Denied</h3>
-              <p className="text-sm text-red-700 mt-1">Package management requires platform packages access.</p>
+              <p className="text-sm text-slate-900 mt-1">Package management requires platform packages access.</p>
             </div>
           </div>
         </div>
@@ -236,7 +236,7 @@ export default function PlatformPackagesPage() {
       <div className="min-h-screen bg-slate-50 p-6 md:p-8">
         <div className="max-w-2xl mx-auto bg-red-50 border-l-4 border-red-500 p-6 rounded-lg mt-10">
           <h3 className="text-lg font-semibold text-red-800">Error</h3>
-          <p className="text-sm text-red-700 mt-1">{error}</p>
+          <p className="text-sm text-slate-900 mt-1">{error}</p>
           <button
             onClick={fetchData}
             className="v3-btn v3-btn-secondary mt-4"
@@ -257,7 +257,7 @@ export default function PlatformPackagesPage() {
               <CubeIcon className="w-7 h-7 text-blue-600" />
               Packages
             </h1>
-            <p className="text-slate-500 mt-1">Create and manage sellable packages and feature mappings.</p>
+            <p className="text-slate-800 mt-1">Create and manage sellable packages and feature mappings.</p>
           </div>
           <button
             onClick={() => setModalPackage({})}
@@ -270,7 +270,7 @@ export default function PlatformPackagesPage() {
 
         {basePackages.length > 0 && (
           <section className="mb-8">
-            <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Base Packages</h2>
+            <h2 className="text-sm font-semibold text-slate-800 uppercase tracking-wider mb-3">Base Packages</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {basePackages.map((pkg) => (
                 <PackageCard key={pkg.id} pkg={pkg} catalog={catalog} onEdit={setModalPackage} />
@@ -281,7 +281,7 @@ export default function PlatformPackagesPage() {
 
         {addonPackages.length > 0 && (
           <section className="mb-8">
-            <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Add-ons</h2>
+            <h2 className="text-sm font-semibold text-slate-800 uppercase tracking-wider mb-3">Add-ons</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {addonPackages.map((pkg) => (
                 <PackageCard key={pkg.id} pkg={pkg} catalog={catalog} onEdit={setModalPackage} />
@@ -293,7 +293,7 @@ export default function PlatformPackagesPage() {
         {packages.length === 0 && (
           <div className="text-center py-16 bg-white rounded-xl border border-slate-200">
             <CubeIcon className="w-12 h-12 text-slate-300 mx-auto" />
-            <p className="text-slate-500 mt-3">No packages found. Create your first package to get started.</p>
+            <p className="text-slate-800 mt-3">No packages found. Create your first package to get started.</p>
           </div>
         )}
       </div>

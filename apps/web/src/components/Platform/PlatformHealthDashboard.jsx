@@ -22,10 +22,10 @@ import logger from '../../utils/logger';
 import toast from 'react-hot-toast';
 
 const HEALTH_BADGE = {
-  healthy: { bg: 'bg-emerald-50', text: 'text-emerald-700', icon: CheckCircleIcon, label: 'Healthy' },
-  warning: { bg: 'bg-amber-50', text: 'text-amber-700', icon: ExclamationTriangleIcon, label: 'Warning' },
-  over_limit: { bg: 'bg-red-50', text: 'text-red-700', icon: XCircleIcon, label: 'Over Limit' },
-  inactive: { bg: 'bg-slate-100', text: 'text-slate-600', icon: XCircleIcon, label: 'Inactive' },
+  healthy: { bg: 'bg-emerald-50', text: 'text-slate-800', icon: CheckCircleIcon, label: 'Healthy' },
+  warning: { bg: 'bg-amber-50', text: 'text-slate-800', icon: ExclamationTriangleIcon, label: 'Warning' },
+  over_limit: { bg: 'bg-red-50', text: 'text-slate-900', icon: XCircleIcon, label: 'Over Limit' },
+  inactive: { bg: 'bg-slate-100', text: 'text-slate-800', icon: XCircleIcon, label: 'Inactive' },
 };
 
 function StatCard({ label, value, sublabel, icon: Icon, color }) {
@@ -33,9 +33,9 @@ function StatCard({ label, value, sublabel, icon: Icon, color }) {
     <div className="v3-card p-4">
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-xs text-slate-500 font-medium uppercase tracking-wide">{label}</div>
+          <div className="text-xs text-slate-800 font-medium uppercase tracking-wide">{label}</div>
           <div className="text-2xl font-bold mt-1" style={{ color: color || 'var(--fc-text-heading)' }}>{value}</div>
-          {sublabel && <div className="text-xs text-slate-400 mt-0.5">{sublabel}</div>}
+          {sublabel && <div className="text-xs text-slate-800 mt-0.5">{sublabel}</div>}
         </div>
         {Icon && <Icon className="w-8 h-8 text-slate-300" />}
       </div>
@@ -134,7 +134,7 @@ export default function PlatformHealthDashboard() {
     return (
       <div className="p-6">
         <h1 className="text-2xl font-bold text-slate-900">Platform Health</h1>
-        <p className="mt-2 text-sm text-red-700">Platform admin access required.</p>
+        <p className="mt-2 text-sm text-slate-900">Platform admin access required.</p>
       </div>
     );
   }
@@ -158,12 +158,12 @@ export default function PlatformHealthDashboard() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Platform Health</h1>
-          <p className="mt-1 text-sm text-slate-600">Cross-tenant health metrics and bulk operations.</p>
+          <p className="mt-1 text-sm text-slate-800">Cross-tenant health metrics and bulk operations.</p>
         </div>
         <button
           onClick={fetchHealth}
           aria-label="Refresh health data"
-          className="flex items-center gap-1 text-sm text-slate-700 hover:text-slate-900"
+          className="flex items-center gap-1 text-sm text-slate-800 hover:text-slate-900"
         >
           <ArrowPathIcon className="w-4 h-4" /> Refresh
         </button>
@@ -181,7 +181,7 @@ export default function PlatformHealthDashboard() {
 
       {/* Bulk operations bar */}
       <div className="flex items-center gap-3 mb-4 p-3 bg-slate-50 rounded-lg">
-        <span className="text-sm font-medium text-slate-700">
+        <span className="text-sm font-medium text-slate-800">
           {selected.size} selected
         </span>
         <select
@@ -192,19 +192,19 @@ export default function PlatformHealthDashboard() {
         >
           <option value="">Choose action…</option>
           <option value="activate">Activate</option>
-          <option value="suspend" className="text-red-700">Suspend (destructive)</option>
+          <option value="suspend" className="text-slate-900">Suspend (destructive)</option>
         </select>
         <button
           onClick={handleBulkAction}
           disabled={!bulkAction || selected.size === 0}
           aria-label="Apply bulk action"
-          className={`text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed ${bulkAction === 'suspend' ? 'rounded-lg bg-red-600 px-3 py-1.5 hover:bg-red-700' : 'v3-btn-primary'}`}
+          className={`text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed ${bulkAction === 'suspend' ? 'rounded-lg bg-slate-800 px-3 py-1.5 hover:bg-red-700' : 'v3-btn-primary'}`}
         >
           Apply
         </button>
         <button
           onClick={toggleSelectAll}
-          className="ml-auto text-sm text-slate-700 hover:text-slate-900"
+          className="ml-auto text-sm text-slate-800 hover:text-slate-900"
         >
           {selected.size === tenants.length ? 'Deselect all' : 'Select all'}
         </button>
@@ -216,7 +216,7 @@ export default function PlatformHealthDashboard() {
           <caption className="sr-only">Institution health metrics</caption>
           <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">
                 <input
                   type="checkbox"
                   checked={selected.size === tenants.length && tenants.length > 0}
@@ -225,24 +225,24 @@ export default function PlatformHealthDashboard() {
                   className="rounded border-slate-300"
                 />
               </th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Institution</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Package</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Users</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Seats</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Utilization</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Health</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Institution</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Package</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Users</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Seats</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Utilization</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Health</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white">
             {tenants.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-12 text-center text-slate-500">
+                <td colSpan={7} className="px-4 py-12 text-center text-slate-800">
                   <div className="flex flex-col items-center gap-2">
                     <svg className="w-12 h-12 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
-                    <p className="text-sm font-medium text-slate-600">No institution health data available</p>
-                    <p className="text-xs text-slate-400">Institution health summaries will appear here once data is available.</p>
+                    <p className="text-sm font-medium text-slate-800">No institution health data available</p>
+                    <p className="text-xs text-slate-800">Institution health summaries will appear here once data is available.</p>
                   </div>
                 </td>
               </tr>
@@ -262,12 +262,12 @@ export default function PlatformHealthDashboard() {
                     />
                   </td>
                   <td className="px-4 py-2">
-                    <div className="text-sm font-medium text-slate-700">{t.tenant_name}</div>
-                    <div className="text-xs text-slate-400 font-mono">{t.tenant_slug}</div>
+                    <div className="text-sm font-medium text-slate-800">{t.tenant_name}</div>
+                    <div className="text-xs text-slate-800 font-mono">{t.tenant_slug}</div>
                   </td>
-                  <td className="px-4 py-2 text-sm text-slate-600">{t.package_name || '—'}</td>
-                  <td className="px-4 py-2 text-sm text-slate-600">{t.user_count}</td>
-                  <td className="px-4 py-2 text-sm text-slate-600">
+                  <td className="px-4 py-2 text-sm text-slate-800">{t.package_name || '—'}</td>
+                  <td className="px-4 py-2 text-sm text-slate-800">{t.user_count}</td>
+                  <td className="px-4 py-2 text-sm text-slate-800">
                     {t.billable_seats} / {t.seat_limit > 0 ? t.seat_limit : '∞'}
                   </td>
                   <td className="px-4 py-2">
@@ -281,7 +281,7 @@ export default function PlatformHealthDashboard() {
                           }}
                         />
                       </div>
-                      <span className="text-xs text-slate-500">{Math.round(t.seat_utilization_pct)}%</span>
+                      <span className="text-xs text-slate-800">{Math.round(t.seat_utilization_pct)}%</span>
                     </div>
                   </td>
                   <td className="px-4 py-2">
@@ -309,8 +309,8 @@ export default function PlatformHealthDashboard() {
       {/* Empty state */}
       {tenants.length === 0 && !loading && !error && (
         <div className="text-center py-12">
-          <p className="text-slate-500 mb-2">No institutions found.</p>
-          <p className="text-sm text-slate-400">Institutions will appear here once created.</p>
+          <p className="text-slate-800 mb-2">No institutions found.</p>
+          <p className="text-sm text-slate-800">Institutions will appear here once created.</p>
         </div>
       )}
     </div>

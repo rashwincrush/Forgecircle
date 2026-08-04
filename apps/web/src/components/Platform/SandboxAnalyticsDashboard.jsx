@@ -142,14 +142,14 @@ export default function SandboxAnalyticsDashboard() {
             <BuildingOffice2Icon className="w-5 h-5 text-blue-600" />
             Hot Institutions
           </h2>
-          <p className="text-sm text-slate-500 mt-1">Top institutions by sandbox session count (last 30 days)</p>
+          <p className="text-sm text-slate-800 mt-1">Top institutions by sandbox session count (last 30 days)</p>
         </div>
         <div className="overflow-x-auto">
           {hotInstitutions.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">No sandbox sessions yet.</div>
+            <div className="p-8 text-center text-sm text-slate-800">No sandbox sessions yet.</div>
           ) : (
             <table className="min-w-full text-sm text-left">
-              <thead className="border-b border-slate-100 text-slate-500">
+              <thead className="border-b border-slate-100 text-slate-800">
                 <tr>
                   <th className="px-4 py-2 font-medium">Institution</th>
                   <th className="px-4 py-2 font-medium">Discipline</th>
@@ -161,9 +161,9 @@ export default function SandboxAnalyticsDashboard() {
                 {hotInstitutions.map((inst, i) => (
                   <tr key={i} className="border-b border-slate-50 last:border-0">
                     <td className="px-4 py-3 font-medium text-slate-900">{inst.institution_name || '—'}</td>
-                    <td className="px-4 py-3 capitalize text-slate-600">{inst.discipline || '—'}</td>
-                    <td className="px-4 py-3 text-slate-600">{inst.session_count}</td>
-                    <td className="px-4 py-3 text-slate-500">{inst.last_session_at ? new Date(inst.last_session_at).toLocaleDateString() : '—'}</td>
+                    <td className="px-4 py-3 capitalize text-slate-800">{inst.discipline || '—'}</td>
+                    <td className="px-4 py-3 text-slate-800">{inst.session_count}</td>
+                    <td className="px-4 py-3 text-slate-800">{inst.last_session_at ? new Date(inst.last_session_at).toLocaleDateString() : '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -179,14 +179,14 @@ export default function SandboxAnalyticsDashboard() {
             <UserGroupIcon className="w-5 h-5 text-purple-600" />
             Lead Follow-up Queue
           </h2>
-          <p className="text-sm text-slate-500 mt-1">Recent sandbox leads — reach out to convert them</p>
+          <p className="text-sm text-slate-800 mt-1">Recent sandbox leads — reach out to convert them</p>
         </div>
         <div className="overflow-x-auto">
           {recentLeads.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">No leads yet.</div>
+            <div className="p-8 text-center text-sm text-slate-800">No leads yet.</div>
           ) : (
             <table className="min-w-full text-sm text-left">
-              <thead className="border-b border-slate-100 text-slate-500">
+              <thead className="border-b border-slate-100 text-slate-800">
                 <tr>
                   <th className="px-4 py-2 font-medium">Email</th>
                   <th className="px-4 py-2 font-medium">Phone</th>
@@ -200,10 +200,10 @@ export default function SandboxAnalyticsDashboard() {
                 {recentLeads.map((lead) => (
                   <tr key={lead.id} className="border-b border-slate-50 last:border-0">
                     <td className="px-4 py-3 font-medium text-slate-900">{lead.email}</td>
-                    <td className="px-4 py-3 text-slate-600">{lead.phone || '—'}</td>
-                    <td className="px-4 py-3 text-slate-600">{lead.institution_name || '—'}</td>
-                    <td className="px-4 py-3 capitalize text-slate-600">{lead.discipline || '—'}</td>
-                    <td className="px-4 py-3 text-slate-500">{new Date(lead.created_at).toLocaleDateString()}</td>
+                    <td className="px-4 py-3 text-slate-800">{lead.phone || '—'}</td>
+                    <td className="px-4 py-3 text-slate-800">{lead.institution_name || '—'}</td>
+                    <td className="px-4 py-3 capitalize text-slate-800">{lead.discipline || '—'}</td>
+                    <td className="px-4 py-3 text-slate-800">{new Date(lead.created_at).toLocaleDateString()}</td>
                     <td className="px-4 py-3">
                       <div className="flex gap-2">
                         <a
@@ -250,7 +250,7 @@ function StatCard({ icon, label, value, color }) {
         </div>
       </div>
       <div className="text-2xl font-bold text-slate-900">{value}</div>
-      <div className="text-xs text-slate-500 uppercase tracking-wide mt-1">{label}</div>
+      <div className="text-xs text-slate-800 uppercase tracking-wide mt-1">{label}</div>
     </div>
   );
 }

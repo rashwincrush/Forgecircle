@@ -36,9 +36,9 @@ const TABS = [
 ];
 
 const STATUS_BADGE = {
-  published: 'bg-emerald-50 text-emerald-700',
-  draft: 'bg-amber-50 text-amber-700',
-  archived: 'bg-slate-100 text-slate-600',
+  published: 'bg-slate-100 text-slate-800',
+  draft: 'bg-slate-100 text-slate-800',
+  archived: 'bg-slate-100 text-slate-800',
 };
 
 export default function TemplateStudio() {
@@ -50,7 +50,7 @@ export default function TemplateStudio() {
     return (
       <div className="p-6">
         <h1 className="text-2xl font-bold text-slate-900">Template Studio</h1>
-        <p className="mt-2 text-sm text-red-700">
+        <p className="mt-2 text-sm text-slate-900">
           Template Studio requires platform admin access.
         </p>
       </div>
@@ -61,7 +61,7 @@ export default function TemplateStudio() {
     <div className="p-4 md:p-6 max-w-7xl mx-auto">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-slate-900">Template Studio</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-slate-800">
           Manage industry templates, disciplines, module configs, and profile fields.
         </p>
       </div>
@@ -78,8 +78,8 @@ export default function TemplateStudio() {
                 onClick={() => setActiveTab(tab.key)}
                 className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                   isActive
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                    ? 'border-slate-800 text-slate-900'
+                    : 'border-transparent text-slate-800 hover:text-slate-800 hover:border-slate-300'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -235,7 +235,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
             <button
               onClick={handleOpenNew}
               data-testid="new-discipline-button"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900"
             >
               <PlusIcon className="w-4 h-4" /> New Discipline
             </button>
@@ -243,7 +243,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
           <button
             onClick={fetch}
             aria-label="Refresh Disciplines"
-            className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
+            className="flex items-center gap-1 text-sm text-slate-800 hover:text-slate-800"
           >
             <ArrowPathIcon className="w-4 h-4" /> Refresh
           </button>
@@ -254,30 +254,30 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
           <caption className="sr-only">Disciplines catalog</caption>
           <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Icon</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Key</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Display Name</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Color</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Order</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Active</th>
-              {canManage && <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Actions</th>}
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Icon</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Key</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Display Name</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Color</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Order</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Active</th>
+              {canManage && <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Actions</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white">
             {rows.map((d) => (
               <tr key={d.id} className="hover:bg-slate-50">
                 <td className="px-4 py-2 text-lg">{d.icon}</td>
-                <td className="px-4 py-2 font-mono text-sm text-slate-700">{d.discipline_key}</td>
-                <td className="px-4 py-2 text-sm text-slate-700">{d.display_name}</td>
+                <td className="px-4 py-2 font-mono text-sm text-slate-800">{d.discipline_key}</td>
+                <td className="px-4 py-2 text-sm text-slate-800">{d.display_name}</td>
                 <td className="px-4 py-2">
                   <div className="flex items-center gap-2">
                     <div className="w-5 h-5 rounded border border-slate-300" style={{ backgroundColor: d.primary_color }} />
-                    <span className="text-xs text-slate-500 font-mono">{d.primary_color}</span>
+                    <span className="text-xs text-slate-800 font-mono">{d.primary_color}</span>
                   </div>
                 </td>
-                <td className="px-4 py-2 text-sm text-slate-600">{d.sort_order}</td>
+                <td className="px-4 py-2 text-sm text-slate-800">{d.sort_order}</td>
                 <td className="px-4 py-2">
-                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${d.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${d.is_active ? 'bg-slate-100 text-slate-800' : 'bg-slate-100 text-slate-800'}`}>
                     {d.is_active ? 'Active' : 'Inactive'}
                   </span>
                 </td>
@@ -308,7 +308,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
       </div>
       {rows.length === 0 && !loading && (
         <div className="text-center py-8">
-          <p className="text-slate-500 mb-1">No disciplines found.</p>
+          <p className="text-slate-800 mb-1">No disciplines found.</p>
           <p className="text-sm text-slate-400">Click "New Discipline" to create one.</p>
         </div>
       )}
@@ -321,13 +321,13 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
               <h2 className="text-lg font-semibold text-slate-900">
                 {editingRow ? 'Edit Discipline' : 'New Discipline'}
               </h2>
-              <button onClick={() => setModalOpen(false)} className="text-slate-400 hover:text-slate-600" aria-label="Close">
+              <button onClick={() => setModalOpen(false)} className="text-slate-400 hover:text-slate-800" aria-label="Close">
                 <ArrowPathIcon className="w-5 h-5 rotate-45" />
               </button>
             </div>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1">Discipline Key <span className="text-red-500">*</span></label>
+                <label className="block text-sm font-semibold text-slate-800 mb-1">Discipline Key <span className="text-red-500">*</span></label>
                 <input
                   type="text"
                   value={form.discipline_key}
@@ -339,7 +339,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
                 <p className="text-xs text-slate-400 mt-1">Lowercase, no spaces (e.g., engineering, medical)</p>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1">Display Name <span className="text-red-500">*</span></label>
+                <label className="block text-sm font-semibold text-slate-800 mb-1">Display Name <span className="text-red-500">*</span></label>
                 <input
                   type="text"
                   value={form.display_name}
@@ -350,7 +350,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1">Icon (emoji)</label>
+                  <label className="block text-sm font-semibold text-slate-800 mb-1">Icon (emoji)</label>
                   <input
                     type="text"
                     value={form.icon}
@@ -360,7 +360,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1">Primary Color</label>
+                  <label className="block text-sm font-semibold text-slate-800 mb-1">Primary Color</label>
                   <input
                     type="color"
                     value={form.primary_color}
@@ -371,7 +371,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1">Sort Order</label>
+                  <label className="block text-sm font-semibold text-slate-800 mb-1">Sort Order</label>
                   <input
                     type="number"
                     value={form.sort_order}
@@ -380,7 +380,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1">Active</label>
+                  <label className="block text-sm font-semibold text-slate-800 mb-1">Active</label>
                   <label className="flex items-center gap-2 mt-2">
                     <input
                       type="checkbox"
@@ -388,20 +388,20 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
                       onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
                       className="w-4 h-4 text-blue-600 rounded"
                     />
-                    <span className="text-sm text-slate-700">Active</span>
+                    <span className="text-sm text-slate-800">Active</span>
                   </label>
                 </div>
               </div>
             </div>
             <div className="flex justify-end gap-3 mt-6">
-              <button onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+              <button onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-lg text-sm font-medium text-slate-800 hover:bg-slate-100">
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
                 data-testid="save-discipline-button"
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-50"
               >
                 {saving ? 'Saving…' : editingRow ? 'Update' : 'Create'}
               </button>
@@ -415,17 +415,17 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30" data-testid="delete-discipline-confirm">
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full mx-4 p-6">
             <h2 className="text-lg font-semibold text-slate-900 mb-2">Delete Discipline</h2>
-            <p className="text-sm text-slate-600 mb-4">
+            <p className="text-sm text-slate-800 mb-4">
               Are you sure you want to delete "{deleteTarget.display_name}"? This cannot be undone.
             </p>
             <div className="flex justify-end gap-3">
-              <button onClick={() => setDeleteTarget(null)} className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+              <button onClick={() => setDeleteTarget(null)} className="px-4 py-2 rounded-lg text-sm font-medium text-slate-800 hover:bg-slate-100">
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-red-700 disabled:opacity-50"
               >
                 {deleting ? 'Deleting…' : 'Delete'}
               </button>
@@ -478,7 +478,7 @@ const PacksTab = React.memo(function PacksTab({ canManage }) {
         <button
           onClick={fetch}
           aria-label="Refresh Template Packs"
-          className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
+          className="flex items-center gap-1 text-sm text-slate-800 hover:text-slate-800"
         >
           <ArrowPathIcon className="w-4 h-4" /> Refresh
         </button>
@@ -489,28 +489,28 @@ const PacksTab = React.memo(function PacksTab({ canManage }) {
           <caption className="sr-only">Template data</caption>
           <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Pack Key</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Discipline</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Display Name</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Version</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Status</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Active</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Pack Key</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Discipline</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Display Name</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Version</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Status</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Active</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white">
             {rows.map((p) => (
               <tr key={p.id} className="hover:bg-slate-50">
-                <td className="px-4 py-2 font-mono text-sm text-slate-700">{p.pack_key}</td>
-                <td className="px-4 py-2 text-sm text-slate-600">{p.discipline}</td>
-                <td className="px-4 py-2 text-sm text-slate-700">{p.display_name}</td>
-                <td className="px-4 py-2 text-sm text-slate-600">v{p.version}</td>
+                <td className="px-4 py-2 font-mono text-sm text-slate-800">{p.pack_key}</td>
+                <td className="px-4 py-2 text-sm text-slate-800">{p.discipline}</td>
+                <td className="px-4 py-2 text-sm text-slate-800">{p.display_name}</td>
+                <td className="px-4 py-2 text-sm text-slate-800">v{p.version}</td>
                 <td className="px-4 py-2">
-                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${STATUS_BADGE[p.status] || 'bg-slate-100 text-slate-600'}`}>
+                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${STATUS_BADGE[p.status] || 'bg-slate-100 text-slate-800'}`}>
                     {p.status}
                   </span>
                 </td>
                 <td className="px-4 py-2">
-                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${p.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${p.is_active ? 'bg-slate-100 text-slate-800' : 'bg-slate-100 text-slate-800'}`}>
                     {p.is_active ? 'Yes' : 'No'}
                   </span>
                 </td>
@@ -521,7 +521,7 @@ const PacksTab = React.memo(function PacksTab({ canManage }) {
       </div>
       {rows.length === 0 && !loading && (
         <div className="text-center py-8">
-          <p className="text-slate-500 mb-1">No template packs found.</p>
+          <p className="text-slate-800 mb-1">No template packs found.</p>
           <p className="text-sm text-slate-400">Template packs will appear here once configured.</p>
         </div>
       )}
@@ -589,7 +589,7 @@ const ModulesTab = React.memo(function ModulesTab({ canManage }) {
           <button
             onClick={fetch}
             aria-label="Refresh Module Templates"
-            className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
+            className="flex items-center gap-1 text-sm text-slate-800 hover:text-slate-800"
           >
             <ArrowPathIcon className="w-4 h-4" /> Refresh
           </button>
@@ -601,38 +601,38 @@ const ModulesTab = React.memo(function ModulesTab({ canManage }) {
           <caption className="sr-only">Template data</caption>
           <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Template Key</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Discipline</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Module</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Scope</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Version</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Status</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Active</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Template Key</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Discipline</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Module</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Scope</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Version</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Status</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Active</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white">
             {rows.map((m) => (
               <tr key={m.id} className="hover:bg-slate-50">
-                <td className="px-4 py-2 font-mono text-sm text-slate-700">{m.template_key}</td>
-                <td className="px-4 py-2 text-sm text-slate-600">{m.discipline}</td>
-                <td className="px-4 py-2 text-sm text-slate-700">{m.module}</td>
+                <td className="px-4 py-2 font-mono text-sm text-slate-800">{m.template_key}</td>
+                <td className="px-4 py-2 text-sm text-slate-800">{m.discipline}</td>
+                <td className="px-4 py-2 text-sm text-slate-800">{m.module}</td>
                 <td className="px-4 py-2">
                   <div className="flex flex-wrap gap-1">
                     {(m.module_scope || ['all']).map((s) => (
-                      <span key={s} className="inline-flex px-1.5 py-0.5 rounded text-xs bg-blue-50 text-blue-700 font-mono">
+                      <span key={s} className="inline-flex px-1.5 py-0.5 rounded text-xs bg-slate-100 text-slate-800 font-mono">
                         {s}
                       </span>
                     ))}
                   </div>
                 </td>
-                <td className="px-4 py-2 text-sm text-slate-600">v{m.version}</td>
+                <td className="px-4 py-2 text-sm text-slate-800">v{m.version}</td>
                 <td className="px-4 py-2">
-                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${STATUS_BADGE[m.status] || 'bg-slate-100 text-slate-600'}`}>
+                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${STATUS_BADGE[m.status] || 'bg-slate-100 text-slate-800'}`}>
                     {m.status}
                   </span>
                 </td>
                 <td className="px-4 py-2">
-                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${m.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${m.is_active ? 'bg-slate-100 text-slate-800' : 'bg-slate-100 text-slate-800'}`}>
                     {m.is_active ? 'Yes' : 'No'}
                   </span>
                 </td>
@@ -643,7 +643,7 @@ const ModulesTab = React.memo(function ModulesTab({ canManage }) {
       </div>
       {rows.length === 0 && !loading && (
         <div className="text-center py-8">
-          <p className="text-slate-500 mb-1">No module templates found.</p>
+          <p className="text-slate-800 mb-1">No module templates found.</p>
           <p className="text-sm text-slate-400">Module templates will appear here once configured.</p>
         </div>
       )}
@@ -711,7 +711,7 @@ const FieldsTab = React.memo(function FieldsTab({ canManage }) {
           <button
             onClick={fetch}
             aria-label="Refresh Profile Fields"
-            className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
+            className="flex items-center gap-1 text-sm text-slate-800 hover:text-slate-800"
           >
             <ArrowPathIcon className="w-4 h-4" /> Refresh
           </button>
@@ -723,32 +723,32 @@ const FieldsTab = React.memo(function FieldsTab({ canManage }) {
           <caption className="sr-only">Template data</caption>
           <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Field Key</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Discipline</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Label</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Required</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Order</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Active</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Field Key</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Discipline</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Label</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Type</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Required</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Order</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-800 uppercase">Active</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white">
             {rows.map((f) => (
               <tr key={f.id} className="hover:bg-slate-50">
-                <td className="px-4 py-2 font-mono text-sm text-slate-700">{f.field_key}</td>
-                <td className="px-4 py-2 text-sm text-slate-600">{f.discipline}</td>
-                <td className="px-4 py-2 text-sm text-slate-700">{f.label}</td>
-                <td className="px-4 py-2 text-sm text-slate-600">{f.field_type}</td>
+                <td className="px-4 py-2 font-mono text-sm text-slate-800">{f.field_key}</td>
+                <td className="px-4 py-2 text-sm text-slate-800">{f.discipline}</td>
+                <td className="px-4 py-2 text-sm text-slate-800">{f.label}</td>
+                <td className="px-4 py-2 text-sm text-slate-800">{f.field_type}</td>
                 <td className="px-4 py-2">
                   {f.is_required ? (
-                    <span className="inline-flex px-2 py-0.5 rounded-full text-xs bg-red-50 text-red-700">Required</span>
+                    <span className="inline-flex px-2 py-0.5 rounded-full text-xs bg-slate-200 text-slate-900">Required</span>
                   ) : (
                     <span className="text-xs text-slate-400">—</span>
                   )}
                 </td>
-                <td className="px-4 py-2 text-sm text-slate-600">{f.display_order}</td>
+                <td className="px-4 py-2 text-sm text-slate-800">{f.display_order}</td>
                 <td className="px-4 py-2">
-                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${f.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs ${f.is_active ? 'bg-slate-100 text-slate-800' : 'bg-slate-100 text-slate-800'}`}>
                     {f.is_active ? 'Yes' : 'No'}
                   </span>
                 </td>
@@ -759,7 +759,7 @@ const FieldsTab = React.memo(function FieldsTab({ canManage }) {
       </div>
       {rows.length === 0 && !loading && (
         <div className="text-center py-8">
-          <p className="text-slate-500 mb-1">No profile field templates found.</p>
+          <p className="text-slate-800 mb-1">No profile field templates found.</p>
           <p className="text-sm text-slate-400">Profile field templates will appear here once configured.</p>
         </div>
       )}

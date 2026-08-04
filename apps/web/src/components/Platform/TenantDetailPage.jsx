@@ -38,7 +38,7 @@ function formatDate(iso) {
 
 function StatusBadge({ status }) {
   return (
-    <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
+    <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-800'}`}>
       {status}
     </span>
   );
@@ -265,15 +265,15 @@ export default function TenantDetailPage() {
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-8">
       <div className="max-w-4xl mx-auto">
-        <nav className="flex items-center gap-2 text-sm text-slate-500 mb-4" aria-label="Breadcrumb">
-          <Link to="/platform/tenants" className="text-slate-500 hover:text-slate-700" aria-label="Back to tenants">
+        <nav className="flex items-center gap-2 text-sm text-slate-800 mb-4" aria-label="Breadcrumb">
+          <Link to="/platform/tenants" className="text-slate-800 hover:text-slate-800" aria-label="Back to tenants">
             <ArrowLeftIcon className="w-5 h-5 inline mr-2" />
           </Link>
-          <Link to="/platform" className="hover:text-slate-700">Platform</Link>
+          <Link to="/platform" className="hover:text-slate-800">Platform</Link>
           <span>/</span>
-          <Link to="/platform/tenants" className="hover:text-slate-700">Tenants</Link>
+          <Link to="/platform/tenants" className="hover:text-slate-800">Institutions</Link>
           <span>/</span>
-          <span className="text-slate-900 font-medium">{tenant?.name || 'Tenant'}</span>
+          <span className="text-slate-900 font-medium">{tenant?.name || 'Institution'}</span>
         </nav>
         <div className="mb-6 flex items-center gap-3">
           <h1 className="text-2xl font-semibold text-slate-900">{loading ? 'Loading...' : tenant.name}</h1>
@@ -306,7 +306,7 @@ export default function TenantDetailPage() {
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`flex items-center gap-2 px-5 py-3 text-sm font-medium whitespace-nowrap border-b-2 ${active ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-600 hover:text-slate-900'}`}
+                  className={`flex items-center gap-2 px-5 py-3 text-sm font-medium whitespace-nowrap border-b-2 ${active ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-800 hover:text-slate-900'}`}
                 >
                   <Icon className="w-4 h-4" /> {t.label}
                 </button>
@@ -326,11 +326,11 @@ export default function TenantDetailPage() {
                 <div>
                   <h3 className="font-semibold text-slate-900 mb-2">Basic Info</h3>
                   <dl className="space-y-2">
-                    <div className="flex justify-between"><dt className="text-slate-500">Slug</dt><dd className="font-medium text-slate-900">{tenant.slug}</dd></div>
-                    <div className="flex justify-between"><dt className="text-slate-500">Domain</dt><dd className="font-medium text-slate-900">{tenant.domain || '—'}</dd></div>
-                    <div className="flex justify-between"><dt className="text-slate-500">Discipline</dt><dd className="font-medium text-slate-900">{tenant.discipline || tenant.settings?.discipline || '—'}</dd></div>
-                    <div className="flex justify-between"><dt className="text-slate-500">Plan</dt><dd className="font-medium text-slate-900">{base?.display_name || tenant.plan || '—'}</dd></div>
-                    <div className="flex justify-between"><dt className="text-slate-500">Created</dt><dd className="font-medium text-slate-900">{formatDate(tenant.created_at)}</dd></div>
+                    <div className="flex justify-between"><dt className="text-slate-800">Slug</dt><dd className="font-medium text-slate-900">{tenant.slug}</dd></div>
+                    <div className="flex justify-between"><dt className="text-slate-800">Domain</dt><dd className="font-medium text-slate-900">{tenant.domain || '—'}</dd></div>
+                    <div className="flex justify-between"><dt className="text-slate-800">Discipline</dt><dd className="font-medium text-slate-900">{tenant.discipline || tenant.settings?.discipline || '—'}</dd></div>
+                    <div className="flex justify-between"><dt className="text-slate-800">Plan</dt><dd className="font-medium text-slate-900">{base?.display_name || tenant.plan || '—'}</dd></div>
+                    <div className="flex justify-between"><dt className="text-slate-800">Created</dt><dd className="font-medium text-slate-900">{formatDate(tenant.created_at)}</dd></div>
                   </dl>
                 </div>
                 <div>
@@ -338,16 +338,16 @@ export default function TenantDetailPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="rounded-lg bg-slate-50 p-4 border border-slate-100 text-center">
                       <div className="text-2xl font-semibold text-slate-900">{(data?.members || []).length}</div>
-                      <div className="text-xs text-slate-500 uppercase tracking-wide mt-1">Members</div>
+                      <div className="text-xs text-slate-800 uppercase tracking-wide mt-1">Members</div>
                     </div>
                     <div className="rounded-lg bg-slate-50 p-4 border border-slate-100 text-center">
                       <div className="text-2xl font-semibold text-slate-900">{addons.length}</div>
-                      <div className="text-xs text-slate-500 uppercase tracking-wide mt-1">Add-ons</div>
+                      <div className="text-xs text-slate-800 uppercase tracking-wide mt-1">Add-ons</div>
                     </div>
                   </div>
                   {/* VULN-023: Individual tenant status change buttons */}
                   <div className="mt-4">
-                    <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Status Actions</h4>
+                    <h4 className="text-xs font-semibold text-slate-800 uppercase tracking-wide mb-2">Status Actions</h4>
                     <div className="flex flex-wrap gap-2">
                       {statusActions.map((a) => {
                         const Icon = a.icon;
@@ -357,7 +357,7 @@ export default function TenantDetailPage() {
                             data-testid={a.testId}
                             onClick={() => handleStatusChangeClick(a.action)}
                             disabled={loading}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-800 bg-white hover:bg-slate-50 disabled:opacity-50"
                           >
                             <Icon className="w-4 h-4" />
                             {a.label}
@@ -372,9 +372,9 @@ export default function TenantDetailPage() {
               <div className="space-y-4">
                 <div className="flex justify-between items-start">
                   <div className="rounded-lg border border-slate-200 p-4 flex-1">
-                    <div className="text-sm text-slate-500">Base package</div>
+                    <div className="text-sm text-slate-800">Base package</div>
                     <div className="text-lg font-semibold text-slate-900">{base?.display_name || '—'}</div>
-                    <div className="text-sm text-slate-500 mt-1">{base?.billing_cycle ? `${base.billing_cycle} · ends ${formatDate(base.current_period_end)}` : ''}</div>
+                    <div className="text-sm text-slate-800 mt-1">{base?.billing_cycle ? `${base.billing_cycle} · ends ${formatDate(base.current_period_end)}` : ''}</div>
                   </div>
                   <button
                     data-testid="change-package-button"
@@ -391,12 +391,12 @@ export default function TenantDetailPage() {
                     {addons.map((a) => (
                       <div key={a.id} className="rounded-lg border border-slate-200 p-4">
                         <div className="font-medium text-slate-900">{a.display_name}</div>
-                        <div className="text-sm text-slate-500">{a.billing_cycle} · {formatDate(a.current_period_end)}</div>
+                        <div className="text-sm text-slate-800">{a.billing_cycle} · {formatDate(a.current_period_end)}</div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-slate-500">No active add-ons.</p>
+                  <p className="text-sm text-slate-800">No active add-ons.</p>
                 )}
               </div>
             ) : tab === 'members' ? (
@@ -414,9 +414,9 @@ export default function TenantDetailPage() {
                   </button>
                 </div>
                 <table className="min-w-full w-full text-sm text-left">
-                  <caption className="sr-only">Tenant details</caption>
+                  <caption className="sr-only">Institution details</caption>
                   <thead>
-                    <tr className="border-b border-slate-100 text-slate-500">
+                    <tr className="border-b border-slate-100 text-slate-800">
                       <th className="pb-2 font-medium">Name</th>
                       <th className="pb-2 font-medium">Email</th>
                       <th className="pb-2 font-medium">Role</th>
@@ -427,9 +427,9 @@ export default function TenantDetailPage() {
                     {(data?.members || []).map((m) => (
                       <tr key={m.id} className="border-b border-slate-50 last:border-0">
                         <td className="py-3 font-medium text-slate-900">{m.full_name || '—'}</td>
-                        <td className="py-3 text-slate-500">{m.email || '—'}</td>
+                        <td className="py-3 text-slate-800">{m.email || '—'}</td>
                         <td className="py-3 capitalize">{m.tenant_role}</td>
-                        <td className="py-3 text-slate-500">{formatDate(m.created_at)}</td>
+                        <td className="py-3 text-slate-800">{formatDate(m.created_at)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -443,7 +443,7 @@ export default function TenantDetailPage() {
               <div className="space-y-3">
                 {(data?.activity || []).length === 0 ? (
                   <div className="text-center py-12">
-                    <p className="text-slate-500 mb-2">No recent activity.</p>
+                    <p className="text-slate-800 mb-2">No recent activity.</p>
                     <p className="text-sm text-slate-400">Activity will appear here as the tenant uses the platform.</p>
                   </div>
                 ) : (
@@ -452,8 +452,8 @@ export default function TenantDetailPage() {
                       <li key={a.id} className="flex items-start gap-3">
                         <BoltIcon className="w-4 h-4 text-slate-400 mt-0.5" />
                         <div>
-                          <div className="text-slate-900"><span className="font-medium">{a.action}</span> {a.entity_type && <span className="text-slate-500">· {a.entity_type}</span>}</div>
-                          <div className="text-slate-500">{formatDate(a.created_at)} {a.actor_name && `· by ${a.actor_name}`}</div>
+                          <div className="text-slate-900"><span className="font-medium">{a.action}</span> {a.entity_type && <span className="text-slate-800">· {a.entity_type}</span>}</div>
+                          <div className="text-slate-800">{formatDate(a.created_at)} {a.actor_name && `· by ${a.actor_name}`}</div>
                         </div>
                       </li>
                     ))}
@@ -466,9 +466,9 @@ export default function TenantDetailPage() {
         )}
 
         {!loading && !data && !error && (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
-            <p className="font-medium text-slate-900 mb-1">Tenant not found.</p>
-            <Link to="/platform/tenants" className="text-blue-600 hover:underline">Back to tenants</Link>
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-800">
+            <p className="font-medium text-slate-900 mb-1">Institution not found.</p>
+            <Link to="/platform/tenants" className="text-blue-600 hover:underline">Back to institutions</Link>
           </div>
         )}
       </div>
@@ -481,13 +481,13 @@ export default function TenantDetailPage() {
               <h2 className="text-lg font-semibold text-slate-900">Transfer Ownership</h2>
               <button
                 onClick={() => setTransferModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-slate-400 hover:text-slate-800"
                 aria-label="Close"
               >
                 <ArrowLeftIcon className="w-5 h-5 rotate-45" />
               </button>
             </div>
-            <p className="text-sm text-slate-500 mb-4">
+            <p className="text-sm text-slate-800 mb-4">
               Select a tenant member to become the new owner. The current owner will be demoted to admin.
             </p>
             <div className="space-y-2 max-h-64 overflow-y-auto">
@@ -512,7 +512,7 @@ export default function TenantDetailPage() {
                   />
                   <div className="flex-1">
                     <div className="text-sm font-medium text-slate-900">{m.full_name || '—'}</div>
-                    <div className="text-xs text-slate-500">{m.email || '—'} · {m.tenant_role}</div>
+                    <div className="text-xs text-slate-800">{m.email || '—'} · {m.tenant_role}</div>
                   </div>
                 </label>
               ))}
@@ -520,7 +520,7 @@ export default function TenantDetailPage() {
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={() => setTransferModalOpen(false)}
-                className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100"
+                className="px-4 py-2 rounded-lg text-sm font-medium text-slate-800 hover:bg-slate-100"
               >
                 Cancel
               </button>
@@ -571,7 +571,7 @@ export default function TenantDetailPage() {
               <h2 className="text-lg font-semibold text-slate-900">Change Package</h2>
               <button
                 onClick={() => setPackageModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-slate-400 hover:text-slate-800"
                 aria-label="Close"
               >
                 <ArrowLeftIcon className="w-5 h-5 rotate-45" />
@@ -580,7 +580,7 @@ export default function TenantDetailPage() {
 
             {/* Base Package Selection */}
             <div className="mb-6">
-              <h3 className="text-sm font-semibold text-slate-700 mb-3">Base Package</h3>
+              <h3 className="text-sm font-semibold text-slate-800 mb-3">Base Package</h3>
               <div className="space-y-2">
                 {availablePackages.map((p) => (
                   <label
@@ -603,9 +603,9 @@ export default function TenantDetailPage() {
                     />
                     <div className="flex-1">
                       <div className="text-sm font-medium text-slate-900">{p.display_name}</div>
-                      <div className="text-xs text-slate-500">{p.description || ''}</div>
+                      <div className="text-xs text-slate-800">{p.description || ''}</div>
                     </div>
-                    <div className="text-sm text-slate-600">
+                    <div className="text-sm text-slate-800">
                       {selectedBillingCycle === 'annual'
                         ? `₹${(p.price_annual_cents / 100).toLocaleString()}/yr`
                         : `₹${(p.price_monthly_cents / 100).toLocaleString()}/mo`}
@@ -617,7 +617,7 @@ export default function TenantDetailPage() {
 
             {/* Billing Cycle Toggle */}
             <div className="mb-6">
-              <h3 className="text-sm font-semibold text-slate-700 mb-3">Billing Cycle</h3>
+              <h3 className="text-sm font-semibold text-slate-800 mb-3">Billing Cycle</h3>
               <div className="flex gap-3">
                 <label className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition ${
                   selectedBillingCycle === 'monthly' ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:bg-slate-50'
@@ -651,7 +651,7 @@ export default function TenantDetailPage() {
             {/* Add-ons Selection */}
             {availableAddons.length > 0 && (
               <div className="mb-6">
-                <h3 className="text-sm font-semibold text-slate-700 mb-3">Add-ons</h3>
+                <h3 className="text-sm font-semibold text-slate-800 mb-3">Add-ons</h3>
                 <div className="space-y-2">
                   {availableAddons.map((a) => (
                     <label
@@ -672,9 +672,9 @@ export default function TenantDetailPage() {
                       />
                       <div className="flex-1">
                         <div className="text-sm font-medium text-slate-900">{a.display_name}</div>
-                        <div className="text-xs text-slate-500">{a.description || ''}</div>
+                        <div className="text-xs text-slate-800">{a.description || ''}</div>
                       </div>
-                      <div className="text-sm text-slate-600">
+                      <div className="text-sm text-slate-800">
                         {selectedBillingCycle === 'annual'
                           ? `₹${(a.price_annual_cents / 100).toLocaleString()}/yr`
                           : `₹${(a.price_monthly_cents / 100).toLocaleString()}/mo`}
@@ -688,7 +688,7 @@ export default function TenantDetailPage() {
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={() => setPackageModalOpen(false)}
-                className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100"
+                className="px-4 py-2 rounded-lg text-sm font-medium text-slate-800 hover:bg-slate-100"
               >
                 Cancel
               </button>
@@ -788,17 +788,17 @@ function TenantFeatureFlags({ tenantId }) {
     }
   };
 
-  if (loading) return <div className="text-sm text-slate-500">Loading feature flags…</div>;
+  if (loading) return <div className="text-sm text-slate-800">Loading feature flags…</div>;
 
   const tenantFlagMap = new Map(flags.map((f) => [f.flag_key, f]));
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-500 mb-3">
+      <p className="text-sm text-slate-800 mb-3">
         Override global feature flags for this tenant. Enabled flags take precedence over global settings.
       </p>
       {globalFlags.length === 0 ? (
-        <p className="text-sm text-slate-500">No global feature flags configured.</p>
+        <p className="text-sm text-slate-800">No global feature flags configured.</p>
       ) : (
         <div className="divide-y divide-slate-100">
           {globalFlags.map((gf) => {
@@ -808,7 +808,7 @@ function TenantFeatureFlags({ tenantId }) {
             return (
               <div key={gf.key} className="flex items-center justify-between py-3">
                 <div>
-                  <div className="text-sm font-medium text-slate-700 font-mono">{gf.key}</div>
+                  <div className="text-sm font-medium text-slate-800 font-mono">{gf.key}</div>
                   <div className="text-xs text-slate-400">
                     Global: {gf.enabled ? 'On' : 'Off'}
                     {isOverride && ' · Tenant override'}
@@ -926,22 +926,22 @@ function TenantSeatPools({ tenantId }) {
   };
 
   if (loading) {
-    return <div className="text-sm text-slate-500">Loading seat pools…</div>;
+    return <div className="text-sm text-slate-800">Loading seat pools…</div>;
   }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h3 className="text-sm font-semibold text-slate-700">Seat Pools</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h3 className="text-sm font-semibold text-slate-800">Seat Pools</h3>
+          <p className="text-xs text-slate-800 mt-0.5">
             Manage seat limits and reservations per package. Used seats are computed automatically.
           </p>
         </div>
         <button
           onClick={handleRefresh}
           data-testid="refresh-seat-pool-button"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-200 text-slate-700 bg-white hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-200 text-slate-800 bg-white hover:bg-slate-50"
         >
           <ArrowPathIcon className="w-4 h-4" />
           Recompute Used Seats
@@ -950,7 +950,7 @@ function TenantSeatPools({ tenantId }) {
 
       {pools.length === 0 ? (
         <div className="text-center py-8 rounded-lg border border-slate-200">
-          <p className="text-slate-500 mb-1">No seat pools configured.</p>
+          <p className="text-slate-800 mb-1">No seat pools configured.</p>
           <p className="text-sm text-slate-400">Seat pools are created when a package is assigned to this tenant.</p>
         </div>
       ) : (
@@ -971,8 +971,8 @@ function TenantSeatPools({ tenantId }) {
                     <div className="text-sm font-semibold text-slate-900">
                       {pool.packages?.display_name || 'Package'}
                     </div>
-                    <div className="text-xs text-slate-500 mt-0.5">
-                      Status: <span className={`inline-flex px-1.5 py-0.5 rounded text-xs ${pool.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{pool.status}</span>
+                    <div className="text-xs text-slate-800 mt-0.5">
+                      Status: <span className={`inline-flex px-1.5 py-0.5 rounded text-xs ${pool.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-800'}`}>{pool.status}</span>
                     </div>
                   </div>
                   <button
@@ -987,7 +987,7 @@ function TenantSeatPools({ tenantId }) {
                 <div className="grid grid-cols-4 gap-3 mb-3">
                   <div className="rounded bg-slate-50 p-2 text-center">
                     <div className="text-lg font-semibold text-slate-900">{totalLimit}</div>
-                    <div className="text-xs text-slate-500">Total</div>
+                    <div className="text-xs text-slate-800">Total</div>
                   </div>
                   <div className="rounded bg-blue-50 p-2 text-center">
                     <div className="text-lg font-semibold text-blue-700">{used}</div>
@@ -1026,16 +1026,16 @@ function TenantSeatPools({ tenantId }) {
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-slate-900">Edit Seat Pool</h2>
-              <button onClick={() => setEditingPool(null)} className="text-slate-400 hover:text-slate-600" aria-label="Close">
+              <button onClick={() => setEditingPool(null)} className="text-slate-400 hover:text-slate-800" aria-label="Close">
                 <ArrowLeftIcon className="w-5 h-5 rotate-45" />
               </button>
             </div>
-            <p className="text-sm text-slate-500 mb-4">
+            <p className="text-sm text-slate-800 mb-4">
               {editingPool.packages?.display_name || 'Package'} · Currently {editingPool.seats_used} seats in use.
             </p>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1">Seats Limit</label>
+                <label className="block text-sm font-semibold text-slate-800 mb-1">Seats Limit</label>
                 <input
                   type="number"
                   min="0"
@@ -1046,7 +1046,7 @@ function TenantSeatPools({ tenantId }) {
                 <p className="text-xs text-slate-400 mt-1">Must be ≥ used + reserved</p>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1">Seats Reserved</label>
+                <label className="block text-sm font-semibold text-slate-800 mb-1">Seats Reserved</label>
                 <input
                   type="number"
                   min="0"
@@ -1057,7 +1057,7 @@ function TenantSeatPools({ tenantId }) {
                 <p className="text-xs text-slate-400 mt-1">Held for future invites</p>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1">Status</label>
+                <label className="block text-sm font-semibold text-slate-800 mb-1">Status</label>
                 <select
                   value={editForm.status}
                   onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
@@ -1070,7 +1070,7 @@ function TenantSeatPools({ tenantId }) {
               </div>
             </div>
             <div className="flex justify-end gap-3 mt-6">
-              <button onClick={() => setEditingPool(null)} className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">
+              <button onClick={() => setEditingPool(null)} className="px-4 py-2 rounded-lg text-sm font-medium text-slate-800 hover:bg-slate-100">
                 Cancel
               </button>
               <button

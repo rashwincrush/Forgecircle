@@ -46,8 +46,8 @@ function slugify(input) {
 function Input({ label, value, onChange, placeholder, type = 'text', error, hint, required }) {
   return (
     <label className="block">
-      <span className="block text-sm font-medium text-slate-700 mb-1">{label}{required && <span className="text-red-500 ml-0.5">*</span>}</span>
-      {hint && <span className="block text-xs text-slate-500 mb-1">{hint}</span>}
+      <span className="block text-sm font-medium text-slate-800 mb-1">{label}{required && <span className="text-red-500 ml-0.5">*</span>}</span>
+      {hint && <span className="block text-xs text-slate-800 mb-1">{hint}</span>}
       <input
         type={type}
         value={value || ''}
@@ -106,7 +106,7 @@ const Step1InstitutionDetails = React.memo(function Step1InstitutionDetails({ fo
         />
       </div>
       <label className="block">
-        <span className="block text-sm font-medium text-slate-700 mb-1">Primary Brand Color</span>
+        <span className="block text-sm font-medium text-slate-800 mb-1">Primary Brand Color</span>
         <div className="flex items-center gap-3">
           <input
             type="color"
@@ -142,7 +142,7 @@ const Step2PackageSelection = React.memo(function Step2PackageSelection({ packag
     <div className="space-y-8">
       <div>
         <h3 className="text-base font-semibold text-slate-900 mb-3 flex items-center gap-2">
-          <TagIcon className="w-5 h-5 text-slate-500" /> Base Package
+          <TagIcon className="w-5 h-5 text-slate-800" /> Base Package
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {packages.map((pkg) => {
@@ -158,12 +158,12 @@ const Step2PackageSelection = React.memo(function Step2PackageSelection({ packag
                   <BuildingOffice2Icon className="w-6 h-6" />
                 </div>
                 <div className="font-semibold text-slate-900">{pkg.display_name}</div>
-                <div className="text-sm text-slate-500 line-clamp-2">{pkg.description}</div>
+                <div className="text-sm text-slate-800 line-clamp-2">{pkg.description}</div>
                 <div className="mt-3 text-sm font-medium text-slate-900">
                   {form.billingCycle === 'monthly'
                     ? formatCurrency(pkg.price_monthly_cents, pkg.currency)
                     : formatCurrency(pkg.price_annual_cents, pkg.currency)}
-                  <span className="text-slate-500 font-normal">{form.billingCycle === 'monthly' ? ' / month' : ' / year'}</span>
+                  <span className="text-slate-800 font-normal">{form.billingCycle === 'monthly' ? ' / month' : ' / year'}</span>
                 </div>
                 {selected && <CheckCircleIcon className="w-5 h-5 text-emerald-600 mt-2" />}
               </button>
@@ -174,7 +174,7 @@ const Step2PackageSelection = React.memo(function Step2PackageSelection({ packag
 
       <div>
         <h3 className="text-base font-semibold text-slate-900 mb-3 flex items-center gap-2">
-          <PlusIcon className="w-5 h-5 text-slate-500" /> Add-ons
+          <PlusIcon className="w-5 h-5 text-slate-800" /> Add-ons
         </h3>
         <div className="space-y-3">
           {addons.map((addon) => {
@@ -197,11 +197,11 @@ const Step2PackageSelection = React.memo(function Step2PackageSelection({ packag
                   </div>
                   <div className="text-left">
                     <div className="font-medium text-slate-900">{addon.display_name}</div>
-                    <div className="text-xs text-slate-500">{addon.description}</div>
+                    <div className="text-xs text-slate-800">{addon.description}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-slate-700">
+                  <span className="text-sm font-medium text-slate-800">
                     {form.billingCycle === 'monthly'
                       ? formatCurrency(addon.price_monthly_cents, addon.currency)
                       : formatCurrency(addon.price_annual_cents, addon.currency)}
@@ -224,7 +224,7 @@ const Step2PackageSelection = React.memo(function Step2PackageSelection({ packag
               key={cycle}
               type="button"
               onClick={() => onChange('billingCycle', cycle)}
-              className={`px-4 py-2 rounded-lg border text-sm font-medium capitalize ${form.billingCycle === cycle ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+              className={`px-4 py-2 rounded-lg border text-sm font-medium capitalize ${form.billingCycle === cycle ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'}`}
             >
               {cycle}
             </button>
@@ -238,7 +238,7 @@ const Step2PackageSelection = React.memo(function Step2PackageSelection({ packag
 function Step3OwnerInvite({ form, onChange, errors }) {
   return (
     <div className="space-y-5">
-      <div className="bg-slate-50 rounded-xl p-4 text-sm text-slate-600 border border-slate-200">
+      <div className="bg-slate-50 rounded-xl p-4 text-sm text-slate-800 border border-slate-200">
         The first owner will be invited as <strong>institute_owner</strong> and can manage the tenant.
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -264,7 +264,7 @@ function Step3OwnerInvite({ form, onChange, errors }) {
           onChange={(v) => onChange('ownerLastName', v)}
           placeholder="Sharma"
         />
-        <div className="flex items-end text-sm text-slate-500">
+        <div className="flex items-end text-sm text-slate-800">
           <span>Optional — used in the invitation email.</span>
         </div>
       </div>
@@ -280,27 +280,27 @@ function Step4ReviewCreate({ packages, addons, form }) {
       <h3 className="text-base font-semibold text-slate-900">Review & Create</h3>
       <dl className="divide-y divide-slate-100 text-sm">
         <div className="flex justify-between py-2">
-          <dt className="text-slate-500">Institution</dt>
+          <dt className="text-slate-800">Institution</dt>
           <dd className="font-medium text-slate-900">{form.name}</dd>
         </div>
         <div className="flex justify-between py-2">
-          <dt className="text-slate-500">Slug</dt>
+          <dt className="text-slate-800">Slug</dt>
           <dd className="font-medium text-slate-900">{form.slug}</dd>
         </div>
         <div className="flex justify-between py-2">
-          <dt className="text-slate-500">Package</dt>
+          <dt className="text-slate-800">Package</dt>
           <dd className="font-medium text-slate-900">{selectedPackage?.display_name || form.packageKey}</dd>
         </div>
         <div className="flex justify-between py-2">
-          <dt className="text-slate-500">Add-ons</dt>
+          <dt className="text-slate-800">Add-ons</dt>
           <dd className="font-medium text-slate-900">{selectedAddons.map((a) => a.display_name).join(', ') || 'None'}</dd>
         </div>
         <div className="flex justify-between py-2">
-          <dt className="text-slate-500">Billing</dt>
+          <dt className="text-slate-800">Billing</dt>
           <dd className="font-medium text-slate-900 capitalize">{form.billingCycle}</dd>
         </div>
         <div className="flex justify-between py-2">
-          <dt className="text-slate-500">Owner</dt>
+          <dt className="text-slate-800">Owner</dt>
           <dd className="font-medium text-slate-900">{form.ownerEmail || <span className="text-red-600">Not set — required</span>}</dd>
         </div>
       </dl>
@@ -325,7 +325,7 @@ export default function TenantSetupWizard() {
     slugManuallyEdited: false,
     domain: '',
     discipline: 'generic',
-    primaryColor: '#2563EB',
+    primaryColor: '#0f172a', // matches var(--fc-primary); hex required for type="color" input
     logoUrl: '',
     packageKey: 'alumni_connect',
     addonKeys: [],
@@ -460,7 +460,7 @@ export default function TenantSetupWizard() {
         window.location.href = '/login';
         return;
       }
-      toast.error(err?.message || 'Tenant provisioning failed.');
+      toast.error(err?.message || 'Institution provisioning failed.');
     } finally {
       toast.dismiss(toastId);
       setSubmitting(false);
@@ -470,7 +470,7 @@ export default function TenantSetupWizard() {
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 p-8 flex items-center justify-center">
-        <div className="text-center text-slate-500">Loading packages...</div>
+        <div className="text-center text-slate-800">Loading packages...</div>
       </div>
     );
   }
@@ -504,7 +504,7 @@ export default function TenantSetupWizard() {
       <div className="min-h-screen bg-slate-50 p-8 flex items-center justify-center">
         <div className="text-center max-w-md">
           <CheckCircleIcon className="w-16 h-16 text-emerald-600 mx-auto mb-4" />
-          <h2 className="text-2xl font-semibold text-slate-900">Tenant created.</h2>
+          <h2 className="text-2xl font-semibold text-slate-900">Institution created.</h2>
           {inviteFailed ? (
             <>
               <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-left">
@@ -527,14 +527,14 @@ export default function TenantSetupWizard() {
                 </button>
                 <button
                   onClick={() => navigate(`/platform/tenants/${createdTenantId}`, { replace: true })}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
                 >
                   Go to tenant details
                 </button>
               </div>
             </>
           ) : (
-            <p className="text-slate-500 mt-2">The owner will receive an invitation email. Redirecting...</p>
+            <p className="text-slate-800 mt-2">The owner will receive an invitation email. Redirecting...</p>
           )}
         </div>
       </div>
@@ -545,8 +545,8 @@ export default function TenantSetupWizard() {
     <div className="min-h-screen bg-slate-50 p-6 md:p-8">
       <div className="max-w-3xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-2xl font-semibold text-slate-900">Create New Tenant</h1>
-          <p className="text-slate-500 mt-1">Step {step} of {STEPS.length}: {STEPS[step - 1]}</p>
+          <h1 className="text-2xl font-semibold text-slate-900">Create New Institution</h1>
+          <p className="text-slate-800 mt-1">Step {step} of {STEPS.length}: {STEPS[step - 1]}</p>
         </div>
 
         <div className="mb-6">
@@ -573,7 +573,7 @@ export default function TenantSetupWizard() {
                 onClick={handleBack}
                 disabled={step === 1 || submitting}
                 aria-label="Go back to previous step"
-                className={`flex items-center gap-1 px-4 py-2 rounded-lg border text-sm font-medium ${step === 1 ? 'invisible' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+                className={`flex items-center gap-1 px-4 py-2 rounded-lg border text-sm font-medium ${step === 1 ? 'invisible' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'}`}
               >
                 <ChevronLeftIcon className="w-4 h-4" /> Back
               </button>
@@ -595,10 +595,10 @@ export default function TenantSetupWizard() {
                 type="button"
                 onClick={handleSubmit}
                 disabled={submitting}
-                aria-label="Create tenant"
+                aria-label="Create institution"
                 className="flex items-center gap-1 px-5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 disabled:opacity-50"
               >
-                {submitting ? 'Creating...' : 'Create Tenant'}
+                {submitting ? 'Creating...' : 'Create Institution'}
               </button>
             )}
           </div>
