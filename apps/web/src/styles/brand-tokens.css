@@ -328,3 +328,89 @@ body {
   --fc-layer-modal-content: 160;
   --fc-layer-toast: 170;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   v3-btn classes — moved here for global availability
+   (was in v3-unified-components.css, which was only imported
+   by some components, causing invisible buttons in components
+   that used v3-btn-primary without importing the CSS)
+   ═══════════════════════════════════════════════════════════ */
+
+.v3-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fc-space-2);
+  padding: var(--fc-space-3) var(--fc-space-5);
+  border-radius: var(--fc-radius-button);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--fc-font-family);
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.v3-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.v3-btn-primary {
+  background: var(--fc-primary);
+  color: var(--fc-text-on-primary);
+  border-color: var(--fc-primary);
+}
+
+.v3-btn-primary:hover:not(:disabled) {
+  background: var(--fc-primary-hover);
+  border-color: var(--fc-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--fc-shadow-button);
+}
+
+.v3-btn-secondary {
+  background: var(--fc-surface);
+  color: var(--fc-text-heading);
+  border-color: var(--fc-border);
+}
+
+.v3-btn-secondary:hover:not(:disabled) {
+  background: var(--fc-surface-soft);
+  border-color: var(--fc-border-strong);
+}
+
+.v3-btn-outline {
+  background: transparent;
+  color: var(--fc-primary);
+  border-color: var(--fc-primary);
+}
+
+.v3-btn-outline:hover:not(:disabled) {
+  background: var(--fc-primary-soft);
+}
+
+.v3-btn-ghost {
+  background: transparent;
+  color: var(--fc-text-body);
+  border-color: transparent;
+}
+
+.v3-btn-ghost:hover:not(:disabled) {
+  background: var(--fc-surface-soft);
+}
+
+.v3-btn-sm {
+  padding: var(--fc-space-2) var(--fc-space-3);
+  font-size: 13px;
+}
+
+.v3-btn-lg {
+  padding: var(--fc-space-4) var(--fc-space-6);
+  font-size: 16px;
+}
