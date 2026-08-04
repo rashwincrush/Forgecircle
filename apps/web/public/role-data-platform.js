@@ -105,67 +105,84 @@ window.ROLE_DATA_PLATFORM = [
         gate: false,
         tags: [],
         see: [
-          'System health monitoring dashboard',
-          'Uptime, error rates, and service status indicators'
+          'Cross-tenant health metrics (healthy, warning, over limit, inactive)',
+          'Per-tenant health summary table with health badges',
+          'Bulk tenant operations: activate or suspend selected tenants',
+          'Stat cards for platform-wide health counts'
         ],
         do: [
-          'Review health metrics across services',
-          'Drill into a flagged service for details'
+          'Review health metrics across all tenants',
+          'Select tenants and apply bulk activate/suspend actions',
+          'Identify tenants with warning or over-limit status'
         ],
-        endAction: 'Platform health assessed — no action needed or escalated'
+        endAction: 'Platform health assessed — bulk actions taken if needed'
       },
       {
         num: 7,
         icon: '👥',
         title: 'Platform Users',
         gate: false,
-        tags: [],
+        tags: [
+          { type: 'missing', label: 'No Edit User Account' },
+          { type: 'missing', label: 'No Deactivate' }
+        ],
         see: [
           'List of all platform-level users and their roles',
-          'Invite User button'
+          'Per-user tenant memberships with display names',
+          'Assign Platform Role button (search by email)',
+          'Add user to tenant or remove from tenant'
         ],
         do: [
-          'Search or filter platform users',
-          'Click "Invite User" → assign role → send invite',
-          'Edit or remove an existing platform user'
+          'Search for a user by email and assign a platform role',
+          'Add a user as a member of a specific tenant',
+          'Remove a user from a tenant (revokes tenant access)',
+          'View user tenant memberships and roles'
         ],
-        endAction: 'Platform users managed — access updated'
+        endAction: 'Platform users managed — roles and tenant memberships updated'
       },
       {
         num: 8,
         icon: '🛠️',
-        title: 'Support & View-As',
+        title: 'Support, Security & Role Swap',
         gate: false,
-        tags: [{ type: 'new', label: 'Expanded' }],
+        tags: [
+          { type: 'new', label: 'Expanded' },
+          { type: 'missing', label: 'No View-As' }
+        ],
         see: [
-          'Support Tickets queue with open and resolved tickets',
-          'View-As tool to impersonate a tenant user for debugging',
-          'Role Swap option to switch between assigned roles',
-          'CANNOT access Access Control — missing security alert permission (shown in sidebar but blocked for all roles)'
+          'Support Tickets queue — PO has platform.support.access',
+          'Access Control panel — PO has platform.security.alert (manage security alerts)',
+          'Role Swap option to switch between assigned roles — PO has platform.roleplay.swap',
+          'CANNOT use View-As impersonation — PO lacks platform.impersonation.start (only platform_support has this)'
         ],
         do: [
-          'Open a support ticket → respond or update status',
-          'Click View-As → select a tenant user → see their view',
+          'Open Support Tickets queue → view and manage tenant support requests',
+          'Open Access Control → manage security alerts',
           'Use Role Swap to switch to another assigned role'
         ],
-        endAction: 'Support handled, debugging done, role swapped as needed'
+        endAction: 'Support and security managed — role swapped as needed. No View-As impersonation.'
       },
       {
         num: 9,
         icon: '⚙️',
-        title: 'Settings & Help',
+        title: 'Settings & Platform Config',
         gate: false,
         tags: [],
         see: [
           'Profile settings, security settings, notification settings, privacy center',
-          'Help center with support ticket creation'
+          'Platform settings management — SMTP, storage, feature flags (PO has platform.settings.manage)',
+          'SMTP configuration (PO has platform.smtp.configure)',
+          'Storage backup management (PO has platform.storage.backup)',
+          'Notification bell in header — PO CAN view and dismiss notifications'
         ],
         do: [
           'Update profile details → save',
           'Review security and notification preferences',
-          'Open Help Center → browse articles or create a support ticket'
+          'Configure platform-wide SMTP settings',
+          'Run platform storage backups',
+          'Manage feature flags and platform-wide settings'
         ],
-        endAction: 'Settings configured — help available when needed'
+        endAction: 'Settings and platform config fully managed'
       }
     ]
   },
