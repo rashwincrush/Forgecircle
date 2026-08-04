@@ -575,16 +575,25 @@ window.ROLE_DATA_PLATFORM = [
         icon: '🎫',
         title: 'Support Queue',
         gate: false,
-        tags: [{ type: 'new', label: 'Expanded' }],
+        tags: [
+          { type: 'new', label: 'Expanded' },
+          { type: 'missing', label: 'No Sort' },
+          { type: 'missing', label: 'No Bulk Actions' }
+        ],
         see: [
-          'Support ticket queue with all tickets',
-          'Filter by status and priority',
-          '"Support" badge in header'
+          'Bugs & Issues Tracker with all tickets across all tenants',
+          'Filter by status (open, in progress, waiting user, resolved, closed, spam)',
+          'Filter by severity (low, medium, high, critical)',
+          'Search by ticket number or subject',
+          'Pagination with configurable page size (25, 50, 100)',
+          'Waiting count badge showing open + waiting-on-user tickets',
+          'Refresh button with Ctrl+R keyboard shortcut'
         ],
         do: [
-          'Filter tickets by status (open, pending, resolved) or priority',
-          'Sort the queue to prioritize urgent tickets',
-          'Click a ticket to open its detail view'
+          'Filter tickets by status, severity, or search term',
+          'Change page size for ticket volume',
+          'Click a ticket row to open its detail view',
+          'Press Ctrl+R to refresh the queue'
         ],
         endAction: 'Queue triaged — ticket selected for action'
       },
@@ -595,57 +604,70 @@ window.ROLE_DATA_PLATFORM = [
         gate: false,
         tags: [],
         see: [
-          'Individual ticket with full conversation history',
-          'Status, priority, and assignee fields',
-          'Escalation option'
+          'Individual ticket with full conversation history and attachments',
+          'Status, severity, assignee, module, and diagnostics fields',
+          'Public reply form with file attachment support',
+          'Internal note form with file attachment support',
+          'Status change form with reason requirement for resolved/closed/spam',
+          'Assign/unassign ticket form'
         ],
         do: [
-          'Read the ticket conversation and context',
-          'Respond to the reporter inline',
-          'Update ticket status or priority',
-          'Escalate the ticket if needed'
+          'Read the ticket conversation, diagnostics, and context',
+          'Reply publicly to the reporter with optional attachments',
+          'Add internal notes (not visible to the reporter) with attachments',
+          'Update ticket status (requires reason for resolved/closed/spam)',
+          'Assign or unassign the ticket',
+          'View image and file attachments in the conversation'
         ],
-        endAction: 'Ticket handled — response sent or escalated'
+        endAction: 'Ticket handled — response sent, status updated, or note added'
       },
       {
         num: 4,
         icon: '👁️',
-        title: 'View-As',
+        title: 'View-As (Consent-Based)',
         gate: false,
-        tags: [{ type: 'new', label: 'Expanded' }],
+        tags: [
+          { type: 'new', label: 'Expanded' },
+          { type: 'missing', label: 'Consent Required' },
+          { type: 'missing', label: 'Read-Only' }
+        ],
         see: [
-          'View-As tool to impersonate a tenant user for debugging',
-          'Searchable list of tenant users to impersonate'
+          'Institution View-As page with "Request Tenant Access" button',
+          'List of own access requests with status (pending, approved, denied, revoked, expired)',
+          'Active access banner with countdown timer and "Start View-As" button',
+          'Active view-as session banner with "Exit View-As" button',
+          'Real-time updates when tenant admin approves/denies/revokes access'
         ],
         do: [
-          'Search for the tenant user experiencing the issue',
-          'Click View-As → see exactly what that user sees',
-          'Reproduce the issue from the user\'s perspective',
-          'Exit View-As to return to the support console'
+          'Click "Request Tenant Access" → select institution and provide reason',
+          'Wait for tenant admin to approve (real-time notification on approval)',
+          'Once approved, click "Start View-As" to view the institution as that role',
+          'Reproduce the issue from the institution\'s perspective (read-only, no data export)',
+          'Click "Exit View-As" to return to the support console',
+          'Access auto-expires after the approved time window'
         ],
-        endAction: 'Issue reproduced from user\'s view — ready to resolve'
+        endAction: 'Issue reproduced from institution\'s view — consent-based, time-limited, read-only'
       },
       {
         num: 5,
-        icon: '🚫',
+        icon: '⚙️',
         title: 'Settings & Help',
         gate: false,
         tags: [
-          { type: 'missing', label: 'No Messaging' },
-          { type: 'missing', label: 'No Notifications' },
-          { type: 'missing', label: 'No Settings' }
+          { type: 'missing', label: 'No Messaging' }
         ],
         see: [
-          'CANNOT send or receive messages — messaging not available',
-          'CANNOT view notifications — notifications not available',
-          'CANNOT access profile settings — settings not available',
-          'Help center and support ticket access IS available (this role has support access)'
+          'Notification bell in header — PS CAN view and dismiss notifications',
+          'Profile, security, and notification settings accessible via user menu',
+          'CANNOT send or receive direct messages — messaging not available for platform roles',
+          'Support tools ARE available — this role has platform.support.access'
         ],
         do: [
-          'No profile or notification settings to configure',
-          'Use the help center and support tools as needed'
+          'Click notification bell to view recent notifications',
+          'Open profile settings, security settings, or notification preferences from user menu',
+          'Use the support queue and view-as tools as needed'
         ],
-        endAction: 'No self-service settings — but support tools are available'
+        endAction: 'Notifications and settings available — messaging not available'
       }
     ]
   },
