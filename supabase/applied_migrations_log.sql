@@ -19523,3 +19523,36 @@ COMMIT;
 -- Removed is_deleted references on job_applications/offer_letters (columns don't exist).
 -- Verification: SELECT get_dashboard_summary_for_user('ab03b5b8-...') returns role_data with PO counts.
 -- Status: APPLIED + VERIFIED
+
+-- 2026-08-04 04:00:00 | platform_owner_two_person_approval
+-- P0-1 Fix: Created platform_owner_role_changes table + request_platform_owner_change
+-- and approve_platform_owner_change RPCs for two-person approval workflow.
+-- Verified: table exists, RLS enabled, 3 policies, 2 RPCs with SECURITY DEFINER.
+-- Frontend SuperAdminPanel.js now has working backend infrastructure.
+
+-- 2026-08-04 04:30:00 | platform_owner_role_changes_fix_initplan
+-- Fixed auth_rls_initplan violation: wrapped auth.uid() in (SELECT auth.uid() AS uid)
+-- in all 3 RLS policies on platform_owner_role_changes to avoid per-row init plans.
+-- DB health check: 24/24 PASS after fix.
+
+-- 2026-08-04 18:00:00 — align_fc_is_placement_officer
+-- RCA-Eagle fix: Expand fc_is_placement_officer() to check 5 permissions
+-- (placement_drives.manage, placement_reports.view, company.crm.manage,
+-- tenant.placement.manage, access:all) to align with frontend isPlacementStaff.
+-- Verification: pg_get_functiondef confirms all 5 permissions in function body.
+
+-- ============================================================
+-- Migration: ship_ready_test_data_v3
+-- Date: 2026-08-04
+-- Purpose: Create diverse, real test data for ship-ready drill
+-- Verification: VERIFIED via execute_sql — tenants=6, renewal_cycles=15, expansion_opportunities=15, contract_cycles=14, nrr_snapshots=16, tenant_health_scores=13, onboarding_sessions=6, support_tickets=22
+-- ============================================================
+-- Data created:
+-- 3 new tenants: BIT Bangalore, Chennai Alumni Association, Mumbai University Network
+-- 12 new renewal cycles (diverse statuses: renewed, in_review, churned, upcoming, expired)
+-- 12 new expansion opportunities (diverse types: addon, upsell, cross_sell, tier_upgrade; statuses: identified, qualified, proposed, won, lost)
+-- 11 new contract cycles (diverse statuses: active, expiring, expired, renewed, cancelled)
+-- 13 new NRR snapshots (Q1-Q4 across 6 tenants, NRR 66%-350%)
+-- 10 new tenant health scores (scores 38-95, diverse components)
+-- 3 new onboarding sessions (in_progress, completed, in_progress for new tenants)
+-- 12 new support tickets (diverse: bug, feature, question, payment_issue, access_issue, data_issue; severities: low-critical; statuses: open, in_progress, resolved, waiting_user, closed)
