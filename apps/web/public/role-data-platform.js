@@ -351,18 +351,22 @@ window.ROLE_DATA_PLATFORM = [
         icon: '📋',
         title: 'Implementation Dashboard',
         gate: false,
-        tags: [{ type: 'new', label: 'Expanded' }],
+        tags: [
+          { type: 'new', label: 'Expanded' },
+          { type: 'missing', label: 'No Create Institution' }
+        ],
         see: [
-          'KPI cards: Active Onboardings, Completed 30d, Failed/Abandoned, Total Sessions',
-          'Onboarding Queue Preview table with recent sessions',
-          '"View Full Queue" link',
-          '"Create Institution" quick action in header',
+          'KPI cards: Active Onboardings, Completed (30d), Failed/Abandoned, Total Sessions',
+          'Recent Onboarding Sessions table with status filter',
+          '"View Full Queue" link button',
+          'Status filter dropdown (in progress, completed, failed, abandoned)',
           '"Implementation" badge in header'
         ],
         do: [
           'Review KPI cards for onboarding pipeline status',
-          'Scan the queue preview for recent activity',
-          'Click "View Full Queue" to open the full onboarding queue'
+          'Filter recent sessions by status',
+          'Click "View Full Queue" to open the full onboarding queue',
+          'Click a session row to open its case detail'
         ],
         endAction: 'Onboarding pipeline status understood — ready to work the queue'
       },
@@ -371,16 +375,23 @@ window.ROLE_DATA_PLATFORM = [
         icon: '🗂️',
         title: 'Onboarding Queue',
         gate: false,
-        tags: [],
+        tags: [
+          { type: 'missing', label: 'No Sort' },
+          { type: 'missing', label: 'No Bulk Actions' }
+        ],
         see: [
-          'Full list of all onboarding sessions with status, tenant, and dates',
-          'Filter by status dropdown',
-          'Sortable columns'
+          'Full list of all onboarding sessions with institution, status, current step, and dates',
+          'Filter by status (in progress, completed, failed, abandoned)',
+          'Search by tenant name or current step',
+          'Pagination with configurable page size (25, 50, 100)',
+          'Refresh button',
+          'Back-to-dashboard link'
         ],
         do: [
-          'Filter sessions by status (active, completed, failed, abandoned)',
-          'Sort columns to prioritize work',
-          'Click a session row to open its case detail'
+          'Filter sessions by status or search by tenant name/step',
+          'Change page size for session volume',
+          'Click a session row to open its case detail',
+          'Click Refresh to reload the queue'
         ],
         endAction: 'Queue triaged — session selected for review'
       },
@@ -389,41 +400,48 @@ window.ROLE_DATA_PLATFORM = [
         icon: '🔍',
         title: 'Onboarding Case Detail',
         gate: false,
-        tags: [],
+        tags: [
+          { type: 'missing', label: 'No Step Advance' },
+          { type: 'missing', label: 'No Status Change' }
+        ],
         see: [
-          'Individual onboarding session with progress tracker',
-          'Step-by-step completion status',
-          'Troubleshooting notes and error details'
+          'Session overview with progress bar and 7-step checklist (welcome → complete)',
+          'Blocker alert with "Contact owner" (mailto) and "Escalate to queue" buttons',
+          'Activity timeline (started, last advanced, completed, notes)',
+          'Accountable Owner card with avatar, name, email, and mailto link',
+          '6 quick action links: Institution Details, Branding Setup, Invite Users, Package Status, Support Access, Institution Settings',
+          'Add note input with Enter-to-submit'
         ],
         do: [
-          'Review the session progress tracker',
-          'Identify the failing or stalled step',
-          'Troubleshoot and advance the session to the next step'
+          'Review the 7-step progress tracker and identify stalled steps',
+          'Add implementation notes to the activity timeline',
+          'Contact the institution owner via email if blocked',
+          'Escalate back to the queue if blocked',
+          'Click action links to jump to institution config, branding, invites, package, or settings'
         ],
-        endAction: 'Case reviewed — progress advanced or issue escalated'
+        endAction: 'Case reviewed — notes added, owner contacted, or escalated. Cannot advance steps or change status directly.'
       },
       {
         num: 5,
-        icon: '🚫',
+        icon: '⚙️',
         title: 'Settings & Help',
         gate: false,
         tags: [
           { type: 'missing', label: 'No Messaging' },
-          { type: 'missing', label: 'No Notifications' },
-          { type: 'missing', label: 'No Settings' },
           { type: 'missing', label: 'No Support' }
         ],
         see: [
-          'CANNOT send or receive messages — messaging not available',
-          'CANNOT view notifications — notifications not available',
-          'CANNOT access profile settings — settings not available',
+          'Notification bell in header — IO CAN view and dismiss notifications',
+          'Profile, security, and notification settings accessible via user menu',
+          'CANNOT send or receive direct messages — messaging not available for platform roles',
           'CANNOT access help center or create support tickets — support not available'
         ],
         do: [
-          'No settings or help actions available for this role',
-          'Contact a platform admin directly for assistance'
+          'Click notification bell to view recent notifications',
+          'Open profile settings, security settings, or notification preferences from user menu',
+          'Contact a platform admin directly for assistance (no in-platform support channel)'
         ],
-        endAction: 'No self-service settings or help — very restricted role'
+        endAction: 'Notifications and settings available — messaging and support not available'
       }
     ]
   },
