@@ -25,13 +25,13 @@ import '../Layout/v3-unified-components.css';
 
 const packageColors = {
   alumni_connect: 'bg-slate-500',
-  placements: 'bg-emerald-500',
-  complete_campus: 'bg-violet-500',
+  placements: 'bg-slate-1000',
+  complete_campus: 'bg-slate-1000',
 };
 
 const toneBg = {
   blue: 'bg-slate-800',
-  emerald: 'bg-slate-800',
+  slate2: 'bg-slate-800',
   violet: 'bg-slate-800',
   red: 'bg-slate-800',
   teal: 'bg-slate-800',
@@ -197,7 +197,7 @@ export default function PlatformDashboard() {
           label="MRR"
           value={loading ? '—' : formatCurrency(stats.mrr_cents ?? 0, stats.mrr_currency)}
           subtext="Monthly recurring revenue"
-          tone="emerald"
+          tone="slate"
         />
         <StatCard
           icon={ArrowUpIcon}
@@ -299,7 +299,7 @@ export default function PlatformDashboard() {
                   {stats.recent_tenants.map((t) => (
                     <tr key={t.id} className="border-b border-slate-50 last:border-0">
                       <td className="py-3">
-                        <Link to={`/platform/tenants/${t.id}`} className="font-medium text-slate-900 hover:text-blue-600">
+                        <Link to={`/platform/tenants/${t.id}`} className="font-medium text-slate-900 hover:text-slate-800">
                           {t.name}
                         </Link>
                         <div className="text-xs text-slate-800">{t.slug}</div>

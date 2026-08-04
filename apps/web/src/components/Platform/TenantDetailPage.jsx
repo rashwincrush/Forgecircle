@@ -38,7 +38,7 @@ function formatDate(iso) {
 
 function StatusBadge({ status }) {
   return (
-    <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-800'}`}>
+    <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${status === 'active' ? 'bg-slate-100 text-slate-800' : 'bg-slate-100 text-slate-800'}`}>
       {status}
     </span>
   );
@@ -289,10 +289,10 @@ export default function TenantDetailPage() {
         )}
 
         {!loading && error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-700">
+          <div className="rounded-xl border border-slate-200 bg-slate-100 p-6 text-center text-sm text-slate-800">
             <p className="font-medium mb-2">Could not load tenant details.</p>
             <p className="mb-4">{error.message || 'Please try again.'}</p>
-            <Link to="/platform/tenants" className="text-blue-600 hover:underline">Back to tenants</Link>
+            <Link to="/platform/tenants" className="text-slate-800 hover:underline">Back to tenants</Link>
           </div>
         )}
 
@@ -306,7 +306,7 @@ export default function TenantDetailPage() {
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`flex items-center gap-2 px-5 py-3 text-sm font-medium whitespace-nowrap border-b-2 ${active ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-800 hover:text-slate-900'}`}
+                  className={`flex items-center gap-2 px-5 py-3 text-sm font-medium whitespace-nowrap border-b-2 ${active ? 'border-slate-800 text-slate-900' : 'border-transparent text-slate-800 hover:text-slate-900'}`}
                 >
                   <Icon className="w-4 h-4" /> {t.label}
                 </button>
@@ -380,7 +380,7 @@ export default function TenantDetailPage() {
                     data-testid="change-package-button"
                     onClick={handleOpenPackageModal}
                     disabled={loading}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 ml-4"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-50 ml-4"
                   >
                     <KeyIcon className="w-4 h-4" />
                     Change Package
@@ -407,7 +407,7 @@ export default function TenantDetailPage() {
                     data-testid="transfer-ownership-button"
                     onClick={handleOpenTransferModal}
                     disabled={loading || (data?.members || []).length === 0}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-50"
                   >
                     <UserPlusIcon className="w-4 h-4" />
                     Transfer Ownership
@@ -468,7 +468,7 @@ export default function TenantDetailPage() {
         {!loading && !data && !error && (
           <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-800">
             <p className="font-medium text-slate-900 mb-1">Institution not found.</p>
-            <Link to="/platform/tenants" className="text-blue-600 hover:underline">Back to institutions</Link>
+            <Link to="/platform/tenants" className="text-slate-800 hover:underline">Back to institutions</Link>
           </div>
         )}
       </div>
@@ -497,7 +497,7 @@ export default function TenantDetailPage() {
                   htmlFor={`transfer-owner-${m.id}`}
                   className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${
                     transferSelectedMember === m.id
-                      ? 'border-blue-500 bg-blue-50'
+                      ? 'border-slate-700 bg-slate-100'
                       : 'border-slate-200 hover:bg-slate-50'
                   }`}
                 >
@@ -508,7 +508,7 @@ export default function TenantDetailPage() {
                     value={m.id}
                     checked={transferSelectedMember === m.id}
                     onChange={() => handleTransferSelectMember(m.id)}
-                    className="w-4 h-4 text-blue-600"
+                    className="w-4 h-4 text-slate-800"
                   />
                   <div className="flex-1">
                     <div className="text-sm font-medium text-slate-900">{m.full_name || '—'}</div>
@@ -527,7 +527,7 @@ export default function TenantDetailPage() {
               <button
                 onClick={handleTransferConfirm}
                 disabled={!transferSelectedMember}
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-50"
               >
                 Continue
               </button>
@@ -588,7 +588,7 @@ export default function TenantDetailPage() {
                     htmlFor={`pkg-${p.package_key}`}
                     className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${
                       selectedPackage === p.package_key
-                        ? 'border-blue-500 bg-blue-50'
+                        ? 'border-slate-700 bg-slate-100'
                         : 'border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -599,7 +599,7 @@ export default function TenantDetailPage() {
                       value={p.package_key}
                       checked={selectedPackage === p.package_key}
                       onChange={(e) => setSelectedPackage(e.target.value)}
-                      className="w-4 h-4 text-blue-600"
+                      className="w-4 h-4 text-slate-800"
                     />
                     <div className="flex-1">
                       <div className="text-sm font-medium text-slate-900">{p.display_name}</div>
@@ -620,7 +620,7 @@ export default function TenantDetailPage() {
               <h3 className="text-sm font-semibold text-slate-800 mb-3">Billing Cycle</h3>
               <div className="flex gap-3">
                 <label className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition ${
-                  selectedBillingCycle === 'monthly' ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:bg-slate-50'
+                  selectedBillingCycle === 'monthly' ? 'border-slate-700 bg-slate-100' : 'border-slate-200 hover:bg-slate-50'
                 }`}>
                   <input
                     type="radio"
@@ -628,12 +628,12 @@ export default function TenantDetailPage() {
                     value="monthly"
                     checked={selectedBillingCycle === 'monthly'}
                     onChange={(e) => setSelectedBillingCycle(e.target.value)}
-                    className="w-4 h-4 text-blue-600"
+                    className="w-4 h-4 text-slate-800"
                   />
                   <span className="text-sm font-medium">Monthly</span>
                 </label>
                 <label className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition ${
-                  selectedBillingCycle === 'annual' ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:bg-slate-50'
+                  selectedBillingCycle === 'annual' ? 'border-slate-700 bg-slate-100' : 'border-slate-200 hover:bg-slate-50'
                 }`}>
                   <input
                     type="radio"
@@ -641,7 +641,7 @@ export default function TenantDetailPage() {
                     value="annual"
                     checked={selectedBillingCycle === 'annual'}
                     onChange={(e) => setSelectedBillingCycle(e.target.value)}
-                    className="w-4 h-4 text-blue-600"
+                    className="w-4 h-4 text-slate-800"
                   />
                   <span className="text-sm font-medium">Annual</span>
                 </label>
@@ -659,7 +659,7 @@ export default function TenantDetailPage() {
                       htmlFor={`addon-${a.package_key}`}
                       className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${
                         selectedAddons.includes(a.package_key)
-                          ? 'border-blue-500 bg-blue-50'
+                          ? 'border-slate-700 bg-slate-100'
                           : 'border-slate-200 hover:bg-slate-50'
                       }`}
                     >
@@ -668,7 +668,7 @@ export default function TenantDetailPage() {
                         type="checkbox"
                         checked={selectedAddons.includes(a.package_key)}
                         onChange={() => handleToggleAddon(a.package_key)}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-slate-800 rounded"
                       />
                       <div className="flex-1">
                         <div className="text-sm font-medium text-slate-900">{a.display_name}</div>
@@ -695,7 +695,7 @@ export default function TenantDetailPage() {
               <button
                 onClick={handlePackageConfirm}
                 disabled={!selectedPackage}
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-50"
               >
                 Continue
               </button>
@@ -820,7 +820,7 @@ function TenantFeatureFlags({ tenantId }) {
                   aria-checked={isEnabled}
                   onClick={() => toggleFlag(gf.key, isEnabled)}
                   className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                    isEnabled ? 'bg-green-500' : 'bg-gray-300'
+                    isEnabled ? 'bg-slate-600' : 'bg-slate-300'
                   }`}
                 >
                   <span
@@ -972,13 +972,13 @@ function TenantSeatPools({ tenantId }) {
                       {pool.packages?.display_name || 'Package'}
                     </div>
                     <div className="text-xs text-slate-800 mt-0.5">
-                      Status: <span className={`inline-flex px-1.5 py-0.5 rounded text-xs ${pool.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-800'}`}>{pool.status}</span>
+                      Status: <span className={`inline-flex px-1.5 py-0.5 rounded text-xs ${pool.status === 'active' ? 'bg-slate-100 text-slate-800' : 'bg-slate-100 text-slate-800'}`}>{pool.status}</span>
                     </div>
                   </div>
                   <button
                     onClick={() => handleOpenEdit(pool)}
                     data-testid={`edit-seat-pool-${pool.id}`}
-                    className="text-xs text-blue-600 hover:text-blue-700 font-medium"
+                    className="text-xs text-slate-800 hover:text-slate-900 font-medium"
                   >
                     Edit limits →
                   </button>
@@ -989,24 +989,24 @@ function TenantSeatPools({ tenantId }) {
                     <div className="text-lg font-semibold text-slate-900">{totalLimit}</div>
                     <div className="text-xs text-slate-800">Total</div>
                   </div>
-                  <div className="rounded bg-blue-50 p-2 text-center">
-                    <div className="text-lg font-semibold text-blue-700">{used}</div>
-                    <div className="text-xs text-blue-600">Used</div>
+                  <div className="rounded bg-slate-100 p-2 text-center">
+                    <div className="text-lg font-semibold text-slate-800">{used}</div>
+                    <div className="text-xs text-slate-800">Used</div>
                   </div>
-                  <div className="rounded bg-amber-50 p-2 text-center">
-                    <div className="text-lg font-semibold text-amber-700">{reserved}</div>
-                    <div className="text-xs text-amber-600">Reserved</div>
+                  <div className="rounded bg-slate-100 p-2 text-center">
+                    <div className="text-lg font-semibold text-slate-800">{reserved}</div>
+                    <div className="text-xs text-slate-800">Reserved</div>
                   </div>
-                  <div className={`rounded p-2 text-center ${isCritical ? 'bg-red-50' : isWarning ? 'bg-amber-50' : 'bg-emerald-50'}`}>
-                    <div className={`text-lg font-semibold ${isCritical ? 'text-red-700' : isWarning ? 'text-amber-700' : 'text-emerald-700'}`}>{available}</div>
-                    <div className={`text-xs ${isCritical ? 'text-red-600' : isWarning ? 'text-amber-600' : 'text-emerald-600'}`}>Available</div>
+                  <div className={`rounded p-2 text-center ${isCritical ? 'bg-slate-100' : isWarning ? 'bg-slate-100' : 'bg-slate-100'}`}>
+                    <div className={`text-lg font-semibold ${isCritical ? 'text-slate-800' : isWarning ? 'text-slate-800' : 'text-slate-800'}`}>{available}</div>
+                    <div className={`text-xs ${isCritical ? 'text-slate-800' : isWarning ? 'text-slate-800' : 'text-slate-800'}`}>Available</div>
                   </div>
                 </div>
 
                 {/* Usage bar */}
                 <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
                   <div
-                    className={`h-2 rounded-full transition-all ${isCritical ? 'bg-red-500' : isWarning ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                    className={`h-2 rounded-full transition-all ${isCritical ? 'bg-slate-1000' : isWarning ? 'bg-slate-1000' : 'bg-slate-1000'}`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -1077,7 +1077,7 @@ function TenantSeatPools({ tenantId }) {
                 onClick={handleSave}
                 disabled={saving}
                 data-testid="save-seat-pool-button"
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-50"
               >
                 {saving ? 'Saving…' : 'Save Changes'}
               </button>

@@ -28,7 +28,7 @@ const TYPE_LABELS = {
 
 const TYPE_COLORS = {
   base: 'bg-slate-100 text-slate-800 border-slate-200',
-  addon: 'bg-violet-50 text-violet-700 border-violet-100',
+  addon: 'bg-slate-100 text-slate-800 border-violet-100',
 };
 
 const PackageCard = React.memo(function PackageCard({ pkg, catalog, onEdit }) {
@@ -92,7 +92,7 @@ const PackageCard = React.memo(function PackageCard({ pkg, catalog, onEdit }) {
             return (
               <span
                 key={f.feature_key}
-                className={`text-xs px-2 py-0.5 rounded-full border ${f.is_addon ? 'bg-violet-50 text-violet-700 border-violet-100' : 'bg-slate-100 text-slate-800 border-slate-200'}`}
+                className={`text-xs px-2 py-0.5 rounded-full border ${f.is_addon ? 'bg-slate-100 text-slate-800 border-violet-100' : 'bg-slate-100 text-slate-800 border-slate-200'}`}
                 title={feat?.description || f.feature_key}
               >
                 {feat?.display_name || f.feature_key}
@@ -198,11 +198,11 @@ export default function PlatformPackagesPage() {
   if (!hasPermission('platform.packages.manage')) {
     return (
       <div className="min-h-screen bg-slate-50 p-6 md:p-8">
-        <div className="max-w-2xl mx-auto bg-red-50 border-l-4 border-red-500 p-6 rounded-lg mt-10">
+        <div className="max-w-2xl mx-auto bg-slate-100 border-l-4 border-slate-700 p-6 rounded-lg mt-10">
           <div className="flex items-start gap-3">
-            <ShieldExclamationIcon className="w-6 h-6 text-red-600" />
+            <ShieldExclamationIcon className="w-6 h-6 text-slate-800" />
             <div>
-              <h3 className="text-lg font-semibold text-red-800">Access Denied</h3>
+              <h3 className="text-lg font-semibold text-slate-900">Access Denied</h3>
               <p className="text-sm text-slate-900 mt-1">Package management requires platform packages access.</p>
             </div>
           </div>
@@ -234,8 +234,8 @@ export default function PlatformPackagesPage() {
   if (error) {
     return (
       <div className="min-h-screen bg-slate-50 p-6 md:p-8">
-        <div className="max-w-2xl mx-auto bg-red-50 border-l-4 border-red-500 p-6 rounded-lg mt-10">
-          <h3 className="text-lg font-semibold text-red-800">Error</h3>
+        <div className="max-w-2xl mx-auto bg-slate-100 border-l-4 border-slate-700 p-6 rounded-lg mt-10">
+          <h3 className="text-lg font-semibold text-slate-900">Error</h3>
           <p className="text-sm text-slate-900 mt-1">{error}</p>
           <button
             onClick={fetchData}
@@ -254,7 +254,7 @@ export default function PlatformPackagesPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-semibold text-slate-900 flex items-center gap-2">
-              <CubeIcon className="w-7 h-7 text-blue-600" />
+              <CubeIcon className="w-7 h-7 text-slate-800" />
               Packages
             </h1>
             <p className="text-slate-800 mt-1">Create and manage sellable packages and feature mappings.</p>

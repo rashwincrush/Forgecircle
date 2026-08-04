@@ -162,7 +162,7 @@ export default function AdminSupportQueue() {
           <button
             type="button"
             onClick={handleClearFilters}
-            className="text-xs text-gray-800 hover:text-red-600"
+            className="text-xs text-gray-800 hover:text-slate-900"
           >
             Clear filters
           </button>
@@ -179,13 +179,13 @@ export default function AdminSupportQueue() {
 
       {error && (
         <div className="space-y-3">
-          <div role="alert" className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+          <div role="alert" className="rounded-md bg-slate-100 border border-slate-200 px-4 py-3 text-sm text-slate-800">
             Could not load bugs tracker. Please try again.
           </div>
           <button
             type="button"
             onClick={() => refetch()}
-            className="text-sm text-indigo-600 hover:text-indigo-800 font-medium"
+            className="text-sm text-slate-800 hover:text-slate-900 font-medium"
           >
             Retry
           </button>

@@ -22,9 +22,9 @@ import logger from '../../utils/logger';
 import toast from 'react-hot-toast';
 
 const HEALTH_BADGE = {
-  healthy: { bg: 'bg-emerald-50', text: 'text-slate-800', icon: CheckCircleIcon, label: 'Healthy' },
-  warning: { bg: 'bg-amber-50', text: 'text-slate-800', icon: ExclamationTriangleIcon, label: 'Warning' },
-  over_limit: { bg: 'bg-red-50', text: 'text-slate-900', icon: XCircleIcon, label: 'Over Limit' },
+  healthy: { bg: 'bg-slate-100', text: 'text-slate-800', icon: CheckCircleIcon, label: 'Healthy' },
+  warning: { bg: 'bg-slate-100', text: 'text-slate-800', icon: ExclamationTriangleIcon, label: 'Warning' },
+  over_limit: { bg: 'bg-slate-200', text: 'text-slate-900', icon: XCircleIcon, label: 'Over Limit' },
   inactive: { bg: 'bg-slate-100', text: 'text-slate-800', icon: XCircleIcon, label: 'Inactive' },
 };
 
@@ -198,7 +198,7 @@ export default function PlatformHealthDashboard() {
           onClick={handleBulkAction}
           disabled={!bulkAction || selected.size === 0}
           aria-label="Apply bulk action"
-          className={`text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed ${bulkAction === 'suspend' ? 'rounded-lg bg-slate-800 px-3 py-1.5 hover:bg-red-700' : 'v3-btn-primary'}`}
+          className={`text-sm font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed ${bulkAction === 'suspend' ? 'rounded-lg bg-slate-800 px-3 py-1.5 hover:bg-slate-900' : 'v3-btn-primary'}`}
         >
           Apply
         </button>
@@ -277,7 +277,7 @@ export default function PlatformHealthDashboard() {
                           className="h-full rounded-full"
                           style={{
                             width: `${Math.min(100, t.seat_utilization_pct)}%`,
-                            backgroundColor: t.seat_utilization_pct > 90 ? '#dc2626' : t.seat_utilization_pct > 75 ? '#d97706' : '#16a34a',
+                            backgroundColor: t.seat_utilization_pct > 90 ? '#dc2626' : t.seat_utilization_pct > 75 ? '#475569' : '#16a34a',
                           }}
                         />
                       </div>
@@ -301,7 +301,7 @@ export default function PlatformHealthDashboard() {
       {/* Inline error retry */}
       {error && (
         <div className="text-center py-12">
-          <p className="text-red-600 mb-4">{error}</p>
+          <p className="text-slate-800 mb-4">{error}</p>
           <button onClick={() => window.location.reload()} className="v3-btn-primary">Retry</button>
         </div>
       )}

@@ -220,11 +220,11 @@ export default function PlatformUsersPage() {
   if (!canManagePlatformUsers) {
     return (
       <div className="min-h-screen bg-slate-50 p-6 md:p-8">
-        <div className="max-w-2xl mx-auto bg-red-50 border-l-4 border-red-500 p-6 rounded-lg mt-10">
+        <div className="max-w-2xl mx-auto bg-slate-100 border-l-4 border-slate-700 p-6 rounded-lg mt-10">
           <div className="flex items-start gap-3">
-            <ShieldExclamationIcon className="w-6 h-6 text-red-600" />
+            <ShieldExclamationIcon className="w-6 h-6 text-slate-800" />
             <div>
-              <h3 className="text-lg font-semibold text-red-800">Access Denied</h3>
+              <h3 className="text-lg font-semibold text-slate-900">Access Denied</h3>
               <p className="text-sm text-slate-900 mt-1">Platform user management requires super admin access.</p>
             </div>
           </div>
@@ -238,7 +238,7 @@ export default function PlatformUsersPage() {
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="v3-card bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
           <h1 className="text-2xl font-semibold text-slate-900 flex items-center gap-2">
-            <UsersIcon className="w-7 h-7 text-blue-600" />
+            <UsersIcon className="w-7 h-7 text-slate-800" />
             Platform Users & Roles
           </h1>
           <p className="text-slate-800 mt-1">
@@ -303,13 +303,13 @@ export default function PlatformUsersPage() {
                 {foundUser.first_name || ''} {foundUser.last_name || ''}
               </span>
               <span className="text-slate-800 ml-2">{foundUser.email}</span>
-              <span className="ml-2 rounded-full bg-blue-50 px-2 py-0.5 text-xs text-slate-800 border border-slate-200">
+              <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-800 border border-slate-200">
                 {foundUser.role}
               </span>
             </div>
           )}
           {!canManagePlatformUsers && (
-            <p className="mt-2 text-xs text-red-600">Only super admins can assign platform roles.</p>
+            <p className="mt-2 text-xs text-slate-800">Only super admins can assign platform roles.</p>
           )}
         </div>
 
@@ -423,7 +423,7 @@ export default function PlatformUsersPage() {
                               onClick={() => handleRemoveFromTenant(m.tenant_id, u.id, m.tenants?.display_name || 'tenant')}
                               disabled={processing}
                               aria-label="Remove user from tenant"
-                              className="text-xs text-red-600 hover:text-slate-900 disabled:opacity-50 inline-flex items-center gap-1"
+                              className="text-xs text-slate-800 hover:text-slate-900 disabled:opacity-50 inline-flex items-center gap-1"
                             >
                               <TrashIcon className="w-3 h-3" />
                               Remove

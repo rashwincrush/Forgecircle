@@ -181,7 +181,7 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="package-editor-title" className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between p-5 border-b border-slate-200">
           <h2 id="package-editor-title" className="text-lg font-semibold text-slate-900 flex items-center gap-2">
-            <CubeIcon className="w-5 h-5 text-blue-600" />
+            <CubeIcon className="w-5 h-5 text-slate-800" />
             {isNew ? 'Create Package' : `Edit ${pkg.display_name}`}
           </h2>
           <button onClick={onClose} aria-label="Close modal" className="text-slate-400 hover:text-slate-800">
@@ -192,7 +192,7 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
         <form onSubmit={handleSubmit} className="overflow-y-auto p-5 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
-              <label className="v3-form-label">Package Key<span className="text-red-500 ml-0.5">*</span></label>
+              <label className="v3-form-label">Package Key<span className="text-slate-800 ml-0.5">*</span></label>
               <input
                 type="text"
                 value={form.package_key}
@@ -201,10 +201,10 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
                 className="v3-form-input disabled:bg-slate-100 disabled:text-slate-800"
                 placeholder="e.g. placements"
               />
-              {errors.package_key && <p className="text-xs text-red-600 mt-1">{errors.package_key}</p>}
+              {errors.package_key && <p className="text-xs text-slate-800 mt-1">{errors.package_key}</p>}
             </div>
             <div>
-              <label className="v3-form-label">Display Name<span className="text-red-500 ml-0.5">*</span></label>
+              <label className="v3-form-label">Display Name<span className="text-slate-800 ml-0.5">*</span></label>
               <input
                 type="text"
                 value={form.display_name}
@@ -212,7 +212,7 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
                 className="v3-form-input"
                 placeholder="e.g. Placements"
               />
-              {errors.display_name && <p className="text-xs text-red-600 mt-1">{errors.display_name}</p>}
+              {errors.display_name && <p className="text-xs text-slate-800 mt-1">{errors.display_name}</p>}
             </div>
           </div>
 
@@ -267,7 +267,7 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
                   type="checkbox"
                   checked={form.is_active}
                   onChange={(e) => handleChange('is_active', e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  className="w-4 h-4 rounded border-slate-300 text-slate-800 focus:ring-slate-500"
                 />
                 Active
               </label>
@@ -276,7 +276,7 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
                   type="checkbox"
                   checked={form.is_custom}
                   onChange={(e) => handleChange('is_custom', e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  className="w-4 h-4 rounded border-slate-300 text-slate-800 focus:ring-slate-500"
                 />
                 Custom
               </label>
@@ -330,13 +330,13 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
                       return (
                         <div
                           key={f.feature_key}
-                          className={`flex items-center justify-between p-3 rounded-lg border ${state.is_included ? 'bg-emerald-50 border-emerald-100' : 'bg-white border-slate-200'}`}
+                          className={`flex items-center justify-between p-3 rounded-lg border ${state.is_included ? 'bg-slate-100 border-slate-200' : 'bg-white border-slate-200'}`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <button
                               type="button"
                               onClick={() => toggleFeature(f.feature_key)}
-                              className={`w-5 h-5 rounded border flex items-center justify-center ${state.is_included ? 'bg-blue-600 border-blue-600' : 'border-slate-300 bg-white'}`}
+                              className={`w-5 h-5 rounded border flex items-center justify-center ${state.is_included ? 'bg-slate-800 border-slate-800' : 'border-slate-300 bg-white'}`}
                             >
                               {state.is_included && <CheckIcon className="w-3.5 h-3.5 text-white" />}
                             </button>
@@ -351,7 +351,7 @@ function PackageEditorModal({ package: pkg, catalog, onClose, onSave }) {
                               type="checkbox"
                               checked={state.is_addon}
                               onChange={() => toggleAddon(f.feature_key)}
-                              className="w-4 h-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500"
+                              className="w-4 h-4 rounded border-slate-300 text-slate-800 focus:ring-slate-500"
                             />
                             Add-on
                           </label>

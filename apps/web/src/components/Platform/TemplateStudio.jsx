@@ -287,14 +287,14 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
                       <button
                         onClick={() => handleOpenEdit(d)}
                         aria-label={`Edit ${d.display_name}`}
-                        className="text-slate-400 hover:text-blue-600"
+                        className="text-slate-400 hover:text-slate-800"
                       >
                         <PencilIcon className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => setDeleteTarget(d)}
                         aria-label={`Delete ${d.display_name}`}
-                        className="text-slate-400 hover:text-red-600"
+                        className="text-slate-400 hover:text-slate-800"
                       >
                         <TrashIcon className="w-4 h-4" />
                       </button>
@@ -327,7 +327,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
             </div>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-slate-800 mb-1">Discipline Key <span className="text-red-500">*</span></label>
+                <label className="block text-sm font-semibold text-slate-800 mb-1">Discipline Key <span className="text-slate-800">*</span></label>
                 <input
                   type="text"
                   value={form.discipline_key}
@@ -339,7 +339,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
                 <p className="text-xs text-slate-400 mt-1">Lowercase, no spaces (e.g., engineering, medical)</p>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-slate-800 mb-1">Display Name <span className="text-red-500">*</span></label>
+                <label className="block text-sm font-semibold text-slate-800 mb-1">Display Name <span className="text-slate-800">*</span></label>
                 <input
                   type="text"
                   value={form.display_name}
@@ -386,7 +386,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
                       type="checkbox"
                       checked={form.is_active}
                       onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
-                      className="w-4 h-4 text-blue-600 rounded"
+                      className="w-4 h-4 text-slate-800 rounded"
                     />
                     <span className="text-sm text-slate-800">Active</span>
                   </label>
@@ -425,7 +425,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-red-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-50"
               >
                 {deleting ? 'Deleting…' : 'Delete'}
               </button>

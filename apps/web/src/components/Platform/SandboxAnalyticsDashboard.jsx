@@ -103,7 +103,7 @@ export default function SandboxAnalyticsDashboard() {
   return (
     <div className="p-6 space-y-6" data-testid="sandbox-analytics-dashboard">
       <div className="flex items-center gap-3 mb-2">
-        <ChartBarIcon className="w-6 h-6 text-blue-600" />
+        <ChartBarIcon className="w-6 h-6 text-slate-800" />
         <h1 className="text-2xl font-semibold text-slate-900">Sandbox Analytics</h1>
       </div>
 
@@ -113,25 +113,25 @@ export default function SandboxAnalyticsDashboard() {
           icon={<ChartBarIcon className="w-5 h-5" />}
           label="Total Sessions"
           value={stats.totalSessions}
-          color="blue"
+          color="slate2"
         />
         <StatCard
           icon={<ClockIcon className="w-5 h-5" />}
           label="Active Now"
           value={stats.activeNow}
-          color="green"
+          color="slate3"
         />
         <StatCard
           icon={<UserGroupIcon className="w-5 h-5" />}
           label="Total Leads"
           value={stats.totalLeads}
-          color="purple"
+          color="slate4"
         />
         <StatCard
           icon={<ArrowTrendingUpIcon className="w-5 h-5" />}
           label="Conversion Rate"
           value={stats.totalLeads > 0 ? `${((stats.convertedLeads / stats.totalLeads) * 100).toFixed(1)}%` : '0%'}
-          color="orange"
+          color="slate"
         />
       </div>
 
@@ -139,7 +139,7 @@ export default function SandboxAnalyticsDashboard() {
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
         <div className="p-4 border-b border-slate-100">
           <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
-            <BuildingOffice2Icon className="w-5 h-5 text-blue-600" />
+            <BuildingOffice2Icon className="w-5 h-5 text-slate-800" />
             Hot Institutions
           </h2>
           <p className="text-sm text-slate-800 mt-1">Top institutions by sandbox session count (last 30 days)</p>
@@ -176,7 +176,7 @@ export default function SandboxAnalyticsDashboard() {
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
         <div className="p-4 border-b border-slate-100">
           <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
-            <UserGroupIcon className="w-5 h-5 text-purple-600" />
+            <UserGroupIcon className="w-5 h-5 text-slate-800" />
             Lead Follow-up Queue
           </h2>
           <p className="text-sm text-slate-800 mt-1">Recent sandbox leads — reach out to convert them</p>
@@ -208,7 +208,7 @@ export default function SandboxAnalyticsDashboard() {
                       <div className="flex gap-2">
                         <a
                           href={`mailto:${lead.email}`}
-                          className="text-blue-600 hover:text-blue-800"
+                          className="text-slate-800 hover:text-slate-900"
                           data-testid={`email-lead-${lead.id}`}
                         >
                           <EnvelopeIcon className="w-4 h-4" />
@@ -216,7 +216,7 @@ export default function SandboxAnalyticsDashboard() {
                         {lead.phone && (
                           <a
                             href={`tel:${lead.phone}`}
-                            className="text-green-600 hover:text-green-800"
+                            className="text-slate-800 hover:text-slate-900"
                             data-testid={`call-lead-${lead.id}`}
                           >
                             <PhoneIcon className="w-4 h-4" />
@@ -237,10 +237,10 @@ export default function SandboxAnalyticsDashboard() {
 
 function StatCard({ icon, label, value, color }) {
   const colors = {
-    blue: 'bg-blue-50 text-blue-700',
-    green: 'bg-green-50 text-green-700',
-    purple: 'bg-purple-50 text-purple-700',
-    orange: 'bg-orange-50 text-orange-700',
+    slate2: 'bg-slate-100 text-slate-800',
+    slate3: 'bg-slate-100 text-slate-800',
+    slate4: 'bg-slate-100 text-slate-800',
+    slate: 'bg-slate-100 text-slate-800',
   };
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4" data-testid={`stat-${label.toLowerCase().replace(/\s/g, '-')}`}>

@@ -18,20 +18,20 @@ import {
 } from '@heroicons/react/24/outline';
 
 const packageColors = {
-  alumni_connect: 'bg-blue-600',
-  placements: 'bg-emerald-600',
-  complete_campus: 'bg-violet-600',
+  alumni_connect: 'bg-slate-800',
+  placements: 'bg-slate-700',
+  complete_campus: 'bg-slate-600',
 };
 
 const packageClasses = {
   alumni_connect: 'border-blue-600 ring-2 ring-offset-2 ring-blue-200',
-  placements: 'border-emerald-600 ring-2 ring-offset-2 ring-emerald-200',
+  placements: 'border-slate-700 ring-2 ring-offset-2 ring-slate-200',
   complete_campus: 'border-violet-600 ring-2 ring-offset-2 ring-violet-200',
 };
 
 const addonColors = {
-  alumni_giving: 'bg-amber-500',
-  accreditation: 'bg-rose-500',
+  alumni_giving: 'bg-slate-1000',
+  accreditation: 'bg-slate-600',
   languages: 'bg-cyan-500',
 };
 
@@ -46,7 +46,7 @@ function slugify(input) {
 function Input({ label, value, onChange, placeholder, type = 'text', error, hint, required }) {
   return (
     <label className="block">
-      <span className="block text-sm font-medium text-slate-800 mb-1">{label}{required && <span className="text-red-500 ml-0.5">*</span>}</span>
+      <span className="block text-sm font-medium text-slate-800 mb-1">{label}{required && <span className="text-slate-800 ml-0.5">*</span>}</span>
       {hint && <span className="block text-xs text-slate-800 mb-1">{hint}</span>}
       <input
         type={type}
@@ -54,9 +54,9 @@ function Input({ label, value, onChange, placeholder, type = 'text', error, hint
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${error ? 'border-red-300 focus:ring-red-200' : 'border-slate-300 focus:ring-blue-200 focus:border-blue-500'}`}
+        className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${error ? 'border-red-300 focus:ring-red-200' : 'border-slate-300 focus:ring-blue-200 focus:border-slate-700'}`}
       />
-      {error && <span className="block text-xs text-red-600 mt-1">{error}</span>}
+      {error && <span className="block text-xs text-slate-800 mt-1">{error}</span>}
     </label>
   );
 }
@@ -120,7 +120,7 @@ const Step1InstitutionDetails = React.memo(function Step1InstitutionDetails({ fo
             value={form.primaryColor}
             onChange={(e) => onChange('primaryColor', e.target.value)}
             aria-label="Primary brand color hex value"
-            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500"
+            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-slate-700"
           />
         </div>
       </label>
@@ -165,7 +165,7 @@ const Step2PackageSelection = React.memo(function Step2PackageSelection({ packag
                     : formatCurrency(pkg.price_annual_cents, pkg.currency)}
                   <span className="text-slate-800 font-normal">{form.billingCycle === 'monthly' ? ' / month' : ' / year'}</span>
                 </div>
-                {selected && <CheckCircleIcon className="w-5 h-5 text-emerald-600 mt-2" />}
+                {selected && <CheckCircleIcon className="w-5 h-5 text-slate-800 mt-2" />}
               </button>
             );
           })}
@@ -206,7 +206,7 @@ const Step2PackageSelection = React.memo(function Step2PackageSelection({ packag
                       ? formatCurrency(addon.price_monthly_cents, addon.currency)
                       : formatCurrency(addon.price_annual_cents, addon.currency)}
                   </span>
-                  <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${selected ? 'bg-blue-600 border-blue-600' : 'border-slate-300'}`}>
+                  <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${selected ? 'bg-slate-800 border-blue-600' : 'border-slate-300'}`}>
                     {selected && <CheckCircleIcon className="w-4 h-4 text-white" />}
                   </div>
                 </div>
@@ -224,7 +224,7 @@ const Step2PackageSelection = React.memo(function Step2PackageSelection({ packag
               key={cycle}
               type="button"
               onClick={() => onChange('billingCycle', cycle)}
-              className={`px-4 py-2 rounded-lg border text-sm font-medium capitalize ${form.billingCycle === cycle ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'}`}
+              className={`px-4 py-2 rounded-lg border text-sm font-medium capitalize ${form.billingCycle === cycle ? 'bg-slate-800 text-white border-blue-600' : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'}`}
             >
               {cycle}
             </button>
@@ -301,7 +301,7 @@ function Step4ReviewCreate({ packages, addons, form }) {
         </div>
         <div className="flex justify-between py-2">
           <dt className="text-slate-800">Owner</dt>
-          <dd className="font-medium text-slate-900">{form.ownerEmail || <span className="text-red-600">Not set — required</span>}</dd>
+          <dd className="font-medium text-slate-900">{form.ownerEmail || <span className="text-slate-800">Not set — required</span>}</dd>
         </div>
       </dl>
     </div>
@@ -503,16 +503,16 @@ export default function TenantSetupWizard() {
     return (
       <div className="min-h-screen bg-slate-50 p-8 flex items-center justify-center">
         <div className="text-center max-w-md">
-          <CheckCircleIcon className="w-16 h-16 text-emerald-600 mx-auto mb-4" />
+          <CheckCircleIcon className="w-16 h-16 text-slate-800 mx-auto mb-4" />
           <h2 className="text-2xl font-semibold text-slate-900">Institution created.</h2>
           {inviteFailed ? (
             <>
-              <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-left">
-                <div className="flex items-center gap-2 text-amber-800 font-medium text-sm">
+              <div className="mt-3 rounded-lg border border-slate-200 bg-slate-100 p-4 text-left">
+                <div className="flex items-center gap-2 text-slate-900 font-medium text-sm">
                   <ExclamationTriangleIcon className="w-5 h-5 flex-shrink-0" />
                   Owner invite pending
                 </div>
-                <p className="text-xs text-amber-700 mt-1">
+                <p className="text-xs text-slate-800 mt-1">
                   The invitation email to <strong>{form.ownerEmail}</strong> could not be sent.
                   The tenant is operational but has no active owner yet.
                 </p>
@@ -521,7 +521,7 @@ export default function TenantSetupWizard() {
                 <button
                   onClick={handleResendInvite}
                   disabled={resending}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-50"
                 >
                   {resending ? 'Sending...' : 'Resend owner invite'}
                 </button>
@@ -553,7 +553,7 @@ export default function TenantSetupWizard() {
           <div className="flex items-center gap-2">
             {STEPS.map((s, i) => (
               <React.Fragment key={s}>
-                <div className={`flex-1 h-2 rounded-full ${i + 1 <= step ? 'bg-blue-600' : 'bg-slate-200'}`} />
+                <div className={`flex-1 h-2 rounded-full ${i + 1 <= step ? 'bg-slate-800' : 'bg-slate-200'}`} />
                 {i < STEPS.length - 1 && <div className="w-2" />}
               </React.Fragment>
             ))}
@@ -586,7 +586,7 @@ export default function TenantSetupWizard() {
                 onClick={handleNext}
                 disabled={submitting}
                 aria-label="Go to next step"
-                className="flex items-center gap-1 px-5 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+                className="flex items-center gap-1 px-5 py-2 rounded-lg bg-slate-800 text-white text-sm font-medium hover:bg-slate-900 disabled:opacity-50"
               >
                 Next <ChevronRightIcon className="w-4 h-4" />
               </button>
@@ -596,7 +596,7 @@ export default function TenantSetupWizard() {
                 onClick={handleSubmit}
                 disabled={submitting}
                 aria-label="Create institution"
-                className="flex items-center gap-1 px-5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 disabled:opacity-50"
+                className="flex items-center gap-1 px-5 py-2 rounded-lg bg-slate-700 text-white text-sm font-medium hover:bg-slate-900 disabled:opacity-50"
               >
                 {submitting ? 'Creating...' : 'Create Institution'}
               </button>
