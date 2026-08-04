@@ -19,7 +19,7 @@ const SOURCE_LABELS = {
 
 const STATUS_CONFIG = {
   open: { label: 'Open', color: 'red', bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200' },
-  reviewing: { label: 'Reviewing', color: 'amber', bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200' },
+  reviewing: { label: 'Reviewing', color: 'amber', bg: 'bg-slate-50', text: 'text-slate-700', border: 'border-slate-200' },
   actioned: { label: 'Actioned', color: 'green', bg: 'bg-green-50', text: 'text-green-700', border: 'border-green-200' },
   dismissed: { label: 'Dismissed', color: 'gray', bg: 'bg-gray-50', text: 'text-gray-700', border: 'border-gray-200' },
 };
@@ -139,7 +139,7 @@ export default function SupportReportsDashboard() {
 
   const statCards = [
     { key: 'open', label: 'Open', icon: AlertCircle, color: 'red', bg: 'bg-red-50', text: 'text-red-700' },
-    { key: 'reviewing', label: 'Reviewing', icon: Eye, color: 'amber', bg: 'bg-amber-50', text: 'text-amber-700' },
+    { key: 'reviewing', label: 'Reviewing', icon: Eye, color: 'amber', bg: 'bg-slate-50', text: 'text-slate-700' },
     { key: 'actioned', label: 'Actioned', icon: CheckCircle, color: 'green', bg: 'bg-green-50', text: 'text-green-700' },
     { key: 'dismissed', label: 'Dismissed', icon: X, color: 'gray', bg: 'bg-gray-50', text: 'text-gray-700' },
   ];
@@ -243,7 +243,7 @@ export default function SupportReportsDashboard() {
                         <div className="flex-1 min-w-0">
                           {/* Header row */}
                           <div className="flex items-center gap-2 mb-2">
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${srcCfg.color === 'blue' ? 'bg-blue-50 text-blue-700' : srcCfg.color === 'purple' ? 'bg-purple-50 text-purple-700' : 'bg-amber-50 text-amber-700'}`}>
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${srcCfg.color === 'blue' ? 'bg-blue-50 text-blue-700' : srcCfg.color === 'purple' ? 'bg-purple-50 text-purple-700' : 'bg-slate-50 text-slate-700'}`}>
                               <SrcIcon className="w-3 h-3" />
                               {srcCfg.label}
                             </span>
@@ -280,7 +280,7 @@ export default function SupportReportsDashboard() {
                           <div className="flex flex-col gap-2 shrink-0">
                             <button
                               onClick={() => openActionModal('warn', report)}
-                              className="px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-xs font-medium hover:bg-amber-100 transition-colors flex items-center gap-1"
+                              className="px-3 py-1.5 bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-medium hover:bg-slate-100 transition-colors flex items-center gap-1"
                             >
                               <AlertTriangle className="w-3.5 h-3.5" />
                               Warn User
@@ -343,8 +343,8 @@ export default function SupportReportsDashboard() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 mb-4">
-              <div className={`p-2.5 rounded-full ${actionModal.type === 'warn' ? 'bg-amber-100' : actionModal.type === 'block' ? 'bg-red-100' : 'bg-gray-100'}`}>
-                {actionModal.type === 'warn' && <AlertTriangle className="w-5 h-5 text-amber-600" />}
+              <div className={`p-2.5 rounded-full ${actionModal.type === 'warn' ? 'bg-slate-100' : actionModal.type === 'block' ? 'bg-red-100' : 'bg-gray-100'}`}>
+                {actionModal.type === 'warn' && <AlertTriangle className="w-5 h-5 text-slate-600" />}
                 {actionModal.type === 'block' && <Ban className="w-5 h-5 text-red-600" />}
                 {actionModal.type === 'dismiss' && <X className="w-5 h-5 text-gray-600" />}
               </div>
@@ -399,7 +399,7 @@ export default function SupportReportsDashboard() {
                 onClick={handleAction}
                 disabled={!actionReason.trim() || actionSubmitting}
                 className={`px-4 py-2.5 text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed ${
-                  actionModal.type === 'warn' ? 'bg-amber-600 hover:bg-amber-700' :
+                  actionModal.type === 'warn' ? 'bg-slate-600 hover:bg-slate-700' :
                   actionModal.type === 'block' ? 'bg-red-600 hover:bg-red-700' :
                   'bg-gray-600 hover:bg-gray-700'
                 }`}

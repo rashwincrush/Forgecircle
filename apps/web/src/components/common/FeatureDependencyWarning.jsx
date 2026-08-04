@@ -27,15 +27,15 @@ export default function FeatureDependencyWarning({ featureKey }) {
   if (hasMissingRequires) {
     const depList = missingRequires.join(', ');
     return (
-      <div className="rounded-lg border border-orange-300 bg-orange-50 p-4 shadow-sm">
+      <div className="rounded-lg border border-slate-300 bg-slate-50 p-4 shadow-sm">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 flex-shrink-0 text-orange-600 mt-0.5" />
+          <AlertTriangle className="h-5 w-5 flex-shrink-0 text-slate-600 mt-0.5" />
           <div className="flex-1">
-            <p className="text-sm font-semibold text-orange-800">
+            <p className="text-sm font-semibold text-slate-800">
               This feature requires {depList} to be enabled. Please contact an
               administrator.
             </p>
-            <p className="text-xs text-orange-600 mt-1">
+            <p className="text-xs text-slate-600 mt-1">
               The feature will not function correctly until the required
               dependencies are activated.
             </p>
@@ -48,14 +48,14 @@ export default function FeatureDependencyWarning({ featureKey }) {
   // ─── Soft recommendation: yellow info banner ──────────────────────────
   const depList = missingRecommends.join(', ');
   return (
-    <div className="rounded-lg border border-yellow-300 bg-yellow-50 p-4 shadow-sm">
+    <div className="rounded-lg border border-slate-300 bg-slate-50 p-4 shadow-sm">
       <div className="flex items-start gap-3">
-        <Info className="h-5 w-5 flex-shrink-0 text-yellow-600 mt-0.5" />
+        <Info className="h-5 w-5 flex-shrink-0 text-slate-600 mt-0.5" />
         <div className="flex-1">
-          <p className="text-sm font-semibold text-yellow-800">
+          <p className="text-sm font-semibold text-slate-800">
             This feature works best with {depList} enabled.
           </p>
-          <p className="text-xs text-yellow-600 mt-1">
+          <p className="text-xs text-slate-600 mt-1">
             Some functionality may be limited. Consider contacting an
             administrator to enable the recommended dependencies.
           </p>

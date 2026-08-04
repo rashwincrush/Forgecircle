@@ -195,7 +195,7 @@ export default function PlatformTenantSetupPage() {
       setTimeout(() => navigate('/platform/tenants', { replace: true }), 1500);
     } catch (err) {
       logger.error('Platform tenant setup failed', err);
-      setError(err?.message || 'Tenant setup failed. Please try again.');
+      setError(err?.message || 'Institution setup failed. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -386,7 +386,7 @@ export default function PlatformTenantSetupPage() {
   return (
     <div className="min-h-screen bg-[var(--fc-bg)] p-6 text-[var(--fc-text-body)]">
       <div className="mx-auto max-w-2xl">
-        <h1 className="mb-2 text-2xl font-bold text-[var(--fc-text-heading)]">Create New Tenant</h1>
+        <h1 className="mb-2 text-2xl font-bold text-[var(--fc-text-heading)]">Create New Institution</h1>
         <p className="mb-6 text-sm text-[var(--fc-text-muted)]">
           Step {step} of {STEPS.length}: {STEPS[step - 1]}
         </p>
@@ -419,9 +419,9 @@ export default function PlatformTenantSetupPage() {
 
         {created ? (
           <div className="rounded-xl border border-[var(--fc-success)] bg-[var(--fc-success)]/10 p-6 text-center">
-            <h2 className="text-xl font-semibold text-[var(--fc-success)]">Tenant created!</h2>
+            <h2 className="text-xl font-semibold text-[var(--fc-success)]">Institution created!</h2>
             <p className="mt-2 text-sm text-[var(--fc-text-body)]">
-              The owner invitation has been sent to {form.ownerEmail}. Redirecting to tenants…
+              The owner invitation has been sent to {form.ownerEmail}. Redirecting to institutions…
             </p>
           </div>
         ) : (
@@ -457,7 +457,7 @@ export default function PlatformTenantSetupPage() {
                   disabled={submitting}
                   className="rounded-lg bg-[var(--fc-primary)] px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
                 >
-                  {submitting ? 'Creating…' : 'Create Tenant & Invite Owner'}
+                  {submitting ? 'Creating…' : 'Create Institution & Invite Owner'}
                 </button>
               )}
             </div>

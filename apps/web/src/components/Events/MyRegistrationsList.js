@@ -101,7 +101,7 @@ const MyRegistrationsList = () => {
                         </span>
                       )}
                       {ev.has_cost && !pLabel && (
-                        <span className="px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-700 rounded-full">
+                        <span className="px-2 py-0.5 text-xs font-medium bg-slate-50 text-slate-700 rounded-full">
                           Payment Pending
                         </span>
                       )}

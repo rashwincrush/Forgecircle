@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from 'react-hot-toast';
 import { getMfaAal } from '../../api/auth';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
@@ -10,11 +10,12 @@ import {
   createPrivacyIncident,
   updatePrivacyIncident,
 } from '../../api/privacy';
+import { usePermissions } from '../../hooks/usePermissions';
 
 const SEVERITY_COLORS = {
   low: 'bg-blue-100 text-blue-800 border-blue-200',
-  medium: 'bg-amber-100 text-amber-800 border-amber-200',
-  high: 'bg-orange-100 text-orange-800 border-orange-200',
+  medium: 'bg-slate-100 text-slate-800 border-slate-200',
+  high: 'bg-slate-100 text-slate-800 border-slate-200',
   critical: 'bg-red-100 text-red-800 border-red-200',
 };
 
@@ -51,11 +52,13 @@ export default function AdminBreachWorkflow() {
   });
 
   // P1-SEC: Require MFA (AAL2) for accessing breach data
+  // P2 fix: Added mounted flag to prevent state update on unmounted component
   useEffect(() => {
+    let mounted = true;
     const checkMfa = async () => {
       try {
         const data = await getMfaAal();
-        if (data?.currentLevel === 'aal2') {
+        if (mounted && data?.currentLevel === 'aal2') {
           setMfaVerified(true);
         }
       } catch {
@@ -63,6 +66,7 @@ export default function AdminBreachWorkflow() {
       }
     };
     if (breachEnabled) checkMfa();
+    return () => { mounted = false; };
   }, [breachEnabled]);
 
   const loadIncidents = useCallback(async () => {
@@ -131,6 +135,21 @@ export default function AdminBreachWorkflow() {
     }
   };
 
+  // P2 fix: Wrap stats in useMemo to avoid recompute on every render
+  // Must be before any early return to satisfy rules-of-hooks
+  const stats = useMemo(() => ({
+    open: incidents.filter((i) => i.status === 'open').length,
+    investigating: incidents.filter((i) => i.status === 'investigating').length,
+    resolved: incidents.filter((i) => i.status === 'resolved' || i.status === 'closed').length,
+    affected: incidents.reduce((sum, i) => sum + (i.affected_users_count || 0), 0),
+  }), [incidents]);
+
+  // P1 fix: Defense-in-depth — verify admin role at component level
+  const { isAdminLike } = usePermissions();
+  if (!isAdminLike) {
+    return <div className="p-6 text-center text-gray-500">You do not have permission to access this page.</div>;
+  }
+
   if (!breachEnabled) {
     return (
       <div className="max-w-4xl mx-auto p-6">
@@ -142,13 +161,6 @@ export default function AdminBreachWorkflow() {
       </div>
     );
   }
-
-  const stats = {
-    open: incidents.filter((i) => i.status === 'open').length,
-    investigating: incidents.filter((i) => i.status === 'investigating').length,
-    resolved: incidents.filter((i) => i.status === 'resolved' || i.status === 'closed').length,
-    affected: incidents.reduce((sum, i) => sum + (i.affected_users_count || 0), 0),
-  };
 
   return (
     <div className="max-w-5xl mx-auto p-6">
@@ -176,7 +188,7 @@ export default function AdminBreachWorkflow() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         <div className="bg-white rounded-xl border border-gray-100 p-4">
           <div className="flex items-center gap-2 mb-1">
-            <Clock className="w-4 h-4 text-amber-500" />
+            <Clock className="w-4 h-4 text-slate-500" />
             <span className="text-xs text-gray-500">Open</span>
           </div>
           <p className="text-2xl font-bold text-gray-900">{stats.open}</p>
@@ -341,8 +353,8 @@ export default function AdminBreachWorkflow() {
       )}
 
       {/* GDPR/DPDP Notice */}
-      <div className="mt-6 rounded-xl bg-amber-50 border border-amber-100 p-4">
-        <p className="text-sm text-amber-800">
+      <div className="mt-6 rounded-xl bg-slate-50 border border-slate-100 p-4">
+        <p className="text-sm text-slate-800">
           <strong>GDPR Article 33:</strong> Notify the supervisory authority within 72 hours of becoming aware of a breach.
           <strong> DPDP Section 8(6):</strong> Notify the Data Protection Board and affected individuals promptly.
         </p>

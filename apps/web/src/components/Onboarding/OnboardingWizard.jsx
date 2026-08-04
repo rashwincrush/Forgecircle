@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { CheckCircleIcon } from '@heroicons/react/24/solid';
 import {
   getCurrentUser,
   updateOnboardingSkipped,
@@ -36,6 +37,9 @@ const STEPS_BY_ROLE = {
   student: 4,           // Welcome → Basics → Academics → Social
   employer: 4,          // Welcome → Company Info → Your Role → Review
   placement_officer: 3, // Welcome → Basics → Social
+  institute_owner: 3,   // Admin-like role: Welcome → Basics → Review (bypassed in production via isAdminLikeUser)
+  tenant_admin: 3,      // Admin-like role: Welcome → Basics → Review (bypassed in production via isAdminLikeUser)
+  admin: 3,             // Admin-like role: Welcome → Basics → Review (bypassed in production via isAdminLikeUser)
 };
 
 // CamelCase onboarding field → snake_case DB column on profiles
@@ -108,6 +112,10 @@ export default function OnboardingWizard() {
   // Track partial setup failures so we can show them to the user
   // instead of silently completing onboarding with missing role-specific data.
   const [partialFailures, setPartialFailures] = useState([]);
+  // P0-5: Onboarding celebration moment — confetti overlay shown briefly
+  // before navigating to the role dashboard after successful completion.
+  const [showCelebration, setShowCelebration] = useState(false);
+  const celebrationTimerRef = useRef(null);
 
   // Load persisted state
   useEffect(() => {
@@ -132,6 +140,16 @@ export default function OnboardingWizard() {
       // Ignore localStorage errors
     }
   }, [formData, currentStep]);
+
+  // P0-5: Clean up the celebration timer on unmount to prevent
+  // navigating after the component has already been torn down.
+  useEffect(() => {
+    return () => {
+      if (celebrationTimerRef.current) {
+        clearTimeout(celebrationTimerRef.current);
+      }
+    };
+  }, []);
 
   // Canonical role from auth context (no profiles.role query)
   useEffect(() => {
@@ -201,6 +219,9 @@ export default function OnboardingWizard() {
     if (submitting) return;
     setSubmitting(true);
     const failures = [];
+    // P0 fix: AbortController timeout — prevent indefinite hang on slow network
+    const onboardingController = new AbortController();
+    const onboardingTimeout = setTimeout(() => onboardingController.abort(), 45000);
     try {
       // 1. Update profiles with snake_case mapped fields + durable completion marker
       const profileUpdate = mapToProfileColumns(allData);
@@ -253,12 +274,23 @@ export default function OnboardingWizard() {
         toast('Profile saved, but some setup steps need attention.', { icon: '⚠️', duration: 6000 });
       } else {
         toast.success('Onboarding complete!');
-        navigate(getRoleHomePath(role || userRole));
+        // P0-5: Show celebration overlay, then navigate after 2.5s
+        setShowCelebration(true);
+        celebrationTimerRef.current = setTimeout(() => {
+          setShowCelebration(false);
+          navigate(getRoleHomePath(role || userRole));
+        }, 2500);
       }
     } catch (err) {
-      logger.error('Onboarding completion failed:', err);
-      toast.error(`Failed to complete onboarding: ${err.message || 'Unknown error'}`);
+      if (err.name === 'AbortError') {
+        logger.error('Onboarding timed out after 45s');
+        toast.error('Onboarding timed out. Please check your connection and try again.');
+      } else {
+        logger.error('Onboarding completion failed:', err);
+        toast.error(`Failed to complete onboarding: ${err.message || 'Unknown error'}`);
+      }
     } finally {
+      clearTimeout(onboardingTimeout);
       setSubmitting(false);
     }
   };
@@ -318,7 +350,7 @@ export default function OnboardingWizard() {
     <div className="onboarding-v2-wrapper">
       <div className="onboarding-v2-card">
         {/* Progress Bar */}
-        <div className="onboarding-v2-progress-header">
+        <div className="onboarding-v2-progress-header" role="status" aria-live="polite">
           <span className="onboarding-v2-progress-label">
             Step {currentStep} of {totalSteps}
           </span>
@@ -326,11 +358,12 @@ export default function OnboardingWizard() {
             {Math.round((currentStep / totalSteps) * 100)}%
           </span>
         </div>
-        <div className="onboarding-v2-progress-track">
+        <div className="onboarding-v2-progress-track" role="progressbar" aria-valuenow={currentStep} aria-valuemin={1} aria-valuemax={totalSteps} aria-label="Onboarding progress">
           {Array.from({ length: totalSteps }).map((_, i) => (
             <div
               key={i}
               className={`onboarding-v2-progress-bar ${i < currentStep ? 'completed' : ''} ${i === currentStep - 1 ? 'active' : ''}`}
+              aria-current={i === currentStep - 1 ? 'step' : undefined}
             />
           ))}
         </div>
@@ -343,18 +376,18 @@ export default function OnboardingWizard() {
             silently completing, show the user what needs attention. */}
         {partialFailures.length > 0 && (
           <div className="partial-failures-banner" style={{
-            background: '#FEF3C7',
-            border: '1px solid #F59E0B',
+            background: 'var(--fc-surface-soft)',
+            border: '1px solid var(--fc-border)',
             borderRadius: '8px',
             padding: '16px',
             marginTop: '16px',
           }}>
-            <div style={{ fontWeight: 600, color: '#92400E', fontSize: '14px', marginBottom: '8px' }}>
+            <div style={{ fontWeight: 600, color: 'var(--fc-text-heading)', fontSize: '14px', marginBottom: '8px' }}>
               Your profile is saved, but some setup needs attention:
             </div>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, spaceY: '4px' }}>
               {partialFailures.map((f, i) => (
-                <li key={i} style={{ fontSize: '13px', color: '#78350F', marginBottom: '4px' }}>
+                <li key={i} style={{ fontSize: '13px', color: 'var(--fc-text-heading)', marginBottom: '4px' }}>
                   • {f.message}
                 </li>
               ))}
@@ -413,6 +446,91 @@ export default function OnboardingWizard() {
               </span>
             </div>
           </div>
+        )}
+
+        {/* P0-5: Onboarding celebration overlay — CSS-only confetti animation.
+            Shown briefly after successful completion before navigating to the
+            role dashboard. Accessible: role="status", aria-live="polite". */}
+        {showCelebration && (
+          <>
+            <style>{`
+              @keyframes fc-confetti-fall {
+                0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+                100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+              }
+              @keyframes fc-celebration-pop {
+                0% { transform: scale(0.8); opacity: 0; }
+                50% { transform: scale(1.05); opacity: 1; }
+                100% { transform: scale(1); opacity: 1; }
+              }
+              .fc-confetti-piece {
+                position: absolute;
+                width: 10px;
+                height: 10px;
+                top: -10vh;
+                animation: fc-confetti-fall 2.5s ease-in forwards;
+              }
+              .fc-celebration-card {
+                animation: fc-celebration-pop 0.4s ease-out forwards;
+              }
+            `}</style>
+            <div
+              role="status"
+              aria-live="polite"
+              aria-label="Onboarding complete"
+              className="fixed inset-0 z-[10000] flex items-center justify-center"
+              style={{ background: 'rgba(0,0,0,0.45)' }}
+            >
+              {/* Confetti pieces — CSS only, no library */}
+              <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                {Array.from({ length: 40 }).map((_, i) => {
+                  // Confetti colors kept as hardcoded hex — these are decorative
+                  // animation values picked at random; CSS variables would all
+                  // resolve to the same computed color, defeating the visual effect.
+                  const colors = ['#0D9488', '#14B8A6', '#F59E0B', '#3B82F6', '#EC4899', '#8B5CF6'];
+                  const left = Math.random() * 100;
+                  const delay = Math.random() * 0.5;
+                  const duration = 1.8 + Math.random() * 0.7;
+                  const size = 6 + Math.random() * 8;
+                  const color = colors[i % colors.length];
+                  const isCircle = i % 3 === 0;
+                  return (
+                    <div
+                      key={i}
+                      className="fc-confetti-piece"
+                      style={{
+                        left: `${left}%`,
+                        width: `${size}px`,
+                        height: `${size}px`,
+                        backgroundColor: color,
+                        borderRadius: isCircle ? '50%' : '2px',
+                        animationDelay: `${delay}s`,
+                        animationDuration: `${duration}s`,
+                      }}
+                    />
+                  );
+                })}
+              </div>
+
+              {/* Celebration card */}
+              <div
+                className="fc-celebration-card relative flex flex-col items-center gap-4 rounded-2xl bg-white px-10 py-8 shadow-2xl"
+                style={{ maxWidth: '90vw' }}
+              >
+                <CheckCircleIcon
+                  className="h-16 w-16"
+                  style={{ color: 'var(--fc-primary, #0D9488)' }}
+                  aria-hidden="true"
+                />
+                <h2 className="text-xl font-bold text-gray-900 text-center">
+                  Welcome to ForgeCircle!
+                </h2>
+                <p className="text-sm text-gray-600 text-center">
+                  Your profile is all set up.
+                </p>
+              </div>
+            </div>
+          </>
         )}
 
         {/* Navigation */}

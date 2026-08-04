@@ -234,7 +234,7 @@ export const UI_RECOVERY_SCREENS = [
   {
     id: 'fc-ui-16-placement',
     label: 'Placement Workspace (PO)',
-    route: '/admin/placement-drives',
+    route: '/placement-staff/drives',
     icon: 'list',
     description: 'FC-UI-16: Placement Officer — Companies, Drives, Reports, Referrals',
     task: 'FC-UI-16',

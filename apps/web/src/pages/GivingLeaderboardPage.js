@@ -62,11 +62,11 @@ export default function GivingLeaderboardPage() {
                   <div className="flex-shrink-0">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold ${
                       entry.rank === 1
-                        ? 'bg-yellow-100 text-yellow-700'
+                        ? 'bg-slate-100 text-slate-700'
                         : entry.rank === 2
                         ? 'bg-gray-100 text-gray-700'
                         : entry.rank === 3
-                        ? 'bg-orange-100 text-orange-700'
+                        ? 'bg-slate-100 text-slate-700'
                         : 'bg-blue-50 text-blue-700'
                     }`}>
                       {entry.rank === 1 ? (

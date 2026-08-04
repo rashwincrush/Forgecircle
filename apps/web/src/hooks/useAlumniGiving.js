@@ -49,13 +49,13 @@ export const contributionStatusLabels = {
 
 export const contributionStatusColors = {
   not_required: 'bg-gray-100 text-gray-800',
-  pending: 'bg-yellow-100 text-yellow-800',
+  pending: 'bg-slate-100 text-slate-800',
   payment_submitted: 'bg-blue-100 text-blue-800',
   admin_verified: 'bg-purple-100 text-purple-800',
   confirmed: 'bg-green-100 text-green-800',
   failed: 'bg-red-100 text-red-800',
   cancelled: 'bg-gray-100 text-gray-600',
-  refunded: 'bg-orange-100 text-orange-800',
+  refunded: 'bg-slate-100 text-slate-800',
 };
 
 export const itemPurposeTypeLabels = {

@@ -26,7 +26,7 @@ export default function DepartmentSelect({ degreeCode, value, onChange, disabled
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       {loadError && (
-        <div className="mb-2 text-xs text-yellow-700 bg-yellow-50 border border-yellow-200 rounded px-2 py-1">
+        <div className="mb-2 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded px-2 py-1">
           Couldn't load department data. Please retry.
         </div>
       )}

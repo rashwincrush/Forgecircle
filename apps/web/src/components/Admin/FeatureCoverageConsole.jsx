@@ -67,7 +67,13 @@ function FeatureRow({ feature }) {
 
   return (
     <>
-      <tr className="hover:bg-[var(--fc-surface-soft)] cursor-pointer" onClick={() => setExpanded(!expanded)}>
+      <tr
+        className="hover:bg-[var(--fc-surface-soft)] cursor-pointer"
+        role="button"
+        tabIndex={0}
+        onClick={() => setExpanded(!expanded)}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpanded(!expanded); } }}
+      >
         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-[var(--fc-text-heading)]">
           {feature.feature_key}
         </td>

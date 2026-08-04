@@ -141,7 +141,7 @@ export default function PlacementDashboardV3() {
       )}
 
       <section className="v3-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-        <Link to="/admin/companies" className="v3-stat-card v3-stat-card-clickable" style={{ cursor: 'pointer' }}>
+        <Link to="/placement-staff/companies" className="v3-stat-card v3-stat-card-clickable" style={{ cursor: 'pointer' }}>
           <div className="v3-stat-icon teal"><BuildingOffice2Icon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Companies</div>
@@ -149,7 +149,7 @@ export default function PlacementDashboardV3() {
             <div className="v3-stat-change neutral"><MinusIcon /> Total</div>
           </div>
         </Link>
-        <Link to="/admin/placement-drives" className="v3-stat-card v3-stat-card-clickable" style={{ cursor: 'pointer' }}>
+        <Link to="/placement-staff/drives" className="v3-stat-card v3-stat-card-clickable" style={{ cursor: 'pointer' }}>
           <div className="v3-stat-icon purple"><RocketLaunchIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Active Drives</div>
@@ -157,7 +157,7 @@ export default function PlacementDashboardV3() {
             <div className="v3-stat-change up"><ArrowPathIcon /> Running</div>
           </div>
         </Link>
-        <Link to="/admin/placement-reports" className="v3-stat-card v3-stat-card-clickable" style={{ cursor: 'pointer' }}>
+        <Link to="/placement-staff/reports" className="v3-stat-card v3-stat-card-clickable" style={{ cursor: 'pointer' }}>
           <div className="v3-stat-icon amber"><ChartBarIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Outcomes</div>
@@ -231,7 +231,7 @@ export default function PlacementDashboardV3() {
               <div className="fc-empty-title">No active drives</div>
               <div className="fc-empty-text">Create a drive to start the placement cycle.</div>
               <Link
-                to="/admin/placement-drives/new"
+                to="/placement-staff/drives/new"
                 className="mt-4 inline-flex items-center rounded-lg bg-ocean-600 px-4 py-2 text-sm font-semibold text-white hover:bg-ocean-700 transition-colors"
               >
                 Create a Drive

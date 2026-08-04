@@ -34,6 +34,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { useAuth } from './AuthContext';
 import { usePermissions } from '../hooks/usePermissions';
 import { supabase } from '../utils/supabase';
+import { getActiveAccessRequest } from '../api/tenantAccess';
 import logger from '../utils/logger';
 
 const PREVIEW_DURATION_MS = 30 * 60 * 1000; // 30 minutes
@@ -229,7 +230,7 @@ export function ViewAsRoleProvider({ children }) {
   }, [user?.id]);
 
   // Start tenant view-as (called from SupportViewAsPage when active access exists)
-  const startTenantViewAs = useCallback((viewAsState) => {
+  const startTenantViewAs = useCallback(async (viewAsState) => {
     // viewAsState: { requestId, tenantId, tenantName, role, expiresAt }
     if (!viewAsState?.tenantId || !viewAsState?.expiresAt) {
       logger.warn('Tenant view-as: missing required fields');
@@ -238,6 +239,19 @@ export function ViewAsRoleProvider({ children }) {
     const expiresAt = new Date(viewAsState.expiresAt).getTime();
     if (Date.now() >= expiresAt) {
       logger.warn('Tenant view-as: access already expired');
+      return;
+    }
+
+    // Verify the access request is still active in the DB before starting
+    try {
+      const activeRequest = await getActiveAccessRequest({ tenantId: viewAsState.tenantId });
+      if (!activeRequest) {
+        logger.warn('Tenant view-as: no active access request found in DB — access may have been revoked');
+        return;
+      }
+    } catch (err) {
+      logger.warn('Tenant view-as: failed to verify active access request:', err);
+      // Fail-closed: don't start view-as if we can't verify access
       return;
     }
 

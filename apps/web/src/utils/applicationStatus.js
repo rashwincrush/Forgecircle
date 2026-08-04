@@ -70,7 +70,7 @@ export const STATUS_LABEL = {
 
 export const STATUS_BADGE_CLASS = {
   submitted: 'bg-ocean-100 text-ocean-800',
-  under_review: 'bg-yellow-100 text-yellow-800',
+  under_review: 'bg-slate-100 text-slate-800',
   shortlisted: 'bg-indigo-100 text-indigo-800',
   interviewing: 'bg-purple-100 text-purple-800',
   offered: 'bg-green-100 text-green-800',

@@ -40,7 +40,7 @@ export default function TierGate({ feature, children, fallback }) {
   }
 
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800">
       <p className="font-medium">Upgrade required</p>
       <p>This feature is available on a higher plan. Upgrade to unlock it.</p>
     </div>

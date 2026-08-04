@@ -21,6 +21,8 @@ import AlumniAtCompanyCard from './AlumniAtCompanyCard';
 import PeopleYouMayKnowCard from './PeopleYouMayKnowCard';
 import CareerTrajectoryJobs from './CareerTrajectoryJobs';
 import JobDeadlineAlerts from './JobDeadlineAlerts';
+import NewsWidget from './NewsWidget';
+import { ErrorBoundary } from '../shared/ErrorBoundary';
 import './alumni-dashboard-v3.css';
 import '../Layout/v3-unified-components.css';
 
@@ -89,7 +91,7 @@ export default function AlumniDashboardV3() {
       try {
         const rpcPromise = getDashboardSummaryForUser(user.id);
         const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('timeout')), 8000)
+          setTimeout(() => reject(new Error('timeout')), 15000)
         );
         const data = await Promise.race([rpcPromise, timeoutPromise]);
         if (!isMounted) return;
@@ -112,7 +114,7 @@ export default function AlumniDashboardV3() {
   const counts = summary?.counts || {};
   const totalAlumni = counts.total_alumni ?? 0;
   const activeMentors = useMemo(
-    () => relationships.filter((r) => r.status === 'active').length,
+    () => (relationships || []).filter((r) => r && r.status === 'active').length,
     [relationships]
   );
   const openJobs = counts.active_jobs ?? 0;
@@ -124,15 +126,53 @@ export default function AlumniDashboardV3() {
   const hasError = summaryError || mentorshipError;
 
   return (
+    <ErrorBoundary
+      fallback={(error, retry) => (
+        <div className="v3-card" role="alert" aria-live="assertive" style={{ margin: '20px 0' }}>
+          <div className="v3-card-header">
+            <h2>{t('dashboard.errorTitle', { defaultValue: 'Something went wrong' })}</h2>
+          </div>
+          <p style={{ color: '#4b5563', marginBottom: '16px' }}>
+            {t('dashboard.errorMessage', {
+              defaultValue:
+                'An unexpected error occurred while loading the dashboard. You can try again, or reload the page if the problem persists.',
+            })}
+          </p>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <button
+              onClick={retry}
+              aria-label="Retry loading the alumni dashboard"
+              className="px-4 py-2 bg-ocean-600 text-white rounded-lg hover:bg-ocean-700 transition-colors"
+            >
+              {t('dashboard.retry', { defaultValue: 'Try Again' })}
+            </button>
+            <button
+              onClick={() => window.location.reload()}
+              aria-label="Reload the page"
+              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              {t('dashboard.reload', { defaultValue: 'Reload Page' })}
+            </button>
+          </div>
+        </div>
+      )}
+    >
     <div>
       <header className="v3-dashboard-page-header">
         <h1>{t('dashboard.welcomeBack', { name: userName.split(' ')[0] || 'Alumni' })}</h1>
         <p>{t('dashboard.subtitleToday')}</p>
       </header>
       {hasError && !isLoading && (
-        <div className="fc-error-banner">
-          <ExclamationCircleIcon className="fc-error-icon" />
+        <div className="fc-error-banner" role="alert" aria-live="assertive">
+          <ExclamationCircleIcon className="fc-error-icon" aria-hidden="true" />
           <span>{t('dashboard.someDataNotLoaded')}</span>
+          <button
+            onClick={() => window.location.reload()}
+            aria-label="Retry loading dashboard data"
+            className="ml-3 px-3 py-1 text-sm rounded-lg bg-ocean-600 text-white hover:bg-ocean-700 transition-colors"
+          >
+            Retry
+          </button>
         </div>
       )}
 
@@ -209,11 +249,16 @@ export default function AlumniDashboardV3() {
         <JobDeadlineAlerts />
       </div>
 
+      {/* Latest news widget */}
+      <div style={{ marginBottom: '20px', maxWidth: '500px' }}>
+        <NewsWidget />
+      </div>
+
       <div className="fc-dashboard-content">
         <section className="v3-card">
           <div className="v3-card-header">
             <h2>{t('dashboard.mentorshipRequests')}</h2>
-            <Link to="/mentorship" className="fc-card-link">{t('dashboard.viewAll')} →</Link>
+            <Link to="/mentorship" className="fc-card-link" aria-label="View all mentorship requests">{t('dashboard.viewAll')} →</Link>
           </div>
 
           {isLoading ? (
@@ -262,7 +307,7 @@ export default function AlumniDashboardV3() {
         <section className="v3-card">
           <div className="v3-card-header">
             <h2>{t('dashboard.jobRecommendations')}</h2>
-            <Link to="/jobs" className="fc-card-link">{t('dashboard.browseAll')} →</Link>
+            <Link to="/jobs" className="fc-card-link" aria-label="Browse all job recommendations">{t('dashboard.browseAll')} →</Link>
           </div>
 
           {isLoading ? (
@@ -298,7 +343,7 @@ export default function AlumniDashboardV3() {
         <section className="v3-card" style={{ gridColumn: '1 / -1' }}>
           <div className="v3-card-header">
             <h2>{t('dashboard.upcomingEvents')}</h2>
-            <Link to="/events" className="fc-card-link">{t('dashboard.seeCalendar')} →</Link>
+            <Link to="/events" className="fc-card-link" aria-label="View calendar">{t('dashboard.seeCalendar')} →</Link>
           </div>
 
           {isLoading ? (
@@ -351,5 +396,6 @@ export default function AlumniDashboardV3() {
         </section>
       </div>
     </div>
+    </ErrorBoundary>
   );
 }

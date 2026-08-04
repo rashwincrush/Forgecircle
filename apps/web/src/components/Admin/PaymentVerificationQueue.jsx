@@ -11,6 +11,7 @@ import {
   paymentStatusLabels,
   paymentStatusColors,
 } from '../../hooks/usePayments';
+import { ConfirmationDialog } from '../../components/shared/ConfirmationDialog';
 
 const PaymentVerificationQueue = () => {
   const { isAdmin } = useAuth();
@@ -20,6 +21,7 @@ const PaymentVerificationQueue = () => {
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [adminNotes, setAdminNotes] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState(null);
 
   const canAccess = isAdmin;
 
@@ -124,26 +126,34 @@ const PaymentVerificationQueue = () => {
     return ageDays > 7;
   });
 
-  const handleCancelStale = useCallback(async () => {
+  const handleCancelStale = useCallback(() => {
     if (stalePayments.length === 0) return;
-    if (!window.confirm(`Cancel ${stalePayments.length} stale payment(s) older than 7 days?`)) return;
-    setActionLoading(true);
-    try {
-      for (const p of stalePayments) {
-        await verifyMutation.mutateAsync({
-          paymentId: p.id,
-          decision: 'cancel',
-          notes: 'Auto-cancelled: payment stale for > 7 days',
-        });
-      }
-      toast.success(`${stalePayments.length} stale payment(s) cancelled.`);
-      await refetchPayments();
-    } catch (err) {
-      logger.error('Cancel stale payments failed:', err);
-      toast.error(err?.message || 'Failed to cancel stale payments.');
-    } finally {
-      setActionLoading(false);
-    }
+    setConfirmDialog({
+      title: 'Cancel Stale Payments',
+      description: `Cancel ${stalePayments.length} stale payment(s) older than 7 days?`,
+      confirmText: 'Cancel Payments',
+      variant: 'warning',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        setActionLoading(true);
+        try {
+          for (const p of stalePayments) {
+            await verifyMutation.mutateAsync({
+              paymentId: p.id,
+              decision: 'cancel',
+              notes: 'Auto-cancelled: payment stale for > 7 days',
+            });
+          }
+          toast.success(`${stalePayments.length} stale payment(s) cancelled.`);
+          await refetchPayments();
+        } catch (err) {
+          logger.error('Cancel stale payments failed:', err);
+          toast.error(err?.message || 'Failed to cancel stale payments.');
+        } finally {
+          setActionLoading(false);
+        }
+      },
+    });
   }, [stalePayments, verifyMutation, refetchPayments]);
 
   if (!canAccess) {
@@ -188,15 +198,15 @@ const PaymentVerificationQueue = () => {
 
       {/* EVP-008: Stale payments warning */}
       {stalePayments.length > 0 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 flex items-start gap-3">
-          <ClockIcon className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-amber-800 flex-1">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-6 flex items-start gap-3">
+          <ClockIcon className="w-5 h-5 text-slate-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-slate-800 flex-1">
             <p className="font-medium mb-1">{stalePayments.length} stale payment(s) detected</p>
             <p>These payments have been pending for more than 7 days. Consider cancelling them to keep the queue clean.</p>
             <button
               onClick={handleCancelStale}
               disabled={actionLoading}
-              className="mt-2 inline-flex items-center px-3 py-1.5 text-xs font-medium text-amber-800 bg-amber-100 rounded hover:bg-amber-200 disabled:opacity-50"
+              className="mt-2 inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-800 bg-slate-100 rounded hover:bg-slate-200 disabled:opacity-50"
             >
               {actionLoading ? 'Cancelling...' : `Cancel ${stalePayments.length} Stale Payment(s)`}
             </button>
@@ -395,6 +405,18 @@ const PaymentVerificationQueue = () => {
           </div>
         </div>
       )}
+
+      <ConfirmationDialog
+        isOpen={!!confirmDialog}
+        onClose={() => setConfirmDialog(null)}
+        onConfirm={confirmDialog?.onConfirm}
+        title={confirmDialog?.title || ''}
+        description={confirmDialog?.description || ''}
+        confirmText={confirmDialog?.confirmText || 'Confirm'}
+        variant={confirmDialog?.variant || 'danger'}
+        itemName={confirmDialog?.itemName}
+        loading={confirmDialog?.loading}
+      />
     </div>
   );
 };

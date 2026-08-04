@@ -26,6 +26,7 @@ import {
   GraduationCap
 } from 'lucide-react';
 import { ConfirmationDialog, DeleteConfirmationDialog } from '../components/shared/ConfirmationDialog';
+import { Breadcrumbs } from '../components/common/Breadcrumbs';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All Statuses' },
@@ -52,7 +53,7 @@ function StatusBadge({ group }) {
   const status = getGroupStatus(group);
   const colorClasses = {
     green: 'bg-green-100 text-green-800',
-    yellow: 'bg-yellow-100 text-yellow-800',
+    yellow: 'bg-slate-100 text-slate-800',
     red: 'bg-red-100 text-red-800',
     gray: 'bg-gray-100 text-gray-600'
   };
@@ -84,6 +85,10 @@ export default function AdminGroupsPage() {
     type: null, // 'archive' | 'delete'
     group: null,
   });
+
+  // Reject dialog state (uses textarea for reason input)
+  const [rejectDialog, setRejectDialog] = useState(null);
+  const [rejectReason, setRejectReason] = useState('');
 
   const fetchGroups = useCallback(async () => {
     setLoading(true);
@@ -134,11 +139,18 @@ export default function AdminGroupsPage() {
     }
   };
 
-  const handleReject = async (groupId) => {
-    const reason = window.prompt('Enter rejection reason (optional):');
+  const handleReject = (groupId) => {
+    setRejectReason('');
+    setRejectDialog({ groupId });
+  };
+
+  const handleRejectConfirm = async () => {
+    const groupId = rejectDialog?.groupId;
+    if (!groupId) return;
+    setRejectDialog(null);
     setActionLoading(prev => ({ ...prev, [groupId]: 'reject' }));
     try {
-      await rejectGroupRpc(groupId, reason || undefined);
+      await rejectGroupRpc(groupId, rejectReason || undefined);
       showSuccess('Group rejected');
       await fetchGroups();
     } catch (err) {
@@ -245,6 +257,8 @@ export default function AdminGroupsPage() {
 
   return (
     <div className="container mx-auto p-4 md:p-6">
+      <Breadcrumbs items={[{ label: 'Home', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Groups' }]} />
+
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <div>
@@ -465,7 +479,7 @@ export default function AdminGroupsPage() {
                             <button
                               onClick={() => openArchiveDialog(group)}
                               disabled={isActionLoading}
-                              className="p-2 text-gray-500 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors disabled:opacity-50"
+                              className="p-2 text-gray-500 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition-colors disabled:opacity-50"
                               title="Archive group"
                               aria-label={`Archive ${group.name}`}
                             >
@@ -544,6 +558,25 @@ export default function AdminGroupsPage() {
         itemName={confirmDialog.group?.name}
         loading={actionLoading[confirmDialog.group?.id] === 'delete'}
       />
+
+      {/* Reject Confirmation Dialog (with reason textarea) */}
+      <ConfirmationDialog
+        isOpen={!!rejectDialog}
+        onClose={() => setRejectDialog(null)}
+        onConfirm={handleRejectConfirm}
+        title="Reject Group"
+        description="Enter rejection reason (optional):"
+        confirmText="Reject"
+        variant="warning"
+      >
+        <textarea
+          value={rejectReason}
+          onChange={(e) => setRejectReason(e.target.value)}
+          placeholder="Reason..."
+          className="w-full p-2 border rounded-lg text-sm"
+          rows={3}
+        />
+      </ConfirmationDialog>
     </div>
   );
 }

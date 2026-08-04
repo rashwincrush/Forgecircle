@@ -172,7 +172,7 @@ export default function SandboxPage({ sessionData, onSessionEnd }) {
             <p className="text-sm font-semibold">ForgeCircle</p>
           </div>
           {/* Sandbox Mode Badge */}
-          <span className="rounded-full bg-amber-500/20 border border-amber-500/30 px-3 py-0.5 text-xs font-semibold text-amber-300">
+          <span className="rounded-full bg-slate-500/20 border border-slate-500/30 px-3 py-0.5 text-xs font-semibold text-slate-300">
             Sandbox Mode
           </span>
         </div>

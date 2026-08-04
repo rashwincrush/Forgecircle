@@ -19,6 +19,7 @@ const HelpCenter = lazy(() => import('../pages/HelpCenter'));
 const ContactUs = lazy(() => import('../pages/ContactUs'));
 const ExplorePage = lazy(() => import('../pages/ExplorePage'));
 const SandboxRoute = lazy(() => import('./SandboxRoute'));
+const InstituteLandingPage = lazy(() => import('../components/Institute/InstituteLandingPage'));
 
 /**
  * PublicRoutes — rendered when the user is NOT authenticated.
@@ -47,7 +48,7 @@ export default function PublicRoutes() {
       {/* Legacy networking group routes removed; use /groups instead */}
       <Route path="/update-password" element={<UpdatePassword />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
-      <Route path="/directory" element={<Navigate to="/login" />} />
+      <Route path="/directory" element={<Navigate to="/login" replace />} />
       <Route path="/events" element={<Navigate to="/login" replace />} />
       <Route path="/events/*" element={<Navigate to="/login" replace />} />
       <Route path="/jobs" element={<Navigate to="/login" replace />} />
@@ -63,6 +64,8 @@ export default function PublicRoutes() {
       <Route path="/about" element={<AboutPage />} />
       {/* Self-serve institution signup blocked — redirect to /explore sandbox */}
       <Route path="/institution/signup" element={<Navigate to="/explore" replace />} />
+      {/* Institute public landing page — subdomain or path-based */}
+      <Route path="/institute/:slug" element={<InstituteLandingPage />} />
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
   );

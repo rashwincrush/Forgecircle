@@ -1,8 +1,11 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ShieldExclamationIcon } from '@heroicons/react/24/outline';
 
 const AccessDenied = () => {
+  const location = useLocation();
+  const requiredPermission = location.state?.requiredPermission;
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-ocean-50">
       <div className="max-w-md w-full px-6 py-8 bg-white shadow-md rounded-lg">
@@ -12,6 +15,12 @@ const AccessDenied = () => {
           <p className="mt-2 text-gray-600">
             Sorry, you don't have permission to access this page. Contact your administrator for more information.
           </p>
+          {requiredPermission && (
+            <p className="mt-3 text-sm text-gray-500 bg-gray-50 border border-gray-200 rounded-md px-3 py-2">
+              <span className="font-medium text-gray-700">Missing permission:</span>{' '}
+              <code className="text-gray-800">{requiredPermission}</code>
+            </p>
+          )}
           <div className="mt-6">
             <Link
               to="/dashboard"

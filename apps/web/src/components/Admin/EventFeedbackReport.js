@@ -128,7 +128,7 @@ const EventFeedbackReport = () => {
                 {/* Overall rating */}
                 <div className="flex items-center my-2">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} className={`w-5 h-5 ${i < overall ? 'text-yellow-400' : 'text-gray-300'}`} fill="currentColor" />
+                    <Star key={i} className={`w-5 h-5 ${i < overall ? 'text-slate-400' : 'text-gray-300'}`} fill="currentColor" />
                   ))}
                   <span className="ml-2 text-gray-600">({overall}/5)</span>
                 </div>

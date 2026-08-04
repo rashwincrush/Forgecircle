@@ -73,7 +73,7 @@ export async function uploadSupportAttachment({ ticketId, tenantId, file }) {
     return { path: '', error: validation.error };
   }
   if (!tenantId) {
-    return { path: '', error: 'Tenant not provided for support attachment upload.' };
+    return { path: '', error: 'Institution not provided for support attachment upload.' };
   }
 
   const ext = getSafeExtension(file);

@@ -161,7 +161,7 @@ export default function TenantHealthPage() {
             const isAtRisk = score < 50;
             const tenantName = entry.tenants?.name || 'Unknown Institution';
             const tenantStatus = entry.tenants?.status || 'unknown';
-            const scoreColor = isHealthy ? 'text-green-600' : isAtRisk ? 'text-red-600' : 'text-amber-600';
+            const scoreColor = isHealthy ? 'text-green-600' : isAtRisk ? 'text-red-600' : 'text-slate-600';
             const iconBg = isHealthy ? 'bg-slate-100 text-slate-700' : isAtRisk ? 'bg-slate-100 text-slate-700' : 'bg-slate-100 text-slate-700';
             return (
               <div key={entry.id} className="flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
@@ -186,7 +186,7 @@ export default function TenantHealthPage() {
                   {isHealthy ? (
                     <CheckCircleIcon className="w-5 h-5 text-green-500" />
                   ) : (
-                    <ExclamationTriangleIcon className="w-5 h-5 text-amber-500" />
+                    <ExclamationTriangleIcon className="w-5 h-5 text-slate-500" />
                   )}
                 </div>
               </div>

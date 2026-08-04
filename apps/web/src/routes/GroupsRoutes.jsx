@@ -4,6 +4,7 @@ import { useFeatureFlagChecker } from '../hooks/useFeatureFlag';
 import ProtectedRoute from '../components/Auth/ProtectedRoute';
 import EmployerRestrictedRoute from '../components/Auth/EmployerRestrictedRoute';
 import RequireGroupAdmin from './RequireGroupAdmin';
+import { ErrorBoundary } from '../components/shared/ErrorBoundary';
 import { FeatureUnavailable } from '../components/shared';
 
 // Groups feature components
@@ -25,7 +26,7 @@ export default function GroupsRoutes() {
             path="/groups/*"
             element={
               <ProtectedRoute requiredPermission="access:groups">
-                <GroupsPage />
+                <ErrorBoundary><GroupsPage /></ErrorBoundary>
               </ProtectedRoute>
             }
           />
@@ -35,7 +36,7 @@ export default function GroupsRoutes() {
               <EmployerRestrictedRoute feature="Groups" redirectTo="/events" redirectLabel="Go to Events">
                 <ProtectedRoute requiredPermission="access:groups">
                   <RequireGroupAdmin>
-                    <GroupManage />
+                    <ErrorBoundary><GroupManage /></ErrorBoundary>
                   </RequireGroupAdmin>
                 </ProtectedRoute>
               </EmployerRestrictedRoute>

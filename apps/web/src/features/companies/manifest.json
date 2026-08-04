@@ -23,7 +23,7 @@
   ],
   "dependencies": [
     { "depends_on": "directory_enabled", "type": "recommends", "notes": "Company pages link to alumni profiles for hiring team display." },
-    { "depends_on": "placements_enabled", "type": "recommends", "notes": "Admin company CRM routes (/admin/companies*) are owned by the placement feature and gated by placements_enabled." }
+    { "depends_on": "placements_enabled", "type": "recommends", "notes": "Admin company CRM routes (/placement-staff/companies*) are owned by the placement feature and gated by placements_enabled." }
   ],
   "backend_bindings": {
     "tables": ["companies"],

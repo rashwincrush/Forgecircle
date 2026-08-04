@@ -13,6 +13,7 @@ import { isAdmin } from '../../utils/roleIdentity';
 import { ROLE_LABELS, TENANT_ROLE_OPTIONS, PLATFORM_ROLE_OPTIONS } from '../../utils/roleLabels';
 import logger from '../../utils/logger';
 import toast from 'react-hot-toast';
+import { ConfirmationDialog } from '../../components/shared/ConfirmationDialog';
 
 // Canonical platform_role_enum values (FW1: assign_platform_role RPC)
 const PLATFORM_ROLES = PLATFORM_ROLE_OPTIONS;
@@ -36,6 +37,7 @@ export default function PlatformUserManagement() {
     tenantId: '',
     role: 'admin',
   });
+  const [confirmDialog, setConfirmDialog] = useState(null);
 
   const isSuperAdmin = canPerformSuperAdminActions({ permissions });
 
@@ -152,19 +154,28 @@ export default function PlatformUserManagement() {
     }
   };
 
-  const handleRemoveFromTenant = async (tenantId, userId, tenantName) => {
-    if (!window.confirm(`Remove user from ${tenantName}?`)) return;
-    setProcessing(true);
-    try {
-      await removeTenantMember(tenantId, userId);
-      toast.success('Removed from tenant.');
-      await loadData();
-    } catch (err) {
-      logger.error('Remove tenant member failed', err);
-      toast.error(err.message || 'Failed to remove user from tenant.');
-    } finally {
-      setProcessing(false);
-    }
+  const handleRemoveFromTenant = (tenantId, userId, tenantName) => {
+    setConfirmDialog({
+      title: 'Remove User',
+      description: `Remove user from ${tenantName}?`,
+      confirmText: 'Remove',
+      variant: 'danger',
+      itemName: tenantName,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        setProcessing(true);
+        try {
+          await removeTenantMember(tenantId, userId);
+          toast.success('Removed from tenant.');
+          await loadData();
+        } catch (err) {
+          logger.error('Remove tenant member failed', err);
+          toast.error(err.message || 'Failed to remove user from tenant.');
+        } finally {
+          setProcessing(false);
+        }
+      },
+    });
   };
 
   const membershipsForUser = (userId) =>
@@ -243,7 +254,7 @@ export default function PlatformUserManagement() {
         </div>
 
         <div className="fc-card p-6 md:p-8">
-          <h2 className="text-lg font-bold text-[var(--fc-text-heading)] mb-4">Assign Tenant Membership</h2>
+          <h2 className="text-lg font-bold text-[var(--fc-text-heading)] mb-4">Assign Institution Membership</h2>
           <form onSubmit={handleAddToTenant} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
             <div>
               <label className="block text-sm font-semibold text-[var(--fc-text-heading)] mb-1">Platform User</label>
@@ -262,21 +273,21 @@ export default function PlatformUserManagement() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[var(--fc-text-heading)] mb-1">Tenant</label>
+              <label className="block text-sm font-semibold text-[var(--fc-text-heading)] mb-1">Institution</label>
               <select
                 value={addMember.tenantId}
                 onChange={(e) => setAddMember({ ...addMember, tenantId: e.target.value })}
                 required
                 className="w-full rounded-xl border border-[var(--fc-border)] bg-[var(--fc-surface-soft)] px-3 py-2 text-sm"
               >
-                <option value="">Select tenant</option>
+                <option value="">Select institution</option>
                 {tenants.map((t) => (
                   <option key={t.id} value={t.id}>{t.display_name}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[var(--fc-text-heading)] mb-1">Tenant Role</label>
+              <label className="block text-sm font-semibold text-[var(--fc-text-heading)] mb-1">Institute Role</label>
               <select
                 value={addMember.role}
                 onChange={(e) => setAddMember({ ...addMember, role: e.target.value })}
@@ -335,9 +346,9 @@ export default function PlatformUserManagement() {
                     </div>
                   </div>
                   <div className="mt-2">
-                    <div className="text-xs font-semibold text-[var(--fc-text-heading)]">Tenant memberships</div>
+                    <div className="text-xs font-semibold text-[var(--fc-text-heading)]">Institution memberships</div>
                     {membershipsForUser(u.id).length === 0 ? (
-                      <p className="text-xs text-[var(--fc-text-muted)]">No tenant memberships.</p>
+                      <p className="text-xs text-[var(--fc-text-muted)]">No institution memberships.</p>
                     ) : (
                       <ul className="mt-1 space-y-1">
                         {membershipsForUser(u.id).map((m) => (
@@ -364,6 +375,18 @@ export default function PlatformUserManagement() {
           )}
         </div>
       </div>
+
+      <ConfirmationDialog
+        isOpen={!!confirmDialog}
+        onClose={() => setConfirmDialog(null)}
+        onConfirm={confirmDialog?.onConfirm}
+        title={confirmDialog?.title || ''}
+        description={confirmDialog?.description || ''}
+        confirmText={confirmDialog?.confirmText || 'Confirm'}
+        variant={confirmDialog?.variant || 'danger'}
+        itemName={confirmDialog?.itemName}
+        loading={confirmDialog?.loading}
+      />
     </div>
   );
 }

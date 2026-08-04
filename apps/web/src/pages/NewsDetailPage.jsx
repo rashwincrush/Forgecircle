@@ -480,7 +480,7 @@ export default function NewsDetailPage() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
             {article.featured && (
               <div className="absolute top-4 left-4">
-                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-amber-950 shadow-lg backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-400 text-slate-950 shadow-lg backdrop-blur-sm">
                   <Sparkles className="w-3.5 h-3.5" />
                   Featured
                 </span>

@@ -393,3 +393,25 @@ export async function fetchEntityLinks(linkType, linkedEntityId) {
   if (error) throw error;
   return data || [];
 }
+
+// ============================================================================
+// Contribution Edit & Delete (pending contributions only)
+// ============================================================================
+
+export async function updateAlumniGivingContribution({ p_contribution_id, p_contributor_note, p_is_anonymous }) {
+  const { data, error } = await supabase.rpc('update_alumni_giving_contribution', {
+    p_contribution_id,
+    p_contributor_note,
+    p_is_anonymous,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteAlumniGivingContribution({ p_contribution_id }) {
+  const { data, error } = await supabase.rpc('delete_alumni_giving_contribution', {
+    p_contribution_id,
+  });
+  if (error) throw error;
+  return data;
+}

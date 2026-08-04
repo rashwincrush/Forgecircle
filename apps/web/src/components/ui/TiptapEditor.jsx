@@ -11,7 +11,7 @@ const ToolbarButton = ({ onClick, active, icon: Icon, title }) => (
     onClick={onClick}
     title={title}
     className={`p-1.5 rounded-md transition-colors ${
-      active ? 'bg-ocean-100 text-ocean-700' : 'text-gray-500 hover:bg-gray-100'
+      active ? 'bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]' : 'text-gray-500 hover:bg-gray-100'
     }`}
   >
     <Icon className="w-4 h-4" />

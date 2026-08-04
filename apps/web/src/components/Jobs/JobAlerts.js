@@ -505,7 +505,7 @@ const JobAlerts = () => {
       case 'daily': return 'bg-green-100 text-green-800';
       case 'weekly': return 'bg-blue-100 text-blue-800';
       case 'biweekly': return 'bg-purple-100 text-purple-800';
-      case 'monthly': return 'bg-orange-100 text-orange-800';
+      case 'monthly': return 'bg-slate-100 text-slate-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
@@ -584,7 +584,7 @@ const JobAlerts = () => {
 
       {/* Limit banner */}
       {alerts.length >= 10 && (
-        <div className="glass-card border border-amber-200 bg-amber-50 text-amber-800 rounded-lg p-4">
+        <div className="glass-card border border-slate-200 bg-slate-50 text-slate-800 rounded-lg p-4">
           <div className="font-semibold">Alert limit reached</div>
           <div className="text-sm">You can keep up to 10 job alerts. Delete or pause one to create another.</div>
         </div>

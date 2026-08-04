@@ -31,7 +31,7 @@ const RESOURCE_ICONS = {
 
 const RESOURCE_COLORS = {
   link: 'text-blue-600 bg-blue-50',
-  document: 'text-amber-600 bg-amber-50',
+  document: 'text-slate-600 bg-slate-50',
   image: 'text-purple-600 bg-purple-50',
   video: 'text-red-600 bg-red-50',
   other: 'text-gray-600 bg-gray-50',
@@ -182,7 +182,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
                 key={resource.id}
                 className={cn(
                   'bg-white rounded-lg border border-gray-200 p-4 flex items-start gap-3',
-                  resource.is_pinned && 'border-amber-200 bg-amber-50/30'
+                  resource.is_pinned && 'border-slate-200 bg-slate-50/30'
                 )}
               >
                 <div className={cn('w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0', colorClass)}>
@@ -192,7 +192,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
                   <div className="flex items-center gap-2 flex-wrap">
                     <h4 className="font-medium text-gray-900 truncate">{resource.title}</h4>
                     {resource.is_pinned && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 text-amber-700 text-xs rounded-full font-medium">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 text-slate-700 text-xs rounded-full font-medium">
                         <Pin className="w-3 h-3" />
                         Pinned
                       </span>
@@ -226,7 +226,7 @@ export default function GroupResourcesTab({ groupId, isMember, isAdmin, isModera
                         onClick={() => handlePinToggle(resource.id, resource.is_pinned)}
                         className={cn(
                           'p-1.5 rounded',
-                          resource.is_pinned ? 'text-amber-600 hover:bg-amber-50' : 'text-gray-500 hover:bg-gray-100'
+                          resource.is_pinned ? 'text-slate-600 hover:bg-slate-50' : 'text-gray-500 hover:bg-gray-100'
                         )}
                         aria-label={resource.is_pinned ? 'Unpin resource' : 'Pin resource'}
                       >

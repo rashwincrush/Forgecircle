@@ -97,7 +97,7 @@ export default function ActionRow({ meId, otherId, rel, onChanged }) {
       <button data-testid="connection-share-button" className="btn-ghost px-3 py-1.5 rounded-lg" onClick={share}>Share</button>
       <ShareProfileModal open={shareOpen} onClose={() => setShareOpen(false)} url={profileUrl} />
       {!isFullyApproved && !status && (
-        <p className="w-full text-xs text-amber-700" role="note">
+        <p className="w-full text-xs text-slate-700" role="note">
           {approvalStatus === 'pending'
             ? 'Your account is pending approval. You can browse profiles but cannot send new connection requests yet.'
             : 'You are not allowed to send new connection requests.'}

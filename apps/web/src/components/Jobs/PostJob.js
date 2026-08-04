@@ -32,6 +32,8 @@ import { sanitizeText, sanitizeJobDescription, sanitizeUrl } from '../../utils/s
 import { parseINR, validateSalary, SALARY_MAX_VALUE } from '../../utils/money'; // Finding 38: standardize salary decimal separators
 import { checkDiscriminatoryLanguage, formatDiscriminationWarning } from '../../utils/discriminatoryLanguageFilter';
 import { useTranslation } from 'react-i18next';
+import AITransparencyBadge from '../common/AITransparencyBadge';
+import AIFeedbackWidget from '../common/AIFeedbackWidget';
 import {
   Box,
   Stepper,
@@ -1746,16 +1748,16 @@ const PostJob = () => {
                   alignItems: 'center',
                   gap: 2,
                   p: 2,
-                  border: logoDragOver ? '2px dashed #1976d2' : '2px dashed transparent',
+                  border: logoDragOver ? '2px dashed var(--fc-primary)' : '2px dashed transparent',
                   borderRadius: 2,
-                  background: logoDragOver ? 'rgba(25, 118, 210, 0.04)' : 'transparent',
+                  background: logoDragOver ? 'var(--fc-primary-soft)' : 'transparent',
                   transition: 'all 0.2s'
                 }}
               >
                 <Avatar
                   src={logoPreview || formData.logo_url || ''}
                   alt="Job Logo Preview"
-                  sx={{ width: 60, height: 60, border: '1px solid #ddd' }}
+                  sx={{ width: 60, height: 60, border: '1px solid var(--fc-border)' }}
                 />
                 {logoUploading && <CircularProgress size={24} aria-label="Uploading logo..." />}
                 <Button variant="outlined" component="label" sx={{ minHeight: 48, px: 3, py: 1.5 }}>
@@ -1900,7 +1902,7 @@ const PostJob = () => {
 
   if (!apprLoading && !isApprovedEmployer && !isAdmin && !isJobLeadContributor) {
     return (
-      <div className="p-6 rounded-lg bg-gradient-to-br from-red-50 to-orange-50 text-red-700 border border-red-200">
+      <div className="p-6 rounded-lg bg-gradient-to-br from-red-50 to-slate-50 text-red-700 border border-red-200">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
             <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -1931,7 +1933,7 @@ const PostJob = () => {
   return (
     <Box sx={{
       minHeight: '100vh',
-      background: '#f4f6f8', // Changed background to a light grey
+      background: 'var(--fc-surface-soft)', // Changed background to a light grey
       py: 4
     }}>
       {/* Finding 37: noscript fallback for JS-disabled browsers */}
@@ -1959,14 +1961,14 @@ const PostJob = () => {
               height: 80,
               mx: 'auto',
               mb: 2,
-              background: 'linear-gradient(45deg, #1976d2, #42a5f5)'
+              background: 'linear-gradient(45deg, var(--fc-primary), var(--fc-primary-soft))'
             }}>
               <WorkIcon sx={{ fontSize: 40 }} />
             </Avatar>
             <Typography variant="h4" component="h1" sx={{
               mb: 2,
               fontWeight: 'bold',
-              background: 'linear-gradient(45deg, #1976d2, #42a5f5)',
+              background: 'linear-gradient(45deg, var(--fc-primary), var(--fc-primary-soft))',
               backgroundClip: 'text',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent'
@@ -1988,8 +1990,8 @@ const PostJob = () => {
             {!showSelectionScreen && postingType === 'form' && !aiFlagLoading && isAIFeaturesEnabled && (
               <Card aria-live="polite" aria-atomic="true" sx={{
                 mb: 3,
-                background: 'linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%)',
-                border: '1px solid #bdbdbd',
+                background: 'linear-gradient(135deg, var(--fc-surface-soft) 0%, var(--fc-border) 100%)',
+                border: '1px solid var(--fc-border)',
                 borderRadius: 2,
                 boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
               }}>
@@ -2019,8 +2021,8 @@ const PostJob = () => {
                   {showAiCard && (
                   <>
                   {aiSuggestionsError && (
-                    <Box sx={{ mb: 2, p: 2, bgcolor: '#ffebee', border: '1px solid #ef5350', borderRadius: 1 }}>
-                      <Typography variant="body2" sx={{ color: '#c62828' }}>
+                    <Box sx={{ mb: 2, p: 2, bgcolor: 'var(--fc-error-soft)', border: '1px solid var(--fc-error)', borderRadius: 1 }}>
+                      <Typography variant="body2" sx={{ color: 'var(--fc-error)' }}>
                         {aiSuggestionsError}
                       </Typography>
                     </Box>
@@ -2086,8 +2088,8 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                         disabled={loadingAiSuggestions || !jobText.trim()}
                         startIcon={loadingAiSuggestions ? <CircularProgress size={16} /> : <LightbulbIcon />}
                         sx={{
-                          bgcolor: '#1976d2',
-                          '&:hover': { bgcolor: '#1565c0' },
+                          bgcolor: 'var(--fc-primary)',
+                          '&:hover': { bgcolor: 'var(--fc-primary)' },
                           textTransform: 'none'
                         }}
                       >
@@ -2105,9 +2107,9 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
             {!showSelectionScreen && postingType === 'form' && aiSuggestions && (
               <Card sx={{
                 mb: 3,
-                border: '2px solid #1976d2',
+                border: '2px solid var(--fc-primary)',
                 borderRadius: 2,
-                boxShadow: '0 4px 12px rgba(25, 118, 210, 0.2)'
+                boxShadow: 'var(--fc-shadow-elevated)'
               }}>
                 <CardContent>
                   <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
@@ -2116,8 +2118,11 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                       <Typography variant="subtitle1" sx={{ fontWeight: 'medium' }}>
                         AI Suggestions Preview
                       </Typography>
-                      {/* P0-SEC: AI-generated content label for transparency */}
-                      <Chip size="small" label="AI-generated — review before publishing" sx={{ fontSize: '0.7rem', height: 20 }} color="info" />
+                      {/* P0-4: AI transparency badge with tooltip */}
+                      <AITransparencyBadge
+                        showTooltip
+                        tooltipText="AI extracted job details from your input. Review and edit before posting."
+                      />
                     </Box>
                     <Button
                       size="small"
@@ -2133,12 +2138,12 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                     p: 2,
                     borderRadius: 1,
                     mb: 2,
-                    bgcolor: aiSuggestions.readiness_status === 'ready_to_submit' ? '#e8f5e9' :
-                              aiSuggestions.readiness_status === 'needs_minor_review' ? '#fff3e0' :
-                              aiSuggestions.readiness_status === 'missing_important_details' ? '#fff3e0' : '#ffebee',
-                    border: `1px solid ${aiSuggestions.readiness_status === 'ready_to_submit' ? '#4caf50' :
-                                 aiSuggestions.readiness_status === 'needs_minor_review' ? '#ff9800' :
-                                 aiSuggestions.readiness_status === 'missing_important_details' ? '#ff9800' : '#f44336'}`
+                    bgcolor: aiSuggestions.readiness_status === 'ready_to_submit' ? 'var(--fc-success-soft)' :
+                              aiSuggestions.readiness_status === 'needs_minor_review' ? 'var(--fc-accent-soft)' :
+                              aiSuggestions.readiness_status === 'missing_important_details' ? 'var(--fc-accent-soft)' : 'var(--fc-error-soft)',
+                    border: `1px solid ${aiSuggestions.readiness_status === 'ready_to_submit' ? 'var(--fc-success)' :
+                                 aiSuggestions.readiness_status === 'needs_minor_review' ? 'var(--fc-accent)' :
+                                 aiSuggestions.readiness_status === 'missing_important_details' ? 'var(--fc-accent)' : 'var(--fc-error)'}`
                   }}>
                     <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
                       {aiSuggestions.readiness_summary}
@@ -2181,7 +2186,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                           mb: 1,
                           borderRadius: 1,
                           bgcolor: 'grey.50',
-                          border: '1px solid #e0e0e0'
+                          border: '1px solid var(--fc-border)'
                         }}>
                           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
                             <Typography variant="caption" sx={{ fontWeight: 'medium' }}>
@@ -2280,6 +2285,11 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                       Apply High & Medium Confidence
                     </Button>
                   </Box>
+
+                  {/* P0-4: AI feedback widget */}
+                  <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid var(--fc-border)' }}>
+                    <AIFeedbackWidget featureName="job-post-assistant" />
+                  </Box>
                 </CardContent>
               </Card>
             )}
@@ -2314,10 +2324,10 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
         {draftBanner && showSelectionScreen && (
           <Card role="alert" aria-live="polite" sx={{
             mb: 3,
-            background: 'linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%)',
-            border: '1px solid #90caf9',
+            background: 'linear-gradient(135deg, var(--fc-primary-soft) 0%, var(--fc-primary-soft) 100%)',
+            border: '1px solid var(--fc-primary-soft)',
             borderRadius: 2,
-            boxShadow: '0 2px 8px rgba(25, 118, 210, 0.15)'
+            boxShadow: 'var(--fc-shadow-hover)'
           }}>
             <CardContent sx={{ p: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -2325,18 +2335,18 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                   width: 40,
                   height: 40,
                   borderRadius: '50%',
-                  background: 'linear-gradient(45deg, #1976d2, #42a5f5)',
+                  background: 'linear-gradient(45deg, var(--fc-primary), var(--fc-primary-soft))',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}>
-                  <DescriptionIcon sx={{ fontSize: 24, color: 'white' }} aria-hidden="true" />
+                  <DescriptionIcon sx={{ fontSize: 24, color: 'var(--fc-text-on-primary)' }} aria-hidden="true" />
                 </Box>
                 <Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#1565c0' }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'var(--fc-primary)' }}>
                     {t('postJob.draftSaved')}
                   </Typography>
-                  <Typography variant="body2" sx={{ color: '#1976d2' }}>
+                  <Typography variant="body2" sx={{ color: 'var(--fc-primary)' }}>
                     {t('postJob.draftFrom')} {draftBanner.formattedDate}
                   </Typography>
                 </Box>
@@ -2346,8 +2356,8 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                   variant="contained"
                   onClick={() => resumeDraft(loadDraft())}
                   sx={{
-                    background: 'linear-gradient(45deg, #1976d2, #42a5f5)',
-                    '&:hover': { background: 'linear-gradient(45deg, #1565c0, #1976d2)' }
+                    background: 'linear-gradient(45deg, var(--fc-primary), var(--fc-primary-soft))',
+                    '&:hover': { background: 'linear-gradient(45deg, var(--fc-primary), var(--fc-primary))' }
                   }}
                 >
                   {t('postJob.resumeDraft')}
@@ -2361,9 +2371,9 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                     }
                   }}
                   sx={{
-                    borderColor: '#1976d2',
-                    color: '#1976d2',
-                    '&:hover': { borderColor: '#1565c0', background: 'rgba(25, 118, 210, 0.04)' }
+                    borderColor: 'var(--fc-primary)',
+                    color: 'var(--fc-primary)',
+                    '&:hover': { borderColor: 'var(--fc-primary)', background: 'var(--fc-primary-soft)' }
                   }}
                 >
                   {t('postJob.discard')}
@@ -2384,7 +2394,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
             boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
           }}>
             <CardContent sx={{ p: 4 }}>
-              <Typography variant="h5" sx={{ mb: 4, textAlign: 'center', color: '#1976d2', fontWeight: 500 }}>
+              <Typography variant="h5" sx={{ mb: 4, textAlign: 'center', color: 'var(--fc-primary)', fontWeight: 500 }}>
                 {t('postJob.selectionPrompt')}
               </Typography>
 
@@ -2414,7 +2424,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                         boxShadow: '0 12px 40px rgba(0, 0, 0, 0.15)'
                       },
                       '&:focus-visible': {
-                        outline: '2px solid #1976d2',
+                        outline: '2px solid var(--fc-primary)',
                         outlineOffset: '2px',
                       },
                       // P2-34: touch feedback for mobile
@@ -2424,7 +2434,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                       }
                     }}
                   >
-                    <Avatar sx={{ width: 60, height: 60, mx: 'auto', mb: 2, bgcolor: '#3f51b5' }}>
+                    <Avatar sx={{ width: 60, height: 60, mx: 'auto', mb: 2, bgcolor: 'var(--fc-primary)' }}>
                       <Typography variant="h5">1</Typography>
                     </Avatar>
                     <Typography variant="h6" gutterBottom>{t('postJob.quickLinkTitle')}</Typography>
@@ -2463,7 +2473,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                         boxShadow: '0 12px 40px rgba(0, 0, 0, 0.15)'
                       },
                       '&:focus-visible': {
-                        outline: '2px solid #1976d2',
+                        outline: '2px solid var(--fc-primary)',
                         outlineOffset: '2px',
                       },
                       // P2-34: touch feedback for mobile
@@ -2473,7 +2483,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                       }
                     }}
                   >
-                    <Avatar sx={{ width: 60, height: 60, mx: 'auto', mb: 2, bgcolor: '#2196f3' }}>
+                    <Avatar sx={{ width: 60, height: 60, mx: 'auto', mb: 2, bgcolor: 'var(--fc-primary)' }}>
                       <Typography variant="h5">2</Typography>
                     </Avatar>
                     <Typography variant="h6" gutterBottom>{t('postJob.fullFormTitle')}</Typography>
@@ -2501,10 +2511,10 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
             <CardContent sx={{ p: 3 }}>
               <Stepper activeStep={activeStep} orientation={isMobile ? 'vertical' : 'horizontal'} alternativeLabel={!isMobile} sx={{
                 '& .MuiStepLabel-root .Mui-completed': {
-                  color: '#1976d2'
+                  color: 'var(--fc-primary)'
                 },
                 '& .MuiStepLabel-root .Mui-active': {
-                  color: '#42a5f5'
+                  color: 'var(--fc-primary-soft)'
                 }
               }}>
                 {steps.map((label, index) => (
@@ -2518,8 +2528,8 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                           sx={{
                             width: 32,
                             height: 32,
-                            bgcolor: activeStep >= index ? '#1976d2' : '#e0e0e0',
-                            color: activeStep >= index ? 'white' : '#666'
+                            bgcolor: activeStep >= index ? 'var(--fc-primary)' : 'var(--fc-border)',
+                            color: activeStep >= index ? 'var(--fc-text-on-primary)' : 'var(--fc-text-muted)'
                           }}
                         >
                           {activeStep >= index ? getStepIcon(index) : index + 1}
@@ -2551,7 +2561,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                 /* Quick Link Post Form */
                 <form onSubmit={handleQuickLinkSubmit}>
                   <Box sx={{ mb: 4 }}>
-                    <Typography variant="h5" sx={{ mb: 1, fontWeight: 'bold', color: '#1976d2' }}>
+                    <Typography variant="h5" sx={{ mb: 1, fontWeight: 'bold', color: 'var(--fc-primary)' }}>
                       {t('postJob.quickLinkHeader')}
                     </Typography>
                     <Typography variant="body1" color="text.secondary">{t('postJob.quickLinkSubheader')}</Typography>
@@ -2632,16 +2642,16 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                           alignItems: 'center',
                           gap: 2,
                           p: 2,
-                          border: logoDragOver ? '2px dashed #1976d2' : '2px dashed transparent',
+                          border: logoDragOver ? '2px dashed var(--fc-primary)' : '2px dashed transparent',
                           borderRadius: 2,
-                          background: logoDragOver ? 'rgba(25, 118, 210, 0.04)' : 'transparent',
+                          background: logoDragOver ? 'var(--fc-primary-soft)' : 'transparent',
                           transition: 'all 0.2s'
                         }}
                       >
                         <Avatar
                           src={logoPreview || formData.logo_url || profile.logo_url || profile.avatar_url || ''}
                           alt="Company Logo Preview"
-                          sx={{ width: 60, height: 60, border: '1px solid #ddd' }}
+                          sx={{ width: 60, height: 60, border: '1px solid var(--fc-border)' }}
                         />
                         <Button variant="outlined" component="label" sx={{ minHeight: 48, px: 3, py: 1.5 }}>
                           Upload Company Logo
@@ -2707,7 +2717,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                     </Grid>
                   </Grid>
 
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4, pt: 3, borderTop: '1px solid #e0e0e0', position: { xs: 'sticky', sm: 'static' }, bottom: { xs: 0, sm: 'auto' }, background: { xs: 'rgba(255,255,255,0.95)', sm: 'transparent' }, backdropFilter: { xs: 'blur(8px)', sm: 'none' }, py: { xs: 2, sm: 0 }, zIndex: { xs: 10, sm: 'auto' } }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4, pt: 3, borderTop: '1px solid var(--fc-border)', position: { xs: 'sticky', sm: 'static' }, bottom: { xs: 0, sm: 'auto' }, background: { xs: 'rgba(255,255,255,0.95)', sm: 'transparent' }, backdropFilter: { xs: 'blur(8px)', sm: 'none' }, py: { xs: 2, sm: 0 }, zIndex: { xs: 10, sm: 'auto' } }}>
                     <Button
                       type="button"
                       onClick={handleBackToSelection}
@@ -2736,9 +2746,9 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                         borderRadius: 2,
                         textTransform: 'none',
                         fontSize: '1rem',
-                        background: 'linear-gradient(45deg, #1976d2, #42a5f5)',
+                        background: 'linear-gradient(45deg, var(--fc-primary), var(--fc-primary-soft))',
                         '&:hover': {
-                          background: 'linear-gradient(45deg, #1565c0, #1976d2)'
+                          background: 'linear-gradient(45deg, var(--fc-primary), var(--fc-primary))'
                         }
                       }}
                     >
@@ -2776,7 +2786,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                     <Typography variant="h5" sx={{
                       mb: 1,
                       fontWeight: 'bold',
-                      color: '#1976d2',
+                      color: 'var(--fc-primary)',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 1
@@ -2789,7 +2799,7 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
 
                   {getStepContent(activeStep)}
 
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4, pt: 3, borderTop: '1px solid #e0e0e0', position: { xs: 'sticky', sm: 'static' }, bottom: { xs: 0, sm: 'auto' }, background: { xs: 'rgba(255,255,255,0.95)', sm: 'transparent' }, backdropFilter: { xs: 'blur(8px)', sm: 'none' }, py: { xs: 2, sm: 0 }, zIndex: { xs: 10, sm: 'auto' } }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4, pt: 3, borderTop: '1px solid var(--fc-border)', position: { xs: 'sticky', sm: 'static' }, bottom: { xs: 0, sm: 'auto' }, background: { xs: 'rgba(255,255,255,0.95)', sm: 'transparent' }, backdropFilter: { xs: 'blur(8px)', sm: 'none' }, py: { xs: 2, sm: 0 }, zIndex: { xs: 10, sm: 'auto' } }}>
                     <Button
                       type="button"
                       onClick={activeStep === 0 ? handleBackToSelection : handleBack}
@@ -2820,9 +2830,9 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                           borderRadius: 2,
                           textTransform: 'none',
                           fontSize: '1rem',
-                          background: 'linear-gradient(45deg, #1976d2, #42a5f5)',
+                          background: 'linear-gradient(45deg, var(--fc-primary), var(--fc-primary-soft))',
                           '&:hover': {
-                            background: 'linear-gradient(45deg, #1565c0, #1976d2)'
+                            background: 'linear-gradient(45deg, var(--fc-primary), var(--fc-primary))'
                           }
                         }}
                       >
@@ -2847,9 +2857,9 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
                           borderRadius: 2,
                           textTransform: 'none',
                           fontSize: '1rem',
-                          background: 'linear-gradient(45deg, #1976d2, #42a5f5)',
+                          background: 'linear-gradient(45deg, var(--fc-primary), var(--fc-primary-soft))',
                           '&:hover': {
-                            background: 'linear-gradient(45deg, #1565c0, #1976d2)'
+                            background: 'linear-gradient(45deg, var(--fc-primary), var(--fc-primary))'
                           }
                         }}
                       >
@@ -2873,8 +2883,8 @@ We are hiring a Trainee Shipping Operations Executive for our Chennai office. Fr
             zIndex: 1300,
             maxWidth: 480,
             width: '90%',
-            background: 'white',
-            border: '1px solid #e0e0e0',
+            background: 'var(--fc-surface)',
+            border: '1px solid var(--fc-border)',
             borderRadius: 2,
             boxShadow: '0 8px 32px rgba(0, 0, 0, 0.2)'
           }}>

@@ -43,11 +43,11 @@ const WarningBanner = () => {
     : 'soon';
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 bg-amber-500 text-white shadow-lg" role="alert" aria-live="polite">
+    <div className="fixed top-0 left-0 right-0 z-50 bg-slate-500 text-white shadow-lg" role="alert" aria-live="polite">
       <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between flex-wrap">
           <div className="flex items-center flex-1 min-w-0">
-            <span className="flex p-2 rounded-lg bg-amber-600">
+            <span className="flex p-2 rounded-lg bg-slate-600">
               <ExclamationTriangleIcon className="h-6 w-6 text-white" aria-hidden="true" />
             </span>
             <div className="ml-3 font-medium truncate">
@@ -68,7 +68,7 @@ const WarningBanner = () => {
           <div className="flex-shrink-0 mt-2 sm:mt-0 sm:ml-4">
             <a
               href="mailto:support@alumni.com?subject=Warning%20Appeal"
-              className="inline-flex items-center px-4 py-2 border border-white rounded-md text-sm font-medium text-white hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-amber-500 focus:ring-white transition-colors"
+              className="inline-flex items-center px-4 py-2 border border-white rounded-md text-sm font-medium text-white hover:bg-slate-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-500 focus:ring-white transition-colors"
             >
               Contact Support
             </a>

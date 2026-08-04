@@ -460,7 +460,7 @@ export default function MentorshipRelationshipCard({
                         setCancelReason('');
                         setShowMenu(false);
                       }}
-                      className="w-full text-left px-4 py-2 text-sm text-orange-700 hover:bg-orange-50 transition-colors"
+                      className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
                     >
                       Cancel Session
                     </button>
@@ -510,10 +510,10 @@ export default function MentorshipRelationshipCard({
                     </div>
                     <div className="flex items-center gap-3 mt-1 text-xs text-slate-500">
                       {sess.mentor_rating && (
-                        <span className="text-amber-600">Mentor rated: {sess.mentor_rating}/5</span>
+                        <span className="text-slate-600">Mentor rated: {sess.mentor_rating}/5</span>
                       )}
                       {sess.mentee_rating && (
-                        <span className="text-amber-600">Mentee rated: {sess.mentee_rating}/5</span>
+                        <span className="text-slate-600">Mentee rated: {sess.mentee_rating}/5</span>
                       )}
                       {!sess.mentor_rating && !sess.mentee_rating && (
                         <span className="text-slate-500">No feedback yet</span>
@@ -602,7 +602,7 @@ export default function MentorshipRelationshipCard({
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 text-sm disabled:opacity-60"
                 />
                 {endReason.trim().length > 0 && endReason.trim().length < 10 && (
-                  <p className="text-xs text-amber-600">Please write at least a few words.</p>
+                  <p className="text-xs text-slate-600">Please write at least a few words.</p>
                 )}
               </div>
 
@@ -694,10 +694,10 @@ export default function MentorshipRelationshipCard({
                   onChange={(e) => setCancelReason(e.target.value)}
                   disabled={isCancelling}
                   placeholder="e.g., scheduling conflict, illness, change of plans..."
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm disabled:opacity-60"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-500 focus:border-slate-500 text-sm disabled:opacity-60"
                 />
                 {cancelReason.trim().length > 0 && cancelReason.trim().length < 10 && (
-                  <p className="text-xs text-amber-600">Please write at least 10 characters.</p>
+                  <p className="text-xs text-slate-600">Please write at least 10 characters.</p>
                 )}
               </div>
 
@@ -716,7 +716,7 @@ export default function MentorshipRelationshipCard({
                   onClick={handleCancelSession}
                   disabled={isCancelling || !cancelReason.trim() || cancelReason.trim().length < 10}
                   autoFocus
-                  className="flex-1 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                  className="flex-1 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white bg-slate-600 hover:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
                 >
                   {isCancelling ? 'Cancelling...' : 'Cancel Session'}
                 </button>

@@ -1,7 +1,7 @@
 /* react-big-calendar overlay overrides to better match MUI Paper styling */
 .rbc-overlay {
   background-color: var(--fc-surface);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   box-shadow: var(--fc-shadow-elevated);
   padding: 8px 12px;
   border: 1px solid var(--fc-border);
@@ -15,7 +15,7 @@
 }
 
 .rbc-overlay .rbc-event {
-  border-radius: 6px;
+  border-radius: var(--fc-radius-small);
   margin-bottom: 8px;
 }
 

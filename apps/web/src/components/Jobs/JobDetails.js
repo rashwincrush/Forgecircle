@@ -12,6 +12,7 @@ import { isQuickLink, getJobLogoUrl, getJobCompanyName } from '../../utils/jobs'
 import { toggleBookmarkRPC } from '../../utils/bookmarks';
 import JobDetailsQuickLink from './JobDetailsQuickLink';
 import JobDetailsInApp from './JobDetailsInApp';
+import JobShareModal from './JobShareModal';
 
 // Helper function to safely convert string data to arrays
 const convertToArray = (data) => {
@@ -44,7 +45,7 @@ const JobDetails = () => {
   const [, setIsBookmarked] = useState(false);
   const { user, isBlocked, isAdminLike } = useAuth();
   const [, setBookmarking] = useState(false); // For loading state of bookmark action
-  const [, setSharing] = useState(false); // For loading state of share action
+  const [shareOpen, setShareOpen] = useState(false); // Share modal visibility
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -245,46 +246,12 @@ const JobDetails = () => {
     }
   };
 
-  // eslint-disable-next-line no-unused-vars
-  const handleShare = async () => {
+  const handleShare = () => {
     if (!job) {
       toast.error('Job details not available to share.');
       return;
     }
-    const companyName = getJobCompanyName(job) || job.company || 'our company';
-    if (navigator.share) {
-      if (!isMountedRef.current) return;
-      setSharing(true);
-      try {
-        await navigator.share({
-          title: `${job.title} at ${companyName}`,
-          text: `Check out this job opportunity: ${job.title} at ${companyName}`,
-          url: window.location.href
-        });
-        // logger.log('Shared successfully'); // Optional: log success
-      } catch (error) {
-        if (error.name === 'AbortError') {
-          logger.log('Share canceled by user.'); // Not an actual error, user dismissed UI
-          // toast.info('Share canceled.'); // Optional: inform user
-        } else {
-          logger.error('Error sharing:', error);
-          toast.error('Could not share. Please try again.');
-        }
-      } finally {
-        if (isMountedRef.current) {
-          setSharing(false);
-        }
-      }
-    } else {
-      // Fallback for browsers that don't support Web Share API
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        toast.success('Link copied to clipboard!');
-      } catch (err) {
-        logger.error('Failed to copy link:', err);
-        toast.error('Could not copy link.');
-      }
-    }
+    setShareOpen(true);
   };
 
   if (loading) {
@@ -324,9 +291,21 @@ const JobDetails = () => {
   const companyName = getJobCompanyName(job);
   const companyLogo = getJobLogoUrl(job);
 
-  const viewProps = { job, companyName, companyLogo, isOwner, isAdmin: isAdminFlag };
-  if (isQuickLink(job)) return <JobDetailsQuickLink {...viewProps} />;
-  return <JobDetailsInApp {...viewProps} />;
+  const viewProps = { job, companyName, companyLogo, isOwner, isAdmin: isAdminFlag, onShare: handleShare };
+  if (isQuickLink(job)) {
+    return (
+      <>
+        <JobDetailsQuickLink {...viewProps} />
+        <JobShareModal open={shareOpen} onClose={() => setShareOpen(false)} job={job} />
+      </>
+    );
+  }
+  return (
+    <>
+      <JobDetailsInApp {...viewProps} />
+      <JobShareModal open={shareOpen} onClose={() => setShareOpen(false)} job={job} />
+    </>
+  );
 };
 
 export default JobDetails;

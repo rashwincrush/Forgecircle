@@ -33,14 +33,19 @@ const CandidateCard = ({ applicant, onMove, onview, onDragStart, onDragEnd, isDr
     <div
       className={`fc-card p-3 mb-3 cursor-pointer hover:shadow-md transition-shadow ${isDragging ? 'opacity-50' : ''}`}
       onClick={() => onview(applicant)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onview(applicant); } }}
       draggable
       onDragStart={(e) => onDragStart(e, applicant)}
       onDragEnd={onDragEnd}
+      tabIndex={0}
+      role="button"
+      aria-label={`View application from ${applicant.applicant_name || 'Unknown applicant'} for ${applicant.job_title || 'this position'}`}
     >
       <div className="flex items-center gap-2 mb-2">
         <div
           className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
           style={{ background: 'var(--fc-accent-teal, #55B5A6)' }}
+          aria-hidden="true"
         >
           {initials}
         </div>
@@ -65,14 +70,16 @@ const CandidateCard = ({ applicant, onMove, onview, onDragStart, onDragEnd, isDr
           onClick={(e) => { e.stopPropagation(); onMove(applicant, 'prev'); }}
           className="text-xs fc-muted hover:fc-heading px-1"
           title="Move to previous stage"
+          aria-label={`Move ${applicant.applicant_name || 'candidate'} to previous stage`}
         >
           ←
         </button>
-        <span className="text-xs fc-muted px-1 select-none">Drag to move</span>
+        <span className="text-xs fc-muted px-1 select-none" aria-hidden="true">Drag to move</span>
         <button
           onClick={(e) => { e.stopPropagation(); onMove(applicant, 'next'); }}
           className="text-xs fc-muted hover:fc-heading px-1 ml-auto"
           title="Move to next stage"
+          aria-label={`Move ${applicant.applicant_name || 'candidate'} to next stage`}
         >
           →
         </button>

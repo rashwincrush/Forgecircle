@@ -209,7 +209,7 @@ const MenteeRegistrationForm = () => {
             </div>
             <strong className={`text-lg font-bold ${
               profileCompleteness.percentage >= 80 ? 'text-emerald-600' :
-              profileCompleteness.percentage >= 50 ? 'text-amber-600' :
+              profileCompleteness.percentage >= 50 ? 'text-slate-600' :
               'text-slate-500'
             }`}>
               {profileCompleteness.percentage}%
@@ -219,7 +219,7 @@ const MenteeRegistrationForm = () => {
             <div
               className={`h-full rounded-full transition-all duration-300 ${
                 profileCompleteness.percentage >= 80 ? 'bg-emerald-500' :
-                profileCompleteness.percentage >= 50 ? 'bg-amber-400' :
+                profileCompleteness.percentage >= 50 ? 'bg-slate-400' :
                 'bg-slate-400'
               }`}
               style={{ width: `${profileCompleteness.percentage}%` }}

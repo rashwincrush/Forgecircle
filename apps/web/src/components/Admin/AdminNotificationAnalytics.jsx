@@ -131,7 +131,7 @@ export default function AdminNotificationAnalytics() {
                   <td className="px-4 py-3 text-right">
                     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
                       row.read_rate >= 70 ? 'bg-green-100 text-green-800' :
-                      row.read_rate >= 40 ? 'bg-yellow-100 text-yellow-800' :
+                      row.read_rate >= 40 ? 'bg-slate-100 text-slate-800' :
                       'bg-red-100 text-red-800'
                     }`}>
                       {row.read_rate?.toFixed(1)}%

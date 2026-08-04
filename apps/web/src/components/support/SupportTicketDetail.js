@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { useSupportTicketDetail, useAddSupportTicketMessage } from '../../hooks/useSupportTickets';
-import { uploadSupportAttachment, validateSupportAttachment } from '../../api/supportAttachments';
+import { uploadSupportAttachment, validateSupportAttachment, deleteSupportAttachment } from '../../api/supportAttachments';
 import useSignedImage from '../../hooks/useSignedImage';
 import logger from '../../utils/logger';
 import dayjs from 'dayjs';
@@ -19,9 +19,9 @@ const STATUS_LABELS = {
 };
 
 const STATUS_COLORS = {
-  open: 'bg-yellow-100 text-yellow-800',
+  open: 'bg-slate-100 text-slate-800',
   in_progress: 'bg-blue-100 text-blue-800',
-  waiting_user: 'bg-orange-100 text-orange-800',
+  waiting_user: 'bg-slate-100 text-slate-800',
   resolved: 'bg-green-100 text-green-800',
   closed: 'bg-gray-100 text-gray-700',
   spam: 'bg-red-100 text-red-800',
@@ -36,8 +36,8 @@ const SEVERITY_LABELS = {
 
 const SEVERITY_COLORS = {
   low: 'bg-gray-100 text-gray-700',
-  medium: 'bg-yellow-50 text-yellow-700',
-  high: 'bg-orange-50 text-orange-700',
+  medium: 'bg-slate-50 text-slate-700',
+  high: 'bg-slate-50 text-slate-700',
   critical: 'bg-red-50 text-red-700',
 };
 
@@ -55,41 +55,82 @@ const TICKET_TYPE_LABELS = {
 const SENDER_ROLE_COLORS = {
   user: 'bg-indigo-50 text-indigo-800 border-indigo-200',
   admin: 'bg-gray-100 text-gray-800 border-gray-200',
-  system: 'bg-yellow-50 text-yellow-800 border-yellow-200',
+  system: 'bg-slate-50 text-slate-800 border-slate-200',
 };
 
-function AttachmentItem({ path, label }) {
+function AttachmentItem({ path, label, onDelete }) {
   const signedUrl = useSignedImage('support_attachments', path, 300);
   const isImage = /\.(png|jpe?g|webp|gif)$/i.test(path || '');
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!window.confirm('Delete this attachment? This cannot be undone.')) return;
+    setDeleting(true);
+    try {
+      const ok = await deleteSupportAttachment(path);
+      if (ok) {
+        if (onDelete) onDelete(path);
+      } else {
+        alert('Failed to delete attachment. Please try again.');
+      }
+    } catch (err) {
+      logger.error('Attachment delete error:', err);
+      alert('Failed to delete attachment.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const deleteButton = onDelete ? (
+    <button
+      onClick={handleDelete}
+      disabled={deleting}
+      aria-label="Delete attachment"
+      className="inline-flex items-center justify-center w-6 h-6 text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition disabled:opacity-50"
+      title="Delete attachment"
+    >
+      {deleting ? '⏳' : '🗑'}
+    </button>
+  ) : null;
 
   if (isImage && signedUrl) {
     return (
-      <a
-        href={signedUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="block mt-1.5 rounded-md border border-gray-200 bg-white overflow-hidden max-w-[200px] hover:opacity-90 transition"
-      >
-        <img
-          src={signedUrl}
-          alt={label || 'Attachment'}
-          className="w-full h-auto object-cover"
-          loading="lazy"
-        />
-      </a>
+      <div className="mt-1.5 relative inline-block">
+        <a
+          href={signedUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block rounded-md border border-gray-200 bg-white overflow-hidden max-w-[200px] hover:opacity-90 transition"
+        >
+          <img
+            src={signedUrl}
+            alt={label || 'Attachment'}
+            className="w-full h-auto object-cover"
+            loading="lazy"
+          />
+        </a>
+        {deleteButton && (
+          <div className="absolute top-1 right-1 bg-white rounded shadow-sm">{deleteButton}</div>
+        )}
+      </div>
     );
   }
 
   return (
-    <a
-      href={signedUrl || '#'}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 mt-1.5 text-xs text-indigo-600 hover:text-indigo-800"
-    >
-      <span>📎</span>
-      <span className="truncate max-w-[200px]">{label || path?.split('/').pop() || 'Attachment'}</span>
-    </a>
+    <div className="inline-flex items-center gap-2 mt-1.5">
+      <a
+        href={signedUrl || '#'}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-800"
+      >
+        <span>📎</span>
+        <span className="truncate max-w-[200px]">{label || path?.split('/').pop() || 'Attachment'}</span>
+      </a>
+      {deleteButton}
+    </div>
   );
 }
 
@@ -279,7 +320,7 @@ export default function SupportTicketDetail({ ticketId, onBack }) {
                 {(msg.attachment_paths || []).length > 0 && (
                   <div className="mt-1 space-y-1">
                     {msg.attachment_paths.map((p, idx) => (
-                      <AttachmentItem key={idx} path={p} label={`Attachment ${idx + 1}`} />
+                      <AttachmentItem key={idx} path={p} label={`Attachment ${idx + 1}`} onDelete={() => refetch()} />
                     ))}
                   </div>
                 )}
@@ -327,7 +368,7 @@ export default function SupportTicketDetail({ ticketId, onBack }) {
           </div>
         )}
         {attachmentError && (
-          <div role="alert" className="rounded-md bg-yellow-50 border border-yellow-200 px-3 py-2 text-xs text-yellow-800">
+          <div role="alert" className="rounded-md bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-800">
             {attachmentError}
           </div>
         )}

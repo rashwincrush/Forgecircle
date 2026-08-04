@@ -71,14 +71,14 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
             <p className="text-xs text-gray-500">{meta.englishName}</p>
           )}
           {isLocked && (
-            <p className="text-xs text-amber-600">Add-on · {meta.englishName}</p>
+            <p className="text-xs text-slate-600">Add-on · {meta.englishName}</p>
           )}
         </div>
         {activeLocale === locale && !isLocked && (
           <span className="text-blue-600 flex-shrink-0">✓</span>
         )}
         {isLocked && (
-          <span className="text-amber-500 flex-shrink-0">🔒</span>
+          <span className="text-slate-500 flex-shrink-0">🔒</span>
         )}
       </button>
     );
@@ -124,7 +124,7 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
 
             {/* Locked Indian */}
             <div className="p-2 border-t border-gray-100">
-              <p className="text-xs font-semibold text-amber-600 uppercase tracking-wide px-3 py-1">
+              <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide px-3 py-1">
                 🔒 Indian languages (add-on)
               </p>
               {LOCKED_INDIAN.map((locale) => renderLanguageButton(locale, true))}
@@ -167,8 +167,8 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
               </p>
             </div>
 
-            <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 mb-4">
-              <p className="text-sm text-amber-800">
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 mb-4">
+              <p className="text-sm text-slate-800">
                 This language is available as an add-on in the{' '}
                 <strong>Professional</strong> and <strong>Enterprise</strong> plans.
               </p>

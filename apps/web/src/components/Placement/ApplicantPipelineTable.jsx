@@ -37,7 +37,7 @@ const STATUS_LABELS = {
 
 const STATUS_BADGE = {
   applied: 'bg-gray-100 text-gray-800',
-  in_review: 'bg-yellow-100 text-yellow-800',
+  in_review: 'bg-slate-100 text-slate-800',
   shortlisted: 'bg-indigo-100 text-indigo-800',
   interview_scheduled: 'bg-purple-100 text-purple-800',
   interview_completed: 'bg-blue-100 text-blue-800',

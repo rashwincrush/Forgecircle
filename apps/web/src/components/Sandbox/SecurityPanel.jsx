@@ -207,14 +207,14 @@ export default function SecurityPanel({ onClose, leadData }) {
               <div className={`rounded-xl border p-4 ${
                 compliance.color === 'green'
                   ? 'border-green-200 bg-green-50'
-                  : 'border-amber-200 bg-amber-50'
+                  : 'border-slate-200 bg-slate-50'
               }`}>
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="font-semibold text-gray-900">{compliance.law}</h3>
                   <span className={`text-xs font-semibold rounded-full px-2 py-1 ${
                     compliance.color === 'green'
                       ? 'bg-green-200 text-green-800'
-                      : 'bg-amber-200 text-amber-800'
+                      : 'bg-slate-200 text-slate-800'
                   }`}>
                     {compliance.status}
                   </span>

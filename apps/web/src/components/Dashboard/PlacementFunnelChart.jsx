@@ -228,7 +228,7 @@ export default function PlacementFunnelChart({ academicYear: initialYear, driveI
               background: '#f3f4f6',
               fontSize: '11px',
               fontWeight: 600,
-              color: stage.conversionPct >= 50 ? '#16a34a' : stage.conversionPct >= 25 ? '#d97706' : '#dc2626',
+              color: stage.conversionPct >= 50 ? '#16a34a' : stage.conversionPct >= 25 ? '#475569' : '#dc2626',
             }}
           >
             {chartData[i].stage} → {stage.stage}: {stage.conversionPct}%

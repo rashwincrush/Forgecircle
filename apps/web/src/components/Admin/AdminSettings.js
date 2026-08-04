@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Tab } from '@headlessui/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { adminRpc, getAdminUsers, searchAdminUserByEmail } from '../../api/admin';
+import { getMfaAal } from '../../api/auth';
 import toast from 'react-hot-toast';
 import logger from '../../utils/logger';
 import { toFriendlyToast } from '../../utils/errors';
@@ -33,7 +34,6 @@ import HealthDashboard from './HealthDashboard';
 import AppSettings from './AppSettings';
 import SuperAdminPanel from './SuperAdminPanel';
 import TenantPackageSettings from './TenantPackageSettings';
-import { isSuperAdmin as isSuperAdminRole } from '../../utils/roleIdentity';
 import { ROLE_LABELS } from '../../utils/roleLabels';
 import useDataActionGuard from '../../hooks/useDataActionGuard';
 
@@ -139,7 +139,10 @@ const Reports = () => {
   );
 }
 
-// System Administration component focused on super admin management
+// System Administration component focused on institute owner (tenant-level) management.
+// NOTE: This manages the institute_owner TENANT role, NOT the platform_owner PLATFORM role.
+// Platform-level super admin changes go through SuperAdminPanel.js with two-person approval.
+// P0-2 fix: Corrected labels from "Super Admin" to "Institute Owner" and added MFA check.
 const SystemAdministration = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -147,6 +150,25 @@ const SystemAdministration = () => {
   const [targetEmail, setTargetEmail] = useState('');
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [selectedUserForRoleChange, setSelectedUserForRoleChange] = useState(null);
+  const [mfaVerified, setMfaVerified] = useState(false);
+
+  // P0-2 fix: Require MFA (AAL2) for institute_owner role changes
+  // P2 fix: Added mounted flag to prevent state update on unmounted component
+  React.useEffect(() => {
+    let mounted = true;
+    const checkMfa = async () => {
+      try {
+        const data = await getMfaAal();
+        if (mounted && data?.currentLevel === 'aal2') {
+          setMfaVerified(true);
+        }
+      } catch (mfaErr) {
+        logger.error('MFA check failed — defaulting to not verified:', mfaErr);
+      }
+    };
+    checkMfa();
+    return () => { mounted = false; };
+  }, []);
 
   // Fetch admin users when component mounts
   React.useEffect(() => {
@@ -166,14 +188,19 @@ const SystemAdministration = () => {
     }
   };
 
-  const handleSuperAdminAssignment = async (userIdToUpdate, makeSuperAdmin) => {
+  const handleInstituteOwnerAssignment = async (userIdToUpdate, makeOwner) => {
+    // P0-2 fix: Require MFA (AAL2) for role changes
+    if (!mfaVerified) {
+      toast.error('Two-factor authentication (AAL2) is required to change Institute Owner roles. Please enable MFA in your account settings.');
+      return;
+    }
     setLoading(true);
     try {
       const target =
         adminUsers.find((u) => u.id === userIdToUpdate) || selectedUserForRoleChange;
 
       const oldRole = target?.role || 'admin';
-      const newRole = makeSuperAdmin ? 'institute_owner' : 'admin';
+      const newRole = makeOwner ? 'institute_owner' : 'admin';
 
       const { success } = await changeUserRole({
         userId: userIdToUpdate,
@@ -232,10 +259,10 @@ const SystemAdministration = () => {
           <ShieldCheckIcon className="h-6 w-6 text-[var(--fc-primary-text)] mr-2" />
           <h2 className="text-xl font-semibold text-[var(--fc-text-body)]">System Administration</h2>
         </div>
-        <p className="text-[var(--fc-text-body)] mb-6">Manage system administrators and critical platform settings.</p>
+        <p className="text-[var(--fc-text-body)] mb-6">Manage institute owners and critical tenant settings.</p>
 
         <div className="mb-8">
-          <h3 className="text-lg font-medium text-[var(--fc-text-body)] mb-4">Assign Super Admin Role</h3>
+          <h3 className="text-lg font-medium text-[var(--fc-text-body)] mb-4">Assign Institute Owner Role</h3>
           <div className="flex gap-2 mb-4">
             <input
               type="email"
@@ -258,11 +285,16 @@ const SystemAdministration = () => {
           <div className="bg-[var(--fc-accent-soft)] border border-[var(--fc-border)] rounded-lg p-4 mb-6">
             <h4 className="font-medium text-[var(--fc-accent-text)] mb-2">Confirm Role Change</h4>
             <p className="text-[var(--fc-accent-text)] mb-3">
-              Are you sure you want to make <span className="font-semibold">{selectedUserForRoleChange.email}</span> a Super Admin?
+              Are you sure you want to make <span className="font-semibold">{selectedUserForRoleChange.email}</span> an Institute Owner?
             </p>
+            {!mfaVerified && (
+              <p className="text-[var(--fc-error-text)] text-sm mb-3">
+                Two-factor authentication (AAL2) is required. Please enable MFA in your account settings first.
+              </p>
+            )}
             <div className="flex gap-2">
               <button
-                onClick={() => handleSuperAdminAssignment(selectedUserForRoleChange.id, true)}
+                onClick={() => handleInstituteOwnerAssignment(selectedUserForRoleChange.id, true)}
                 className="bg-[var(--fc-accent-text)] text-[var(--fc-text-on-primary)] rounded px-3 py-1 text-sm hover:bg-[var(--fc-accent-text)]"
                 disabled={loading}
               >
@@ -280,7 +312,7 @@ const SystemAdministration = () => {
         )}
 
         <div>
-          <h3 className="text-lg font-medium text-[var(--fc-text-body)] mb-4">Current Admins & Super Admins</h3>
+          <h3 className="text-lg font-medium text-[var(--fc-text-body)] mb-4">Current Admins & Institute Owners</h3>
           {loading && (
             <div className="space-y-3">
               {[1, 2, 3].map(i => (
@@ -312,7 +344,7 @@ const SystemAdministration = () => {
                 <span className="px-2 py-1 text-xs rounded mr-4 bg-[var(--fc-primary-soft)] text-[var(--fc-primary-text)]">
                   {ROLE_LABELS[admin.role] || 'Admin'}
                 </span>
-                {isSuperAdminRole(admin.role) ? (
+                {admin.role === 'institute_owner' ? (
                   <button
                     onClick={() => {
                       setSelectedUserForRoleChange(admin);
@@ -320,9 +352,9 @@ const SystemAdministration = () => {
                     }}
                     className="text-[var(--fc-error)] hover:text-[var(--fc-error-text)] text-sm"
                     disabled={admin.id === user?.id}
-                    title={admin.id === user?.id ? "You cannot revoke your own Super Admin role" : ""}
+                    title={admin.id === user?.id ? "You cannot revoke your own Institute Owner role" : ""}
                   >
-                    {admin.id !== user?.id ? 'Revoke Super Admin' : 'Current User'}
+                    {admin.id !== user?.id ? 'Revoke Institute Owner' : 'Current User'}
                   </button>
                 ) : (
                   <button
@@ -332,7 +364,7 @@ const SystemAdministration = () => {
                     }}
                     className="text-[var(--fc-primary)] hover:text-[var(--fc-primary-text)] text-sm"
                   >
-                    Make Super Admin
+                    Make Institute Owner
                   </button>
                 )}
               </div>
@@ -438,7 +470,7 @@ const AdminSettings = () => {
       component: <AppSettings />,
       permission: 'manage_settings',
       allowedRoles: ['institute_owner'],
-      superAdminOnly: true,
+      superAdminOnly: false,
     },
     {
       name: 'Package & Billing',
@@ -451,8 +483,7 @@ const AdminSettings = () => {
       name: 'Super Admin',
       icon: ShieldCheckIcon,
       component: <SuperAdminPanel />,
-      permission: 'manage_settings',
-      allowedRoles: ['institute_owner'],
+      permission: 'platform.tenants.manage',
       superAdminOnly: true,
     },
   ];

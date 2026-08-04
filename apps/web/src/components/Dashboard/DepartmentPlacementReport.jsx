@@ -18,7 +18,7 @@ import logger from '../../utils/logger';
  * - @DataQualityComplainer: Show "Unspecified" for missing department
  */
 
-const COLORS = ['#3b82f6', '#16a34a', '#d97706', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316'];
+const COLORS = ['#3b82f6', '#16a34a', '#475569', '#8b5cf6', '#ec4899', '#06b6d4', '#64748b'];
 void COLORS;
 
 export default function DepartmentPlacementReport({ academicYear }) {
@@ -135,8 +135,8 @@ export default function DepartmentPlacementReport({ academicYear }) {
                     borderRadius: '10px',
                     fontSize: '11px',
                     fontWeight: 600,
-                    background: dept.placement_rate_pct >= 30 ? '#dcfce7' : dept.placement_rate_pct >= 15 ? '#fef3c7' : '#fee2e2',
-                    color: dept.placement_rate_pct >= 30 ? '#15803d' : dept.placement_rate_pct >= 15 ? '#d97706' : '#dc2626',
+                    background: dept.placement_rate_pct >= 30 ? '#dcfce7' : dept.placement_rate_pct >= 15 ? '#f1f5f9' : '#fee2e2',
+                    color: dept.placement_rate_pct >= 30 ? '#15803d' : dept.placement_rate_pct >= 15 ? '#475569' : '#dc2626',
                   }}>
                     {dept.placement_rate_pct}%
                   </span>

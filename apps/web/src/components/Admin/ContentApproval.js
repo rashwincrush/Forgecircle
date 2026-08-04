@@ -164,35 +164,41 @@ const ContentApproval = () => {
     setSelectedIds(prev => { const n = new Set(prev); n.delete(`${content_type}-${id}`); return n; });
   };
 
-  const handleApprove = async (item) => {
+  const handleApprove = async (item, { skipRefetch = false } = {}) => {
     const { id, content_type } = item;
     try {
       await approveAdminContentItem(item, user?.id);
       // P3 fix: Notify group creator of approval (fire-and-forget)
       if (content_type === 'group' && item.created_by) {
-        notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.name || 'Group', approved: true }).catch(() => {});
+        notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.name || 'Group', approved: true }).catch((notifErr) => {
+          logger.error('Failed to notify group creator of approval:', notifErr);
+          toast('Approval saved, but creator notification failed to send.', { icon: '⚠️' });
+        });
       }
       toast.success(`${item.type} approved`);
       removeFromState(id, content_type);
-      fetchPendingContent();
+      if (!skipRefetch) fetchPendingContent();
     } catch (err) { toFriendlyToast(toast, err, `Failed to approve ${content_type}`); }
   };
 
-  const handleReject = async (item, reason) => {
+  const handleReject = async (item, reason, { skipRefetch = false } = {}) => {
     const { id, content_type } = item;
     try {
       await rejectAdminContentItem(item, user?.id, reason);
       // P3 fix: Notify group creator of rejection (fire-and-forget)
       if (content_type === 'group' && item.created_by) {
-        notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.name || 'Group', approved: false, reason }).catch(() => {});
+        notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.name || 'Group', approved: false, reason }).catch((notifErr) => {
+          logger.error('Failed to notify group creator of rejection:', notifErr);
+          toast('Rejection saved, but creator notification failed to send.', { icon: '⚠️' });
+        });
       }
       toast.success(`${item.type} rejected`);
       removeFromState(id, content_type);
-      fetchPendingContent();
+      if (!skipRefetch) fetchPendingContent();
     } catch (err) { toFriendlyToast(toast, err, `Failed to reject ${content_type}`); }
   };
 
-  const handleDelete = async (item) => {
+  const handleDelete = async (item, { skipRefetch = false } = {}) => {
     const { id, content_type } = item;
     try {
       if (content_type === 'group') {
@@ -202,7 +208,7 @@ const ContentApproval = () => {
       }
       toast.success(`${item.type} deleted`);
       removeFromState(id, content_type);
-      fetchPendingContent();
+      if (!skipRefetch) fetchPendingContent();
     } catch (err) { toFriendlyToast(toast, err, `Failed to delete ${content_type}`); }
   };
 
@@ -214,11 +220,11 @@ const ContentApproval = () => {
     setConfirmLoading(true);
     try {
       if (confirmDialog.type === 'approve-single') { await handleApprove(confirmDialog.item); }
-      else if (confirmDialog.type === 'approve-bulk') { for (const it of confirmDialog.items || []) await handleApprove(it); toast.success(`Approved ${confirmDialog.items.length} items`); }
+      else if (confirmDialog.type === 'approve-bulk') { for (const it of confirmDialog.items || []) await handleApprove(it, { skipRefetch: true }); toast.success(`Approved ${confirmDialog.items.length} items`); fetchPendingContent(); }
       else if (confirmDialog.type === 'reject-single') { const r = String(confirmReason || '').trim(); if (!r) { toast.error('Please provide a rejection reason'); setConfirmLoading(false); return; } await handleReject(confirmDialog.item, r); }
-      else if (confirmDialog.type === 'reject-bulk') { const r = String(confirmReason || '').trim(); if (!r) { toast.error('Please provide a rejection reason'); setConfirmLoading(false); return; } for (const it of confirmDialog.items || []) await handleReject(it, r); toast.success(`Rejected ${confirmDialog.items.length} items`); }
+      else if (confirmDialog.type === 'reject-bulk') { const r = String(confirmReason || '').trim(); if (!r) { toast.error('Please provide a rejection reason'); setConfirmLoading(false); return; } for (const it of confirmDialog.items || []) await handleReject(it, r, { skipRefetch: true }); toast.success(`Rejected ${confirmDialog.items.length} items`); fetchPendingContent(); }
       else if (confirmDialog.type === 'delete-single') { await handleDelete(confirmDialog.item); }
-      else if (confirmDialog.type === 'delete-bulk') { if (deleteConfirmText.trim().toUpperCase() !== 'DELETE') { toast.error('Type DELETE to confirm'); setConfirmLoading(false); return; } for (const it of confirmDialog.items || []) await handleDelete(it); toast.success(`Deleted ${confirmDialog.items.length} items`); }
+      else if (confirmDialog.type === 'delete-bulk') { if (deleteConfirmText.trim().toUpperCase() !== 'DELETE') { toast.error('Type DELETE to confirm'); setConfirmLoading(false); return; } for (const it of confirmDialog.items || []) await handleDelete(it, { skipRefetch: true }); toast.success(`Deleted ${confirmDialog.items.length} items`); fetchPendingContent(); }
       closeConfirm();
     } catch (err) { logger.error('Confirm action error:', err); toFriendlyToast(toast, err, 'Action failed'); } finally { setConfirmLoading(false); }
   };
@@ -226,7 +232,7 @@ const ContentApproval = () => {
   const handleViewDetails = (item) => { setSelectedItem(item); setIsModalOpen(true); };
 
   const getContentTypeIcon = (type) => {
-    switch(type) { case 'post': return <DocumentTextIcon className="w-5 h-5 text-ocean-600" />; case 'comment': return <ChatBubbleLeftRightIcon className="w-5 h-5 text-green-500" />; case 'job': return <BriefcaseIcon className="w-5 h-5 text-indigo-600" />; case 'event': return <CalendarIcon className="w-5 h-5 text-amber-600" />; case 'group': return <UserGroupIcon className="w-5 h-5 text-purple-600" />; case 'user': return <UserCircleIcon className="w-5 h-5 text-blue-500" />; default: return <DocumentTextIcon className="w-5 h-5 text-gray-500" />; }
+    switch(type) { case 'post': return <DocumentTextIcon className="w-5 h-5 text-ocean-600" />; case 'comment': return <ChatBubbleLeftRightIcon className="w-5 h-5 text-green-500" />; case 'job': return <BriefcaseIcon className="w-5 h-5 text-indigo-600" />; case 'event': return <CalendarIcon className="w-5 h-5 text-slate-600" />; case 'group': return <UserGroupIcon className="w-5 h-5 text-purple-600" />; case 'user': return <UserCircleIcon className="w-5 h-5 text-blue-500" />; default: return <DocumentTextIcon className="w-5 h-5 text-gray-500" />; }
   };
   const formatDate = (s) => s ? new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
 
@@ -243,7 +249,7 @@ const ContentApproval = () => {
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-gray-900 truncate">{item.title || item.job_title || item.name || 'Untitled'} <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700 capitalize">{item.content_type}</span></p>
-            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${status==='approved'?'bg-green-100 text-green-800':status==='rejected'?'bg-red-100 text-red-800':'bg-yellow-100 text-yellow-800'}`}>{status}</span>
+            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${status==='approved'?'bg-green-100 text-green-800':status==='rejected'?'bg-red-100 text-red-800':'bg-slate-100 text-slate-800'}`}>{status}</span>
           </div>
           <p className="mt-1 text-xs text-gray-500">by {item.creator?.first_name || item.creator?.email || 'Unknown'} &middot; {formatDate(item.created_at)}</p>
           {item.content_type === 'job' && (item.job_origin === 'alumni_shared' || item.shared_by_profile_id) && (
@@ -285,7 +291,7 @@ const ContentApproval = () => {
           </div>
         </div>
         <div className="flex items-center justify-between">
-          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${status==='approved'?'bg-green-100 text-green-800':status==='rejected'?'bg-red-100 text-red-800':'bg-yellow-100 text-yellow-800'}`}>{status}</span>
+          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${status==='approved'?'bg-green-100 text-green-800':status==='rejected'?'bg-red-100 text-red-800':'bg-slate-100 text-slate-800'}`}>{status}</span>
           <div className="flex items-center gap-1">
             <button title="View" onClick={() => handleViewDetails(item)} className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100"><EyeIcon className="w-4 h-4" /></button>
             <button title="Approve" onClick={() => openConfirm('approve-single', item)} disabled={status==='approved'} className={`p-1.5 rounded-lg ${status==='approved'?'text-green-300':'text-green-600 hover:bg-green-100'}`}><CheckCircleIcon className="w-4 h-4" /></button>

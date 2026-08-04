@@ -52,8 +52,16 @@ describe('acl.ts permission-based functions', () => {
   });
 
   describe('isPlacementStaffByPerms', () => {
-    it('returns true for placement.manage permission', () => {
-      expect(isPlacementStaffByPerms(['placement.manage'])).toBe(true);
+    it('returns true for placement_drives.manage permission', () => {
+      expect(isPlacementStaffByPerms(['placement_drives.manage'])).toBe(true);
+    });
+
+    it('returns true for company.crm.manage permission', () => {
+      expect(isPlacementStaffByPerms(['company.crm.manage'])).toBe(true);
+    });
+
+    it('returns true for placement_reports.view permission', () => {
+      expect(isPlacementStaffByPerms(['placement_reports.view'])).toBe(true);
     });
 
     it('returns true for tenant.placement.manage permission', () => {

@@ -11,7 +11,7 @@
   padding: 8px 16px;
   background: var(--fc-primary);
   color: var(--fc-text-on-primary);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -60,7 +60,7 @@
 
 /* Header is constrained to the right column only */
 .v3-dashboard-right .app-v2-header {
-  border-radius: 20px 20px 0 0;
+  border-radius: var(--fc-radius-card) var(--fc-radius-card) 0 0;
   margin: 12px 0 0 0;
   padding: 0 24px;
   flex-shrink: 0;

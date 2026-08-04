@@ -89,7 +89,7 @@
 }
 .au-stat-icon {
   width: 32px; height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -239,7 +239,7 @@
   align-items: center;
   gap: 4px;
   padding: 6px 14px;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   font-size: 13px;
   font-weight: 600;
   font-family: var(--fc-font-family);
@@ -317,7 +317,7 @@
 .au-checkbox {
   width: 18px; height: 18px;
   border: 2px solid var(--fc-border-strong);
-  border-radius: 5px;
+  border-radius: var(--fc-radius-small);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -346,7 +346,7 @@
 }
 .au-user-avatar {
   width: 36px; height: 36px;
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -452,7 +452,7 @@
 }
 .au-btn-row {
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   font-size: 12px;
   font-weight: 600;
   font-family: var(--fc-font-family);
@@ -513,7 +513,7 @@
 }
 .au-page-btn {
   width: 32px; height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   border: 1px solid var(--fc-border);
   background: var(--fc-surface);
   color: var(--fc-text-body);
@@ -584,7 +584,7 @@
   max-width: 90vw;
   background: var(--fc-surface);
   border-left: 1px solid var(--fc-border);
-  box-shadow: -8px 0 32px rgba(15, 23, 42, 0.12);
+  box-shadow: var(--fc-shadow-elevated);
   z-index: 51;
   display: flex;
   flex-direction: column;
@@ -635,7 +635,7 @@
 }
 .au-drawer-close {
   width: 32px; height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   border: none;
   background: var(--fc-surface-soft);
   color: var(--fc-text-muted);

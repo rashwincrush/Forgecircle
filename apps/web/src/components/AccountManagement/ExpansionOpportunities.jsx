@@ -29,7 +29,7 @@ dayjs.extend(relativeTime);
 
 const STATUS_META = {
   identified: { label: 'Identified', color: 'bg-blue-100 text-blue-800' },
-  qualified: { label: 'Qualified', color: 'bg-amber-100 text-amber-800' },
+  qualified: { label: 'Qualified', color: 'bg-slate-100 text-slate-800' },
   proposed: { label: 'Proposed', color: 'bg-violet-100 text-violet-800' },
   won: { label: 'Won', color: 'bg-green-100 text-green-800' },
   lost: { label: 'Lost', color: 'bg-red-100 text-red-800' },

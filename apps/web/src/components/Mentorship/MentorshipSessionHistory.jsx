@@ -49,7 +49,7 @@ const MentorshipSessionHistory = ({ relationshipId }) => {
       case 'completed': return <CheckCircleIcon className="w-5 h-5 text-green-500" />;
       case 'cancelled': return <XCircleIcon className="w-5 h-5 text-red-500" />;
       case 'scheduled': return <CalendarDaysIcon className="w-5 h-5 text-blue-500" />;
-      case 'in_progress': return <ClockIcon className="w-5 h-5 text-yellow-500" />;
+      case 'in_progress': return <ClockIcon className="w-5 h-5 text-slate-500" />;
       default: return <ClockIcon className="w-5 h-5 text-gray-400" />;
     }
   };
@@ -109,7 +109,7 @@ const MentorshipSessionHistory = ({ relationshipId }) => {
                       </span>
                     )}
                     {session.rating && (
-                      <span className="inline-flex items-center text-xs text-amber-600">
+                      <span className="inline-flex items-center text-xs text-slate-600">
                         <StarIcon className="w-3 h-3 mr-1" />
                         {session.rating}/5
                       </span>

@@ -19,8 +19,8 @@ export default function ViewAsRoleSelector() {
 
   if (isPreviewMode) {
     return (
-      <div className="bg-amber-50 border border-amber-300 rounded-lg p-4">
-        <div className="flex items-center gap-2 text-amber-800">
+      <div className="bg-slate-50 border border-slate-300 rounded-lg p-4">
+        <div className="flex items-center gap-2 text-slate-800">
           <EyeIcon className="h-5 w-5" />
           <span className="font-medium text-sm">
             Preview active: viewing as {previewRole}
@@ -28,7 +28,7 @@ export default function ViewAsRoleSelector() {
         </div>
         <button
           onClick={exitPreview}
-          className="mt-2 px-3 py-1.5 text-sm font-medium rounded bg-amber-600 text-white hover:bg-amber-700"
+          className="mt-2 px-3 py-1.5 text-sm font-medium rounded bg-slate-600 text-white hover:bg-slate-700"
         >
           Exit Preview
         </button>

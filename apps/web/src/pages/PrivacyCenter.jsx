@@ -23,6 +23,8 @@ import {
   getMyConsentPreferences,
   updateMyConsentPreference,
 } from '../api/privacy';
+import { exportDmData } from '../api/dm';
+import { exportMentorshipData } from '../api/mentorshipApi';
 
 const REQUEST_TYPES = [
   { value: 'access', label: 'Access my data', desc: 'Get a copy of all data we hold about you', icon: Download },
@@ -35,7 +37,7 @@ const REQUEST_TYPES = [
 ];
 
 const STATUS_COLORS = {
-  pending: 'bg-amber-100 text-amber-800',
+  pending: 'bg-slate-100 text-slate-800',
   in_review: 'bg-blue-100 text-blue-800',
   completed: 'bg-green-100 text-green-800',
   rejected: 'bg-red-100 text-red-800',
@@ -58,6 +60,8 @@ export default function PrivacyCenter() {
   const [requestType, setRequestType] = useState('access');
   const [requestDetails, setRequestDetails] = useState('');
   const [exportLoading, setExportLoading] = useState(false);
+  const [dmExportLoading, setDmExportLoading] = useState(false);
+  const [mentorshipExportLoading, setMentorshipExportLoading] = useState(false);
   const [privacySettings, setPrivacySettings] = useState({});
   const [consentPreferences, setConsentPreferences] = useState([]);
   const [settingsLoading, setSettingsLoading] = useState(false);
@@ -126,6 +130,44 @@ export default function PrivacyCenter() {
       toast.error(err.message || 'Failed to request data export');
     } finally {
       setExportLoading(false);
+    }
+  };
+
+  const handleDmDataExport = async () => {
+    setDmExportLoading(true);
+    try {
+      const data = await exportDmData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dm_data_export_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('DM data exported successfully');
+    } catch (err) {
+      toast.error(err.message || 'Failed to export DM data');
+    } finally {
+      setDmExportLoading(false);
+    }
+  };
+
+  const handleMentorshipDataExport = async () => {
+    setMentorshipExportLoading(true);
+    try {
+      const data = await exportMentorshipData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mentorship_data_export_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Mentorship data exported successfully');
+    } catch (err) {
+      toast.error(err.message || 'Failed to export mentorship data');
+    } finally {
+      setMentorshipExportLoading(false);
     }
   };
 
@@ -483,8 +525,8 @@ export default function PrivacyCenter() {
               job applications, connections, event registrations, mentorships, group memberships, messages,
               comments, support tickets, session history, contributions, and consent records.
             </p>
-            <div className="rounded-xl bg-amber-50 border border-amber-100 p-4">
-              <p className="text-sm text-amber-800">
+            <div className="rounded-xl bg-slate-50 border border-slate-100 p-4">
+              <p className="text-sm text-slate-800">
                 <strong>Note:</strong> You can request one export per 24 hours. The download link expires after 7 days.
               </p>
             </div>
@@ -497,6 +539,30 @@ export default function PrivacyCenter() {
               <Download className="w-4 h-4" />
               {exportLoading ? 'Processing...' : 'Request Data Export'}
             </button>
+
+            <div className="mt-4 space-y-2">
+              <p className="text-sm font-medium text-gray-700">Specific Data Exports:</p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={canExport ? handleDmDataExport : undefined}
+                  disabled={dmExportLoading || !canExport}
+                  title={!canExport ? blockReason : ''}
+                  className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  {dmExportLoading ? 'Exporting...' : 'Export DM Data'}
+                </button>
+                <button
+                  onClick={canExport ? handleMentorshipDataExport : undefined}
+                  disabled={mentorshipExportLoading || !canExport}
+                  title={!canExport ? blockReason : ''}
+                  className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  {mentorshipExportLoading ? 'Exporting...' : 'Export Mentorship Data'}
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
@@ -673,7 +739,7 @@ export default function PrivacyCenter() {
                 <div key={sp.id} className="p-3 rounded-xl border border-gray-100">
                   <div className="flex items-center justify-between mb-1">
                     <p className="text-sm font-semibold text-gray-900">{sp.name}</p>
-                    <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${sp.dpa_signed ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
+                    <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${sp.dpa_signed ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-800'}`}>
                       {sp.dpa_signed ? 'DPA Signed' : 'DPA Pending'}
                     </span>
                   </div>

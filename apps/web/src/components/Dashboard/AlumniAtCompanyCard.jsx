@@ -22,15 +22,18 @@ export default function AlumniAtCompanyCard() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const fetchAlumni = useCallback(async () => {
     if (!user?.id) return;
     setLoading(true);
+    setError(null);
     try {
       const result = await getAlumniAtCompany(user.id);
       setData(result);
     } catch (err) {
       logger.error('[AlumniAtCompanyCard] Error:', err);
+      setError(err);
       setData(null);
     } finally {
       setLoading(false);
@@ -43,10 +46,30 @@ export default function AlumniAtCompanyCard() {
 
   if (loading) {
     return (
-      <div className="v3-card" style={{ padding: '20px' }}>
-        <div className="skeleton-line" style={{ width: '50%', height: '16px', marginBottom: '12px' }} />
-        <div className="skeleton-line" style={{ width: '100%', height: '40px' }} />
-        <div className="skeleton-line" style={{ width: '100%', height: '40px' }} />
+      <div className="v3-card" style={{ padding: '20px' }} role="status" aria-live="polite">
+        <div className="skeleton-line" style={{ width: '50%', height: '16px', marginBottom: '12px' }} aria-hidden="true" />
+        <div className="skeleton-line" style={{ width: '100%', height: '40px' }} aria-hidden="true" />
+        <div className="skeleton-line" style={{ width: '100%', height: '40px' }} aria-hidden="true" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="v3-card" style={{ padding: '20px' }} role="alert">
+        <h3 className="v3-card-title" style={{ fontSize: '16px', marginBottom: '8px' }}>
+          Alumni at your company
+        </h3>
+        <p style={{ fontSize: '13px', color: '#6b7280', marginBottom: '8px' }}>
+          Unable to load alumni at your company right now.
+        </p>
+        <button
+          onClick={fetchAlumni}
+          aria-label="Retry loading alumni at company"
+          style={{ fontSize: '13px', fontWeight: 600, color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer' }}
+        >
+          Retry
+        </button>
       </div>
     );
   }
@@ -116,7 +139,10 @@ export default function AlumniAtCompanyCard() {
                   style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
                 />
               ) : (
-                <div style={{
+                <div
+                  role="img"
+                  aria-label={`${person.full_name || 'Alumni'} avatar`}
+                  style={{
                   width: '36px', height: '36px', borderRadius: '50%',
                   background: '#e5e7eb', display: 'flex', alignItems: 'center',
                   justifyContent: 'center', fontSize: '14px', fontWeight: 600, color: '#6b7280',

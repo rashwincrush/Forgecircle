@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { XMarkIcon, CalendarIcon, ClockIcon } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
-import { scheduleMentorshipVideoSession } from '../../api/mentorship';
+import { scheduleMentorshipVideoSession, createGoogleCalendarEvent } from '../../api/mentorship';
+import { checkSchedulingConflicts } from '../../api/mentorshipApi';
+import { useAuth } from '../../contexts/AuthContext';
 import { generateAllCalendarLinks } from '../../utils/googleCalendarLinkGenerator';
 import { generateMentorshipJitsiLink } from '../../utils/jitsiMeetGenerator';
 
@@ -22,6 +24,7 @@ export default function ScheduleVideoSessionModal({
   initialEndTime = null,
   timezone = null,
 }) {
+  const { user } = useAuth();
   const userTimezone = timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   const [loading, setLoading] = useState(false);
   const [scheduledTime, setScheduledTime] = useState({
@@ -31,6 +34,8 @@ export default function ScheduleVideoSessionModal({
   });
   const [calendarLinks, setCalendarLinks] = useState(null);
   const [jitsiLink, setJitsiLink] = useState(null);
+  const [googleMeetLink, setGoogleMeetLink] = useState(null);
+  const [creatingGoogleEvent, setCreatingGoogleEvent] = useState(false);
 
   if (!isOpen) return null;
 
@@ -72,6 +77,22 @@ export default function ScheduleVideoSessionModal({
 
       setCalendarLinks(links);
 
+      // Check for scheduling conflicts before booking
+      if (user?.id) {
+        const conflicts = await checkSchedulingConflicts(
+          user.id,
+          startDateTime.toISOString(),
+          endDateTime.toISOString()
+        );
+        if (conflicts && conflicts.length > 0) {
+          toast.error(
+            `Scheduling conflict detected: you have ${conflicts.length} overlapping session${conflicts.length === 1 ? '' : 's'} at this time. Please choose a different time.`
+          );
+          setLoading(false);
+          return;
+        }
+      }
+
       // Use canonical RPC for scheduling — never write directly to the table.
       const durationMinutes = Math.round((endDateTime.getTime() - startDateTime.getTime()) / 60000);
       await scheduleMentorshipVideoSession({
@@ -110,6 +131,41 @@ export default function ScheduleVideoSessionModal({
   const handleAddToApple = () => {
     if (calendarLinks?.apple) {
       window.open(calendarLinks.apple, '_blank');
+    }
+  };
+
+  const handleCreateGoogleMeetEvent = async () => {
+    if (!scheduledTime.date || !scheduledTime.startTime || !scheduledTime.endTime) {
+      toast.error('Please fill in date and times first');
+      return;
+    }
+    setCreatingGoogleEvent(true);
+    try {
+      const startDateTime = new Date(`${scheduledTime.date}T${scheduledTime.startTime}`);
+      const endDateTime = new Date(`${scheduledTime.date}T${scheduledTime.endTime}`);
+      const summary = `Mentorship Session: ${mentorName || 'Mentor'} & ${menteeName || 'Mentee'}`;
+      const result = await createGoogleCalendarEvent({
+        mentorshipRequestId,
+        startTime: startDateTime.toISOString(),
+        endTime: endDateTime.toISOString(),
+        timezone: userTimezone,
+        summary,
+      });
+      if (result?.meetLink) {
+        setGoogleMeetLink(result.meetLink);
+        toast.success('Google Calendar event created with Meet link!');
+      } else {
+        toast.error('Calendar event created but no Meet link returned');
+      }
+    } catch (err) {
+      const msg = err?.message || '';
+      if (msg.includes('Google OAuth') || msg.includes('not linked') || msg.includes('identity')) {
+        toast.error('Please link your Google account in Settings to create calendar events');
+      } else {
+        toast.error(msg || 'Failed to create Google Calendar event');
+      }
+    } finally {
+      setCreatingGoogleEvent(false);
     }
   };
 
@@ -234,6 +290,35 @@ export default function ScheduleVideoSessionModal({
               {/* Calendar Links */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <p className="text-sm font-medium text-blue-900 mb-3">Add to Calendar:</p>
+
+                {/* Google Meet (OAuth) — creates actual calendar event with Meet link */}
+                {googleMeetLink ? (
+                  <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-3">
+                    <p className="text-sm font-medium text-green-900 mb-1">Google Meet Link Created:</p>
+                    <a
+                      href={googleMeetLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-green-700 hover:text-green-800 break-all"
+                    >
+                      {googleMeetLink}
+                    </a>
+                  </div>
+                ) : (
+                  <button
+                    onClick={handleCreateGoogleMeetEvent}
+                    disabled={creatingGoogleEvent}
+                    className="mb-3 w-full px-3 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 disabled:opacity-60 rounded-lg transition-colors flex items-center justify-center gap-2"
+                    title="Create Google Calendar event with Meet link (requires Google account linked)"
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M19.5 3h-15A2.5 2.5 0 0 0 2 5.5v15A2.5 2.5 0 0 0 4.5 23h15a2.5 2.5 0 0 0 2.5-2.5v-15A2.5 2.5 0 0 0 19.5 3z"/>
+                    </svg>
+                    {creatingGoogleEvent ? 'Creating...' : 'Create Google Meet Event'}
+                  </button>
+                )}
+
+                <p className="text-xs text-blue-700 mb-2">Or add manually:</p>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     onClick={handleAddToGoogle}

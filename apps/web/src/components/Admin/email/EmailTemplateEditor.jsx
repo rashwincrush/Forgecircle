@@ -19,6 +19,7 @@ import {
   DocumentTextIcon,
 } from '@heroicons/react/24/outline';
 import EmailTemplatePreview from './EmailTemplatePreview';
+import { ConfirmationDialog } from '../../../components/shared/ConfirmationDialog';
 
 const TEMPLATE_CATEGORIES = ['transactional', 'marketing', 'notification', 'system'];
 
@@ -63,6 +64,9 @@ export default function EmailTemplateEditor() {
   const [changeNotes, setChangeNotes] = useState('');
   const [versions, setVersions] = useState([]);
   const [loadingVersions, setLoadingVersions] = useState(false);
+
+  // Confirmation dialog state
+  const [confirmDialog, setConfirmDialog] = useState(null);
 
   useEffect(() => {
     if (!isNew) {
@@ -179,20 +183,25 @@ export default function EmailTemplateEditor() {
     }
   };
 
-  const handleRollback = async (versionNumber) => {
-    if (!window.confirm(`Rollback to version ${versionNumber}? This will create a new version.`)) {
-      return;
-    }
-
-    try {
-      await rollbackEmailTemplateVersion({ templateId, versionNumber });
-      toast.success('Template rolled back successfully');
-      await loadTemplate();
-      await loadVersions();
-    } catch (err) {
-      logger.error('Error rolling back:', err);
-      toast.error('Failed to rollback template');
-    }
+  const handleRollback = (versionNumber) => {
+    setConfirmDialog({
+      title: 'Rollback Version',
+      description: `Rollback to version ${versionNumber}? This will create a new version.`,
+      confirmText: 'Rollback',
+      variant: 'warning',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          await rollbackEmailTemplateVersion({ templateId, versionNumber });
+          toast.success('Template rolled back successfully');
+          await loadTemplate();
+          await loadVersions();
+        } catch (err) {
+          logger.error('Error rolling back:', err);
+          toast.error('Failed to rollback template');
+        }
+      },
+    });
   };
 
   const insertVariable = (variableName) => {
@@ -487,6 +496,20 @@ export default function EmailTemplateEditor() {
             />
           </div>
         )}
+
+        <ConfirmationDialog
+          isOpen={!!confirmDialog}
+          onClose={() => setConfirmDialog(null)}
+          onConfirm={confirmDialog?.onConfirm}
+          title={confirmDialog?.title || ''}
+          description={confirmDialog?.description || ''}
+          confirmText={confirmDialog?.confirmText || 'Confirm'}
+          variant={confirmDialog?.variant || 'danger'}
+          itemName={confirmDialog?.itemName}
+          loading={confirmDialog?.loading}
+        >
+          {confirmDialog?.children}
+        </ConfirmationDialog>
       </div>
     </div>
   );

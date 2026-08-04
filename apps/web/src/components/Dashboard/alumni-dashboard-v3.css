@@ -226,7 +226,7 @@ body.night .v3-job-row:hover {
   width: 100%;
   padding: 10px 14px 10px 40px;
   border: 1px solid var(--fc-border);
-  border-radius: 12px;
+  border-radius: var(--fc-radius-input);
   font-size: 13px;
   color: var(--fc-text-body);
   background: var(--app-input-bg);
@@ -253,7 +253,7 @@ body.night .v3-job-row:hover {
   border: 1px solid var(--fc-error);
   color: var(--fc-error-text);
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: var(--fc-radius-input);
   margin-bottom: 20px;
   font-size: 13px;
   font-weight: 600;
@@ -276,7 +276,7 @@ body.night .v3-job-row:hover {
 .fc-stat-card {
   background: var(--fc-surface-soft);
   border: 1px solid var(--fc-border);
-  border-radius: 16px;
+  border-radius: var(--fc-radius-card);
   padding: 20px;
   display: flex;
   align-items: flex-start;
@@ -292,7 +292,7 @@ body.night .v3-job-row:hover {
 .fc-stat-icon {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--fc-radius-input);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -371,7 +371,7 @@ body.night .v3-job-row:hover {
 .fc-content-card {
   background: var(--fc-surface-soft);
   border: 1px solid var(--fc-border);
-  border-radius: 16px;
+  border-radius: var(--fc-radius-card);
   padding: 24px;
   transition: all 0.3s ease;
 }
@@ -440,7 +440,7 @@ body.night .v3-job-row:hover {
 }
 .fc-clickable-row:hover {
   background-color: var(--fc-surface-hover, #f5f7fa);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   padding-left: 8px;
   padding-right: 8px;
 }
@@ -448,7 +448,7 @@ body.night .v3-job-row:hover {
 .fc-request-avatar {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   background: var(--fc-primary);
   color: var(--fc-text-on-primary);
   display: flex;
@@ -501,7 +501,7 @@ body.night .v3-job-row:hover {
   font-size: 10px;
   font-weight: 600;
   padding: 2px 6px;
-  border-radius: 9999px;
+  border-radius: var(--fc-radius-pill);
   background: var(--fc-success-soft);
   color: var(--fc-success-text);
   border: 1px solid var(--fc-success);
@@ -516,7 +516,7 @@ body.night .v3-job-row:hover {
   font-size: 11px;
   font-weight: 600;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--fc-radius-pill);
   text-transform: capitalize;
   white-space: nowrap;
   flex-shrink: 0;
@@ -547,7 +547,7 @@ body.night .v3-job-row:hover {
 .fc-event-date {
   width: 48px;
   height: 48px;
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   background: var(--fc-primary-soft);
   display: flex;
   flex-direction: column;
@@ -612,7 +612,7 @@ body.night .v3-job-row:hover {
 
 .fc-skeleton-row {
   height: 60px;
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   background: linear-gradient(
     90deg,
     var(--fc-surface-soft) 0%,
@@ -648,5 +648,28 @@ body.night .v3-job-row:hover {
 @media (max-width: 768px) {
   .fc-search-bar {
     width: 100%;
+  }
+}
+
+/* ─── RESPONSIVE OVERRIDES (mobile stacking) ─── */
+@media (max-width: 768px) {
+  /* Stat grid: stack to single column on mobile */
+  .v3-stats-grid,
+  .fc-stat-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Empty-state text: allow full width on small screens */
+  .v3-empty-text {
+    max-width: 100%;
+  }
+
+  .fc-empty-text {
+    max-width: 100%;
+  }
+
+  /* Match badges: allow full width so labels don't get clipped */
+  .fc-match-badge {
+    max-width: 100%;
   }
 }

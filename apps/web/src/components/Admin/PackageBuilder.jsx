@@ -309,7 +309,7 @@ export default function PackageBuilder({ preview = false }) {
               </span>
             ))}
             {recDeps.map((d) => (
-              <span key={`rec-${d.depends_on_feature_key}`} className="text-[10px] px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-700">
+              <span key={`rec-${d.depends_on_feature_key}`} className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
                 rec: {d.depends_on_feature_key.replace('_enabled', '')}
               </span>
             ))}
@@ -551,7 +551,7 @@ export default function PackageBuilder({ preview = false }) {
                   <div
                     key={i}
                     className={`flex items-start p-2 rounded-md text-sm ${
-                      w.severity === 'error' ? 'bg-red-50 text-red-800' : 'bg-yellow-50 text-yellow-800'
+                      w.severity === 'error' ? 'bg-red-50 text-red-800' : 'bg-slate-50 text-slate-800'
                     }`}
                   >
                     <ExclamationTriangleIcon className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" />

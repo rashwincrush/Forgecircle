@@ -467,8 +467,11 @@ const CreateEvent = () => {
                 onChange={handleInputChange}
                 className={`form-input w-full px-3 py-2 rounded-lg ${errors.title ? 'border-red-500' : ''}`}
                 placeholder="Enter event title"
+                aria-required="true"
+                aria-invalid={!!errors.title}
+                aria-describedby={errors.title ? 'title-error' : undefined}
               />
-              {errors.title && <p className="text-red-500 text-sm mt-1">{errors.title}</p>}
+              {errors.title && <p id="title-error" className="text-red-500 text-sm mt-1" role="alert">{errors.title}</p>}
             </div>
 
             <div>
@@ -482,6 +485,8 @@ const CreateEvent = () => {
                 value={formData.category}
                 onChange={handleInputChange}
                 className="form-input w-full px-3 py-2 rounded-lg"
+                aria-required="true"
+                aria-label="Event category"
               >
                 {categories.map(cat => (
                   <option key={cat.value} value={cat.value}>{cat.label}</option>
@@ -536,8 +541,10 @@ const CreateEvent = () => {
                 rows={3}
                 className={`form-input w-full px-3 py-2 rounded-lg ${errors.description ? 'border-red-500' : ''}`}
                 placeholder="Brief description of the event"
+                aria-invalid={!!errors.description}
+                aria-describedby={errors.description ? 'description-error' : undefined}
               />
-              {errors.description && <p className="text-red-500 text-sm mt-1">{errors.description}</p>}
+              {errors.description && <p id="description-error" className="text-red-500 text-sm mt-1" role="alert">{errors.description}</p>}
             </div>
 
             <div className="md:col-span-2">

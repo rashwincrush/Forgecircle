@@ -181,7 +181,7 @@ export default function PermissionMatrixViewer() {
           </div>
           {/* CIRCLE-678: platform_owner gate indicator */}
           {!isPlatformOwner && (
-            <div className="ml-auto flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+            <div className="ml-auto flex items-center gap-1.5 text-xs text-slate-700 bg-slate-50 px-2.5 py-1 rounded-full border border-slate-200">
               <Lock className="h-3.5 w-3.5" />
               View-only · editing requires platform_owner
             </div>

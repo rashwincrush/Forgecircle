@@ -38,10 +38,10 @@ const STAT_CARDS = [
     key: 'pendingUsers',
     label: 'Pending Users',
     icon: Clock,
-    color: 'text-amber-600',
-    bg: 'bg-amber-50',
-    border: 'border-amber-200',
-    hover: 'hover:border-amber-300 hover:bg-amber-100',
+    color: 'text-slate-600',
+    bg: 'bg-slate-50',
+    border: 'border-slate-200',
+    hover: 'hover:border-slate-300 hover:bg-slate-100',
     link: '/admin/users',
   },
   {
@@ -249,10 +249,10 @@ export default function AdminNarrativeCard() {
             </div>
           )}
           {stats.pendingJobs > 0 && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 flex items-start gap-3">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 flex items-start gap-3">
               <span className="text-base mt-0.5">⚠️</span>
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-amber-800">
+                <p className="text-sm text-slate-800">
                   <strong>{stats.pendingJobs}</strong> pending {stats.pendingJobs === 1 ? 'job' : 'jobs'} need approval
                 </p>
                 <Link to="/admin/settings?tab=content&type=jobs&status=pending" className="inline-block mt-1 text-xs font-medium text-indigo-600 hover:underline">

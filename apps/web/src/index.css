@@ -517,7 +517,7 @@
   }
 
   .badge-warning {
-    @apply bg-amber-100 text-amber-700;
+    @apply bg-slate-100 text-slate-700;
   }
 
   .badge-error {
@@ -542,7 +542,7 @@
   }
 
   .alert-warning {
-    @apply bg-amber-50 border-amber-200 text-amber-800;
+    @apply bg-slate-50 border-slate-200 text-slate-800;
   }
 
   .alert-error {

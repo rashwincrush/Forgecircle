@@ -226,6 +226,40 @@ export async function scheduleMentorshipVideoSession({
   return data;
 }
 
+/**
+ * Create a Google Calendar event with Google Meet link via the
+ * google-calendar-integration edge function. Requires the user to have
+ * a Google OAuth identity linked to their Supabase account.
+ *
+ * @param {Object} params
+ * @param {string} params.mentorshipRequestId - The mentorship request ID
+ * @param {string} params.startTime - ISO start time
+ * @param {string} params.endTime - ISO end time
+ * @param {string} params.timezone - IANA timezone (e.g. 'Asia/Kolkata')
+ * @param {string} params.summary - Event title/summary
+ * @returns {Promise<{meetLink: string, eventId: string}>}
+ */
+export async function createGoogleCalendarEvent({
+  mentorshipRequestId,
+  startTime,
+  endTime,
+  timezone,
+  summary,
+}) {
+  const { data, error } = await supabase.functions.invoke('google-calendar-integration', {
+    body: {
+      mentorshipRequestId,
+      startTime,
+      endTime,
+      timezone,
+      summary,
+    },
+  });
+  if (error) throw error;
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+
 // ─── Relationship lookup helpers for the mentorship chat banner ───────────────
 
 export async function getMentorshipRequestById(requestId) {

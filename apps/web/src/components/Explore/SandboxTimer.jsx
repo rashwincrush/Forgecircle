@@ -62,9 +62,9 @@ export default function SandboxTimer({ expiresAt, onExpire }) {
   if (isCritical) {
     timerClass = 'bg-red-600 text-white';
   } else if (isOrange) {
-    timerClass = 'bg-orange-500/20 text-orange-300 border border-orange-500/30';
+    timerClass = 'bg-slate-500/20 text-slate-300 border border-slate-500/30';
   } else if (isWarning) {
-    timerClass = 'bg-amber-500/20 text-amber-300 border border-amber-500/30';
+    timerClass = 'bg-slate-500/20 text-slate-300 border border-slate-500/30';
   }
 
   return (

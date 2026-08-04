@@ -47,8 +47,8 @@ const CATEGORY_CONFIG = {
   mentor_approval: {
     label: 'Mentor Approvals',
     icon: AcademicCapIcon,
-    color: 'bg-amber-50 text-amber-700 border-amber-200',
-    badgeColor: 'bg-amber-500',
+    color: 'bg-slate-50 text-slate-700 border-slate-200',
+    badgeColor: 'bg-slate-500',
     route: '/admin/mentor-approvals',
   },
   group_approval: {
@@ -110,7 +110,7 @@ export default function AdminWorklistPage() {
 
       setDigestCounts(counts);
     } catch (err) {
-      // Error fetching digest counts — silently fail to avoid console noise
+      logger.error('Failed to fetch digest counts:', err);
     }
   }, []);
 
@@ -579,9 +579,9 @@ export default function AdminWorklistPage() {
           <p className="text-sm text-emerald-600 font-medium">Approved Today</p>
           <p className="text-2xl font-bold text-emerald-900">—</p>
         </div>
-        <div className="bg-amber-50 rounded-xl p-4 border border-amber-100">
-          <p className="text-sm text-amber-600 font-medium">Avg Response Time</p>
-          <p className="text-2xl font-bold text-amber-900">&lt; 30 min</p>
+        <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+          <p className="text-sm text-slate-600 font-medium">Avg Response Time</p>
+          <p className="text-2xl font-bold text-slate-900">&lt; 30 min</p>
         </div>
       </div>
     </div>

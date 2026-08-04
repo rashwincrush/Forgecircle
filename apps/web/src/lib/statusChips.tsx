@@ -7,7 +7,7 @@ const base = 'px-2 py-1 rounded text-xs font-medium';
 export const ApprovalChip: React.FC<ChipProps> = ({ status }) => {
   const map: Record<string, string> = {
     approved: 'bg-green-100 text-green-800',
-    pending: 'bg-yellow-100 text-yellow-800',
+    pending: 'bg-slate-100 text-slate-800',
     rejected: 'bg-red-100 text-red-800',
     deleted: 'bg-gray-100 text-gray-600',
   };
@@ -20,7 +20,7 @@ export const MentorStatusChip: React.FC<ChipProps> = ({ status }) => {
 
 export const RequestStatusChip: React.FC<ChipProps> = ({ status }) => {
   const map: Record<string, string> = {
-    pending: 'bg-yellow-100 text-yellow-800',
+    pending: 'bg-slate-100 text-slate-800',
     accepted: 'bg-green-100 text-green-800',
     rejected: 'bg-red-100 text-red-800',
     cancelled_by_user: 'bg-gray-100 text-gray-700',

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   ChartBarIcon,
   UsersIcon,
@@ -18,6 +18,7 @@ import { downloadCSV } from '../../utils/csv';
 import logger from '../../utils/logger';
 import { useAnalytics } from '../../hooks/useAnalytics';
 import useDataActionGuard from '../../hooks/useDataActionGuard';
+import { usePermissions } from '../../hooks/usePermissions';
 
 const Analytics = () => {
   const { canExport, blockReason } = useDataActionGuard();
@@ -44,7 +45,8 @@ const Analytics = () => {
   } = useAnalytics();
 
   // Real analytics data from database
-  const overviewStats = [
+  // P2 fix: Wrap in useMemo to avoid recompute on every render
+  const overviewStats = useMemo(() => [
     {
       title: 'Total Alumni',
       value: '—',
@@ -78,20 +80,21 @@ const Analytics = () => {
       change: '',
       trend: '',
       icon: BriefcaseIcon,
-      color: 'text-orange-600',
-      bgColor: 'bg-orange-100'
+      color: 'text-slate-600',
+      bgColor: 'bg-slate-100'
     }
-  ];
+  ], [analyticsLoading, activeUsers, eventsPublished, jobsPosted]);
 
-  const resolvedOverviewStats = overviewStats.map((stat) => {
+  const resolvedOverviewStats = useMemo(() => overviewStats.map((stat) => {
     if (stat.title !== 'Total Alumni') return stat;
     const value = alumniCountLoading
       ? '—'
       : (alumniCount ?? 0).toLocaleString();
     return { ...stat, value };
-  });
+  }), [overviewStats, alumniCountLoading, alumniCount]);
 
   const [userEngagementData, setUserEngagementData] = useState([]);
+  const [userEngagementError, setUserEngagementError] = useState(null);
 
   // Fetch user engagement chart from real RPC
   useEffect(() => {
@@ -112,7 +115,9 @@ const Analytics = () => {
           })));
         }
       } catch (e) {
+        if (!mounted) return;
         logger.error('User engagement chart error:', e);
+        setUserEngagementError('Failed to load user engagement chart data.');
       }
     })();
     return () => { mounted = false; };
@@ -128,6 +133,7 @@ const Analytics = () => {
     error: null
   });
 
+  const [kpiError, setKpiError] = useState(null);
   const [eventMetrics, setEventMetrics] = useState([
     {
       title: 'Total Events',
@@ -248,6 +254,7 @@ const Analytics = () => {
       } catch (e) {
         // Keep defaults if an error occurs
         logger.error('Error fetching KPIs:', e);
+        setKpiError('Some KPIs failed to load. Showing default values.');
       }
     };
     fetchKpis();
@@ -293,7 +300,8 @@ const Analytics = () => {
     return () => { mounted = false; };
   }, []);
 
-  const jobMetrics = [
+  // P2 fix: Wrap in useMemo to avoid recompute on every render
+  const jobMetrics = useMemo(() => [
     {
       title: 'Job Postings',
       value: analyticsLoading ? '—' : (jobsPosted ?? 0).toLocaleString(),
@@ -318,7 +326,7 @@ const Analytics = () => {
       change: '',
       description: 'Days to fill position (90d)'
     }
-  ];
+  ], [analyticsLoading, jobsPosted, applications30d, realJobMetrics]);
 
   const [realMentorshipMetrics, setRealMentorshipMetrics] = useState({
     requestsThisMonth: '—', successRate: '—', avgRating: '—'
@@ -346,7 +354,8 @@ const Analytics = () => {
     return () => { mounted = false; };
   }, []);
 
-  const mentorshipMetrics = [
+  // P2 fix: Wrap in useMemo to avoid recompute on every render
+  const mentorshipMetrics = useMemo(() => [
     {
       title: 'Active Mentorships',
       value: analyticsLoading ? '—' : (mentorshipsActive ?? 0).toLocaleString(),
@@ -371,7 +380,7 @@ const Analytics = () => {
       change: '',
       description: 'Mentor session rating'
     }
-  ];
+  ], [analyticsLoading, mentorshipsActive, realMentorshipMetrics]);
 
   const [topContent, setTopContent] = useState([]);
 
@@ -396,14 +405,14 @@ const Analytics = () => {
     return () => { mounted = false; };
   }, []);
 
-  // Helper to get icon and color for activity type
-  const getActivityIcon = (activityType) => {
+  // P2 fix: Wrap helper functions in useCallback
+  const getActivityIcon = useCallback((activityType) => {
     const typeMap = {
       'user_registration': { icon: UsersIcon, color: 'bg-blue-100', iconColor: 'text-blue-600' },
       'event_created': { icon: CalendarIcon, color: 'bg-purple-100', iconColor: 'text-purple-600' },
       'event_rsvp': { icon: CalendarIcon, color: 'bg-purple-100', iconColor: 'text-purple-600' },
-      'job_posted': { icon: BriefcaseIcon, color: 'bg-orange-100', iconColor: 'text-orange-600' },
-      'job_application': { icon: BriefcaseIcon, color: 'bg-orange-100', iconColor: 'text-orange-600' },
+      'job_posted': { icon: BriefcaseIcon, color: 'bg-slate-100', iconColor: 'text-slate-600' },
+      'job_application': { icon: BriefcaseIcon, color: 'bg-slate-100', iconColor: 'text-slate-600' },
       'connection_request': { icon: UserGroupIcon, color: 'bg-ocean-100', iconColor: 'text-ocean-600' },
       'connection_accepted': { icon: UserGroupIcon, color: 'bg-green-100', iconColor: 'text-green-600' },
       'group_created': { icon: UserGroupIcon, color: 'bg-ocean-100', iconColor: 'text-ocean-600' },
@@ -412,9 +421,9 @@ const Analytics = () => {
       'message_sent': { icon: ChatBubbleLeftRightIcon, color: 'bg-pink-100', iconColor: 'text-pink-600' },
     };
     return typeMap[activityType] || { icon: BellIcon, color: 'bg-gray-100', iconColor: 'text-gray-600' };
-  };
+  }, []);
 
-  const formatTimeAgo = (timestamp) => {
+  const formatTimeAgo = useCallback((timestamp) => {
     if (!timestamp) return 'recently';
     const date = new Date(timestamp);
     const now = new Date();
@@ -427,23 +436,30 @@ const Analytics = () => {
     if (diffMins < 60) return `${diffMins} min${diffMins > 1 ? 's' : ''} ago`;
     if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
     return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
-  };
+  }, []);
 
-  const periods = [
+  // P2 fix: Wrap static arrays in useMemo
+  const periods = useMemo(() => [
     { value: '7d', label: 'Last 7 days' },
     { value: '30d', label: 'Last 30 days' },
     { value: '90d', label: 'Last 3 months' },
     { value: '1y', label: 'Last year' }
-  ];
+  ], []);
 
-  const tabs = [
+  const tabs = useMemo(() => [
     { id: 'overview', label: 'Overview', icon: ChartBarIcon },
     { id: 'users', label: 'Users', icon: UsersIcon },
     { id: 'events', label: 'Events', icon: CalendarIcon },
     { id: 'jobs', label: 'Jobs', icon: BriefcaseIcon },
     { id: 'mentorship', label: 'Mentorship', icon: AcademicCapIcon },
     { id: 'news', label: 'News', icon: NewspaperIcon }
-  ];
+  ], []);
+
+  // P1 fix: Defense-in-depth — verify admin role at component level
+  const { isAdminLike } = usePermissions();
+  if (!isAdminLike) {
+    return <div className="p-6 text-center text-gray-500">You do not have permission to access this page.</div>;
+  }
 
   const MetricCard = ({ metric }) => (
     <div className="glass-card rounded-lg p-6">
@@ -492,7 +508,8 @@ const Analytics = () => {
             <button
               className="btn-ocean px-4 py-2 rounded-lg text-sm"
               disabled={!canExport}
-              title={!canExport ? blockReason : ''}
+              title={!canExport ? blockReason : 'Export analytics report'}
+              aria-label="Export analytics report"
               onClick={() => {
                 if (!canExport) return;
                 // Fixed schema export — consistent columns regardless of which RPCs returned data
@@ -540,6 +557,7 @@ const Analytics = () => {
               className="btn-ocean px-4 py-2 rounded-lg text-sm"
               onClick={refetchAnalytics}
               disabled={analyticsLoading}
+              aria-label="Refresh analytics data"
             >
               {analyticsLoading ? 'Refreshing...' : 'Refresh'}
             </button>
@@ -582,7 +600,7 @@ const Analytics = () => {
             <div className="space-y-6">
               {/* Key Metrics */}
               {analyticsLoading && !metrics ? (
-                <div className="flex items-center justify-center py-12">
+                <div className="flex items-center justify-center py-12" role="status" aria-live="polite">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ocean-600"></div>
                   <span className="ml-3 text-gray-600">Loading analytics...</span>
                 </div>
@@ -631,6 +649,9 @@ const Analytics = () => {
                 {/* User Engagement Chart */}
                 <div className="glass-card rounded-lg p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">User Engagement</h3>
+                  {userEngagementError && (
+                    <p role="alert" className="text-sm text-red-600 mb-3">{userEngagementError}</p>
+                  )}
                   <div className="space-y-4">
                     {userEngagementData.map((data, index) => (
                       <div key={index} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -638,15 +659,15 @@ const Analytics = () => {
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                           <div className="flex items-center">
                             <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
-                            <span>Logins: {data.logins}</span>
+                            <span>Registrations: {data.registrations ?? 0}</span>
                           </div>
                           <div className="flex items-center">
                             <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
-                            <span>Views: {data.profileViews}</span>
+                            <span>Active Users: {data.activeUsers ?? 0}</span>
                           </div>
                           <div className="flex items-center">
                             <div className="w-3 h-3 bg-purple-500 rounded-full mr-2"></div>
-                            <span>Messages: {data.messages}</span>
+                            <span>New Connections: {data.newConnections ?? 0}</span>
                           </div>
                         </div>
                       </div>
@@ -730,6 +751,9 @@ const Analytics = () => {
           {selectedTab === 'events' && (
             <div className="space-y-6">
               <h3 className="text-lg font-semibold text-gray-900">Event Analytics</h3>
+              {kpiError && (
+                <p role="alert" className="text-sm text-slate-600">{kpiError}</p>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {eventMetrics.map((metric, index) => (
                   <MetricCard key={index} metric={metric} />
@@ -772,7 +796,7 @@ const Analytics = () => {
                   <div className="space-y-2">
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">New Users</span>
-                      <span className="text-sm font-medium">+247 this month</span>
+                      <span className="text-sm font-medium">{metrics?.newUsers != null ? `+${metrics.newUsers} this month` : '—'}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Total Alumni</span>
@@ -805,23 +829,9 @@ const Analytics = () => {
 
                 <div className="glass-card rounded-lg p-6">
                   <h4 className="font-medium text-gray-900 mb-4">User Demographics</h4>
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Computer Science</span>
-                      <span className="text-sm font-medium">45%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Naval Architecture</span>
-                      <span className="text-sm font-medium">28%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Port Management</span>
-                      <span className="text-sm font-medium">15%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Other</span>
-                      <span className="text-sm font-medium">12%</span>
-                    </div>
+                  <div className="text-center py-6 text-sm text-gray-500">
+                    <p>Demographics data is not available yet.</p>
+                    <p className="mt-1 text-xs">Connect a demographics data source to see distribution by department.</p>
                   </div>
                 </div>
               </div>

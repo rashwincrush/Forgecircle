@@ -121,8 +121,8 @@ export default function CohortTrackingDashboard() {
                 <td style={{ padding: '8px 6px', textAlign: 'right' }}>
                   <span style={{
                     padding: '2px 6px', borderRadius: '8px', fontSize: '11px', fontWeight: 600,
-                    background: c.employment_rate_pct >= 60 ? '#dcfce7' : c.employment_rate_pct >= 30 ? '#fef3c7' : '#fee2e2',
-                    color: c.employment_rate_pct >= 60 ? '#15803d' : c.employment_rate_pct >= 30 ? '#d97706' : '#dc2626',
+                    background: c.employment_rate_pct >= 60 ? '#dcfce7' : c.employment_rate_pct >= 30 ? '#f1f5f9' : '#fee2e2',
+                    color: c.employment_rate_pct >= 60 ? '#15803d' : c.employment_rate_pct >= 30 ? '#475569' : '#dc2626',
                   }}>
                     {c.employment_rate_pct}%
                   </span>

@@ -22,8 +22,10 @@ import {
   AccessTime as TimeIcon,
   Link as LinkIcon,
   CheckCircle as CheckIcon,
+  Edit as EditIcon,
 } from '@mui/icons-material';
 import { createSessionHistoryFromRequest, updateSessionFeedback } from '../../api/mentorship';
+import { updateMeetingLink } from '../../api/mentorshipApi';
 import { useAuth } from '../../contexts/AuthContext';
 import logger from '../../utils/logger';
 import { toast } from 'react-hot-toast';
@@ -44,6 +46,9 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
 
   const [completedSession, setCompletedSession] = useState(null);
   const [isCompleting, setIsCompleting] = useState(false);
+  const [editingLink, setEditingLink] = useState(false);
+  const [linkValue, setLinkValue] = useState('');
+  const [savingLink, setSavingLink] = useState(false);
 
   useEffect(() => {
     if (sessionHistory) {
@@ -71,6 +76,28 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
     const link = mentorshipRequest?.meeting_url || completedSession?.meeting_url;
     if (link) {
       window.open(link, '_blank');
+    }
+  };
+
+  const handleStartEditLink = () => {
+    setLinkValue(meetingUrl || '');
+    setEditingLink(true);
+  };
+
+  const handleSaveMeetingLink = async () => {
+    if (!mentorshipRequest?.id || !linkValue.trim()) return;
+    setSavingLink(true);
+    setError('');
+    try {
+      await updateMeetingLink(mentorshipRequest.id, linkValue.trim());
+      toast.success('Meeting link updated successfully');
+      setEditingLink(false);
+      if (onClose) onClose();
+    } catch (err) {
+      logger.error('Error updating meeting link:', err);
+      setError(err.message || 'Failed to update meeting link');
+    } finally {
+      setSavingLink(false);
     }
   };
 
@@ -203,7 +230,7 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
               Meeting Link
             </Typography>
 
-            {meetingUrl ? (
+            {meetingUrl && !editingLink ? (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <TextField
                   fullWidth
@@ -227,9 +254,48 @@ const SessionDetails = ({ open, onClose, mentorshipRequest, sessionHistory }) =>
                 >
                   Join
                 </Button>
+                {(isMentor || isMentee) && !isCompleted && (
+                  <Tooltip title="Edit meeting link">
+                    <IconButton onClick={handleStartEditLink} size="small">
+                      <EditIcon />
+                    </IconButton>
+                  </Tooltip>
+                )}
+              </Box>
+            ) : editingLink ? (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <TextField
+                  fullWidth
+                  value={linkValue}
+                  onChange={(e) => setLinkValue(e.target.value)}
+                  placeholder="https://meet.jit.si/..."
+                  size="small"
+                  autoFocus
+                />
+                <Button
+                  variant="contained"
+                  onClick={handleSaveMeetingLink}
+                  disabled={savingLink || !linkValue.trim()}
+                  startIcon={savingLink ? <CircularProgress size={20} /> : <CheckIcon />}
+                >
+                  {savingLink ? 'Saving...' : 'Save'}
+                </Button>
+                <Button
+                  variant="outlined"
+                  onClick={() => setEditingLink(false)}
+                  disabled={savingLink}
+                >
+                  Cancel
+                </Button>
               </Box>
             ) : (
-              <Alert severity="info">
+              <Alert severity="info" action={
+                (isMentor || isMentee) && !isCompleted ? (
+                  <Button color="inherit" size="small" onClick={handleStartEditLink}>
+                    Add Link
+                  </Button>
+                ) : null
+              }>
                 No meeting link added yet. Mentor or mentee can add the link.
               </Alert>
             )}

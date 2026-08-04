@@ -178,13 +178,13 @@ function StudentPlacementDriveDetailContent() {
         </div>
       )}
       {(isTimedOut || isError) && (
-        <div className="rounded-md bg-amber-50 border border-amber-200 px-3 py-2">
-          <p className="text-xs text-amber-800">
+        <div className="rounded-md bg-slate-50 border border-slate-200 px-3 py-2">
+          <p className="text-xs text-slate-800">
             We couldn't verify your eligibility for this drive. This may be a temporary issue.
           </p>
           <Link
             to="/placement/profile"
-            className="mt-1 inline-block text-xs font-medium text-amber-700 hover:text-amber-800"
+            className="mt-1 inline-block text-xs font-medium text-slate-700 hover:text-slate-800"
           >
             Check your placement profile →
           </Link>

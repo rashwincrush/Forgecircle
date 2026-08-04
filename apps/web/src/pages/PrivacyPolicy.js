@@ -65,8 +65,8 @@ const PrivacyPolicy = () => {
             Last updated: Pending legal approval
           </p>
 
-          <div className="mb-8 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
-            <p className="text-sm text-amber-800">
+          <div className="mb-8 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+            <p className="text-sm text-slate-800">
               <strong>Status:</strong> This privacy policy is a draft placeholder. The final legal text must be reviewed and approved by the compliance/legal team before production release.
             </p>
           </div>

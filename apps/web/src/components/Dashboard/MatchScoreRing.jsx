@@ -13,7 +13,7 @@ import PropTypes from 'prop-types';
 const COLORS = [
   { min: 90, color: '#16a34a' }, // green
   { min: 75, color: '#2563eb' }, // blue
-  { min: 50, color: '#d97706' }, // amber
+  { min: 50, color: '#475569' }, // amber
   { min: 0,  color: '#dc2626' }, // red
 ];
 

@@ -323,7 +323,7 @@ function DeleteAccountDialog({ isOpen, onClose, user }) {
 
   if (requested) {
     return (
-      <div className="rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-900 mt-6">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 mt-6">
         {t('security.deletionSubmitted')}
         {' '}
         {t('security.contactSupportCancel')}

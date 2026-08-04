@@ -121,7 +121,7 @@ export const NAV_GROUPS = [
     employerHidden: true,
     tenantScoped: true,
     items: [
-      { path: '/directory', label: 'Alumni Directory', icon: UsersIcon, permission: 'view:alumni_directory', testId: 'nav-directory', flag: 'directory_enabled' },
+      { path: '/directory', label: 'Alumni Directory', icon: UsersIcon, permission: 'directory.alumni.view', testId: 'nav-directory', flag: 'directory_enabled' },
     ],
   },
 
@@ -169,16 +169,16 @@ export const NAV_GROUPS = [
     id: 'placement',
     label: 'Placement',
     icon: BuildingOffice2Icon,
-    path: '/admin/placement-drives',
+    path: '/placement-staff/drives',
     placementOnly: true,
     employerHidden: true,
     tenantScoped: true,
     items: [
-      { path: '/admin/companies', label: 'Companies', icon: BuildingOffice2Icon, permission: 'manage:company_crm', testId: 'nav-admin-companies', flag: 'placements_enabled', placementOnly: true },
-      { path: '/admin/placement-drives', label: 'Drives', icon: RocketLaunchIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-drives', flag: 'placements_enabled', placementOnly: true },
-      { path: '/admin/outcomes', label: 'Outcome Evidence', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-outcomes', flag: 'outcome_evidence_center_enabled', placementOnly: true },
-      { path: '/admin/placement-referrals', label: 'Referral Impact', icon: UserPlusIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-referrals', flag: 'placements_enabled', placementOnly: true },
-      { path: '/admin/placement-audit-trail', label: 'Audit Trail', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-placement-audit-trail', flag: 'placements_enabled', placementOnly: true },
+      { path: '/placement-staff/companies', label: 'Companies', icon: BuildingOffice2Icon, permission: 'manage:company_crm', testId: 'nav-admin-companies', flag: 'placements_enabled', placementOnly: true },
+      { path: '/placement-staff/drives', label: 'Drives', icon: RocketLaunchIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-drives', flag: 'placements_enabled', placementOnly: true },
+      { path: '/placement-staff/outcomes', label: 'Outcome Evidence', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-outcomes', flag: 'outcome_evidence_center_enabled', placementOnly: true },
+      { path: '/placement-staff/referrals', label: 'Referral Impact', icon: UserPlusIcon, permission: 'manage:placement_drives', testId: 'nav-admin-placement-referrals', flag: 'placements_enabled', placementOnly: true },
+      { path: '/placement-staff/audit-trail', label: 'Audit Trail', icon: ChartBarIcon, permission: 'view:placement_reports', testId: 'nav-admin-placement-audit-trail', flag: 'placements_enabled', placementOnly: true },
     ],
   },
 

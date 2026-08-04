@@ -29,13 +29,13 @@ dayjs.extend(relativeTime);
 
 function nrrColorClass(nrr) {
   if (nrr >= 100) return 'text-green-600';
-  if (nrr >= 90) return 'text-amber-600';
+  if (nrr >= 90) return 'text-slate-600';
   return 'text-red-600';
 }
 
 function nrrBadgeClass(nrr) {
   if (nrr >= 100) return 'bg-green-100 text-green-800';
-  if (nrr >= 90) return 'bg-amber-100 text-amber-800';
+  if (nrr >= 90) return 'bg-slate-100 text-slate-800';
   return 'bg-red-100 text-red-800';
 }
 

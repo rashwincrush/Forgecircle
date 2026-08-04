@@ -18,7 +18,7 @@ export const ACCOUNT_STATUS_META = {
   },
   [ACCOUNT_STATUS_CODES.PENDING]: {
     label: 'Pending',
-    badgeClass: 'bg-yellow-100 text-yellow-800',
+    badgeClass: 'bg-slate-100 text-slate-800',
     tone: 'warning',
   },
   [ACCOUNT_STATUS_CODES.REJECTED]: {
@@ -28,7 +28,7 @@ export const ACCOUNT_STATUS_META = {
   },
   [ACCOUNT_STATUS_CODES.BLOCKED]: {
     label: 'Blocked',
-    badgeClass: 'bg-orange-100 text-orange-800',
+    badgeClass: 'bg-slate-100 text-slate-800',
     tone: 'error',
   },
   [ACCOUNT_STATUS_CODES.DELETED]: {

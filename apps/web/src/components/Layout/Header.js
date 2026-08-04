@@ -63,22 +63,22 @@ const RoleQuickAction = ({ userRole }) => {
     // Platform roles — canonical entries
     platform_owner: {
       icon: PlusIcon,
-      label: 'Create Tenant',
-      ariaLabel: 'Create new tenant',
+      label: 'Create Institution',
+      ariaLabel: 'Create new institution',
       onClick: () => navigate('/platform/tenants/new'),
       show: true
     },
     platform_admin: {
       icon: PlusIcon,
-      label: 'Create Tenant',
-      ariaLabel: 'Create new tenant',
+      label: 'Create Institution',
+      ariaLabel: 'Create new institution',
       onClick: () => navigate('/platform/tenants/new'),
       show: true
     },
     implementation_officer: {
       icon: PlusIcon,
-      label: 'Create Tenant',
-      ariaLabel: 'Create new tenant',
+      label: 'Create Institution',
+      ariaLabel: 'Create new institution',
       onClick: () => navigate('/platform/tenants/new'),
       show: true
     },
@@ -108,7 +108,7 @@ const RoleQuickAction = ({ userRole }) => {
       icon: RocketLaunchIcon,
       label: t('header.newDrive'),
       ariaLabel: t('header.newDriveAria'),
-      onClick: () => navigate('/admin/placement-drives/new'),
+      onClick: () => navigate('/placement-staff/drives/new'),
       show: true
     }
   };
@@ -515,24 +515,24 @@ const ImpersonationBanner = () => {
   const minutesRemaining = Math.floor(timeRemaining / 60000);
 
   return (
-    <div className="bg-amber-400 text-amber-950 px-4 py-2 text-sm border-b border-amber-500">
+    <div className="bg-slate-400 text-slate-950 px-4 py-2 text-sm border-b border-slate-500">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="flex items-center gap-2">
           <EyeIcon className="h-5 w-5 flex-shrink-0" />
           <span className="font-semibold">
             {t('header.impersonating', { name: impersonationData.targetName || t('header.user') })}
           </span>
-          <span className="text-amber-900/80 hidden sm:inline">
+          <span className="text-slate-900/80 hidden sm:inline">
             {t('header.sessionExpiresIn', { minutes: minutesRemaining })}
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs bg-amber-600/20 px-2 py-0.5 rounded font-medium">
+          <span className="text-xs bg-slate-600/20 px-2 py-0.5 rounded font-medium">
             {t('header.viewOnlyMode')}
           </span>
           <button
             onClick={handleEndImpersonation}
-            className="bg-amber-800 hover:bg-amber-900 text-white px-3 py-1 rounded text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2"
+            className="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1 rounded text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 focus-visible:ring-offset-2"
           >
             {t('header.endSession')}
           </button>

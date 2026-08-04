@@ -35,13 +35,13 @@ const statusChipClasses = {
   info: 'bg-ocean-100 text-ocean-800',
   default: 'bg-slate-100 text-slate-700',
   primary: 'bg-ocean-600 text-white',
-  warning: 'bg-amber-100 text-amber-800',
+  warning: 'bg-slate-100 text-slate-800',
   error: 'bg-red-100 text-red-800',
 };
 
 const approvalChipClasses = {
   success: 'bg-green-100 text-green-800',
-  warning: 'bg-amber-100 text-amber-800',
+  warning: 'bg-slate-100 text-slate-800',
   error: 'bg-red-100 text-red-800',
 };
 
@@ -200,7 +200,7 @@ const EventRow = ({
             <span
               className={`rounded-full px-2 py-0.5 text-xs font-medium h-[22px] flex items-center ${
                 approvalProps.label === 'Draft'
-                  ? 'bg-amber-700 text-white'
+                  ? 'bg-slate-700 text-white'
                   : approvalChipClasses[approvalProps.color]
               }`}
             >

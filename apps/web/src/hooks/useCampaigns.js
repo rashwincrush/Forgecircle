@@ -153,9 +153,9 @@ export const campaignStatusLabels = {
 
 export const campaignStatusColors = {
   draft: 'bg-gray-100 text-gray-800',
-  admin_review: 'bg-yellow-100 text-yellow-800',
+  admin_review: 'bg-slate-100 text-slate-800',
   active: 'bg-green-100 text-green-800',
-  paused: 'bg-orange-100 text-orange-800',
+  paused: 'bg-slate-100 text-slate-800',
   completed: 'bg-blue-100 text-blue-800',
   rejected: 'bg-red-100 text-red-800',
   cancelled: 'bg-gray-100 text-gray-600',
@@ -172,11 +172,11 @@ export const contributionStatusLabels = {
 };
 
 export const contributionStatusColors = {
-  pending: 'bg-yellow-100 text-yellow-800',
+  pending: 'bg-slate-100 text-slate-800',
   payment_submitted: 'bg-blue-100 text-blue-800',
   admin_verified: 'bg-green-100 text-green-800',
   confirmed: 'bg-green-200 text-green-900',
   failed: 'bg-red-100 text-red-800',
   cancelled: 'bg-gray-100 text-gray-600',
-  refunded: 'bg-orange-100 text-orange-800',
+  refunded: 'bg-slate-100 text-slate-800',
 };

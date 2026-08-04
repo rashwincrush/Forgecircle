@@ -104,13 +104,13 @@ export default function TenantAccessRequestsPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Access Requests</h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-800">
               Platform Support agents requesting access to your tenant
             </p>
           </div>
         </div>
         {pendingCount > 0 && (
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-200 text-amber-800 text-sm font-medium">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-800 text-sm font-medium">
             <BellAlertIcon className="h-4 w-4" />
             {pendingCount} pending {pendingCount === 1 ? 'request' : 'requests'}
           </div>
@@ -126,7 +126,7 @@ export default function TenantAccessRequestsPage() {
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               statusFilter === filter.value
                 ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-gray-800 hover:text-gray-800'
             }`}
           >
             {filter.label}
@@ -142,7 +142,7 @@ export default function TenantAccessRequestsPage() {
       ) : requests.length === 0 ? (
         <div className="text-center py-12">
           <LifebuoyIcon className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-500 text-sm">
+          <p className="text-gray-800 text-sm">
             {statusFilter === 'pending'
               ? 'No pending access requests. You will be notified when a support agent requests access.'
               : `No ${statusFilter} access requests.`}

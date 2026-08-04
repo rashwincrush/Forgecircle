@@ -679,8 +679,8 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
 
         {/* Connection banner without thread */}
         {!canSendDerived && (
-          <div className="p-2 bg-yellow-50 border-t border-yellow-200">
-            <div className="px-2 text-yellow-800 text-sm font-medium">{t('messages.connectionRequiredToSend')}</div>
+          <div className="p-2 bg-slate-50 border-t border-slate-200">
+            <div className="px-2 text-slate-800 text-sm font-medium">{t('messages.connectionRequiredToSend')}</div>
           </div>
         )}
       </div>
@@ -899,16 +899,16 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
       {/* Connection banners */}
       {!canSendDerived && activeThread?.thread_id && (
         <div
-          className="p-3 bg-yellow-50 border-t border-yellow-200"
+          className="p-3 bg-slate-50 border-t border-slate-200"
           role="alert"
           aria-live="polite"
         >
           <div className="flex items-center gap-3 px-2">
-            <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600 flex-shrink-0" aria-hidden="true" />
+            <ExclamationTriangleIcon className="w-5 h-5 text-slate-600 flex-shrink-0" aria-hidden="true" />
             <div className="flex-1">
               {edge?.status === 'pending' && edge.recipient_id === currentUser?.id ? (
                 <div className="flex items-center justify-between">
-                  <div className="text-yellow-800 text-sm font-medium">{t('messages.requestedToConnect')}</div>
+                  <div className="text-slate-800 text-sm font-medium">{t('messages.requestedToConnect')}</div>
                   <div className="flex items-center gap-2">
                     <button
                       className="px-3 py-1 text-xs rounded bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -962,7 +962,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                 </div>
               ) : edge?.status === 'pending' && edge.requester_id === currentUser?.id ? (
                 <div className="flex items-center justify-between">
-                  <div className="text-yellow-800 text-sm font-medium">{t('messages.requestPendingApproval')}</div>
+                  <div className="text-slate-800 text-sm font-medium">{t('messages.requestPendingApproval')}</div>
                   <button
                     className="px-3 py-1 text-xs rounded bg-gray-200 text-gray-700 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={isMutatingEdge}
@@ -985,8 +985,8 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
               ) : edge?.status === 'removed' || edge?.status === 'declined' || !isConnected ? (
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-yellow-800 text-sm font-medium">{t('messages.disconnected')}</div>
-                    <div className="text-yellow-700 text-xs mt-0.5">{t('messages.historyReadOnly')}</div>
+                    <div className="text-slate-800 text-sm font-medium">{t('messages.disconnected')}</div>
+                    <div className="text-slate-700 text-xs mt-0.5">{t('messages.historyReadOnly')}</div>
                   </div>
                   <button
                     className="px-3 py-1.5 text-sm rounded bg-ocean-600 text-white hover:bg-ocean-700 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1019,7 +1019,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
                 </div>
               ) : (
                 <div className="flex items-center justify-between">
-                  <div className="text-yellow-800 text-sm font-medium">{t('messages.connectionRequiredToSend')}</div>
+                  <div className="text-slate-800 text-sm font-medium">{t('messages.connectionRequiredToSend')}</div>
                   <button
                     className="px-3 py-1.5 text-sm rounded bg-ocean-600 text-white hover:bg-ocean-700 flex items-center gap-1.5"
                     onClick={handleReconnect}
@@ -1134,7 +1134,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
           {isUploading && 'Uploading file...'}
         </div>
         {!isFullyApproved && (
-          <p className="mt-1 text-xs text-yellow-700" role="note">
+          <p className="mt-1 text-xs text-slate-700" role="note">
             {approvalStatus === 'pending'
               ? 'Your account is pending approval. You can read messages but cannot send new ones yet.'
               : 'You are not allowed to send new messages yet. Please contact an administrator.'}

@@ -230,8 +230,8 @@ export default function DualVerification({ leadData, onVerified, onBack }) {
 
       {/* WhatsApp stub notice */}
       {whatsappStub && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 mb-4">
-          <p className="text-xs text-amber-800">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 mb-4">
+          <p className="text-xs text-slate-800">
             ⚠️ WhatsApp OTP is running in test mode. In production, the code will be sent via WhatsApp Business API.
             Check the server logs for the code in development.
           </p>

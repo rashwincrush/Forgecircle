@@ -90,6 +90,14 @@ export async function approveAdminContentItem(item, reviewerId) {
       })
       .eq('id', id);
     if (error) throw error;
+    // P1 fix: Log to admin_actions audit trail
+    await supabase.rpc('log_admin_action', {
+      p_action_type: 'approve_content',
+      p_target_type: 'content',
+      p_target_id: id,
+      p_description: 'Admin approved content item',
+      p_metadata: { content_type: item.content_type, title: item.title || item.name || 'Untitled' },
+    }).then(() => {}).catch(() => {}); // fire-and-forget — don't block on audit log failure
   }
 }
 
@@ -126,6 +134,14 @@ export async function rejectAdminContentItem(item, reviewerId, reason) {
       })
       .eq('id', id);
     if (error) throw error;
+    // P1 fix: Log to admin_actions audit trail
+    await supabase.rpc('log_admin_action', {
+      p_action_type: 'reject_content',
+      p_target_type: 'content',
+      p_target_id: id,
+      p_description: 'Admin rejected content item',
+      p_metadata: { content_type: item.content_type, title: item.title || item.name || 'Untitled', reason: reason || null },
+    }).then(() => {}).catch(() => {}); // fire-and-forget
   }
 }
 
@@ -143,5 +159,13 @@ export async function deleteAdminContentItem(item) {
   } else {
     const { error } = await supabase.from('content_approvals').delete().eq('id', id);
     if (error) throw error;
+    // P1 fix: Log to admin_actions audit trail
+    await supabase.rpc('log_admin_action', {
+      p_action_type: 'delete_content',
+      p_target_type: 'content',
+      p_target_id: id,
+      p_description: 'Admin deleted content item',
+      p_metadata: { content_type: item.content_type, title: item.title || item.name || 'Untitled' },
+    }).then(() => {}).catch(() => {}); // fire-and-forget
   }
 }

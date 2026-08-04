@@ -203,8 +203,8 @@ export default function SupportTicketForm({ onSuccess, initialType, initialSubje
             </label>
           </div>
 
-          <div className="rounded-md bg-yellow-50 border border-yellow-100 px-3 py-2">
-            <p className="text-xs text-yellow-800">
+          <div className="rounded-md bg-slate-50 border border-slate-100 px-3 py-2">
+            <p className="text-xs text-slate-800">
               Please do not include passwords, payment details, or private personal information in your ticket.
             </p>
           </div>

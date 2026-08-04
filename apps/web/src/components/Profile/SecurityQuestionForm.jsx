@@ -113,8 +113,8 @@ export default function SecurityQuestionForm() {
               </div>
             </div>
           ) : (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-              <p className="text-sm text-yellow-800">
+            <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+              <p className="text-sm text-slate-800">
                 <strong>Recommended:</strong> Set up a security question for account recovery.
                 This provides an additional way to verify your identity if you forget your password.
               </p>

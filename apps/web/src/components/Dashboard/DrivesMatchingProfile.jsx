@@ -22,7 +22,7 @@ import MatchBadge from './MatchBadge';
 
 const ELIGIBILITY_TIERS = [
   { score: 4, label: 'Eligible', color: '#16a34a', bg: '#dcfce7', border: '#bbf7d0' },
-  { score: 2, label: 'Partially eligible', color: '#d97706', bg: '#fffbeb', border: '#fde68a' },
+  { score: 2, label: 'Partially eligible', color: '#475569', bg: '#f8fafc', border: '#e2e8f0' },
   { score: 0, label: 'Not eligible', color: '#dc2626', bg: '#fef2f2', border: '#fecaca' },
 ];
 
@@ -103,7 +103,7 @@ export default function DrivesMatchingProfile() {
           return (
             <Link
               key={drive.id}
-              to={`/admin/placement-drives/${drive.id}`}
+              to={`/placement-staff/drives/${drive.id}`}
               style={{
                 display: 'block',
                 padding: '14px',
@@ -169,7 +169,7 @@ export default function DrivesMatchingProfile() {
       </div>
 
       <Link
-        to="/admin/placement-drives"
+        to="/placement-staff/drives"
         style={{
           display: 'block',
           marginTop: '12px',

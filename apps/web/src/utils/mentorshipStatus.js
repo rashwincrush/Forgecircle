@@ -49,8 +49,8 @@ export function getRequestStatusUI(status) {
     [REQUEST_STATUS.PENDING]: {
       text: 'Pending',
       color: 'yellow',
-      bgClass: 'bg-yellow-100',
-      textClass: 'text-yellow-800',
+      bgClass: 'bg-slate-100',
+      textClass: 'text-slate-800',
       icon: '⏳',
       ariaLabel: 'Waiting for response, pending status',
     },
@@ -124,8 +124,8 @@ export function getRelationshipStatusUI(status) {
     [RELATIONSHIP_STATUS.PAUSED]: {
       text: 'Paused',
       color: 'yellow',
-      bgClass: 'bg-yellow-100',
-      textClass: 'text-yellow-800',
+      bgClass: 'bg-slate-100',
+      textClass: 'text-slate-800',
       icon: '⏸',
       ariaLabel: 'Mentorship paused',
     },

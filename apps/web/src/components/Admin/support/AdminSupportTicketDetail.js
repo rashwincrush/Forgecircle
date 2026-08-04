@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { usePermissions } from '../../../hooks/usePermissions';
 import {
   useAdminSupportTicketDetail,
   useAdminUpdateTicketStatus,
@@ -25,9 +26,9 @@ const STATUS_LABELS = {
 };
 
 const STATUS_COLORS = {
-  open: 'bg-yellow-100 text-yellow-800',
+  open: 'bg-slate-100 text-slate-800',
   in_progress: 'bg-blue-100 text-blue-800',
-  waiting_user: 'bg-orange-100 text-orange-800',
+  waiting_user: 'bg-slate-100 text-slate-800',
   resolved: 'bg-green-100 text-green-800',
   closed: 'bg-gray-100 text-gray-700',
   spam: 'bg-red-100 text-red-800',
@@ -42,8 +43,8 @@ const SEVERITY_LABELS = {
 
 const SEVERITY_COLORS = {
   low: 'bg-gray-100 text-gray-700',
-  medium: 'bg-yellow-50 text-yellow-700',
-  high: 'bg-orange-50 text-orange-700',
+  medium: 'bg-slate-50 text-slate-700',
+  high: 'bg-slate-50 text-slate-700',
   critical: 'bg-red-50 text-red-700',
 };
 
@@ -70,7 +71,7 @@ const ALLOWED_STATUSES = [
 const SENDER_ROLE_COLORS = {
   user: 'bg-indigo-50 text-indigo-800 border-indigo-200',
   admin: 'bg-purple-50 text-purple-800 border-purple-200',
-  system: 'bg-yellow-50 text-yellow-800 border-yellow-200',
+  system: 'bg-slate-50 text-slate-800 border-slate-200',
 };
 
 function MessageAttachment({ path }) {
@@ -107,6 +108,7 @@ function MessageAttachment({ path }) {
 export default function AdminSupportTicketDetail() {
   const { ticketId } = useParams();
   const navigate = useNavigate();
+  const { hasPermission } = usePermissions();
   const { data, isLoading, error, refetch } = useAdminSupportTicketDetail(ticketId);
 
   const { mutateAsync: updateStatus, isPending: isUpdatingStatus } = useAdminUpdateTicketStatus();
@@ -133,6 +135,16 @@ export default function AdminSupportTicketDetail() {
   const [noteSuccess, setNoteSuccess] = useState('');
 
   const [showDiagnostics, setShowDiagnostics] = useState(false);
+
+  // Defense-in-depth: verify platform.support.access permission at component level
+  // (placed after all hooks to satisfy React rules-of-hooks)
+  if (hasPermission && !hasPermission('platform.support.access')) {
+    return (
+      <div className="p-8 text-center text-gray-500">
+        You do not have permission to access support tickets.
+      </div>
+    );
+  }
 
   const resetStatusForm = () => {
     setStatusError('');

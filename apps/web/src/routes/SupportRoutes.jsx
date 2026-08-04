@@ -33,7 +33,7 @@ export default function SupportRoutes() {
     <>
       {/* Notifications route */}
       {isEnabled('notifications_enabled') && (
-        <Route path="/notifications" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><NotificationsPage /></ErrorBoundary></ProtectedRoute>} />
+        <Route path="/notifications" element={<ProtectedRoute requiredPermission="notifications.access"><ErrorBoundary><NotificationsPage /></ErrorBoundary></ProtectedRoute>} />
       )}
       {!isEnabled('notifications_enabled') && (
         <Route path="/notifications" element={<FeatureUnavailable />} />

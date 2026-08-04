@@ -6,12 +6,13 @@ import { getAccountStatus } from '../../../utils/accountStatus';
 import { getEffectiveRole } from '../../../utils/roleRouting';
 import { ROLE_LABELS as CANONICAL_ROLE_LABELS } from '../../../utils/roleLabels';
 import { isAdmin } from '../../../utils/roleIdentity';
+import { ConfirmationDialog } from '../../../components/shared/ConfirmationDialog';
 import './admin-users-v3.css';
 
 function getRoleBadgeClass(role) {
   const effective = getEffectiveRole(role) || role;
-  if (effective === 'platform_owner' || effective === 'platform_admin' || effective === 'institute_owner') return 'au-role-badge super_admin';
-  if (effective === 'admin' || effective === 'tenant_admin' || effective === 'customer_success_manager' || effective === 'account_manager' || effective === 'implementation_officer') return 'au-role-badge admin';
+  if (effective === 'platform_owner' || effective === 'platform_admin') return 'au-role-badge super_admin';
+  if (effective === 'institute_owner' || effective === 'admin' || effective === 'tenant_admin' || effective === 'customer_success_manager' || effective === 'account_manager' || effective === 'implementation_officer') return 'au-role-badge admin';
   if (effective === 'platform_support') return 'au-role-badge admin';
   if (effective === 'mentor') return 'au-role-badge mentor';
   if (effective === 'employer' || effective === 'recruiter') return 'au-role-badge employer';
@@ -74,6 +75,7 @@ export default function UserDetailDrawer({
   isBusy,
 }) {
   const [pendingAction, setPendingAction] = useState(null);
+  const [confirmDialog, setConfirmDialog] = useState(null);
   if (!user) return null;
 
   const status = getAccountStatus(user);
@@ -95,6 +97,41 @@ export default function UserDetailDrawer({
   };
 
   const isDisabled = (key) => pendingAction === key || pendingAction !== null;
+
+  // Actions that require a confirmation dialog before executing
+  const DIALOG_CONFIGS = {
+    reject: { title: 'Reject User', variant: 'warning', confirmText: 'Reject',
+      description: `Reject ${user.full_name || user.email || 'this user'}? They will be notified of the rejection.` },
+    toggle: { title: 'Toggle Active Status', variant: 'info', confirmText: 'Toggle',
+      description: isActive
+        ? `Deactivate ${user.full_name || user.email || 'this user'}? They will not be able to use the platform.`
+        : `Activate ${user.full_name || user.email || 'this user'} and allow access again?` },
+    'soft-delete': { title: 'Soft Delete User', variant: 'warning', confirmText: 'Soft Delete',
+      description: `Soft delete ${user.full_name || user.email || 'this user'}? They will be marked as deleted but can be restored.` },
+    purge: { title: 'Purge User', variant: 'danger', confirmText: 'Purge', requireConfirmText: 'PURGE',
+      description: `Permanently purge in-app data for ${user.full_name || user.email || 'this user'}. The account and profile will be retained.` },
+    'hard-delete': { title: 'Hard Delete User', variant: 'danger', confirmText: 'Delete Permanently', requireConfirmText: 'DELETE',
+      description: `DANGER: permanently delete ALL data AND the profile for ${user.full_name || user.email || 'this user'}.` },
+    'delete-auth': { title: 'Delete Auth User', variant: 'danger', confirmText: 'Delete Auth',
+      description: `DANGER: delete the Supabase Auth account for ${user.full_name || user.email || 'this user'}.` },
+  };
+
+  const openConfirmDialog = (key, actionFn) => {
+    const config = DIALOG_CONFIGS[key];
+    if (!config) {
+      executeAction(key, actionFn);
+      return;
+    }
+    setConfirmDialog({
+      key,
+      ...config,
+      itemName: user.email || user.full_name,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        await executeAction(key, actionFn);
+      },
+    });
+  };
 
   const avatarColor = getAvatarColorClass(user.role);
   const joinedDate = user.created_at
@@ -263,7 +300,7 @@ export default function UserDetailDrawer({
                       <button
                         className="au-btn-drawer ghost"
                         disabled={!onRejectUser || isBusy || status.code === 'rejected' || isDisabled('reject')}
-                        onClick={() => executeAction('reject', () => onRejectUser?.(user))}
+                        onClick={() => openConfirmDialog('reject', () => onRejectUser?.(user))}
                       >
                         <XCircleIcon />
                         {pendingAction === 'reject' ? 'Rejecting…' : 'Reject'}
@@ -273,7 +310,7 @@ export default function UserDetailDrawer({
                       <button
                         className="au-btn-drawer ghost"
                         disabled={!onToggleActiveUser || isBusy || isSelf || isDisabled('toggle')}
-                        onClick={() => executeAction('toggle', () => onToggleActiveUser?.(user))}
+                        onClick={() => openConfirmDialog('toggle', () => onToggleActiveUser?.(user))}
                       >
                         {isActive ? 'Deactivate' : 'Activate'}
                       </button>
@@ -282,7 +319,7 @@ export default function UserDetailDrawer({
                       <button
                         className="au-btn-drawer danger"
                         disabled={!onSoftDeleteUser || isBusy || isSelf || isDisabled('soft-delete')}
-                        onClick={() => executeAction('soft-delete', () => onSoftDeleteUser?.(user))}
+                        onClick={() => openConfirmDialog('soft-delete', () => onSoftDeleteUser?.(user))}
                       >
                         <TrashIcon />
                         {pendingAction === 'soft-delete' ? 'Deleting…' : 'Soft Delete'}
@@ -292,7 +329,7 @@ export default function UserDetailDrawer({
                       <button
                         className="au-btn-drawer danger"
                         disabled={isBusy || isSelf || isDisabled('purge')}
-                        onClick={() => executeAction('purge', () => onPurgeUser?.(user))}
+                        onClick={() => openConfirmDialog('purge', () => onPurgeUser?.(user))}
                       >
                         Purge Data
                       </button>
@@ -301,7 +338,7 @@ export default function UserDetailDrawer({
                       <button
                         className="au-btn-drawer danger"
                         disabled={isBusy || isSelf || isDisabled('delete-auth')}
-                        onClick={() => executeAction('delete-auth', () => onDeleteAuthUser?.(user))}
+                        onClick={() => openConfirmDialog('delete-auth', () => onDeleteAuthUser?.(user))}
                       >
                         Delete Auth
                       </button>
@@ -313,6 +350,18 @@ export default function UserDetailDrawer({
           </div>
         </div>
       </Dialog>
+      <ConfirmationDialog
+        isOpen={!!confirmDialog}
+        onClose={() => setConfirmDialog(null)}
+        onConfirm={confirmDialog?.onConfirm}
+        title={confirmDialog?.title || ''}
+        description={confirmDialog?.description || ''}
+        confirmText={confirmDialog?.confirmText || 'Confirm'}
+        variant={confirmDialog?.variant || 'danger'}
+        itemName={confirmDialog?.itemName}
+        requireConfirmText={confirmDialog?.requireConfirmText}
+        loading={isBusy}
+      />
     </Transition.Root>
   );
 }

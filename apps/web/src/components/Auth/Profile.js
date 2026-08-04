@@ -2028,8 +2028,8 @@ const Profile = () => {
                 {t('profile.connectWhatsapp')}
               </button>
 
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 w-full">
-                <p className="text-xs text-amber-800 text-center">
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 w-full">
+                <p className="text-xs text-slate-800 text-center">
                   {t('profile.whatsappComingSoon')}
                 </p>
               </div>

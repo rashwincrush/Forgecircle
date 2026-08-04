@@ -18,19 +18,19 @@ import SupportPanel from './SupportPanel';
 
 export default function SupportWidget() {
   const { user, isApproved } = useAuth();
+  // useFeatureFlag fails closed (returns false on error/loading) — safe default
   const supportAssistantEnabled = useFeatureFlag('support_assistant_enabled');
   const [isOpen, setIsOpen] = useState(false);
 
   // Gate by feature flag + auth + approval.
+  // If useFeatureFlag errors (RPC unavailable, network failure), it returns
+  // false and the widget is hidden — fail-closed, no broken UI shown to user.
   if (!supportAssistantEnabled || !user || !isApproved) return null;
-
-  // Graceful fallback: if the RPC migration hasn't been applied, this isn't fatal.
-  // We just show the widget; individual tabs handle their own errors.
 
   const toggleOpen = () => setIsOpen((prev) => !prev);
 
   return (
-    <div className="z-[var(--fc-layer-popover)] flex flex-col items-end">
+    <div className="z-[var(--fc-layer-popover)] flex flex-col items-end" role="region" aria-label="Support widget">
       {isOpen && (
         <div className="mb-3 animate-fade-in-up">
           <SupportPanel onClose={() => setIsOpen(false)} />

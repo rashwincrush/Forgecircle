@@ -98,7 +98,7 @@ export const NotificationProvider = ({ children }) => {
         <div className="flex-1 p-4">
           <div className="flex items-start">
             <div className="flex-shrink-0">
-              <ExclamationTriangleIcon className="h-6 w-6 text-yellow-400" aria-hidden="true" />
+              <ExclamationTriangleIcon className="h-6 w-6 text-slate-400" aria-hidden="true" />
             </div>
             <div className="ml-3 flex-1">
               <p className="text-sm font-medium text-gray-900">Warning</p>

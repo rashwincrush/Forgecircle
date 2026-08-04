@@ -48,7 +48,7 @@ export async function changeUserRole({ userId, currentUserId, newRole, tenantId 
   if (!tenantId) {
     const { data: ctx, error: ctxError } = await supabase.rpc('get_app_context');
     if (ctxError || !ctx?.active_tenant_id) {
-      const message = 'Tenant ID is required for authorization role changes.';
+      const message = 'Institution ID is required for authorization role changes.';
       toast.error(message);
       return { success: false, error: message };
     }

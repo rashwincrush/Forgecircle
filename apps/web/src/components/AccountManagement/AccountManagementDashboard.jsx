@@ -35,7 +35,7 @@ function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
     emerald: 'bg-emerald-600',
     red: 'bg-red-600',
     teal: 'bg-teal-600',
-    amber: 'bg-amber-600',
+    amber: 'bg-slate-600',
     violet: 'bg-violet-600',
   };
   return (
@@ -139,7 +139,7 @@ export default function AccountManagementDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link to="/account-management/renewals" className="group flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-amber-50 text-amber-600">
+            <div className="p-2.5 rounded-lg bg-slate-50 text-slate-600">
               <DocumentCheckIcon className="w-5 h-5" />
             </div>
             <div>

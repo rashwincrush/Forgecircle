@@ -72,7 +72,7 @@ export const getOpportunitySourceBadge = (j) => {
   switch (source) {
     case 'campus':
       return {
-        label: 'Campus Placement',
+        label: 'Campus Placements',
         className: 'bg-purple-50 text-purple-700 border-purple-200',
       };
     case 'alumni':

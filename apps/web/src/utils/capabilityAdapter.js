@@ -41,8 +41,11 @@ const SUPER_ADMIN_PERMISSIONS = [
 ];
 
 const PLACEMENT_STAFF_PERMISSIONS = [
+  'placement_drives.manage',
+  'placement_reports.view',
+  'company.crm.manage',
   'tenant.placement.manage',
-  'placement.manage',
+  'access:all',
 ];
 
 const TENANT_MANAGE_PERMISSIONS = [

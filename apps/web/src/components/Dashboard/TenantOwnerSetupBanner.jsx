@@ -15,6 +15,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
+import { getEffectiveRole } from '../../utils/roleRouting';
 import logger from '../../utils/logger';
 import {
   CheckCircleIcon,
@@ -39,9 +40,9 @@ export default function TenantOwnerSetupBanner() {
   });
   const [loading, setLoading] = useState(true);
 
-  // Only show for institute_owner role
-  const tenantRole = appContext?.tenant_role;
-  const isInstituteOwner = tenantRole === 'institute_owner';
+  // Only show for institute_owner role (use getEffectiveRole for canonical role resolution)
+  const effectiveRole = getEffectiveRole(appContext);
+  const isInstituteOwner = effectiveRole === 'institute_owner';
 
   useEffect(() => {
     if (!isInstituteOwner) return;

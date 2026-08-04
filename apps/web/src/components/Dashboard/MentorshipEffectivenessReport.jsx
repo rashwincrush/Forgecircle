@@ -66,7 +66,7 @@ export default function MentorshipEffectivenessReport() {
 
   const getScoreColor = (score) => {
     if (score >= 70) return '#16a34a';
-    if (score >= 40) return '#d97706';
+    if (score >= 40) return '#475569';
     return '#dc2626';
   };
 
@@ -100,9 +100,9 @@ export default function MentorshipEffectivenessReport() {
           <div style={{ fontSize: '18px', fontWeight: 800, color: '#8b5cf6' }}>{summary.avg_duration_days || 0}</div>
           <div style={{ fontSize: '11px', color: '#6b7280' }}>Avg Days</div>
         </div>
-        <div style={{ padding: '10px', background: '#fef3c7', borderRadius: '8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '18px', fontWeight: 800, color: '#d97706' }}>{summary.overall_effectiveness || 0}</div>
-          <div style={{ fontSize: '11px', color: '#d97706' }}>Effectiveness</div>
+        <div style={{ padding: '10px', background: '#f1f5f9', borderRadius: '8px', textAlign: 'center' }}>
+          <div style={{ fontSize: '18px', fontWeight: 800, color: '#475569' }}>{summary.overall_effectiveness || 0}</div>
+          <div style={{ fontSize: '11px', color: '#475569' }}>Effectiveness</div>
         </div>
       </div>
 

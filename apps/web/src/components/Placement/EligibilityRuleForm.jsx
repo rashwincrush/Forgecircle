@@ -13,7 +13,7 @@ import {
   CardContent,
   CardFooter,
 } from '../ui/card';
-import { FormInput, FormSelect, FormCheckbox } from '../Admin/placement/shared';
+import { FormInput, FormSelect, FormCheckbox } from './staff/shared';
 import { ChevronDownIcon, CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
 const DEPARTMENT_OPTIONS = [

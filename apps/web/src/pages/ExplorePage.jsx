@@ -209,16 +209,16 @@ export default function ExplorePage() {
         </div>
 
         {/* Session Info Callout */}
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-6 py-4 max-w-2xl mx-auto text-left">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-6 py-4 max-w-2xl mx-auto text-left">
           <div className="flex items-start gap-3">
             <span className="text-xl flex-shrink-0">⚠️</span>
-            <div className="text-sm text-amber-800">
+            <div className="text-sm text-slate-800">
               <p className="font-semibold mb-1">One session per email and phone number</p>
               <p>
                 Your sandbox data is automatically deleted after 15 minutes.
                 Lead information is retained for follow-up. Educational email
-                domain required (e.g., <code className="bg-amber-100 px-1 rounded">.ac.in</code>,{' '}
-                <code className="bg-amber-100 px-1 rounded">.edu.sg</code>).
+                domain required (e.g., <code className="bg-slate-100 px-1 rounded">.ac.in</code>,{' '}
+                <code className="bg-slate-100 px-1 rounded">.edu.sg</code>).
               </p>
             </div>
           </div>

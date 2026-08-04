@@ -134,7 +134,9 @@ function V3DashboardShellInner({ children }) {
       </div>
 
       {/* In-app help widget — appears on all authenticated pages */}
-      <ErrorBoundary><HelpCenter /></ErrorBoundary>
+      <aside aria-label="Help center">
+        <ErrorBoundary><HelpCenter /></ErrorBoundary>
+      </aside>
     </div>
   );
 }

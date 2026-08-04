@@ -100,7 +100,7 @@ const ThreadRow = ({ thread, selected, onSelect, avatarUrl }) => {
                 </p>
               )}
               {!isConnected && !isGroup && thread.last_message_at && (
-                <p className="text-xs text-amber-600 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   {t('messages.connectionRequired')}
                 </p>
               )}

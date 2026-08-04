@@ -25,7 +25,13 @@ export type AppRole =
 // ─────────────────────────────────────────────────────────────────────────────
 
 const ADMIN_CONSOLE_PERMS = ['admin.console.access', 'platform.tenants.manage'];
-const PLACEMENT_STAFF_PERMS = ['tenant.placement.manage', 'placement.manage'];
+const PLACEMENT_STAFF_PERMS = [
+  'placement_drives.manage',
+  'placement_reports.view',
+  'company.crm.manage',
+  'tenant.placement.manage',
+  'access:all',
+];
 
 /** Check if permissions grant admin-level access (replaces isSiteAdmin(role)). */
 export const isSiteAdminByPerms = (permissions?: string[] | null): boolean => {

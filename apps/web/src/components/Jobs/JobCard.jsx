@@ -39,7 +39,7 @@ export default function JobCard({ row, permissions }) {
             {expired ? 'Closed' : 'Live'}
           </span>
           {row.approval_status === 'pending' && (
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full border bg-slate-50 text-slate-700 border-slate-200">
               Pending approval
             </span>
           )}

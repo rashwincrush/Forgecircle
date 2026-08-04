@@ -20,8 +20,8 @@ import {
 function getRoleBadgeClass(role) {
   // Map canonical roles to legacy badge class names
   const effective = getEffectiveRole(role) || role;
-  if (effective === 'platform_owner' || effective === 'platform_admin' || effective === 'institute_owner') return 'au-role-badge super_admin';
-  if (effective === 'admin' || effective === 'tenant_admin' || effective === 'customer_success_manager' || effective === 'account_manager' || effective === 'implementation_officer') return 'au-role-badge admin';
+  if (effective === 'platform_owner' || effective === 'platform_admin') return 'au-role-badge super_admin';
+  if (effective === 'institute_owner' || effective === 'admin' || effective === 'tenant_admin' || effective === 'customer_success_manager' || effective === 'account_manager' || effective === 'implementation_officer') return 'au-role-badge admin';
   if (effective === 'platform_support') return 'au-role-badge admin';
   if (effective === 'mentor') return 'au-role-badge mentor';
   if (effective === 'employer' || effective === 'recruiter') return 'au-role-badge employer';
@@ -174,6 +174,10 @@ function RowActions({
             ref={buttonRef}
             className="au-btn-row icon-only"
             onClick={(e) => { e.stopPropagation(); setShowMore(!showMore); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setShowMore(!showMore); } }}
+            aria-expanded={showMore}
+            aria-haspopup="menu"
+            aria-label="More actions"
             title="More actions"
           >
             <EllipsisVerticalIcon />
@@ -183,6 +187,9 @@ function RowActions({
           <>
             <div className="fixed inset-0 z-40" onClick={() => setShowMore(false)} />
             <div
+              role="menu"
+              aria-label="User actions"
+              onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setShowMore(false); buttonRef.current?.focus(); } }}
               className="fixed z-50 w-56 rounded-lg shadow-lg ring-1 ring-black ring-opacity-5"
               style={{
                 top: menuPos.top,
@@ -195,6 +202,7 @@ function RowActions({
             >
               {canPurge && onPurge && (
                 <button
+                  role="menuitem"
                   onClick={(e) => { e.stopPropagation(); onPurge(user); setShowMore(false); }}
                   className="w-full text-left px-3 py-2 text-sm rounded-lg flex items-center gap-2 hover:bg-red-50 text-red-700"
                 >
@@ -204,6 +212,7 @@ function RowActions({
               )}
               {canHardDelete && onDeleteAuth && (
                 <button
+                  role="menuitem"
                   onClick={(e) => { e.stopPropagation(); onDeleteAuth(user); setShowMore(false); }}
                   className="w-full text-left px-3 py-2 text-sm rounded-lg flex items-center gap-2 hover:bg-red-50 text-red-800"
                 >

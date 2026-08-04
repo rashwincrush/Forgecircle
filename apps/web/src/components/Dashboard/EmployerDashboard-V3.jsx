@@ -48,9 +48,11 @@ export default function EmployerDashboardV3() {
     return () => { isMounted = false; };
   }, [user?.id]);
 
-  const counts = summary?.counts || {};
   const roleData = summary?.role_data || {};
   const hasCompanyProfile = roleData.has_company_profile === true;
+  const activeJobs = roleData.my_active_jobs ?? summary?.active_jobs ?? 0;
+  const totalApplications = roleData.my_total_applications ?? summary?.job_applications ?? 0;
+  const upcomingEvents = summary?.upcoming_events_list || [];
 
   return (
     <div>
@@ -59,14 +61,14 @@ export default function EmployerDashboardV3() {
         <p>Manage your company profile, jobs, and applicants.</p>
       </header>
       {error && !loading && (
-        <div className="fc-error-banner">
+        <div className="fc-error-banner" role="alert" aria-live="polite">
           <ExclamationCircleIcon className="fc-error-icon" />
           <span>Some dashboard data could not load. Please refresh.</span>
         </div>
       )}
 
       <section className="v3-stats-grid">
-        <div className="v3-stat-card">
+        <Link to="/company" className="v3-stat-card v3-stat-card-clickable" aria-label="View company profile">
           <div className="v3-stat-icon teal"><BuildingOffice2Icon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Company Profile</div>
@@ -75,23 +77,23 @@ export default function EmployerDashboardV3() {
               {hasCompanyProfile ? <><ArrowUpIcon /> Public</> : <><MinusIcon /> Set up needed</>}
             </div>
           </div>
-        </div>
-        <div className="v3-stat-card">
+        </Link>
+        <Link to="/jobs/manage" className="v3-stat-card v3-stat-card-clickable" aria-label="View active job postings">
           <div className="v3-stat-icon purple"><BriefcaseIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Active Postings</div>
-            <div className="v3-stat-value">{loading ? '—' : (counts.active_jobs ?? 0)}</div>
+            <div className="v3-stat-value">{loading ? '—' : activeJobs}</div>
             <div className="v3-stat-change neutral"><MinusIcon /> Open</div>
           </div>
-        </div>
-        <div className="v3-stat-card">
+        </Link>
+        <Link to="/jobs/manage" className="v3-stat-card v3-stat-card-clickable" aria-label="View applicants">
           <div className="v3-stat-icon amber"><UsersIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Applicants</div>
-            <div className="v3-stat-value">{loading ? '—' : (counts.job_applications ?? 0)}</div>
+            <div className="v3-stat-value">{loading ? '—' : totalApplications}</div>
             <div className="v3-stat-change up"><ArrowUpIcon /> Review</div>
           </div>
-        </div>
+        </Link>
       </section>
 
       <div className="fc-dashboard-content">
@@ -109,6 +111,27 @@ export default function EmployerDashboardV3() {
             </Link>
           </div>
         </section>
+
+        {upcomingEvents.length > 0 && (
+          <section className="v3-card" aria-label="Upcoming events">
+            <div className="v3-card-header"><h2>Upcoming Events</h2></div>
+            <div className="v3-card-body">
+              {upcomingEvents.slice(0, 3).map(ev => (
+                <Link
+                  key={ev.id}
+                  to={`/events/${ev.id}`}
+                  className="fc-dashboard-event-item"
+                  aria-label={`View event: ${ev.title}`}
+                >
+                  <div className="fc-dashboard-event-title">{ev.title}</div>
+                  <div className="fc-dashboard-event-meta">
+                    {ev.location} · {new Date(ev.start_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

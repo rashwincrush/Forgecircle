@@ -66,7 +66,7 @@ async function fetchCurrentTenant() {
         ...defaultTenant,
         id: tenantId,
         resolutionState,
-        resolutionError: tenantError?.message || 'Tenant record not found or access denied.',
+        resolutionError: tenantError?.message || 'Institution record not found or access denied.',
       };
     }
 
@@ -87,7 +87,7 @@ async function fetchCurrentTenant() {
     return {
       ...defaultTenant,
       resolutionState,
-      resolutionError: err?.message || 'Failed to resolve tenant context.',
+      resolutionError: err?.message || 'Failed to resolve institution context.',
     };
   }
 }

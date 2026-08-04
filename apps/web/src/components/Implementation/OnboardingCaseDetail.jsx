@@ -336,7 +336,7 @@ export default function OnboardingCaseDetail() {
               )}
               {notes.map((note, i) => (
                 <div key={i} className="flex items-start gap-3 text-sm">
-                  <div className="w-2 h-2 rounded-full bg-amber-500 mt-1.5 flex-shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-slate-500 mt-1.5 flex-shrink-0" />
                   <div>
                     <div className="text-gray-900">{note.text}</div>
                     <div className="text-xs text-gray-800" title={dayjs(note.timestamp).format()}>
@@ -402,17 +402,17 @@ export default function OnboardingCaseDetail() {
                 </a>
               </div>
             ) : (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-                <div className="flex items-center gap-2 text-amber-800 text-sm font-medium">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <div className="flex items-center gap-2 text-slate-800 text-sm font-medium">
                   <ExclamationTriangleIcon className="w-4 h-4" />
                   No active owner
                 </div>
-                <p className="text-xs text-amber-700 mt-1">
+                <p className="text-xs text-slate-700 mt-1">
                   This tenant has no active institute_owner. The owner invite may be pending or was never sent.
                 </p>
                 <Link
                   to={`/platform/tenants/${tenantId}`}
-                  className="mt-2 inline-flex items-center gap-1 text-xs text-amber-900 font-medium hover:underline"
+                  className="mt-2 inline-flex items-center gap-1 text-xs text-slate-900 font-medium hover:underline"
                 >
                   View tenant details →
                 </Link>

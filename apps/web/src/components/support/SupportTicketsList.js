@@ -17,9 +17,9 @@ const STATUS_LABELS = {
 };
 
 const STATUS_COLORS = {
-  open: 'bg-yellow-100 text-yellow-800',
+  open: 'bg-slate-100 text-slate-800',
   in_progress: 'bg-blue-100 text-blue-800',
-  waiting_user: 'bg-orange-100 text-orange-800',
+  waiting_user: 'bg-slate-100 text-slate-800',
   resolved: 'bg-green-100 text-green-800',
   closed: 'bg-gray-100 text-gray-700',
   spam: 'bg-red-100 text-red-800',
@@ -34,8 +34,8 @@ const SEVERITY_LABELS = {
 
 const SEVERITY_DOT_COLORS = {
   low: 'bg-gray-300',
-  medium: 'bg-yellow-400',
-  high: 'bg-orange-400',
+  medium: 'bg-slate-400',
+  high: 'bg-slate-400',
   critical: 'bg-red-500',
 };
 

@@ -1,7 +1,7 @@
 /**
  * AccreditationReportsPage — Unified NIRF/NAAC accreditation reports.
  *
- * CIRCLE-1115: /admin/accreditation-reports route
+ * CIRCLE-1115: /placement-staff/accreditation-reports route
  * CIRCLE-1116: Report type selector + filters
  *
  * Combines NIRFPlacementReport and NAACAlumniOutcomeReport into a single

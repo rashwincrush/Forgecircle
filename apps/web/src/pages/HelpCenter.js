@@ -156,7 +156,7 @@ const placementFAQs = [
     question: 'How do I create a placement drive?',
     answer: (
       <p>
-        Go to <Link to="/admin/placement-drives" className="text-[var(--fc-primary)] hover:underline">Drives</Link>{' '}
+        Go to <Link to="/placement-staff/drives" className="text-[var(--fc-primary)] hover:underline">Drives</Link>{' '}
         and click <strong>New Drive</strong>. Fill in the drive details, link eligible jobs, set the application window, and publish when ready.
       </p>
     ),
@@ -181,7 +181,7 @@ const placementFAQs = [
     question: 'How do I manage company and job listings?',
     answer: (
       <p>
-        Use the <Link to="/admin/companies" className="text-[var(--fc-primary)] hover:underline">Companies</Link>{' '}
+        Use the <Link to="/placement-staff/companies" className="text-[var(--fc-primary)] hover:underline">Companies</Link>{' '}
         page to add employers and the <strong>Jobs</strong> page to create roles. Once approved, link them to a drive.
       </p>
     ),
@@ -190,7 +190,7 @@ const placementFAQs = [
     question: 'Where can I view placement outcomes?',
     answer: (
       <p>
-        Visit the <Link to="/admin/outcomes" className="text-[var(--fc-primary)] hover:underline">Reports</Link>{' '}
+        Visit the <Link to="/placement-staff/outcomes" className="text-[var(--fc-primary)] hover:underline">Reports</Link>{' '}
         section to see drive-level statistics, applicant funnel, and offer conversion summaries.
       </p>
     ),
@@ -290,13 +290,13 @@ const HelpCenter = () => {
               icon={BriefcaseIcon}
               title="Placement Drives"
               description="Create, publish, and manage campus placement drives."
-              to="/admin/placement-drives"
+              to="/placement-staff/drives"
             />
             <TopicCard
               icon={UsersIcon}
               title="Applicants"
               description="Track student applications, interviews, and offers."
-              to="/admin/placement-drives"
+              to="/placement-staff/drives"
             />
             <TopicCard
               icon={ShieldCheckIcon}
@@ -308,7 +308,7 @@ const HelpCenter = () => {
               icon={DocumentTextIcon}
               title="Reports"
               description="View placement outcomes and drive analytics."
-              to="/admin/outcomes"
+              to="/placement-staff/outcomes"
             />
           </>
         )}

@@ -32,7 +32,7 @@ import {
 import logger from '../../utils/logger';
 
 const STATUS_STYLES = {
-  pending: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-700', label: 'Pending', icon: ClockIcon },
+  pending: { bg: 'bg-slate-50', border: 'border-slate-200', text: 'text-slate-700', label: 'Pending', icon: ClockIcon },
   approved: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-700', label: 'Approved', icon: CheckCircleIcon },
   denied: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-700', label: 'Denied', icon: XCircleIcon },
   revoked: { bg: 'bg-gray-50', border: 'border-gray-200', text: 'text-gray-600', label: 'Revoked', icon: ArrowPathIcon },

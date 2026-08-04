@@ -22,14 +22,14 @@ import logger from '../../utils/logger';
 
 const CONFIDENCE_STYLES = {
   High:              { color: '#16a34a', bg: '#dcfce7', border: '#bbf7d0' },
-  Moderate:          { color: '#d97706', bg: '#fffbeb', border: '#fde68a' },
+  Moderate:          { color: '#475569', bg: '#f8fafc', border: '#e2e8f0' },
   Developing:        { color: '#2563eb', bg: '#eff6ff', border: '#bfdbfe' },
   'Needs improvement': { color: '#dc2626', bg: '#fef2f2', border: '#fecaca' },
 };
 
 function getGaugeColor(score) {
   if (score >= 70) return '#16a34a';
-  if (score >= 50) return '#d97706';
+  if (score >= 50) return '#475569';
   if (score >= 30) return '#2563eb';
   return '#dc2626';
 }
@@ -207,7 +207,7 @@ export default function PlacementOutcomePrediction() {
       {/* Disclaimer */}
       <div style={{
         padding: '10px 12px',
-        background: '#fffbeb',
+        background: '#f8fafc',
         borderRadius: '6px',
         fontSize: '11px',
         color: '#92400e',

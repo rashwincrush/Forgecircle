@@ -26,7 +26,7 @@
   width: 52px;
   height: 52px;
   background: var(--fc-primary);
-  border-radius: 12px;
+  border-radius: var(--fc-radius-input);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -111,10 +111,10 @@
 /* ─── Auth Card ─── */
 .auth-v2-card {
   background: var(--fc-surface);
-  border-radius: 16px;
+  border-radius: var(--fc-radius-card);
   padding: 48px;
   width: 100%;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--fc-shadow-card);
 }
 
 .auth-v2-card h1 {
@@ -148,7 +148,7 @@
   height: 56px;
   background: var(--fc-bg);
   border: 1px solid var(--fc-border);
-  border-radius: 12px;
+  border-radius: var(--fc-radius-input);
   padding: 0 20px;
   font-size: 14px;
   color: var(--fc-text-heading);
@@ -207,7 +207,7 @@
   height: 56px;
   background: var(--fc-bg);
   border: 1px solid var(--fc-border);
-  border-radius: 12px;
+  border-radius: var(--fc-radius-input);
   padding: 0 20px;
   font-size: 14px;
   font-weight: 700;
@@ -254,7 +254,7 @@
   background: var(--fc-primary-hover);
   color: var(--fc-text-on-primary);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
@@ -282,7 +282,7 @@
   background: var(--fc-surface);
   color: var(--fc-text-heading);
   border: 1px solid var(--fc-border);
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
@@ -345,7 +345,7 @@
 
 .auth-v2-role-card {
   border: 2px solid var(--fc-border);
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   padding: 24px 16px;
   cursor: pointer;
   transition: all 0.2s;
@@ -388,13 +388,13 @@
   color: var(--fc-accent);
   background: var(--fc-accent-soft);
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: var(--fc-radius-small);
   display: inline-block;
 }
 
 /* ─── Alert / Status Banners ─── */
 .auth-v2-alert {
-  border-radius: 12px;
+  border-radius: var(--fc-radius-input);
   padding: 16px 20px;
   margin: 20px 0;
   font-size: 13px;
@@ -492,7 +492,7 @@
 .auth-v2-password-strength .bar {
   flex: 1;
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--fc-radius-small);
   background: var(--fc-border);
   transition: background 0.3s;
 }
@@ -549,11 +549,11 @@
 
 .onboarding-v2-card {
   background: var(--fc-surface);
-  border-radius: 16px;
+  border-radius: var(--fc-radius-card);
   padding: 48px;
   width: 100%;
   max-width: 720px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--fc-shadow-card);
 }
 
 /* ─── Progress Bar ─── */
@@ -586,7 +586,7 @@
   flex: 1;
   height: 4px;
   background: var(--fc-border);
-  border-radius: 2px;
+  border-radius: var(--fc-radius-small);
   transition: background 0.3s;
 }
 
@@ -653,7 +653,7 @@
 
 .onboarding-v2-role-select {
   border: 2px solid var(--fc-border);
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   padding: 24px 16px;
   cursor: pointer;
   transition: all 0.2s;
@@ -702,7 +702,7 @@
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--fc-border);
-  border-radius: 12px;
+  border-radius: var(--fc-radius-input);
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -726,7 +726,7 @@
 /* ─── Info Box ─── */
 .onboarding-v2-info-box {
   background: var(--fc-border-soft);
-  border-radius: 12px;
+  border-radius: var(--fc-radius-input);
   padding: 16px;
   font-size: 13px;
   color: var(--fc-text-body);
@@ -738,7 +738,7 @@
   height: 56px;
   background: var(--fc-bg);
   border: 1px solid var(--fc-border);
-  border-radius: 12px;
+  border-radius: var(--fc-radius-input);
   padding: 0 20px;
   font-size: 14px;
   color: var(--fc-text-heading);
@@ -965,7 +965,7 @@
 .dashboard-v2-stat-icon {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1084,7 +1084,7 @@
 .dashboard-v2-avatar {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   background: var(--fc-primary-soft);
   color: var(--fc-primary-text);
   display: flex;
@@ -1238,7 +1238,7 @@
 .dashboard-v2-activity-icon {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1343,7 +1343,7 @@
   width: 36px;
   height: 36px;
   background: linear-gradient(135deg, var(--fc-primary) 0%, var(--fc-primary-soft) 100%);
-  border-radius: 9px;
+  border-radius: var(--fc-radius-small);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1430,7 +1430,7 @@
 
 .app-v2-sidebar-nav::-webkit-scrollbar-thumb {
   background: var(--fc-sidebar-hover);
-  border-radius: 4px;
+  border-radius: var(--fc-radius-small);
 }
 
 .app-v2-sidebar-nav::-webkit-scrollbar-thumb:hover {
@@ -1479,7 +1479,7 @@
   color: var(--v2-text-muted);
   background: rgba(255, 255, 255, 0.06);
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: var(--fc-radius-small);
   min-width: 18px;
   text-align: center;
 }
@@ -1564,7 +1564,7 @@
   width: 3px;
   height: 14px;
   background: var(--v2-teal);
-  border-radius: 2px;
+  border-radius: var(--fc-radius-small);
 }
 
 .app-v2-nav-item-icon {
@@ -1883,7 +1883,7 @@
     height: 100dvh;
     top: 0;
     margin: 0;
-    border-radius: 0 20px 20px 0; /* curve only on right side for mobile drawer */
+    border-radius: 0 var(--fc-radius-card) var(--fc-radius-card) 0; /* curve only on right side for mobile drawer */
     transform: translateX(-100%);
     transition: transform 0.2s ease;
   }
@@ -1921,7 +1921,7 @@
 .app-v2-collapsed-icon-btn {
   width: 40px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1954,7 +1954,7 @@
   transform: translateY(-50%);
   width: 3px;
   height: 24px;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 var(--fc-radius-small) var(--fc-radius-small) 0;
   background: var(--fc-primary-soft);
 }
 
@@ -1990,13 +1990,13 @@
 /* ─── Collapsed Tooltip ─── */
 .app-v2-collapsed-tooltip {
   z-index: var(--fc-layer-popover);
-  border-radius: 6px;
+  border-radius: var(--fc-radius-small);
   background: var(--fc-sidebar);
   color: var(--fc-sidebar-text-active);
   font-size: 12px;
   font-weight: 500;
   padding: 6px 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--fc-shadow-elevated);
   user-select: none;
   pointer-events: none;
 }
@@ -2010,10 +2010,10 @@
   z-index: var(--fc-layer-sidebar-flyout);
   min-width: 200px;
   max-width: 240px;
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   background: var(--fc-sidebar);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--fc-shadow-elevated);
   padding: 0;
   overflow: hidden;
 }
@@ -2044,7 +2044,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: var(--fc-radius-small);
   font-size: 13px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.7);
@@ -2089,8 +2089,8 @@
   width: 220px;
   background: var(--fc-sidebar);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  border-radius: var(--fc-radius-button);
+  box-shadow: var(--fc-shadow-elevated);
   font-family: var(--fc-font-family, 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   font-size: 12px;
   color: var(--fc-sidebar-text-active);
@@ -2148,7 +2148,7 @@
   padding: 7px 10px;
   border: none;
   border-left: 3px solid transparent;
-  border-radius: 5px;
+  border-radius: var(--fc-radius-small);
   background: transparent;
   color: var(--fc-sidebar-text);
   font-size: 12px;

@@ -289,7 +289,7 @@ describe('authz/RBAC split modules', () => {
   describe('capabilityAdapter', () => {
     const superAdminCtx = { permissions: ['platform.roleplay.swap', 'platform.tenants.manage'] };
     const adminCtx = { permissions: ['admin.console.access'] };
-    const placementCtx = { permissions: ['placement.manage'] };
+    const placementCtx = { permissions: ['placement_drives.manage'] };
     const supportCtx = { permissions: ['platform.support.access', 'platform.impersonation.start'], platform_role: 'platform_support', platform_roles: [{ role: 'platform_support', is_active: true }] };
     const alumniCtx = { permissions: [] };
 
@@ -329,6 +329,7 @@ describe('authz/RBAC split modules', () => {
 
     it('canManagePlacement requires placement permissions', () => {
       expect(canManagePlacement(placementCtx)).toBe(true);
+      // adminCtx has admin.console.access only (not placement permissions), so it should NOT pass
       expect(canManagePlacement(adminCtx)).toBe(false);
       expect(canManagePlacement(alumniCtx)).toBe(false);
     });
@@ -414,10 +415,12 @@ describe('authz/RBAC split modules', () => {
       // RC-1 fix: access:all wildcard was removed from hasPermission/hasAnyPermission
       // to prevent platform roles from bypassing the admin console gate.
       // access:all remains only in legacyPermissionAdapter for route checks.
+      // RCA-Eagle fix: access:all IS in PLACEMENT_STAFF_PERMISSIONS so admins can
+      // access placement pages (defense-in-depth alignment with isPlacementStaff).
       const allCtx = { permissions: ['access:all'] };
       expect(canPerformSuperAdminActions(allCtx)).toBe(false);
       expect(canAccessAdminConsole(allCtx)).toBe(false);
-      expect(canManagePlacement(allCtx)).toBe(false);
+      expect(canManagePlacement(allCtx)).toBe(true);
       expect(canUploadData(allCtx, false)).toBe(false);
       expect(canDownloadData(allCtx, false)).toBe(false);
       // access:all is still blocked during preview
@@ -428,7 +431,7 @@ describe('authz/RBAC split modules', () => {
     it('PERMISSIONS export contains the expected permission arrays', () => {
       expect(PERMISSIONS.SUPER_ADMIN).toContain('platform.roleplay.swap');
       expect(PERMISSIONS.ADMIN_CONSOLE).toContain('admin.console.access');
-      expect(PERMISSIONS.PLACEMENT_STAFF).toContain('placement.manage');
+      expect(PERMISSIONS.PLACEMENT_STAFF).toContain('placement_drives.manage');
       expect(PERMISSIONS.PLATFORM_SUPPORT).toContain('platform.support.access');
       expect(PERMISSIONS.DATA_UPLOAD).toContain('data.upload');
       expect(PERMISSIONS.DATA_DOWNLOAD).toContain('data.download');

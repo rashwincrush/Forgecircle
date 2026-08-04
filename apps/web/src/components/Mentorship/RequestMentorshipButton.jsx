@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApproval } from '../../hooks/useApproval';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
@@ -24,10 +24,102 @@ export default function RequestMentorshipButton({
   const [showModal, setShowModal] = useState(false);
   const [message, setMessage] = useState('');
   const [goals, setGoals] = useState('');
+  const [errors, setErrors] = useState({ message: '', goals: '' });
+  const [touched, setTouched] = useState({ message: false, goals: false });
   const { user } = useAuth();
   const createMutation = useCreateMentorshipRequest();
 
+  const triggerRef = useRef(null);
+  const modalRef = useRef(null);
+  const messageRef = useRef(null);
+  const wasOpen = useRef(false);
+
   const isOwnerMentor = !!user && !!mentorId && user.id === mentorId;
+
+  // --- Inline validation (no external library — simple useState-based) ---
+  const MESSAGE_MIN = 10;
+  const MESSAGE_MAX = 1000;
+  const GOALS_MAX = 500;
+
+  const validateMessage = (val) => {
+    const trimmed = val.trim();
+    if (!trimmed) return 'Please add a brief message explaining why you want mentorship.';
+    if (trimmed.length < MESSAGE_MIN) return `Message must be at least ${MESSAGE_MIN} characters.`;
+    if (val.length > MESSAGE_MAX) return `Message must be at most ${MESSAGE_MAX} characters.`;
+    return '';
+  };
+
+  const validateGoals = (val) => {
+    if (val.length > GOALS_MAX) return `Goals must be at most ${GOALS_MAX} characters.`;
+    return '';
+  };
+
+  const isFormValid = !validateMessage(message) && !validateGoals(goals);
+
+  // Validate on change, but only show errors after the field has been blurred once
+  const handleMessageChange = (e) => {
+    const val = e.target.value;
+    setMessage(val);
+    if (touched.message) setErrors((prev) => ({ ...prev, message: validateMessage(val) }));
+  };
+
+  const handleGoalsChange = (e) => {
+    const val = e.target.value;
+    setGoals(val);
+    if (touched.goals) setErrors((prev) => ({ ...prev, goals: validateGoals(val) }));
+  };
+
+  const handleMessageBlur = () => {
+    setTouched((prev) => ({ ...prev, message: true }));
+    setErrors((prev) => ({ ...prev, message: validateMessage(message) }));
+  };
+
+  const handleGoalsBlur = () => {
+    setTouched((prev) => ({ ...prev, goals: true }));
+    setErrors((prev) => ({ ...prev, goals: validateGoals(goals) }));
+  };
+
+  // Focus management: focus first input on open, return focus to trigger on close
+  useEffect(() => {
+    if (showModal) {
+      wasOpen.current = true;
+      const timer = setTimeout(() => messageRef.current?.focus(), 0);
+      return () => clearTimeout(timer);
+    }
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      const timer = setTimeout(() => triggerRef.current?.focus(), 0);
+      return () => clearTimeout(timer);
+    }
+  }, [showModal]);
+
+  const closeModal = () => setShowModal(false);
+
+  // Keyboard handling: Escape to close, Tab to trap focus within modal
+  const handleModalKeyDown = (e) => {
+    if (e.key === 'Escape' && !busy) {
+      e.preventDefault();
+      closeModal();
+      return;
+    }
+    if (e.key === 'Tab' && modalRef.current) {
+      const focusable = modalRef.current.querySelectorAll(
+        'button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  };
 
   // MEN-01: Open context modal instead of immediately requesting
   const onClick = () => {
@@ -44,10 +136,12 @@ export default function RequestMentorshipButton({
   };
 
   const handleSubmit = async () => {
-    if (!message.trim()) {
-      toast.error('Please add a brief message explaining why you want mentorship.');
-      return;
-    }
+    // Mark all fields as touched and show any validation errors
+    setTouched({ message: true, goals: true });
+    const msgError = validateMessage(message);
+    const goalsError = validateGoals(goals);
+    setErrors({ message: msgError, goals: goalsError });
+    if (msgError || goalsError) return;
     try {
       setBusy(true);
       // MEN-01: Pass message and goals as context
@@ -63,6 +157,8 @@ export default function RequestMentorshipButton({
       setShowModal(false);
       setMessage('');
       setGoals('');
+      setErrors({ message: '', goals: '' });
+      setTouched({ message: false, goals: false });
       toast.success('Mentorship request sent! The mentor will review your request.');
 
       window.dispatchEvent(
@@ -129,7 +225,7 @@ export default function RequestMentorshipButton({
   if (activeStatus === 'pending') {
     return (
       <div
-        className="inline-flex items-center rounded-lg bg-amber-100 text-amber-800 px-4 py-2 text-sm font-semibold"
+        className="inline-flex items-center rounded-lg bg-slate-100 text-slate-800 px-4 py-2 text-sm font-semibold"
         role="status"
         aria-label="Mentorship request pending review"
       >
@@ -150,6 +246,8 @@ export default function RequestMentorshipButton({
         aria-modal="true"
         aria-labelledby="mentorship-request-modal-title"
         data-testid="mentorship-request-modal"
+        ref={modalRef}
+        onKeyDown={handleModalKeyDown}
       >
         <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
           <div className="flex items-start justify-between mb-4">
@@ -162,7 +260,7 @@ export default function RequestMentorshipButton({
               </p>
             </div>
             <button
-              onClick={() => !busy && setShowModal(false)}
+              onClick={() => !busy && closeModal()}
               disabled={busy}
               className="text-gray-400 hover:text-gray-600 disabled:opacity-50"
               aria-label="Close"
@@ -178,15 +276,28 @@ export default function RequestMentorshipButton({
               </label>
               <textarea
                 value={message}
-                onChange={(e) => setMessage(e.target.value)}
+                onChange={handleMessageChange}
+                onBlur={handleMessageBlur}
                 rows={3}
-                maxLength={2000}
+                maxLength={MESSAGE_MAX}
                 placeholder="e.g. I'm a final-year student interested in software engineering and would love guidance on career paths, interview prep, and industry trends."
-                className="w-full rounded-lg border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
+                className={`w-full rounded-lg shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm ${
+                  errors.message ? 'border-red-400 ring-1 ring-red-400' : 'border-gray-300'
+                }`}
                 data-testid="mentorship-request-message"
                 disabled={busy}
+                aria-invalid={!!errors.message}
+                aria-describedby={errors.message ? 'mentorship-message-error' : 'mentorship-message-count'}
+                ref={messageRef}
               />
-              <p className="text-xs text-gray-500 mt-1">{message.length}/2000</p>
+              <p id="mentorship-message-count" className="text-xs text-gray-500 mt-1">
+                {message.length}/{MESSAGE_MAX}
+              </p>
+              {errors.message && (
+                <p id="mentorship-message-error" role="alert" className="text-xs text-red-600 mt-1">
+                  {errors.message}
+                </p>
+              )}
             </div>
 
             <div>
@@ -195,20 +306,33 @@ export default function RequestMentorshipButton({
               </label>
               <textarea
                 value={goals}
-                onChange={(e) => setGoals(e.target.value)}
+                onChange={handleGoalsChange}
+                onBlur={handleGoalsBlur}
                 rows={2}
-                maxLength={1000}
+                maxLength={GOALS_MAX}
                 placeholder="e.g. Prepare for product-based company interviews, build a strong resume, understand startup vs MNC culture."
-                className="w-full rounded-lg border-gray-300 shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm"
+                className={`w-full rounded-lg shadow-sm focus:border-ocean-500 focus:ring-ocean-500 sm:text-sm ${
+                  errors.goals ? 'border-red-400 ring-1 ring-red-400' : 'border-gray-300'
+                }`}
                 data-testid="mentorship-request-goals"
                 disabled={busy}
+                aria-invalid={!!errors.goals}
+                aria-describedby={errors.goals ? 'mentorship-goals-error' : 'mentorship-goals-count'}
               />
+              <p id="mentorship-goals-count" className="text-xs text-gray-500 mt-1">
+                {goals.length}/{GOALS_MAX}
+              </p>
+              {errors.goals && (
+                <p id="mentorship-goals-error" role="alert" className="text-xs text-red-600 mt-1">
+                  {errors.goals}
+                </p>
+              )}
             </div>
           </div>
 
           <div className="flex gap-3 mt-6">
             <button
-              onClick={() => setShowModal(false)}
+              onClick={closeModal}
               disabled={busy}
               className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
             >
@@ -216,9 +340,10 @@ export default function RequestMentorshipButton({
             </button>
             <button
               onClick={handleSubmit}
-              disabled={busy || !message.trim()}
+              disabled={busy || !isFormValid}
               className="flex-1 px-4 py-2 text-sm font-medium text-white bg-ocean-500 rounded-lg hover:bg-ocean-600 disabled:opacity-50"
               data-testid="mentorship-request-submit"
+              aria-label="Send mentorship request"
             >
               {busy ? (
                 <span className="inline-flex items-center gap-2">
@@ -244,6 +369,7 @@ export default function RequestMentorshipButton({
       aria-label={getAriaLabel()}
       aria-busy={busy}
       aria-disabled={isDisabled}
+      ref={triggerRef}
       title={
         !isApprovedMentee
           ? 'Your profile is not approved. Kindly contact administrator.'

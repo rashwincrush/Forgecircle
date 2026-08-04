@@ -84,7 +84,7 @@ export default function AlumniGivingPage() {
         )}
         <Link
           to="/alumni-giving/leaderboard"
-          className="inline-flex items-center gap-2 text-sm font-medium text-amber-600 hover:text-amber-700"
+          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-700"
           aria-label="Contributions Leaderboard"
           data-testid="giving-leaderboard-link"
         >
@@ -118,7 +118,7 @@ export default function AlumniGivingPage() {
         </div>
       )}
       {isPending && user && (
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 text-sm text-amber-800">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-6 text-sm text-slate-800">
           <p className="font-medium mb-1">Pending approval</p>
           <p>Your profile is pending approval. You can browse items but cannot contribute until approved.</p>
         </div>

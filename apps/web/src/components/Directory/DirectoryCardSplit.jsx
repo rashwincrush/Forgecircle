@@ -157,7 +157,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
       } else if (status.code === 'pending') {
         statusBadge = (
           <span
-            className="inline-flex items-center rounded-full bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
+            className="inline-flex items-center rounded-full bg-slate-50 text-slate-800 border border-slate-200 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
             title="Unapproved profile"
           >
             UA
@@ -242,7 +242,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
       return { color: 'var(--fc-accent-teal)', label: 'Connected' };
     }
     if (connStatus === 'pending') {
-      return { color: 'bg-amber-400', label: 'Pending' };
+      return { color: 'bg-slate-400', label: 'Pending' };
     }
     return null;
   }, [connStatus]);
@@ -337,7 +337,7 @@ function DirectoryCardSplit({ meId, profile, avatarUrl, currentTab = 'all', onCh
             {(isAdmin && (profile?.is_employer || profile?.role === 'employer')) || statusBadge ? (
               <div className="flex items-center gap-1.5 mt-1.5">
                 {isAdmin && (profile?.is_employer || profile?.role === 'employer') && (
-                  <span className="inline-flex items-center rounded-full bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide" title="Employer account">
+                  <span className="inline-flex items-center rounded-full bg-slate-50 text-slate-700 border border-slate-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide" title="Employer account">
                     E
                   </span>
                 )}

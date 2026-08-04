@@ -74,14 +74,17 @@ export default function GlobalSearch() {
           ) : error ? (
             <div className="p-4 text-sm text-red-600 text-center" role="alert">{error}</div>
           ) : !hasResults ? (
-            <div className="p-4 text-sm text-gray-500 text-center">No results found</div>
+            <div className="p-4 text-sm text-gray-500 text-center" role="status">
+              <MagnifyingGlassIcon className="h-8 w-8 mx-auto text-gray-300 mb-2" aria-hidden="true" />
+              No results found
+            </div>
           ) : (
             <div className="py-2">
               {results.companies.length > 0 && (
                 <div>
                   <div className="px-4 py-1 text-xs font-semibold text-gray-400 uppercase">Companies</div>
                   {results.companies.map((c) => (
-                    <Link key={c.id} to={`/admin/companies/${c.id}`} onClick={() => { setShowDropdown(false); setQuery(''); }} className="block px-4 py-2 hover:bg-gray-50">
+                    <Link key={c.id} to={`/placement-staff/companies/${c.id}`} onClick={() => { setShowDropdown(false); setQuery(''); }} className="block px-4 py-2 hover:bg-gray-50">
                       <div className="text-sm font-medium text-gray-900">{c.name}</div>
                       <div className="text-xs text-gray-500">{c.industry || '—'} · {c.location || '—'}</div>
                     </Link>
@@ -92,7 +95,7 @@ export default function GlobalSearch() {
                 <div>
                   <div className="px-4 py-1 text-xs font-semibold text-gray-400 uppercase">Drives</div>
                   {results.drives.map((d) => (
-                    <Link key={d.id} to={`/admin/placement-drives/${d.id}`} onClick={() => { setShowDropdown(false); setQuery(''); }} className="block px-4 py-2 hover:bg-gray-50">
+                    <Link key={d.id} to={`/placement-staff/drives/${d.id}`} onClick={() => { setShowDropdown(false); setQuery(''); }} className="block px-4 py-2 hover:bg-gray-50">
                       <div className="text-sm font-medium text-gray-900">{d.title}</div>
                       <div className="text-xs text-gray-500">{d.companies?.name || '—'}</div>
                     </Link>

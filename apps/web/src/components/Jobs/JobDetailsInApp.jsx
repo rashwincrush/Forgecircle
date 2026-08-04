@@ -17,7 +17,7 @@ import AlumniReferralPanel from './AlumniReferralPanel';
 import AIErrorBoundary from '../common/AIErrorBoundary';
 import { UsersIcon, ClipboardDocumentListIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
 
-export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner, isAdmin }) {
+export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner, isAdmin, onShare }) {
   const { user, userRole, isBlocked } = useAuth();
   const { isApproved } = useApproval();
   const navigate = useNavigate();
@@ -193,6 +193,16 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
                 Edit job
               </Link>
             )}
+            {typeof onShare === 'function' && (
+              <button
+                type="button"
+                onClick={onShare}
+                className="px-3 py-2 rounded-lg border text-sm hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+                aria-label="Share this job"
+              >
+                Share
+              </button>
+            )}
             {isEmployerOwner && !isAlumniShared ? (
               <Link to={`/jobs/${job.id}/manage`} className="px-3 py-2 rounded-lg bg-ocean-600 text-white hover:bg-ocean-700 text-sm inline-flex items-center gap-2">
                 Manage applications
@@ -282,7 +292,7 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
           const urgency = hoursLeft <= 6 ? 'critical' : hoursLeft <= 24 ? 'urgent' : 'warning';
           const styles = {
             critical: { bg: '#fef2f2', border: '#fecaca', color: '#dc2626', label: 'Critical' },
-            urgent:   { bg: '#fffbeb', border: '#fde68a', color: '#d97706', label: 'Urgent' },
+            urgent:   { bg: '#f8fafc', border: '#e2e8f0', color: '#475569', label: 'Urgent' },
             warning:  { bg: '#eff6ff', border: '#bfdbfe', color: '#2563eb', label: 'Closing soon' },
           };
           const s = styles[urgency];
@@ -346,7 +356,7 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
 
       {/* ─── Applicants Tab (employer only) ─── */}
       {isEmployerOwner && !isAlumniShared && activeTab === 'applicants' ? (
-        <div className="bg-white rounded-2xl shadow-sm border p-6">
+        <div role="tabpanel" className="bg-white rounded-2xl shadow-sm border p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-lg font-semibold text-gray-900">Applicants for this job</h2>
@@ -391,14 +401,14 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
         </div>
       ) : isEmployerOwner && !isAlumniShared && activeTab === 'manage' ? (
         /* ─── Manage Tab (employer only) ─── */
-        <div className="bg-white rounded-2xl shadow-sm border p-6">
+        <div role="tabpanel" className="bg-white rounded-2xl shadow-sm border p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Manage this job</h2>
           <div className="flex flex-col gap-3 max-w-md">
             <Link
               to={`/jobs/${job.id}/edit`}
               className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-700 px-4 py-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
             >
-              <DocumentTextIcon className="w-5 h-5 text-amber-500" /> Edit job details
+              <DocumentTextIcon className="w-5 h-5 text-slate-500" /> Edit job details
             </Link>
             <Link
               to={`/jobs/${job.id}/manage`}
@@ -422,7 +432,7 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
         </div>
       ) : (
       /* ─── Overview Tab (default — all roles) ─── */
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div role="tabpanel" className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Summary/Description */}
           {(job.description || job.summary) && (

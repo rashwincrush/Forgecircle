@@ -43,7 +43,7 @@ import TenantAccessRequestModal from './TenantAccessRequestModal';
 import logger from '../../utils/logger';
 
 const STATUS_META = {
-  pending: { icon: ClockIcon, color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200', label: 'Pending' },
+  pending: { icon: ClockIcon, color: 'text-slate-600', bg: 'bg-slate-50', border: 'border-slate-200', label: 'Pending' },
   approved: { icon: CheckCircleIcon, color: 'text-green-600', bg: 'bg-green-50', border: 'border-green-200', label: 'Approved' },
   denied: { icon: XCircleIcon, color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-200', label: 'Denied' },
   revoked: { icon: ArrowPathIcon, color: 'text-gray-600', bg: 'bg-gray-50', border: 'border-gray-200', label: 'Revoked' },
@@ -139,9 +139,9 @@ export default function SupportViewAsPage() {
             <LifebuoyIcon className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Tenant View-As</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Institution View-As</h1>
             <p className="text-sm text-gray-500">
-              Request consent-based access to reproduce tenant issues
+              Request consent-based access to reproduce institution issues
             </p>
           </div>
         </div>
@@ -172,7 +172,7 @@ export default function SupportViewAsPage() {
                   role: activeRequest.requested_role || 'admin',
                   expiresAt: activeRequest.access_expires_at,
                 });
-                toast.success('Tenant view-as started. You are now viewing as ' + (activeRequest.requested_role || 'admin') + ' in ' + activeRequest.tenant_name);
+                toast.success('Institution view-as started. You are now viewing as ' + (activeRequest.requested_role || 'admin') + ' in ' + activeRequest.tenant_name);
               }}
             >
               <EyeIcon className="h-4 w-4" />
@@ -201,7 +201,7 @@ export default function SupportViewAsPage() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors"
               onClick={() => {
                 exitTenantViewAs();
-                toast.success('Tenant view-as exited');
+                toast.success('Institution view-as exited');
               }}
             >
               <StopIcon className="h-4 w-4" />
@@ -249,7 +249,7 @@ export default function SupportViewAsPage() {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-sm font-semibold text-gray-900">{req.tenant_name || 'Unknown Tenant'}</span>
+                        <span className="text-sm font-semibold text-gray-900">{req.tenant_name || 'Unknown Institution'}</span>
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${meta.bg} ${meta.color} border ${meta.border}`}>
                           <StatusIcon className="h-3 w-3" />
                           {meta.label}

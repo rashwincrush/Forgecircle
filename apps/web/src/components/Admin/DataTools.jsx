@@ -17,7 +17,7 @@ import { useAuth } from '../../contexts/AuthContext';
 function IssueCard({ title, count, description, severity = 'warning' }) {
   const severityColors = {
     error: 'bg-red-50 border-red-200 text-red-800',
-    warning: 'bg-yellow-50 border-yellow-200 text-yellow-800',
+    warning: 'bg-slate-50 border-slate-200 text-slate-800',
     info: 'bg-blue-50 border-blue-200 text-blue-800',
     success: 'bg-green-50 border-green-200 text-green-800',
   };
@@ -58,7 +58,7 @@ function ValidationRunItem({ run }) {
             No issues
           </span>
         ) : (
-          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
             <ExclamationTriangleIcon className="h-3 w-3 mr-1" />
             {totalIssues} issue{totalIssues !== 1 ? 's' : ''}
           </span>
@@ -69,7 +69,7 @@ function ValidationRunItem({ run }) {
 }
 
 export default function DataTools() {
-  const { isAdmin } = useAuth();
+  const { isAdminLike } = useAuth();
   const {
     validationRuns,
     latestRun,
@@ -80,7 +80,7 @@ export default function DataTools() {
     refetch,
   } = useDataValidation();
 
-  if (!isAdmin) {
+  if (!isAdminLike) {
     return (
       <div className="p-6">
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">

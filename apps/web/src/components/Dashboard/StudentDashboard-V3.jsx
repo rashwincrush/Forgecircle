@@ -98,7 +98,7 @@ export default function StudentDashboardV3() {
     return () => { isMounted = false; };
   }, [user?.id]);
 
-  const counts = summary?.counts || {};
+  const counts = summary || {};
   // Prefer scored recommendations; fall back to summary's lists
   const jobs = recommendedJobs.length > 0 ? recommendedJobs : (summary?.recommended_jobs_list || []);
   const events = recommendedEvents.length > 0 ? recommendedEvents : (summary?.upcoming_events_list || []);
@@ -113,7 +113,13 @@ export default function StudentDashboardV3() {
       {error && !loading && (
         <div className="v3-card v3-card-error">
           <ExclamationCircleIcon className="v3-error-icon" />
-          <span>Some dashboard data could not load. Please refresh.</span>
+          <span>Some dashboard data could not load.</span>
+          <button
+            onClick={() => window.location.reload()}
+            className="ml-3 px-3 py-1 text-sm rounded-lg bg-ocean-600 text-white hover:bg-ocean-700 transition-colors"
+          >
+            Retry
+          </button>
         </div>
       )}
 

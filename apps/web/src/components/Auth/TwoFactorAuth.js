@@ -269,19 +269,19 @@ const TwoFactorAuth = () => {
           </div>
 
           {showBackupCodes && backupCodes.length > 0 && (
-            <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-md">
-              <h4 className="text-sm font-semibold text-yellow-900 mb-2">Save your backup codes</h4>
-              <p className="text-xs text-yellow-800 mb-3">
+            <div className="p-4 bg-slate-50 border border-slate-200 rounded-md">
+              <h4 className="text-sm font-semibold text-slate-900 mb-2">Save your backup codes</h4>
+              <p className="text-xs text-slate-800 mb-3">
                 Store these codes in a safe place. Each can be used once if you lose access to your authenticator app.
               </p>
               <div className="grid grid-cols-2 gap-2 font-mono text-sm">
                 {backupCodes.map((code, i) => (
-                  <div key={i} className="px-2 py-1 bg-white rounded border border-yellow-300">{code}</div>
+                  <div key={i} className="px-2 py-1 bg-white rounded border border-slate-300">{code}</div>
                 ))}
               </div>
               <button
                 onClick={() => setShowBackupCodes(false)}
-                className="mt-3 text-xs text-yellow-700 underline hover:text-yellow-900"
+                className="mt-3 text-xs text-slate-700 underline hover:text-slate-900"
               >
                 I've saved these codes
               </button>

@@ -94,7 +94,7 @@ const MemberAvatar = ({ src, alt, size = 'md' }) => {
 const RoleBadge = ({ role }) => {
   if (role === 'owner') {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-semibold rounded-full border border-amber-100">
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-50 text-slate-700 text-xs font-semibold rounded-full border border-slate-100">
         <Shield className="w-3 h-3" />
         Owner
       </span>
@@ -142,11 +142,11 @@ function OverviewTab({ group, ownerCount, adminCount, moderatorCount, memberCoun
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {isPending && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-slate-600 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-medium text-amber-800">Pending Approval</p>
-            <p className="text-xs text-amber-700 mt-0.5">This group is awaiting admin approval before it becomes publicly visible.</p>
+            <p className="text-sm font-medium text-slate-800">Pending Approval</p>
+            <p className="text-xs text-slate-700 mt-0.5">This group is awaiting admin approval before it becomes publicly visible.</p>
           </div>
         </div>
       )}
@@ -169,7 +169,7 @@ function OverviewTab({ group, ownerCount, adminCount, moderatorCount, memberCoun
         </div>
         <div className="w-px h-8 bg-gray-200" />
         <div className="flex items-center gap-2">
-          <Shield className="w-5 h-5 text-amber-500" />
+          <Shield className="w-5 h-5 text-slate-500" />
           <span className="text-2xl font-semibold text-gray-900">{ownerCount}</span>
           <span className="text-sm text-gray-500">Owners</span>
         </div>
@@ -205,11 +205,11 @@ function OverviewTab({ group, ownerCount, adminCount, moderatorCount, memberCoun
       </div>
 
       {adminCount <= 1 && isGroupAdmin && (
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-slate-600 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-medium text-amber-800">{adminCount === 0 ? "No Admins Assigned" : "Single Admin Risk"}</p>
-            <p className="text-xs text-amber-700 mt-0.5">
+            <p className="text-sm font-medium text-slate-800">{adminCount === 0 ? "No Admins Assigned" : "Single Admin Risk"}</p>
+            <p className="text-xs text-slate-700 mt-0.5">
               {adminCount === 0 ? "Assign at least one admin to restore governance." : "Add another admin to keep this group safe. If you leave, the group will have no admin."}
             </p>
           </div>
@@ -338,8 +338,8 @@ function MembersTab({
           {/* Owners section */}
           {owners.length > 0 && (
             <div>
-              <div className="px-6 py-3 bg-amber-50/50 border-b border-amber-100">
-                <h4 className="text-xs font-semibold text-amber-700 uppercase tracking-wide flex items-center gap-2">
+              <div className="px-6 py-3 bg-slate-50/50 border-b border-slate-100">
+                <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wide flex items-center gap-2">
                   <Shield className="w-3.5 h-3.5" /> Owners ({owners.length})
                 </h4>
               </div>
@@ -544,19 +544,19 @@ function ConfirmDialog({ dialog, adminCount, onCancel, onConfirm }) {
       btnLabel: "Appoint Moderator",
     },
     demote: {
-      icon: <ArrowDown className="w-6 h-6 text-amber-600" />,
-      bg: "bg-amber-100",
+      icon: <ArrowDown className="w-6 h-6 text-slate-600" />,
+      bg: "bg-slate-100",
       title: `Demote ${member.user.full_name}?`,
       desc: "They will no longer have admin access and will become a regular member.",
-      btnClass: "bg-amber-600 hover:bg-amber-700",
+      btnClass: "bg-slate-600 hover:bg-slate-700",
       btnLabel: "Demote to Member",
     },
     demoteModerator: {
-      icon: <ArrowDown className="w-6 h-6 text-amber-600" />,
-      bg: "bg-amber-100",
+      icon: <ArrowDown className="w-6 h-6 text-slate-600" />,
+      bg: "bg-slate-100",
       title: `Remove moderator role from ${member.user.full_name}?`,
       desc: "They will return to being a regular member without moderation permissions.",
-      btnClass: "bg-amber-600 hover:bg-amber-700",
+      btnClass: "bg-slate-600 hover:bg-slate-700",
       btnLabel: "Remove Mod Role",
     },
     remove: {
@@ -656,7 +656,7 @@ function SettingsTab({
               placeholder="Enter group name" maxLength={100} data-testid="group-name-input" />
             <div className="flex justify-between mt-1.5">
               {formErrors.name ? <p className="text-xs text-red-600">{formErrors.name}</p> : <p className="text-xs text-gray-500">Keep it short and memorable</p>}
-              <span className={`text-xs ${name.length > 90 ? "text-amber-600" : "text-gray-400"}`}>{name.length}/100</span>
+              <span className={`text-xs ${name.length > 90 ? "text-slate-600" : "text-gray-400"}`}>{name.length}/100</span>
             </div>
           </div>
 
@@ -667,7 +667,7 @@ function SettingsTab({
               placeholder="Describe your group purpose..." maxLength={2000} />
             <div className="flex justify-between mt-1.5">
               <p className="text-xs text-gray-500">A good description helps members understand your group</p>
-              <span className={`text-xs ${description.length > 1800 ? "text-amber-600" : "text-gray-400"}`}>{description.length}/2000</span>
+              <span className={`text-xs ${description.length > 1800 ? "text-slate-600" : "text-gray-400"}`}>{description.length}/2000</span>
             </div>
           </div>
 
@@ -718,13 +718,13 @@ function ArchiveCountdownBanner({ archivedAt, ttlDays }) {
   const isUrgent = daysLeft <= 7;
 
   return (
-    <div className={`rounded-xl border p-4 flex items-start gap-3 ${isUrgent ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200'}`}>
-      <Archive className={`w-5 h-5 flex-shrink-0 mt-0.5 ${isUrgent ? 'text-red-500' : 'text-amber-500'}`} />
+    <div className={`rounded-xl border p-4 flex items-start gap-3 ${isUrgent ? 'bg-red-50 border-red-200' : 'bg-slate-50 border-slate-200'}`}>
+      <Archive className={`w-5 h-5 flex-shrink-0 mt-0.5 ${isUrgent ? 'text-red-500' : 'text-slate-500'}`} />
       <div>
-        <p className={`text-sm font-medium ${isUrgent ? 'text-red-800' : 'text-amber-800'}`}>
+        <p className={`text-sm font-medium ${isUrgent ? 'text-red-800' : 'text-slate-800'}`}>
           {daysLeft === 0 ? 'This group will be deleted today' : `This group will be permanently deleted in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}`}
         </p>
-        <p className={`text-xs mt-0.5 ${isUrgent ? 'text-red-700' : 'text-amber-700'}`}>
+        <p className={`text-xs mt-0.5 ${isUrgent ? 'text-red-700' : 'text-slate-700'}`}>
           Scheduled deletion: {deleteDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}.
           Unarchive the group to cancel deletion.
         </p>
@@ -879,7 +879,7 @@ export default function GroupManage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 max-w-md w-full text-center">
-          <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
+          <AlertTriangle className="w-12 h-12 text-slate-500 mx-auto mb-4" />
           <h2 className="text-lg font-semibold text-gray-900 mb-2">Access Denied</h2>
           <p className="text-sm text-gray-600 mb-6">{authMessage}</p>
           <Link to="/groups" className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
@@ -1018,7 +1018,7 @@ export default function GroupManage() {
                 {tab.label}
                 {tab.count > 0 && (
                   <span className={`ml-2 px-1.5 py-0.5 text-xs rounded-full ${
-                    tab.key === "pending" ? "bg-amber-100 text-amber-700" : "bg-gray-100 text-gray-600"
+                    tab.key === "pending" ? "bg-slate-100 text-slate-700" : "bg-gray-100 text-gray-600"
                   }`}>
                     {tab.count}
                   </span>

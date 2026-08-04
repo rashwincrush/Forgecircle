@@ -9,7 +9,7 @@ import ImageWithFallback from '../common/ImageWithFallback';
 import { disableJob } from '../../services/jobService';
 import { buildMessagesPath, buildProfilePath } from '../../utils/canonicalRoutes';
 
-export default function JobDetailsQuickLink({ job, companyName, companyLogo, isOwner, isAdmin }) {
+export default function JobDetailsQuickLink({ job, companyName, companyLogo, isOwner, isAdmin, onShare }) {
   const { user, userRole, getUserRole, isBlocked } = useAuth();
   const navigate = useNavigate();
   const externalUrl = useMemo(() => job?.external_apply_url || coalesceAppUrl(job), [job]);
@@ -125,6 +125,16 @@ export default function JobDetailsQuickLink({ job, companyName, companyLogo, isO
                 Edit job
               </Link>
             )}
+            {typeof onShare === 'function' && (
+              <button
+                type="button"
+                onClick={onShare}
+                className="px-3 py-2 rounded-lg border text-sm hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+                aria-label="Share this job"
+              >
+                Share
+              </button>
+            )}
             {/* No "Manage Applications" for Quick Links */}
           </div>
         </div>
@@ -199,7 +209,7 @@ export default function JobDetailsQuickLink({ job, companyName, companyLogo, isO
             </button>
           )}
           {canEdit && confirmDisable && (
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-sm">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-800 text-sm">
               <span>Disable this listing?</span>
               <button
                 onClick={handleDisable}

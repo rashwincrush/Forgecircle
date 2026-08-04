@@ -584,6 +584,8 @@ function Toggle({ checked, onChange, disabled, 'aria-label': ariaLabel }) {
         onChange={onChange}
         disabled={disabled}
         aria-label={ariaLabel}
+        role="switch"
+        aria-checked={checked}
       />
       <span
         className={`w-10 h-5 flex items-center rounded-full p-0.5 transition ${
@@ -716,8 +718,8 @@ function WhatsappPanel({ whatsapp, setWhatsapp, user, saving, setSaving }) {
         </div>
       )}
 
-      <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-        <p className="text-xs text-amber-800 text-center">
+      <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+        <p className="text-xs text-slate-800 text-center">
           {t('notifications.whatsappComingSoon')}
         </p>
       </div>
@@ -743,7 +745,7 @@ function ChannelBadge({ label, status }) {
   const styles = {
     active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     disabled: 'bg-gray-50 text-gray-400 border-gray-200',
-    coming_soon: 'bg-amber-50 text-amber-700 border-amber-200',
+    coming_soon: 'bg-slate-50 text-slate-700 border-slate-200',
   };
   const labels = {
     active: 'Active',
@@ -815,7 +817,7 @@ function ProvidersPanel() {
               </div>
               <span className={`text-xs font-medium px-2 py-1 rounded-md ${
                 cfg.enabled
-                  ? cfg.is_mock ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'
+                  ? cfg.is_mock ? 'bg-slate-50 text-slate-700' : 'bg-emerald-50 text-emerald-700'
                   : 'bg-gray-50 text-gray-500'
               }`}>
                 {cfg.enabled ? (cfg.is_mock ? 'Mock' : 'Enabled') : 'Disabled'}

@@ -8,9 +8,10 @@ import { toast } from 'react-hot-toast';
 import LoadingSpinner from '../common/LoadingSpinner';
 import JobCard from './JobCard';
 import { EmptyState } from '../shared/ListStates';
+import { Breadcrumbs } from '../common/Breadcrumbs';
 
 const MyJobPostings = () => {
-  const { user, profile, isAdminLike, permissions } = useAuth();
+  const { user, profile, isAdminLike, permissions, hasPermission } = useAuth();
   const currentUser = profile || user;
   const navigate = useNavigate();
   const location = useLocation();
@@ -26,6 +27,7 @@ const MyJobPostings = () => {
 
   // Page title and description based on filter
   const adminView = isAdminLike;
+  const canPostJobs = hasPermission?.('post:jobs') ?? !isAdminLike;
   const pageTitle = statusFilter === 'offer' ? 'Offers' : statusFilter === 'draft' ? 'Saved Drafts' : adminView ? 'All Job Postings' : 'My Job Postings';
   const pageDescription = statusFilter === 'offer'
     ? 'Jobs with active offers extended to candidates.'
@@ -80,17 +82,20 @@ const MyJobPostings = () => {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6">
+      <Breadcrumbs items={[{ label: 'Home', href: '/dashboard' }, { label: 'My Job Postings' }]} />
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{pageTitle}</h1>
           <p className="text-sm text-gray-600 mt-1">{pageDescription}</p>
         </div>
+        {canPostJobs && (
         <Link
           to="/jobs/post"
-          className="inline-flex items-center justify-center rounded-lg bg-ocean-600 text-white text-sm font-semibold px-4 py-2 shadow-sm hover:bg-ocean-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
+          className="inline-flex items-center justify-center rounded-lg bg-[var(--fc-primary)] text-white text-sm font-semibold px-4 py-2 shadow-sm hover:bg-[var(--fc-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
         >
           Post a Job
         </Link>
+        )}
       </div>
 
       {filteredJobs.length === 0 ? (
@@ -102,8 +107,8 @@ const MyJobPostings = () => {
             : statusFilter === 'offer'
             ? 'Jobs with extended offers will appear here.'
             : 'Create your first job posting to attract alumni talent.'}
-          actionLabel="Post a Job"
-          onAction={() => navigate('/jobs/post')}
+          actionLabel={canPostJobs ? "Post a Job" : undefined}
+          onAction={canPostJobs ? () => navigate('/jobs/post') : undefined}
         />
       ) : (
         <div className="grid gap-4">

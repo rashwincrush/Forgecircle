@@ -30,7 +30,7 @@ const FUNNEL_CARDS = [
   { key: 'total_eligible_students', label: 'Eligible Placement Students (Profile-Complete)', color: 'bg-blue-50 text-blue-700' },
   { key: 'applied_students', label: 'Applied Students', color: 'bg-indigo-50 text-indigo-700' },
   { key: 'shortlisted_students', label: 'Shortlisted Students', color: 'bg-purple-50 text-purple-700' },
-  { key: 'interviewed_students', label: 'Interviewed Students (Scheduled + Completed)', color: 'bg-amber-50 text-amber-700' },
+  { key: 'interviewed_students', label: 'Interviewed Students (Scheduled + Completed)', color: 'bg-slate-50 text-slate-700' },
   { key: 'offers_received', label: 'Students with Offers', color: 'bg-teal-50 text-teal-700' },
   { key: 'final_placed_students', label: 'Final Placed Students', color: 'bg-emerald-50 text-emerald-700' },
 ];
@@ -210,7 +210,7 @@ export default function PlacementOutcomesTab() {
   return (
     <div className="space-y-6" data-testid="placement-outcomes-tab">
       {/* Header / disclaimer */}
-      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-800">
+      <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-sm text-slate-800">
         <p>
           Placement percentages are calculated from the institution’s existing application data using the frozen definitions in FC-OUTCOME-3A.
           This is an Evidence Preparation Support tool. It is NOT an official NAAC, NBA, NIRF, or AISHE submission, and does not guarantee accreditation readiness or placement outcomes.

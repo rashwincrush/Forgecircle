@@ -405,9 +405,9 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
 
   if (error) {
     return (
-      <Paper elevation={0} sx={{ p: 3, textAlign: 'center' }}>
+      <Paper elevation={0} sx={{ p: 3, textAlign: 'center' }} role="alert" aria-live="assertive">
         <Typography color="error">{error}</Typography>
-        <Button onClick={fetchEvents} variant="outlined" sx={{ mt: 2 }}>
+        <Button onClick={fetchEvents} variant="outlined" sx={{ mt: 2 }} aria-label="Retry loading events">
           Retry
         </Button>
       </Paper>

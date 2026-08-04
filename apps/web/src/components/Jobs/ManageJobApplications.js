@@ -1028,7 +1028,7 @@ const ManageJobApplications = () => {
 
         if (!isOwner && !isAdmin) {
           return (
-            <div className="mb-6 p-4 rounded-md bg-yellow-50 text-yellow-800 border border-yellow-100">
+            <div className="mb-6 p-4 rounded-md bg-slate-50 text-slate-800 border border-slate-100">
               You are not authorized to view applications for this job.
             </div>
           );
@@ -1293,7 +1293,7 @@ const ManageJobApplications = () => {
                         <Link to={`/jobs/${actualJobId}/applicants/${app.applicant_id}`} className="text-ocean-600 hover:underline text-sm">View Profile</Link>
                         <button
                           onClick={() => openNotesModal(app)}
-                          className="text-amber-600 hover:underline text-sm"
+                          className="text-slate-600 hover:underline text-sm"
                           title="Add internal notes or interview feedback"
                         >
                           Notes{app.employer_internal_notes || app.interview_notes ? ' ✓' : ''}
@@ -1442,7 +1442,7 @@ const ManageJobApplications = () => {
                           <Link to={`/jobs/${actualJobId}/applicants/${app.applicant_id}`} className="text-ocean-600 hover:underline">View Profile</Link>
                           <button
                             onClick={() => openNotesModal(app)}
-                            className="text-amber-600 hover:underline"
+                            className="text-slate-600 hover:underline"
                             title="Add internal notes or interview feedback"
                           >
                             Notes{app.employer_internal_notes || app.interview_notes ? ' ✓' : ''}
@@ -1493,8 +1493,8 @@ const ManageJobApplications = () => {
               Update <span className="font-medium text-gray-900">{selectedIds.size}</span> applicant{selectedIds.size > 1 ? 's' : ''} to{' '}
               <span className="font-medium text-gray-900">{STATUS_LABEL[bulkStatusTarget] || bulkStatusTarget}</span>?
             </p>
-            <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg mb-6">
-              <p className="text-sm text-yellow-800">
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg mb-6">
+              <p className="text-sm text-slate-800">
                 ⚠️ This action cannot be undone in bulk.
               </p>
             </div>
@@ -1709,7 +1709,7 @@ const ManageJobApplications = () => {
                 value={notesText}
                 onChange={(e) => setNotesText(e.target.value)}
                 placeholder="Your private notes about this candidate (e.g., 'Good fit for future roles', 'Screening call notes', 'Strong technical skills')..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm bg-amber-50"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-slate-500 focus:border-slate-500 text-sm bg-slate-50"
                 rows={4}
                 maxLength={2000}
               />
@@ -1747,7 +1747,7 @@ const ManageJobApplications = () => {
               <button
                 onClick={handleSaveNotes}
                 disabled={savingNotes}
-                className="px-4 py-2 text-sm font-medium bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50"
+                className="px-4 py-2 text-sm font-medium bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition-colors disabled:opacity-50"
               >
                 {savingNotes ? 'Saving...' : 'Save Notes'}
               </button>

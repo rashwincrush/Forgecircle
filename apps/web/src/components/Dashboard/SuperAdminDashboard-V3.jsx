@@ -152,7 +152,7 @@ export default function SuperAdminDashboardV3() {
           ) : dataUnavailable ? (
             /* Contradiction fix: don't say "All systems operational" when data failed */
             <div className="fc-empty-state">
-              <ExclamationCircleIcon className="fc-empty-icon" style={{ color: '#f59e0b' }} />
+              <ExclamationCircleIcon className="fc-empty-icon" style={{ color: '#64748b' }} />
               <div className="fc-empty-title">Partially available</div>
               <div className="fc-empty-text">
                 Core access control is operational, but some dashboard statistics could not be loaded.

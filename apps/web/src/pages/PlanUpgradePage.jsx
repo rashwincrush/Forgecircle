@@ -182,8 +182,8 @@ export default function PlanUpgradePage() {
               </div>
             ) : (
               <>
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                  <p className="text-sm text-amber-800">
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                  <p className="text-sm text-slate-800">
                     <strong>Note:</strong> Online payment is not yet available. Submit a request and our team will enable your plan.
                   </p>
                 </div>

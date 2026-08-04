@@ -78,6 +78,15 @@ export function useMentorshipSummary() {
 
     fetchSummary();
 
+    // Debounced refetch to prevent race conditions from rapid realtime events
+    let debounceTimer = null;
+    const debouncedFetch = () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        if (!isCancelled) fetchSummary();
+      }, 300);
+    };
+
     // Real-time subscription for live updates
     const channels = [];
     if (user?.id) {
@@ -91,9 +100,7 @@ export function useMentorshipSummary() {
             table: 'mentorship_requests',
             filter: `mentee_id=eq.${user.id}`,
           },
-          () => {
-            if (!isCancelled) fetchSummary();
-          }
+          () => debouncedFetch()
         )
         .subscribe();
       channels.push(reqChannel);
@@ -108,9 +115,7 @@ export function useMentorshipSummary() {
             table: 'mentorship_relationships',
             filter: `mentee_id=eq.${user.id}`,
           },
-          () => {
-            if (!isCancelled) fetchSummary();
-          }
+          () => debouncedFetch()
         )
         .on(
           'postgres_changes',
@@ -120,9 +125,7 @@ export function useMentorshipSummary() {
             table: 'mentorship_relationships',
             filter: `mentor_id=eq.${user.id}`,
           },
-          () => {
-            if (!isCancelled) fetchSummary();
-          }
+          () => debouncedFetch()
         )
         .subscribe();
       channels.push(relChannel);
@@ -130,6 +133,7 @@ export function useMentorshipSummary() {
 
     return () => {
       isCancelled = true;
+      if (debounceTimer) clearTimeout(debounceTimer);
       channels.forEach((ch) => supabase.removeChannel(ch));
     };
   }, [user?.id, refetchTrigger]);

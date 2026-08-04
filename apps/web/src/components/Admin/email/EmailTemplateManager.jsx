@@ -272,6 +272,7 @@ export default function EmailTemplateManager() {
                             onClick={() => navigate(`/admin/email-templates/${template.id}`)}
                             className="p-1.5 text-[var(--fc-text-body)] hover:text-ocean-600 hover:bg-ocean-50 rounded-lg transition-colors"
                             title="Edit"
+                            aria-label={`Edit template ${template.template_key}`}
                           >
                             <PencilIcon className="w-4 h-4" />
                           </button>
@@ -279,6 +280,7 @@ export default function EmailTemplateManager() {
                             onClick={() => handleClone(template)}
                             className="p-1.5 text-[var(--fc-text-body)] hover:text-ocean-600 hover:bg-ocean-50 rounded-lg transition-colors"
                             title="Clone"
+                            aria-label={`Clone template ${template.template_key}`}
                           >
                             <DocumentDuplicateIcon className="w-4 h-4" />
                           </button>
@@ -286,6 +288,7 @@ export default function EmailTemplateManager() {
                             onClick={() => handleTest(template)}
                             className="p-1.5 text-[var(--fc-text-body)] hover:text-[var(--fc-success)] hover:bg-[var(--fc-success-soft)] rounded-lg transition-colors"
                             title="Test Send"
+                            aria-label={`Send test email for ${template.template_key}`}
                           >
                             <PlayIcon className="w-4 h-4" />
                           </button>
@@ -293,6 +296,7 @@ export default function EmailTemplateManager() {
                             onClick={() => handleDelete(template)}
                             className="p-1.5 text-[var(--fc-text-body)] hover:text-[var(--fc-error)] hover:bg-[var(--fc-error-soft)] rounded-lg transition-colors"
                             title="Delete"
+                            aria-label={`Delete template ${template.template_key}`}
                           >
                             <TrashIcon className="w-4 h-4" />
                           </button>

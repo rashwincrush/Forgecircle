@@ -61,6 +61,7 @@ const ContactUs = lazy(() => import('./pages/ContactUs'));
 const AccessDenied = lazy(() => import('./components/Auth/AccessDenied'));
 const InstitutionSetupPage = lazy(() => import('./pages/InstitutionSetupPage'));
 const InstitutionAdminPage = lazy(() => import('./pages/InstitutionAdminPage'));
+const InstituteHomePage = lazy(() => import('./components/Institute/InstituteHomePage'));
 const ExplorePage = lazy(() => import('./pages/ExplorePage'));
 const SandboxRoute = lazy(() => import('./routes/SandboxRoute'));
 
@@ -86,6 +87,20 @@ const PageSuspense = ({ children }) => (
     {children}
   </Suspense>
 );
+
+// Catch-all redirect: send authenticated users to /dashboard and
+// unauthenticated users to /login to avoid redirect loops.
+function CatchAllRedirect() {
+  const { isAuthenticated, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="spinner spinner-lg" aria-hidden="true" />
+      </div>
+    );
+  }
+  return <Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />;
+}
 
 function AuthenticatedRoutesTree({ roleHomePath }) {
   const dashboardRoutes = useDashboardRoutes();
@@ -113,8 +128,10 @@ function AuthenticatedRoutesTree({ roleHomePath }) {
       {/* Sandbox experience — public but requires session param */}
       <Route path="/sandbox" element={<SandboxRoute />} />
       <Route path="/institution/signup" element={<Navigate to="/explore" replace />} />
-      <Route path="/institution/setup" element={<InstitutionSetupPage />} />
-      <Route path="/admin/institution" element={<InstitutionAdminPage />} />
+      <Route path="/institution/setup" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><InstitutionSetupPage /></ProtectedRoute>} />
+      <Route path="/admin/institution" element={<ProtectedRoute requiredPermission="tenant.settings.manage"><InstitutionAdminPage /></ProtectedRoute>} />
+      {/* Institute home page — package-aware module dashboard for all roles */}
+      <Route path="/institute-home" element={<ProtectedRoute><InstituteHomePage /></ProtectedRoute>} />
       {/* Route modules — inserted as real Route fragments for React Router v7 */}
       {dashboardRoutes}
       {profileRoutes}
@@ -131,7 +148,7 @@ function AuthenticatedRoutesTree({ roleHomePath }) {
       <Route path="/pending-approval" element={<Navigate to="/approval-pending" replace />} />
       {/* Note: /complete-profile is the canonical route, defined in ProfileRoutes */}
       <Route path="/access-denied" element={<AccessDenied />} />
-      <Route path="*" element={<Navigate to="/dashboard" />} />
+      <Route path="*" element={<CatchAllRedirect />} />
     </Routes>
   );
 }
@@ -262,7 +279,7 @@ function AppContent() {
         <Suspense fallback={null}><DevRoleSwitcher /></Suspense>
         <RoleplayBanner />
         {showReadOnlyBanner && !isBlocked && (
-          <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div className="mb-4 rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-800">
             Your account is currently in read-only mode. You can view your past activity but cannot perform new actions. Contact your administrator for more information.
           </div>
         )}

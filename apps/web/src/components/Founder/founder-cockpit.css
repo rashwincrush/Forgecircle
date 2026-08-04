@@ -13,7 +13,7 @@
   background: var(--fc-sidebar);
   color: var(--fc-text-on-primary);
   border-left: 4px solid var(--fc-accent);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--fc-shadow-elevated);
   font-size: 13px;
   animation: fc-slide-down 0.2s ease-out;
 }
@@ -34,7 +34,7 @@
 .roleplay-banner-badge {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,7 +88,7 @@
   background: var(--fc-error);
   color: var(--fc-text-on-primary);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   padding: 6px 14px;
   font-size: 12px;
   font-weight: 600;
@@ -163,7 +163,7 @@
   gap: 8px;
   background: var(--fc-error-soft);
   border: 1px solid #fecaca;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   padding: 12px 16px;
   margin-bottom: 16px;
   color: var(--fc-error);
@@ -197,7 +197,7 @@
 .fc-section {
   background: var(--fc-surface);
   border: 1px solid var(--fc-border);
-  border-radius: 16px;
+  border-radius: var(--fc-radius-card);
   padding: 20px;
   margin-bottom: 16px;
 }
@@ -241,7 +241,7 @@
   padding: 14px;
   border: 1px solid var(--fc-border);
   border-left: 4px solid var(--fc-border-strong);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   background: var(--fc-surface);
   cursor: pointer;
   text-align: left;
@@ -252,7 +252,7 @@
 
 .fc-persona-card:hover:not(:disabled) {
   border-color: var(--fc-border-strong);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--fc-shadow-elevated);
   transform: translateY(-1px);
 }
 
@@ -290,7 +290,7 @@
   background: var(--fc-success);
   color: var(--fc-text-on-primary);
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--fc-radius-small);
   letter-spacing: 0.5px;
 }
 
@@ -316,7 +316,7 @@
   background: var(--fc-error);
   color: var(--fc-text-on-primary);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -351,7 +351,7 @@
   gap: 10px;
   padding: 12px;
   border: 1px solid var(--fc-border);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   background: var(--fc-surface-soft);
   cursor: pointer;
   text-align: left;
@@ -364,7 +364,7 @@
 .fc-panel-card:hover {
   background: var(--fc-surface);
   border-color: var(--fc-border-strong);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--fc-shadow-elevated);
 }
 
 .fc-panel-card-icon {
@@ -390,7 +390,7 @@
   font-weight: 700;
   color: var(--fc-blue);
   background: var(--fc-blue-soft);
-  border-radius: 3px;
+  border-radius: var(--fc-radius-small);
   vertical-align: middle;
 }
 
@@ -441,7 +441,7 @@
   padding: 6px 10px;
   border-left: 3px solid var(--fc-border-strong);
   background: var(--fc-surface-soft);
-  border-radius: 4px;
+  border-radius: var(--fc-radius-small);
   font-size: 11px;
 }
 
@@ -486,7 +486,7 @@
 
 .fc-email-item {
   border: 1px solid var(--fc-border);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   overflow: hidden;
 }
 
@@ -524,7 +524,7 @@
 .fc-email-item-template {
   background: var(--fc-border);
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: var(--fc-radius-small);
   color: var(--fc-text-muted);
 }
 
@@ -567,7 +567,7 @@
   gap: 6px;
   padding: 8px 14px;
   border: 1px solid var(--fc-border);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   font-size: 12px;
 }
 
@@ -608,7 +608,7 @@
   padding: 10px;
   background: var(--fc-lavender-bg);
   border: 1px solid #fed7aa;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   font-size: 11px;
   color: var(--fc-error-text);
 }
@@ -616,7 +616,7 @@
 .fc-refresh-btn {
   background: none;
   border: 1px solid var(--fc-border);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   padding: 4px 8px;
   cursor: pointer;
   color: var(--fc-text-body);
@@ -633,7 +633,7 @@
 .fc-clear-btn {
   background: none;
   border: 1px solid var(--fc-border);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   padding: 2px 10px;
   cursor: pointer;
   color: var(--fc-text-body);
@@ -685,7 +685,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 .fc-tenant-card {
   border: 1px solid var(--fc-border);
   border-left: 4px solid var(--fc-border-strong);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   background: var(--fc-surface);
   overflow: hidden;
 }
@@ -729,7 +729,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
   background: var(--fc-error);
   color: var(--fc-text-on-primary);
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: var(--fc-radius-small);
 }
 
 .fc-tenant-card-meta {
@@ -746,7 +746,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
   font-family: monospace;
   background: var(--fc-surface-soft);
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: var(--fc-radius-small);
 }
 
 .fc-tenant-plan {
@@ -770,7 +770,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 .fc-tenant-btn {
   background: var(--fc-surface-soft);
   border: 1px solid var(--fc-border);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   padding: 4px 12px;
   font-size: 12px;
   font-weight: 500;
@@ -841,7 +841,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
   padding: 6px 10px;
   background: var(--fc-surface);
   border: 1px solid var(--fc-border);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   font-size: 12px;
 }
 
@@ -873,7 +873,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
   padding: 6px 10px;
   background: var(--fc-surface);
   border: 1px solid var(--fc-border);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   font-size: 12px;
 }
 
@@ -883,7 +883,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
   font-size: 10px;
   background: var(--fc-border);
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: var(--fc-radius-small);
 }
 
 .fc-tenant-entitlement-status {
@@ -913,7 +913,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
   font-family: monospace;
   background: var(--fc-border);
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: var(--fc-radius-small);
 }
 
 .fc-empty-inline {
@@ -943,13 +943,13 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 
 .fc-modal {
   background: var(--fc-surface);
-  border-radius: 16px;
+  border-radius: var(--fc-radius-card);
   padding: 24px;
   max-width: 480px;
   width: 90%;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--fc-shadow-elevated);
 }
 
 .fc-modal-header {
@@ -1006,7 +1006,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 .fc-form-input {
   padding: 8px 12px;
   border: 1px solid var(--fc-border-strong);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   font-size: 13px;
   font-family: inherit;
   outline: none;
@@ -1026,7 +1026,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
   width: 60px;
   height: 36px;
   border: 1px solid var(--fc-border-strong);
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
   cursor: pointer;
   padding: 2px;
 }
@@ -1044,7 +1044,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
   padding: 12px;
   background: var(--fc-success-soft);
   border: 1px solid #a7f3d0;
-  border-radius: 8px;
+  border-radius: var(--fc-radius-small);
 }
 
 .fc-user-found-info {

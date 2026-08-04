@@ -1137,10 +1137,15 @@ export const AuthProvider = ({ children }) => {
   // SSOT: placement-staff status is a canonical permission check.
   // Replaces legacy role-string array (['admin','platform_owner','institute_owner',
   // 'placement_officer','tenant_admin']). Backend RLS remains authoritative.
+  // RCA-Eagle fix: Include access:all bypass and tenant.placement.manage so admins
+  // with access:all are not blocked from placement pages. Aligns with acl.ts pattern.
   const PLACEMENT_STAFF_PERMISSIONS = useMemo(
     () => [
       'placement_drives.manage',
       'placement_reports.view',
+      'company.crm.manage',
+      'tenant.placement.manage',
+      'access:all',
     ],
     []
   );

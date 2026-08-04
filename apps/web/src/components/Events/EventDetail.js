@@ -879,7 +879,7 @@ const EventDetail = () => {
             </div>
             {isPaidEvent && (
               <div className="mt-2 flex items-center gap-2">
-                <span className="px-2 py-0.5 text-xs font-semibold bg-amber-100 text-amber-800 rounded-full">
+                <span className="px-2 py-0.5 text-xs font-semibold bg-slate-100 text-slate-800 rounded-full">
                   Paid Event
                 </span>
                 {paymentInfo?.amount && (
@@ -918,7 +918,7 @@ const EventDetail = () => {
 
             {/* ─── Overview Tab ─── */}
             {activeTab === 'overview' && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+            <div id="panel-overview" role="tabpanel" className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
               {/* Event Info */}
               <div className="md:col-span-2 space-y-4">
                 <p className="text-gray-600 whitespace-pre-wrap">{event.description}</p>
@@ -1037,7 +1037,7 @@ const EventDetail = () => {
                     </div>
                   )}
                   {iAmAttendee && !iAmWaitlisted && isPaidAndUnpaid && !eventEnded && (
-                    <div className="mb-3 rounded-md border p-3 bg-amber-50 text-amber-800 text-center">
+                    <div className="mb-3 rounded-md border p-3 bg-slate-50 text-slate-800 text-center">
                       <p className="font-semibold">Payment Required to Confirm Your Spot</p>
                       <p className="text-sm mt-1">You're registered, but your spot is not confirmed until payment is verified. Complete payment below.</p>
                     </div>
@@ -1046,7 +1046,7 @@ const EventDetail = () => {
                     <div className="text-center text-gray-500">Event ended</div>
                   ) : iAmWaitlisted && !eventStarted ? (
                     <div className="text-center">
-                      <div className="flex items-center justify-center text-amber-600 font-semibold mb-2">
+                      <div className="flex items-center justify-center text-slate-600 font-semibold mb-2">
                         <Clock className="w-5 h-5 mr-2"/> You are on the waitlist
                       </div>
                       <p className="text-sm text-gray-600 mb-2">
@@ -1374,7 +1374,7 @@ const EventDetail = () => {
                               className="p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 rounded"
                               aria-label={`${star} star${star > 1 ? 's' : ''}`}
                             >
-                              <Star className={`w-6 h-6 ${feedbackRating >= star ? 'text-amber-400 fill-amber-400' : 'text-gray-300'}`} />
+                              <Star className={`w-6 h-6 ${feedbackRating >= star ? 'text-slate-400 fill-slate-400' : 'text-gray-300'}`} />
                             </button>
                           ))}
                         </div>
@@ -1408,7 +1408,7 @@ const EventDetail = () => {
                 ) : myFeedback ? (
                   <div className="bg-white rounded-lg border p-6">
                     <div className="flex items-center gap-2 mb-2">
-                      <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
+                      <Star className="w-5 h-5 text-slate-400 fill-slate-400" />
                       <span className="font-medium text-gray-900">Your rating: {myFeedback.rating}/5</span>
                     </div>
                     {myFeedback.comments && <p className="text-gray-600 text-sm">{myFeedback.comments}</p>}
@@ -1420,9 +1420,9 @@ const EventDetail = () => {
                     <p className="text-blue-600 text-sm mt-1">Feedback can only be submitted after the event has ended.</p>
                   </div>
                 ) : !iAmAttendee ? (
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
-                    <p className="text-yellow-800 font-medium">Feedback Restricted</p>
-                    <p className="text-yellow-600 text-sm mt-1">Only attendees who registered for this event can submit feedback.</p>
+                  <div className="bg-slate-50 border border-slate-200 rounded-lg p-6 text-center">
+                    <p className="text-slate-800 font-medium">Feedback Restricted</p>
+                    <p className="text-slate-600 text-sm mt-1">Only attendees who registered for this event can submit feedback.</p>
                   </div>
                 ) : (
                   <div className="bg-gray-50 border rounded-lg p-6 text-center">
@@ -1442,7 +1442,7 @@ const EventDetail = () => {
                       to={`/events/edit/${id}`}
                       className="inline-flex items-center gap-2 w-full text-sm font-medium text-gray-700 px-3 py-2.5 rounded-lg hover:bg-gray-50 transition-colors border border-gray-200"
                     >
-                      <Edit className="w-4 h-4 text-amber-500"/> Edit event details
+                      <Edit className="w-4 h-4 text-slate-500"/> Edit event details
                     </Link>
                     <button
                       onClick={handleDelete}

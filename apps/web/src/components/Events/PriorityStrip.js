@@ -66,7 +66,7 @@ export default function PriorityStrip({ events = [], loading = false }) {
                 </div>
                 <div className="p-4">
                   <div className="flex justify-between items-center mb-2">
-                    <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                    <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
                       Priority
                     </span>
                     <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${statusChipClass(statusFromDates(ev.start_date, ev.end_date))}`}>

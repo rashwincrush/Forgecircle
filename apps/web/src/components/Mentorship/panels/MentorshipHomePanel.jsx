@@ -208,7 +208,7 @@ export default function MentorshipHomePanel() {
             ? `${pendingCount} pending request${pendingCount > 1 ? 's' : ''}`
             : 'No pending requests',
         icon: EnvelopeIcon,
-        accent: 'bg-amber-50 text-amber-700 border-amber-100',
+        accent: 'bg-slate-50 text-slate-700 border-slate-100',
         onClick: () => goTo('requests'),
       });
     }
@@ -290,7 +290,7 @@ export default function MentorshipHomePanel() {
         <div
           className={`rounded-lg border p-4 ${
             mentorStatus === 'pending'
-              ? 'bg-amber-50 border-amber-200 text-amber-800'
+              ? 'bg-slate-50 border-slate-200 text-slate-800'
               : 'bg-rose-50 border-rose-200 text-rose-800'
           }`}
         >

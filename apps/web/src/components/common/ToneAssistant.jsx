@@ -19,6 +19,9 @@ const TONES = [
  *   placeholder  {string}   — textarea placeholder
  *   rows         {number}   — textarea rows
  *   className    {string}   — extra classes for outer wrapper
+ *   ariaLabel    {string}   — aria-label for the textarea
+ *   maxLength    {number}   — optional max character limit (enforces + shows count + inline error)
+ *   id           {string}   — optional id for the textarea (used for aria-describedby)
  */
 export default function ToneAssistant({
   value,
@@ -28,6 +31,8 @@ export default function ToneAssistant({
   rows = 5,
   className = '',
   ariaLabel = 'Type a message',
+  maxLength,
+  id,
 }) {
   const { user } = useAuth();
   const isAiEnabled = useFeatureFlag('ai_features_enabled');
@@ -35,6 +40,23 @@ export default function ToneAssistant({
   const [state, setState] = useState('idle'); // idle | loading | done | error
   const [rewritten, setRewritten] = useState('');
   const [changesMade, setChangesMade] = useState('');
+  const [touched, setTouched] = useState(false);
+
+  const limitError = maxLength && value.length > maxLength
+    ? `Note must be at most ${maxLength} characters.`
+    : '';
+
+  const handleChange = (e) => {
+    onChange(e.target.value);
+  };
+
+  const handleBlur = () => {
+    setTouched(true);
+  };
+
+  const countId = id ? `${id}-count` : undefined;
+  const errorId = id ? `${id}-error` : undefined;
+  const describedBy = limitError && touched ? errorId : countId;
 
   const rewrite = async () => {
     if (!isAiEnabled) return;
@@ -68,12 +90,28 @@ export default function ToneAssistant({
       <textarea
         data-testid="message-input"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={handleChange}
+        onBlur={handleBlur}
         placeholder={placeholder}
         rows={rows}
+        maxLength={maxLength}
         aria-label={ariaLabel}
-        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm resize-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+        aria-invalid={!!limitError}
+        aria-describedby={describedBy}
+        className={`w-full border rounded-lg px-3 py-2 text-sm resize-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${
+          limitError ? 'border-red-400 ring-1 ring-red-400' : 'border-gray-300'
+        }`}
       />
+      {maxLength && (
+        <p id={countId} className="text-xs text-gray-500">
+          {value.length}/{maxLength}
+        </p>
+      )}
+      {limitError && touched && (
+        <p id={errorId} role="alert" className="text-xs text-red-600">
+          {limitError}
+        </p>
+      )}
 
       {/* Tone toolbar */}
       {isAiEnabled && (
@@ -137,7 +175,7 @@ export default function ToneAssistant({
       )}
 
       {state === 'error' && (
-        <p className="text-xs text-amber-700">Could not rewrite. Your original text is fine.</p>
+        <p className="text-xs text-slate-700">Could not rewrite. Your original text is fine.</p>
       )}
     </div>
   );

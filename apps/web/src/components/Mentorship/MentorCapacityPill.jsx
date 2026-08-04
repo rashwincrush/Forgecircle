@@ -38,8 +38,8 @@ export default function MentorCapacityPill({
       : `Accepting mentees (${current})`;
     icon = '✓';
   } else if (atCapacity) {
-    bgColor = 'bg-yellow-100';
-    textColor = 'text-yellow-800';
+    bgColor = 'bg-slate-100';
+    textColor = 'text-slate-800';
     label = `At capacity (${current}/${max})`;
     icon = '⚠';
   } else {

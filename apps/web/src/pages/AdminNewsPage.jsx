@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
+import { ConfirmationDialog } from '../components/shared/ConfirmationDialog';
 import { Skeleton } from '../components/ui/skeleton';
 import TiptapEditor from '../components/ui/TiptapEditor';
 import {
@@ -13,6 +14,7 @@ import {
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
 import { supabase } from '../utils/supabase';
+import logger from '../utils/logger';
 import { sanitizeRichContent } from '../utils/dompurifyConfig';
 import {
   fetchAllNews,
@@ -46,6 +48,7 @@ export default function AdminNewsPage() {
   const [hasMore, setHasMore] = useState(false);
   const [adminStats, setAdminStats] = useState({});
   const searchTimeoutRef = useRef(null);
+  const [confirmDialog, setConfirmDialog] = useState(null);
 
   // Comment moderation state
   const [activeTab, setActiveTab] = useState('articles');
@@ -90,7 +93,8 @@ export default function AdminNewsPage() {
       data.forEach((row) => { statsMap[row.status] = row.count; });
       setAdminStats(statsMap);
     } catch (err) {
-      // Silently fail — stats are non-critical
+      logger.error('Failed to load news stats:', err);
+      toast.error('Failed to load news stats');
     }
   }, []);
 
@@ -126,61 +130,93 @@ export default function AdminNewsPage() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this news item? This cannot be undone.')) return;
-    try {
-      const itemToDelete = news.find((n) => n.id === id);
-      await deleteNewsArticle(id, itemToDelete?.featured_image_path);
-      toast.success('News deleted');
-      setSelectedIds((prev) => { const next = new Set(prev); next.delete(id); return next; });
-      fetchNews(false, 0);
-    } catch (err) {
-      toast.error('Failed to delete');
-    }
+  const handleDelete = (id) => {
+    setConfirmDialog({
+      title: 'Delete News Item',
+      description: 'Are you sure you want to delete this news item? This cannot be undone.',
+      confirmText: 'Delete',
+      variant: 'danger',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          const itemToDelete = news.find((n) => n.id === id);
+          await deleteNewsArticle(id, itemToDelete?.featured_image_path);
+          toast.success('News deleted');
+          setSelectedIds((prev) => { const next = new Set(prev); next.delete(id); return next; });
+          fetchNews(false, 0);
+        } catch (err) {
+          toast.error('Failed to delete');
+        }
+      },
+    });
   };
 
-  const handleBulkDelete = async () => {
+  const handleBulkDelete = () => {
     const ids = Array.from(selectedIds);
     if (ids.length === 0) return;
-    if (!window.confirm(`Delete ${ids.length} selected item${ids.length > 1 ? 's' : ''}? This cannot be undone.`)) return;
-    try {
-      await bulkDeleteNewsArticles(ids, news);
-      toast.success(`${ids.length} item${ids.length > 1 ? 's' : ''} deleted`);
-      setSelectedIds(new Set());
-      fetchNews(false, 0);
-    } catch (err) {
-      toast.error('Failed to delete selected items');
-    }
+    setConfirmDialog({
+      title: 'Delete Selected Items',
+      description: `Delete ${ids.length} selected item${ids.length > 1 ? 's' : ''}? This cannot be undone.`,
+      confirmText: 'Delete All',
+      variant: 'danger',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          await bulkDeleteNewsArticles(ids, news);
+          toast.success(`${ids.length} item${ids.length > 1 ? 's' : ''} deleted`);
+          setSelectedIds(new Set());
+          fetchNews(false, 0);
+        } catch (err) {
+          toast.error('Failed to delete selected items');
+        }
+      },
+    });
   };
 
-  const handleBulkArchive = async () => {
+  const handleBulkArchive = () => {
     const ids = Array.from(selectedIds);
     if (ids.length === 0) return;
-    if (!window.confirm(`Archive ${ids.length} selected item${ids.length > 1 ? 's' : ''}?`)) return;
-    try {
-      await Promise.all(ids.map((id) => changeNewsStatus(id, 'archived')));
-      toast.success(`${ids.length} item${ids.length > 1 ? 's' : ''} archived`);
-      setSelectedIds(new Set());
-      fetchNews(false, 0);
-      fetchStats();
-    } catch {
-      toast.error('Failed to archive selected items');
-    }
+    setConfirmDialog({
+      title: 'Archive Selected Items',
+      description: `Archive ${ids.length} selected item${ids.length > 1 ? 's' : ''}?`,
+      confirmText: 'Archive',
+      variant: 'warning',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          await Promise.all(ids.map((id) => changeNewsStatus(id, 'archived')));
+          toast.success(`${ids.length} item${ids.length > 1 ? 's' : ''} archived`);
+          setSelectedIds(new Set());
+          fetchNews(false, 0);
+          fetchStats();
+        } catch {
+          toast.error('Failed to archive selected items');
+        }
+      },
+    });
   };
 
-  const handleBulkPublish = async () => {
+  const handleBulkPublish = () => {
     const ids = Array.from(selectedIds);
     if (ids.length === 0) return;
-    if (!window.confirm(`Publish ${ids.length} selected item${ids.length > 1 ? 's' : ''}?`)) return;
-    try {
-      await Promise.all(ids.map((id) => changeNewsStatus(id, 'published')));
-      toast.success(`${ids.length} item${ids.length > 1 ? 's' : ''} published`);
-      setSelectedIds(new Set());
-      fetchNews(false, 0);
-      fetchStats();
-    } catch {
-      toast.error('Failed to publish selected items');
-    }
+    setConfirmDialog({
+      title: 'Publish Selected Items',
+      description: `Publish ${ids.length} selected item${ids.length > 1 ? 's' : ''}?`,
+      confirmText: 'Publish',
+      variant: 'info',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          await Promise.all(ids.map((id) => changeNewsStatus(id, 'published')));
+          toast.success(`${ids.length} item${ids.length > 1 ? 's' : ''} published`);
+          setSelectedIds(new Set());
+          fetchNews(false, 0);
+          fetchStats();
+        } catch {
+          toast.error('Failed to publish selected items');
+        }
+      },
+    });
   };
 
   // ─── Comment Moderation ──────────────────────────────────────────────────
@@ -214,16 +250,24 @@ export default function AdminNewsPage() {
     }
   }, [commentSearch]);
 
-  const handleDeleteComment = async (commentId) => {
-    if (!window.confirm('Delete this comment?')) return;
-    try {
-      const { error } = await supabase.from('news_comments').delete().eq('id', commentId);
-      if (error) throw error;
-      toast.success('Comment deleted');
-      fetchComments();
-    } catch {
-      toast.error('Failed to delete comment');
-    }
+  const handleDeleteComment = (commentId) => {
+    setConfirmDialog({
+      title: 'Delete Comment',
+      description: 'Are you sure you want to delete this comment?',
+      confirmText: 'Delete',
+      variant: 'danger',
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          const { error } = await supabase.from('news_comments').delete().eq('id', commentId);
+          if (error) throw error;
+          toast.success('Comment deleted');
+          fetchComments();
+        } catch {
+          toast.error('Failed to delete comment');
+        }
+      },
+    });
   };
 
   useEffect(() => {
@@ -259,7 +303,7 @@ export default function AdminNewsPage() {
   const statusColors = {
     draft: 'bg-gray-100 text-gray-700',
     published: 'bg-green-100 text-green-700',
-    archived: 'bg-yellow-100 text-yellow-700',
+    archived: 'bg-slate-100 text-slate-700',
   };
 
   return (
@@ -312,14 +356,22 @@ export default function AdminNewsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 mb-6 bg-white rounded-xl border border-gray-200 p-1 w-fit">
+      <div className="flex items-center gap-1 mb-6 bg-white rounded-xl border border-gray-200 p-1 w-fit" role="tablist" aria-label="News management tabs">
         <button
+          role="tab"
+          aria-selected={activeTab === 'articles'}
+          aria-controls="news-articles-panel"
+          id="news-articles-tab"
           onClick={() => setActiveTab('articles')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${activeTab === 'articles' ? 'bg-ocean-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}
         >
           Articles
         </button>
         <button
+          role="tab"
+          aria-selected={activeTab === 'comments'}
+          aria-controls="news-comments-panel"
+          id="news-comments-tab"
           onClick={() => setActiveTab('comments')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5 ${activeTab === 'comments' ? 'bg-ocean-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}
         >
@@ -329,6 +381,7 @@ export default function AdminNewsPage() {
       </div>
 
       {activeTab === 'articles' && (
+        <div role="tabpanel" id="news-articles-panel" aria-labelledby="news-articles-tab">
         <>
       {/* Filters */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-6">
@@ -365,7 +418,7 @@ export default function AdminNewsPage() {
           { label: 'Total', key: 'total', icon: BarChart3, color: 'bg-gray-100 text-gray-700', iconBg: 'bg-gray-100 text-gray-600' },
           { label: 'Published', key: 'published', icon: CheckCircle2, color: 'bg-green-100 text-green-700', iconBg: 'bg-green-100 text-green-600' },
           { label: 'Draft', key: 'draft', icon: FileText, color: 'bg-gray-100 text-gray-700', iconBg: 'bg-gray-100 text-gray-600' },
-          { label: 'Archived', key: 'archived', icon: ArchiveRestore, color: 'bg-yellow-100 text-yellow-700', iconBg: 'bg-amber-100 text-amber-600' },
+          { label: 'Archived', key: 'archived', icon: ArchiveRestore, color: 'bg-slate-100 text-slate-700', iconBg: 'bg-slate-100 text-slate-600' },
         ].map((stat) => (
           <div key={stat.label} className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm flex items-center gap-4">
             <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center', stat.iconBg)}>
@@ -421,7 +474,7 @@ export default function AdminNewsPage() {
                 </button>
                 <button
                   onClick={handleBulkArchive}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-yellow-600 text-white rounded-lg text-sm font-medium hover:bg-yellow-700 transition-colors shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-600 text-white rounded-lg text-sm font-medium hover:bg-slate-700 transition-colors shadow-sm"
                 >
                   <Archive className="w-4 h-4" />
                   Archive
@@ -450,6 +503,7 @@ export default function AdminNewsPage() {
                   <th className="px-4 py-3.5 w-10">
                     <input
                       type="checkbox"
+                      aria-label="Select all news articles"
                       checked={news.length > 0 && selectedIds.size === news.length}
                       onChange={selectAll}
                       className="w-4 h-4 text-ocean-600 rounded border-gray-300 focus:ring-ocean-500"
@@ -471,6 +525,7 @@ export default function AdminNewsPage() {
                     <td className="px-4 py-3.5">
                       <input
                         type="checkbox"
+                        aria-label={`Select ${item.title || 'news item'}`}
                         checked={selectedIds.has(item.id)}
                         onChange={() => toggleSelect(item.id)}
                         className="w-4 h-4 text-ocean-600 rounded border-gray-300 focus:ring-ocean-500"
@@ -487,7 +542,7 @@ export default function AdminNewsPage() {
                         )}
                         <div>
                           <div className="font-semibold text-gray-900 max-w-xs truncate text-sm">{item.title}</div>
-                          {item.featured && <span className="text-[11px] text-amber-600 font-bold uppercase tracking-wide">Featured</span>}
+                          {item.featured && <span className="text-[11px] text-slate-600 font-bold uppercase tracking-wide">Featured</span>}
                         </div>
                       </div>
                     </td>
@@ -515,7 +570,7 @@ export default function AdminNewsPage() {
                             </button>
                           </>
                         )}
-                        <button onClick={() => handleToggleFeatured(item.id, item.featured)} className={cn('p-2 rounded-lg transition-colors', item.featured ? 'text-amber-600 hover:bg-amber-50' : 'text-gray-400 hover:bg-gray-100')} title="Toggle featured">
+                        <button onClick={() => handleToggleFeatured(item.id, item.featured)} className={cn('p-2 rounded-lg transition-colors', item.featured ? 'text-slate-600 hover:bg-slate-50' : 'text-gray-400 hover:bg-gray-100')} title="Toggle featured">
                           <Eye className="w-4 h-4" />
                         </button>
                         <button onClick={() => { setEditingItem(item); setShowCreateModal(true); }} className="p-2 rounded-lg text-ocean-600 hover:bg-ocean-50 transition-colors" title="Edit">
@@ -550,10 +605,11 @@ export default function AdminNewsPage() {
         </div>
       )}
         </>
+        </div>
       )}
 
       {activeTab === 'comments' && (
-        <div className="space-y-6">
+        <div role="tabpanel" id="news-comments-panel" aria-labelledby="news-comments-tab" className="space-y-6">
           {/* Comment search */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
             <div className="relative">
@@ -642,6 +698,17 @@ export default function AdminNewsPage() {
           authorId={user?.id}
         />
       )}
+
+      <ConfirmationDialog
+        isOpen={!!confirmDialog}
+        onClose={() => setConfirmDialog(null)}
+        onConfirm={confirmDialog?.onConfirm}
+        title={confirmDialog?.title || ''}
+        description={confirmDialog?.description || ''}
+        confirmText={confirmDialog?.confirmText || 'Confirm'}
+        variant={confirmDialog?.variant || 'danger'}
+        loading={confirmDialog?.loading}
+      />
     </div>
   );
 }
@@ -988,7 +1055,7 @@ function NewsEditorModal({ item, categories, onClose, onSave, authorId }) {
                   </span>
                 )}
                 {featured && (
-                  <span className="px-2.5 py-1 bg-amber-100 text-amber-700 text-xs font-bold uppercase tracking-wide rounded-full">Featured</span>
+                  <span className="px-2.5 py-1 bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wide rounded-full">Featured</span>
                 )}
               </div>
               <h1 className="text-2xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight font-serif">{title || 'Untitled Article'}</h1>

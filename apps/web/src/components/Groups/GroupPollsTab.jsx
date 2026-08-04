@@ -228,7 +228,7 @@ function PollCard({ poll, userId, isAdmin, onVote, onClose, onDelete, voting }) 
               </span>
             )}
             {isClosed && (
-              <span className="flex items-center gap-1 text-amber-600">
+              <span className="flex items-center gap-1 text-slate-600">
                 <Lock className="w-3 h-3" />
                 Closed
               </span>

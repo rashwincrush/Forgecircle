@@ -7,7 +7,7 @@ const CATEGORY_PALETTE = {
   default: { bg: 'bg-ocean-100', text: 'text-ocean-700', border: 'border-ocean-200', accent: 'bg-ocean-500', soft: 'bg-ocean-50' },
   'Events & Reunions': { bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-200', accent: 'bg-purple-500', soft: 'bg-purple-50' },
   'Institutional News': { bg: 'bg-emerald-100', text: 'text-emerald-700', border: 'border-emerald-200', accent: 'bg-emerald-500', soft: 'bg-emerald-50' },
-  'Career & Jobs': { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-200', accent: 'bg-amber-500', soft: 'bg-amber-50' },
+  'Career & Jobs': { bg: 'bg-slate-100', text: 'text-slate-700', border: 'border-slate-200', accent: 'bg-slate-500', soft: 'bg-slate-50' },
   'Alumni Stories': { bg: 'bg-rose-100', text: 'text-rose-700', border: 'border-rose-200', accent: 'bg-rose-500', soft: 'bg-rose-50' },
   'Giving': { bg: 'bg-sky-100', text: 'text-sky-700', border: 'border-sky-200', accent: 'bg-sky-500', soft: 'bg-sky-50' },
 };

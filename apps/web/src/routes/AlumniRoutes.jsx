@@ -35,7 +35,7 @@ export default function AlumniRoutes() {
           <Route
             path="/directory"
             element={
-              <ProtectedRoute requiredPermission="view:alumni_directory">
+              <ProtectedRoute requiredPermission="directory.alumni.view">
                 <DirectoryPage />
               </ProtectedRoute>
             }
@@ -44,7 +44,7 @@ export default function AlumniRoutes() {
           <Route
             path="/directory/:id"
             element={
-              <ProtectedRoute requiredPermission="view:alumni_directory">
+              <ProtectedRoute requiredPermission="directory.alumni.view">
                 <AlumniProfile />
               </ProtectedRoute>
             }
@@ -89,7 +89,7 @@ export default function AlumniRoutes() {
           {/* Standalone mentor profile routes (outside hub) */}
           <Route path="/mentorship/become-mentor" element={<EmployerRestrictedRoute feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal"><Navigate to="/mentorship?tab=profile&mode=mentor" replace /></EmployerRestrictedRoute>} />
           <Route path="/mentorship/become-mentee" element={<EmployerRestrictedRoute feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal"><Navigate to="/mentorship?tab=profile&mode=mentee" replace /></EmployerRestrictedRoute>} />
-          <Route path="/mentorship/mentor/:id" element={<EmployerRestrictedRoute feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal"><ProtectedRoute requiredPermission="view:alumni_directory"><MentorProfile /></ProtectedRoute></EmployerRestrictedRoute>} />
+          <Route path="/mentorship/mentor/:id" element={<EmployerRestrictedRoute feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal"><ProtectedRoute requiredPermission="directory.alumni.view"><MentorProfile /></ProtectedRoute></EmployerRestrictedRoute>} />
           <Route path="/mentorship/mentor-settings" element={<EmployerRestrictedRoute feature="Mentorship" redirectTo="/jobs" redirectLabel="Go to Job Portal"><Navigate to="/mentorship?tab=profile&mode=mentor" replace /></EmployerRestrictedRoute>} />
         </>
       )}
@@ -101,6 +101,12 @@ export default function AlumniRoutes() {
       {isEnabled('alumni_giving_enabled') && (
         <>
           {/* P0D: Mentor removed from Alumni Giving routes (browse-only for admin/platform_owner, contributor-only for alumni) */}
+          {/* TECH DEBT: These routes use the generic 'access:profile_settings' permission
+              instead of a dedicated 'access:alumni_giving' permission. The dedicated
+              permission does not yet exist in the permissions system (authUtils.js /
+              legacyPermissionAdapter.js / feature manifests), so switching now would
+              break access. Once 'access:alumni_giving' is registered in the permissions
+              system, update requiredPermission here and in sidebarNav.js. */}
           <Route path="/alumni-giving" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingPage /></ErrorBoundary></ProtectedRoute>} />
           <Route path="/alumni-giving/:itemId" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><AlumniGivingItemDetailPage /></ErrorBoundary></ProtectedRoute>} />
           <Route path="/alumni-giving/my-contributions" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><MyContributionsPage /></ErrorBoundary></ProtectedRoute>} />

@@ -10,7 +10,7 @@ import { fetchMySharedLeadsWithStatus, fetchMyReferralImpact } from '../../api/p
 import { createAlumniReferral } from '../../api/jobs';
 
 const STATUS_BADGE = {
-  pending: 'bg-yellow-100 text-yellow-800',
+  pending: 'bg-slate-100 text-slate-800',
   approved: 'bg-green-100 text-green-800',
   rejected: 'bg-red-100 text-red-800',
 };

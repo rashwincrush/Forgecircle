@@ -39,7 +39,7 @@ const decisionButtons = [
   { key: 'verify', label: 'Verify', icon: CheckCircle, color: 'bg-green-600 hover:bg-green-700 text-white', requiresNotes: false },
   { key: 'reject', label: 'Reject', icon: XCircle, color: 'bg-red-600 hover:bg-red-700 text-white', requiresNotes: true },
   { key: 'cancel', label: 'Cancel', icon: Ban, color: 'bg-gray-600 hover:bg-gray-700 text-white', requiresNotes: true },
-  { key: 'refund', label: 'Refund', icon: Ban, color: 'bg-orange-600 hover:bg-orange-700 text-white', requiresNotes: true },
+  { key: 'refund', label: 'Refund', icon: Ban, color: 'bg-slate-600 hover:bg-slate-700 text-white', requiresNotes: true },
 ];
 
 const HIGH_VALUE_THRESHOLD = 10000;
@@ -62,7 +62,9 @@ const purposeOptions = [
 const paymentModeOptions = [
   { value: 'none', label: 'None' },
   { value: 'manual', label: 'Manual' },
-  { value: 'mock', label: 'Mock (Test Only)' },
+  // NOTE: 'mock' payment mode is intentionally excluded from this array so it
+  // never leaks into production. It is rendered conditionally below via
+  // process.env.NODE_ENV !== 'production'.
 ];
 
 const transitionableStatus = {
@@ -327,9 +329,9 @@ export default function AdminAlumniGivingPage() {
         </div>
       </div>
 
-      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-        <div className="text-sm text-amber-800">
+      <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-6 flex items-start gap-3">
+        <AlertTriangle className="w-5 h-5 text-slate-600 flex-shrink-0 mt-0.5" />
+        <div className="text-sm text-slate-800">
           <p className="font-medium mb-1">Compliance Notice</p>
           <p>
             Contributions are institution/community records inside ForgeCircle. Tax benefit, 80G, FCRA,
@@ -420,6 +422,9 @@ export default function AdminAlumniGivingPage() {
                         {paymentModeOptions.map((o) => (
                           <option key={o.value} value={o.value}>{o.label}</option>
                         ))}
+                        {process.env.NODE_ENV !== 'production' && (
+                          <option value="mock">Mock (Test Only)</option>
+                        )}
                       </select>
                     </div>
                   </div>
@@ -767,7 +772,7 @@ export default function AdminAlumniGivingPage() {
                             <span className="flex items-center gap-1.5">
                               {c.currency === 'INR' ? '₹' : c.currency} {c.amount}
                               {parseFloat(c.amount) >= HIGH_VALUE_THRESHOLD && (
-                                <span className="inline-flex items-center text-xs font-medium px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200" aria-label="High value contribution">
+                                <span className="inline-flex items-center text-xs font-medium px-1.5 py-0.5 rounded bg-slate-50 text-slate-700 border border-slate-200" aria-label="High value contribution">
                                   High Value
                                 </span>
                               )}
@@ -837,7 +842,7 @@ export default function AdminAlumniGivingPage() {
                               {(c.status === 'confirmed' || c.status === 'admin_verified') && (
                                 <button
                                   onClick={() => openActionModal(c, 'refund')}
-                                  className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded bg-orange-50 text-orange-700 hover:bg-orange-100"
+                                  className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded bg-slate-50 text-slate-700 hover:bg-slate-100"
                                   disabled={isOwn}
                                 >
                                   <Ban className="w-3 h-3" />
@@ -1203,9 +1208,9 @@ function BackfillReadinessTab() {
       </div>
 
       {/* Compliance Notice */}
-      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-        <div className="text-sm text-amber-800">
+      <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 flex items-start gap-3">
+        <AlertTriangle className="w-5 h-5 text-slate-600 flex-shrink-0 mt-0.5" />
+        <div className="text-sm text-slate-800">
           <p className="font-medium mb-1">Backfill Safety Notice</p>
           <p>
             Real backfill must be run by a database admin using the RPCs with dry_run = false.

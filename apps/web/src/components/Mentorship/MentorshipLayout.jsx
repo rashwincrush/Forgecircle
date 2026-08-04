@@ -52,7 +52,7 @@ export default function MentorshipLayout() {
       <MentorshipTabs />
 
       {/* Hub Content */}
-      <div className="py-6">
+      <div className="py-6" role="tabpanel">
         <ErrorBoundary>
           <MentorshipHub />
         </ErrorBoundary>

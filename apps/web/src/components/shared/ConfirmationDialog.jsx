@@ -114,12 +114,12 @@ export function ConfirmationDialog({
     },
     warning: {
       icon: ExclamationTriangleIcon,
-      iconBg: 'bg-amber-100',
-      iconColor: 'text-amber-600',
-      confirmBg: 'bg-amber-600 hover:bg-amber-700 focus-visible:ring-amber-500',
-      highlightBg: 'bg-amber-50 border-amber-200',
-      highlightText: 'text-amber-800',
-      highlightSubtext: 'text-amber-600',
+      iconBg: 'bg-slate-100',
+      iconColor: 'text-slate-600',
+      confirmBg: 'bg-slate-600 hover:bg-slate-700 focus-visible:ring-slate-500',
+      highlightBg: 'bg-slate-50 border-slate-200',
+      highlightText: 'text-slate-800',
+      highlightSubtext: 'text-slate-600',
     },
     info: {
       icon: CheckCircleIcon,

@@ -103,9 +103,9 @@ export default function MentorshipStatusBanner() {
       icon: '✓',
     },
     warning: {
-      bg: 'bg-yellow-50',
-      border: 'border-yellow-200',
-      text: 'text-yellow-800',
+      bg: 'bg-slate-50',
+      border: 'border-slate-200',
+      text: 'text-slate-800',
       icon: '⚠️',
     },
     error: {

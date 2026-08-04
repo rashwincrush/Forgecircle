@@ -24,7 +24,7 @@ import {
 const decisionButtons = [
   { key: 'approve', label: 'Approve', icon: CheckCircle, color: 'bg-green-600 hover:bg-green-700 text-white' },
   { key: 'reject', label: 'Reject', icon: XCircle, color: 'bg-red-600 hover:bg-red-700 text-white' },
-  { key: 'pause', label: 'Pause', icon: PauseCircle, color: 'bg-orange-600 hover:bg-orange-700 text-white' },
+  { key: 'pause', label: 'Pause', icon: PauseCircle, color: 'bg-slate-600 hover:bg-slate-700 text-white' },
   { key: 'resume', label: 'Resume', icon: PlayCircle, color: 'bg-blue-600 hover:bg-blue-700 text-white' },
   { key: 'complete', label: 'Complete', icon: Flag, color: 'bg-blue-800 hover:bg-blue-900 text-white' },
   { key: 'cancel', label: 'Cancel', icon: Ban, color: 'bg-gray-600 hover:bg-gray-700 text-white' },
@@ -126,9 +126,9 @@ export default function CampaignReviewQueue() {
       </div>
 
       {/* Compliance Disclaimer */}
-      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-        <div className="text-sm text-amber-800">
+      <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-6 flex items-start gap-3">
+        <AlertTriangle className="w-5 h-5 text-slate-600 flex-shrink-0 mt-0.5" />
+        <div className="text-sm text-slate-800">
           <p className="font-medium mb-1">Compliance Notice</p>
           <p>
             Campaigns are institution/community records inside ForgeCircle. Tax benefit, 80G, FCRA,

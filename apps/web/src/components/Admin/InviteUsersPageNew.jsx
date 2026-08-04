@@ -21,6 +21,7 @@ import {
 import { sendAdminInviteEmail } from '../../utils/emailService';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import logger from '../../utils/logger';
+import { ConfirmationDialog } from '../../components/shared/ConfirmationDialog';
 
 const INVITE_ROLES = [
   { value: 'placement_officer', label: 'Placement Officer' },
@@ -30,7 +31,7 @@ const INVITE_ROLES = [
 ];
 
 const STATUS_STYLES = {
-  pending: { icon: ClockIcon, color: 'text-amber-600', bg: 'bg-amber-50', label: 'Pending' },
+  pending: { icon: ClockIcon, color: 'text-slate-600', bg: 'bg-slate-50', label: 'Pending' },
   accepted: { icon: CheckCircleIcon, color: 'text-green-600', bg: 'bg-green-50', label: 'Accepted' },
   revoked: { icon: XCircleIcon, color: 'text-red-600', bg: 'bg-red-50', label: 'Revoked' },
   expired: { icon: ExclamationTriangleIcon, color: 'text-gray-500', bg: 'bg-gray-50', label: 'Expired' },
@@ -44,6 +45,9 @@ const InviteUsersPage = () => {
   const [showInviteForm, setShowInviteForm] = useState(false);
   const [filterStatus, setFilterStatus] = useState('all');
   const [submitting, setSubmitting] = useState(false);
+
+  // Confirmation dialog state
+  const [confirmDialog, setConfirmDialog] = useState(null);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -99,6 +103,7 @@ const InviteUsersPage = () => {
 
       if (result && result.token) {
         // Send invite email
+        let emailFailed = false;
         try {
           await sendAdminInviteEmail({
             email: formData.email.trim().toLowerCase(),
@@ -107,11 +112,14 @@ const InviteUsersPage = () => {
             invite_token: result.token,
           });
         } catch (emailErr) {
+          emailFailed = true;
           logger.error('Invite email failed:', emailErr);
           toast.success('Invitation created, but email delivery failed. Share the link manually.');
         }
 
-        toast.success(`Invitation sent to ${formData.email.trim()}`);
+        if (!emailFailed) {
+          toast.success(`Invitation sent to ${formData.email.trim()}`);
+        }
         setFormData({ email: '', role: 'placement_officer', firstName: '', lastName: '' });
         setShowInviteForm(false);
         fetchInvitations();
@@ -124,16 +132,25 @@ const InviteUsersPage = () => {
     }
   };
 
-  const handleRevoke = async (invitationId, email) => {
-    if (!window.confirm(`Revoke invitation for ${email}?`)) return;
-    try {
-      await adminRevokeInvitation({ invitationId });
-      toast.success('Invitation revoked.');
-      fetchInvitations();
-    } catch (err) {
-      logger.error('Failed to revoke:', err);
-      toast.error(getFriendlyErrorMessage(err, 'Failed to revoke invitation.'));
-    }
+  const handleRevoke = (invitationId, email) => {
+    setConfirmDialog({
+      title: 'Revoke Invitation',
+      description: `Revoke invitation for ${email}?`,
+      confirmText: 'Revoke',
+      variant: 'danger',
+      itemName: email,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          await adminRevokeInvitation({ invitationId });
+          toast.success('Invitation revoked.');
+          fetchInvitations();
+        } catch (err) {
+          logger.error('Failed to revoke:', err);
+          toast.error(getFriendlyErrorMessage(err, 'Failed to revoke invitation.'));
+        }
+      },
+    });
   };
 
   const handleResend = async (invitationId, email) => {
@@ -393,6 +410,20 @@ const InviteUsersPage = () => {
           </table>
         </div>
       )}
+
+      <ConfirmationDialog
+        isOpen={!!confirmDialog}
+        onClose={() => setConfirmDialog(null)}
+        onConfirm={confirmDialog?.onConfirm}
+        title={confirmDialog?.title || ''}
+        description={confirmDialog?.description || ''}
+        confirmText={confirmDialog?.confirmText || 'Confirm'}
+        variant={confirmDialog?.variant || 'danger'}
+        itemName={confirmDialog?.itemName}
+        loading={confirmDialog?.loading}
+      >
+        {confirmDialog?.children}
+      </ConfirmationDialog>
     </div>
   );
 };

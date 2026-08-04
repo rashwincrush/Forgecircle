@@ -665,7 +665,7 @@ export default function DirectoryPage() {
 
           {/* ====== My Connections view (FC-UI-14: reuse existing ConnectionsPanel) ====== */}
           {directoryView === 'connections' && (
-            <div className="rounded-xl" style={{ background: 'var(--fc-surface)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-card)' }}>
+            <div role="tabpanel" className="rounded-xl" style={{ background: 'var(--fc-surface)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-card)' }}>
               <div className="p-4 sm:p-6">
                 <ConnectionsPanel currentUserId={me?.id} />
               </div>
@@ -674,7 +674,7 @@ export default function DirectoryPage() {
 
           {/* ====== Favorites view (FC-013: bookmarked profiles) ====== */}
           {directoryView === 'favorites' && (
-            <div className="space-y-4">
+            <div role="tabpanel" className="space-y-4">
               {bookmarksError && (
                 <ErrorState
                   title={t('directory.favoritesLoadErrorTitle')}
@@ -730,7 +730,7 @@ export default function DirectoryPage() {
 
           {/* ====== Directory view (default) ====== */}
           {directoryView === 'directory' && (
-          <>
+          <div role="tabpanel">
           {/* ====== Metric Cards Row (Penpot style — white, no gradient) ====== */}
           <DirectoryMetricCards
             peopleShown={pageItems.length || totalCount || 0}
@@ -1126,7 +1126,7 @@ export default function DirectoryPage() {
               </div>
             </>
           )}
-          </>
+          </div>
           )}
         </div>
       </ErrorBoundary>

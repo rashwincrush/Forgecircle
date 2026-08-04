@@ -268,8 +268,8 @@ const ForgotPassword = () => {
             )}
 
             {lockoutUntil && lockoutUntil > new Date() && (
-              <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-sm text-yellow-800">
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                <p className="text-sm text-slate-800">
                   {t('auth.securityQuestionLocked')}
                 </p>
               </div>
@@ -362,8 +362,8 @@ const ForgotPassword = () => {
             </p>
 
             {remainingAttempts !== null && remainingAttempts <= 2 && (
-              <div className="p-2 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-sm text-yellow-800">
+              <div className="p-2 bg-slate-50 border border-slate-200 rounded-lg">
+                <p className="text-sm text-slate-800">
                   {t('auth.attemptsRemaining', { count: remainingAttempts })}
                 </p>
               </div>

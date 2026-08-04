@@ -250,7 +250,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
       <article
         className={cn(
           'bg-white rounded-2xl border overflow-hidden transition-shadow hover:shadow-md',
-          isFeaturedCard ? 'border-amber-200' : 'border-gray-200',
+          isFeaturedCard ? 'border-slate-200' : 'border-gray-200',
           isBeingEdited && 'ring-2 ring-ocean-400 ring-offset-2'
         )}
       >
@@ -265,7 +265,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
             />
             {isFeaturedCard && (
               <div className="absolute top-3 left-3">
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500 text-white shadow-sm">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-500 text-white shadow-sm">
                   <Star className="w-3 h-3" /> Featured
                 </span>
               </div>
@@ -283,7 +283,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
             <Megaphone className="w-12 h-12 text-gray-300" />
             {isFeaturedCard && (
               <div className="absolute top-3 left-3">
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500 text-white shadow-sm">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-500 text-white shadow-sm">
                   <Star className="w-3 h-3" /> Featured
                 </span>
               </div>
@@ -351,7 +351,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
                         onClick={() => { handleToggleFeatured(item); setOpenMenuId(null); }}
                         className="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                       >
-                        <Star className={cn('w-4 h-4', item.featured ? 'text-amber-500' : 'text-gray-400')} />
+                        <Star className={cn('w-4 h-4', item.featured ? 'text-slate-500' : 'text-gray-400')} />
                         {item.featured ? 'Unpin from top' : 'Pin to top'}
                       </button>
                       <button
@@ -614,7 +614,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
       {featured.length > 0 && (
         <section aria-label="Featured announcements">
           <div className="flex items-center gap-2 mb-3 px-1">
-            <Star className="w-4 h-4 text-amber-500" />
+            <Star className="w-4 h-4 text-slate-500" />
             <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Featured</h4>
           </div>
           <div className="space-y-4">
@@ -695,7 +695,7 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
                   </p>
                 </div>
                 {viewingItem.featured && (
-                  <span className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">
+                  <span className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
                     <Star className="w-3 h-3" /> Featured
                   </span>
                 )}

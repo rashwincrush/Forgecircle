@@ -80,11 +80,15 @@ export default function MyMentorshipPanel({ sub, highlightRelationshipId }) {
 
       {/* Render the active sub-panel */}
       {effectiveSub === 'mentors' && (isMenteeApproved || isStudent) && (
-        <MyMentorsPanel highlightRelationshipId={highlightRelationshipId} />
+        <div role="tabpanel">
+          <MyMentorsPanel highlightRelationshipId={highlightRelationshipId} />
+        </div>
       )}
 
       {effectiveSub === 'mentees' && isApprovedMentor && (
-        <MyMenteesPanel highlightRelationshipId={highlightRelationshipId} />
+        <div role="tabpanel">
+          <MyMenteesPanel highlightRelationshipId={highlightRelationshipId} />
+        </div>
       )}
 
       {/* Edge case: no sub-tabs available (shouldn't happen due to tab guard) */}

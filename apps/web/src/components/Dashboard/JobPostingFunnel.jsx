@@ -195,7 +195,7 @@ export default function JobPostingFunnel({ jobId }) {
           {job.avg_days_to_offer != null && (
             <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
               <div style={{ fontSize: '11px', color: '#6b7280' }}>Avg Days to Offer</div>
-              <div style={{ fontSize: '18px', fontWeight: 700, color: '#d97706' }}>
+              <div style={{ fontSize: '18px', fontWeight: 700, color: '#475569' }}>
                 {job.avg_days_to_offer}
               </div>
             </div>

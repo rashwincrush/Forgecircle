@@ -270,10 +270,10 @@ export default function AlumniGivingItemDetailPage() {
           </h2>
 
           {/* Compliance Disclaimer */}
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-5">
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-5">
             <div className="flex items-start gap-2">
-              <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-              <div className="text-sm text-amber-800">
+              <AlertTriangle className="w-5 h-5 text-slate-600 flex-shrink-0 mt-0.5" />
+              <div className="text-sm text-slate-800">
                 <p className="font-medium mb-1">Important Notice</p>
                 <p>{item.compliance_disclaimer || 'This is an institution/community contribution record. Tax benefit, 80G, FCRA, and official contribution receipt support are disabled unless separately enabled and legally approved by the institution.'}</p>
               </div>

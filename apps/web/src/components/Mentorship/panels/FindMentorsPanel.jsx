@@ -217,7 +217,7 @@ export default function FindMentorsPanel() {
                 pendingRequestCount <= 3
                   ? 'bg-slate-400'
                   : pendingRequestCount === 4
-                    ? 'bg-amber-400'
+                    ? 'bg-slate-400'
                     : 'bg-red-500'
               }`}
               style={{ width: `${(pendingRequestCount / MAX_PENDING_REQUESTS) * 100}%` }}
@@ -232,7 +232,7 @@ export default function FindMentorsPanel() {
                 pendingRequestCount <= 3
                   ? 'text-slate-500'
                   : pendingRequestCount === 4
-                    ? 'text-amber-600 font-medium'
+                    ? 'text-slate-600 font-medium'
                     : 'text-red-600 font-semibold'
               }`}
               aria-live="polite"

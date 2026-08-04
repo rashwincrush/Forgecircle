@@ -35,6 +35,7 @@ import {
   adminUpdateMentorStatus,
 } from '../../../services/adminMentorship';
 import { ConfirmationDialog } from '../../../components/shared';
+import { Breadcrumbs } from '../../../components/common/Breadcrumbs';
 
 const PAGE_SIZE = 20;
 
@@ -336,7 +337,18 @@ export default function AdminUsersPage() {
       ? `Block ${user.email || user.full_name || 'this user'}? They will not be able to use the platform.`
       : `Unblock ${user.email || user.full_name || 'this user'} and allow access again?`;
 
-    if (!window.confirm(confirmLabel)) return;
+    setConfirmDialog({
+      type: 'toggle-active',
+      user,
+      currentlyActive,
+      confirmLabel,
+    });
+  };
+
+  const runToggleActive = async () => {
+    const user = confirmDialog?.user;
+    if (!user) return;
+    const currentlyActive = confirmDialog?.currentlyActive;
 
     setIsMutating(true);
     try {
@@ -356,6 +368,7 @@ export default function AdminUsersPage() {
       );
     } finally {
       setIsMutating(false);
+      setConfirmDialog(null);
     }
   };
 
@@ -412,10 +425,19 @@ export default function AdminUsersPage() {
     });
   };
 
-  const handleRestoreUser = async (user) => {
+  const handleRestoreUser = (user) => {
     if (!user?.id) return;
     if (!user.is_deleted) return;
-    if (!window.confirm(`Restore ${user.email || user.full_name || 'this user'}?`)) return;
+
+    setConfirmDialog({
+      type: 'restore',
+      user,
+    });
+  };
+
+  const runRestoreUser = async () => {
+    const user = confirmDialog?.user;
+    if (!user) return;
 
     setIsMutating(true);
     try {
@@ -435,6 +457,7 @@ export default function AdminUsersPage() {
       );
     } finally {
       setIsMutating(false);
+      setConfirmDialog(null);
     }
   };
 
@@ -678,6 +701,7 @@ export default function AdminUsersPage() {
 
   return (
     <div className="min-h-screen au-page-bg" style={{ padding: '32px 40px', maxWidth: '1280px', margin: '0 auto' }}>
+        <Breadcrumbs items={[{ label: 'Home', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Users' }]} />
         {/* ─── PAGE HEADER ─── */}
         <div className="au-page-header">
           <div className="au-page-header-text">
@@ -912,6 +936,30 @@ export default function AdminUsersPage() {
           <li>Their accounts will be marked as deleted but retained for audit/history.</li>
         </ul>
       </ConfirmationDialog>
+
+      <ConfirmationDialog
+        isOpen={confirmDialog?.type === 'toggle-active'}
+        onClose={() => setConfirmDialog(null)}
+        onConfirm={runToggleActive}
+        title="Toggle Active Status"
+        description={confirmDialog?.confirmLabel || 'Toggle this user\'s active status?'}
+        confirmText="Toggle"
+        variant="info"
+        itemName={confirmDialog?.user?.email || confirmDialog?.user?.full_name}
+        loading={isMutating}
+      />
+
+      <ConfirmationDialog
+        isOpen={confirmDialog?.type === 'restore'}
+        onClose={() => setConfirmDialog(null)}
+        onConfirm={runRestoreUser}
+        title="Restore User"
+        description={`Restore ${confirmDialog?.user?.email || confirmDialog?.user?.full_name || 'this user'}? They will regain access to the platform.`}
+        confirmText="Restore"
+        variant="info"
+        itemName={confirmDialog?.user?.email || confirmDialog?.user?.full_name}
+        loading={isMutating}
+      />
 
       <UserDetailDrawer
         user={selectedUser}

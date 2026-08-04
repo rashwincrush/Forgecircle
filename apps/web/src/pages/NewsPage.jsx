@@ -256,7 +256,7 @@ export default function NewsPage() {
       {!loading && featuredNews.length > 0 && (
         <div className="mb-10">
           <div className="flex items-center gap-2 mb-5">
-            <Sparkles className="w-5 h-5 text-amber-500" />
+            <Sparkles className="w-5 h-5 text-slate-500" />
             <h2 className="text-sm font-bold text-gray-900 uppercase tracking-widest">
               Featured
             </h2>
@@ -296,7 +296,7 @@ export default function NewsPage() {
                         {heroFeatured.category.name}
                       </span>
                     )}
-                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">
+                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
                       <Sparkles className="w-3 h-3 inline mr-1" />
                       Featured
                     </span>
@@ -362,7 +362,7 @@ export default function NewsPage() {
                           {item.category.name}
                         </span>
                       )}
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide bg-amber-100 text-amber-700">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide bg-slate-100 text-slate-700">
                         Featured
                       </span>
                     </div>

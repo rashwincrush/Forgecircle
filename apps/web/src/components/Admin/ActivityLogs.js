@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { adminRpc } from '../../api/admin';
 import logger from '../../utils/logger';
+import { Breadcrumbs } from '../common/Breadcrumbs';
 import {
   MagnifyingGlassIcon,
   FunnelIcon,
@@ -46,8 +47,8 @@ const CATEGORY_CONFIG = {
   update: {
     label: 'Updated',
     icon: PencilIcon,
-    color: 'bg-amber-100 text-amber-700 border-amber-200',
-    dotColor: 'bg-amber-500',
+    color: 'bg-slate-100 text-slate-700 border-slate-200',
+    dotColor: 'bg-slate-500',
   },
   delete: {
     label: 'Deleted',
@@ -64,8 +65,8 @@ const CATEGORY_CONFIG = {
   permission: {
     label: 'Permission',
     icon: ShieldCheckIcon,
-    color: 'bg-orange-100 text-orange-700 border-orange-200',
-    dotColor: 'bg-orange-500',
+    color: 'bg-slate-100 text-slate-700 border-slate-200',
+    dotColor: 'bg-slate-500',
   },
   auth: {
     label: 'Auth',
@@ -86,7 +87,7 @@ const ENTITY_CONFIG = {
   event: { label: 'Event', icon: CalendarIcon, color: 'text-blue-600' },
   job: { label: 'Job', icon: BriefcaseIcon, color: 'text-green-600' },
   group: { label: 'Group', icon: UserGroupIcon, color: 'text-purple-600' },
-  profile: { label: 'Profile', icon: UserIcon, color: 'text-amber-600' },
+  profile: { label: 'Profile', icon: UserIcon, color: 'text-slate-600' },
   mentorship: { label: 'Mentorship', icon: AcademicCapIcon, color: 'text-indigo-600' },
   connection: { label: 'Connection', icon: LinkIcon, color: 'text-pink-600' },
   message: { label: 'Message', icon: ChatBubbleLeftRightIcon, color: 'text-cyan-600' },
@@ -297,7 +298,7 @@ const DetailsPanel = ({ log, isExpanded }) => {
           <h4 className="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">Impact</h4>
           <div className="flex flex-wrap gap-2">
             {Object.entries(log.impact).map(([key, value]) => (
-              <span key={key} className="inline-flex items-center px-2 py-1 rounded bg-amber-100 text-amber-800 text-xs">
+              <span key={key} className="inline-flex items-center px-2 py-1 rounded bg-slate-100 text-slate-800 text-xs">
                 <strong className="mr-1">{key}:</strong> {String(value)}
               </span>
             ))}
@@ -487,6 +488,7 @@ const ActivityLogs = () => {
 
   return (
     <div className="space-y-4">
+      <Breadcrumbs items={[{ label: 'Home', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Activity Logs' }]} />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

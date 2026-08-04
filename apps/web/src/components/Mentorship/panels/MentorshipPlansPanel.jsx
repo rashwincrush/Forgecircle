@@ -102,7 +102,7 @@ export default function MentorshipPlansPanel() {
 
   const statusBadge = (status) => {
     const styles = {
-      pending_acceptance: 'bg-yellow-100 text-yellow-800',
+      pending_acceptance: 'bg-slate-100 text-slate-800',
       active: 'bg-green-100 text-green-800',
       completed: 'bg-blue-100 text-blue-800',
       declined: 'bg-red-100 text-red-800',

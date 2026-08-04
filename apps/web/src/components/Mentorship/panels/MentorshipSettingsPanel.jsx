@@ -155,7 +155,7 @@ export default function MentorshipSettingsPanel({ mode }) {
               Tell members what you can help with, how you prefer to work, and how much capacity you have.
             </p>
           </div>
-          <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 whitespace-nowrap">
+          <span className="inline-flex items-center rounded-full bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 whitespace-nowrap">
             {mentorStatus === 'approved' ? 'Approved' : 'Draft'}
           </span>
         </div>

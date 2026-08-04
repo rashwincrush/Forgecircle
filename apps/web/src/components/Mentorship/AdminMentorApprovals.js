@@ -613,7 +613,7 @@ const AdminMentorApprovals = () => {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-medium text-amber-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700">
                 <Clock className="w-3.5 h-3.5" />
                 {totalPending} pending
               </span>
@@ -899,7 +899,7 @@ const AdminMentorApprovals = () => {
                             </div>
                             <p className="text-sm text-gray-500 mt-0.5">{selectedRecord.applicant?.email}</p>
                             <div className="flex items-center gap-2 mt-2 flex-wrap">
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-xs text-amber-700 font-medium">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-slate-50 border border-slate-200 px-2 py-0.5 text-xs text-slate-700 font-medium">
                                 <Clock className="w-3 h-3" />
                                 {formatWaitingTimeLong(selectedRecord.created_at)}
                               </span>
@@ -913,7 +913,7 @@ const AdminMentorApprovals = () => {
                                 <span className={'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ' +
                                   (selectedRecord.applicant.alumni_verification_status === 'approved'
                                     ? 'bg-green-50 border-green-200 text-green-700'
-                                    : 'bg-amber-50 border-amber-200 text-amber-700'
+                                    : 'bg-slate-50 border-slate-200 text-slate-700'
                                   )}>
                                   <ShieldCheck className="w-3 h-3" />
                                   Alumni: {selectedRecord.applicant.alumni_verification_status}

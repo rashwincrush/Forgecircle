@@ -50,48 +50,6 @@ export async function ensureDmThreadWith(otherUserId, metadata = {}) {
   return p;
 }
 
-/**
- * TS-MSG-10 — Fire-and-forget notification to the DM recipient.
- * Queries v_my_dm_threads to find the other participant, then sends a
- * 'new_message' notification via the notify_user RPC. Never throws.
- * @param {string} threadId - DM thread UUID
- */
-async function notifyDmRecipient(threadId) {
-  try {
-    const { data: userData } = await supabase.auth.getUser();
-    const me = userData?.user?.id;
-    if (!me) return;
-
-    // Use the v_my_dm_threads view to get the other participant (recipient)
-    const { data: thread, error } = await supabase
-      .from('v_my_dm_threads')
-      .select('thread_id, other_user_id, other_user_name')
-      .eq('thread_id', threadId)
-      .maybeSingle();
-    if (error || !thread?.other_user_id) return;
-
-    // Fetch sender's display name for the notification message
-    const { data: myProfile } = await supabase
-      .from('profiles')
-      .select('full_name')
-      .eq('id', me)
-      .maybeSingle();
-    const senderName = myProfile?.full_name || 'someone';
-
-    await supabase.schema('public').rpc('notify_user', {
-      p_recipient_id: thread.other_user_id,
-      p_type: 'new_message',
-      p_title: 'New Message',
-      p_message: `You have a new message from ${senderName}`,
-      p_link: '/messages',
-      p_metadata: { entity_type: 'dm', thread_id: threadId },
-    });
-  } catch (e) {
-    // eslint-disable-next-line no-console
-    console.warn('notifyDmRecipient: non-fatal failure', e?.message || e);
-  }
-}
-
 export async function sendDmMessage(threadId, body, metadata = null) {
   if (!threadId) throw new Error('threadId required');
   if (!body || !body.trim()) throw new Error('Message body cannot be empty');
@@ -131,10 +89,6 @@ export async function sendDmMessage(threadId, body, metadata = null) {
 
   // TS-MSG-10: Notification now handled by trg_dispatch_dm_messages DB trigger
   // calling dispatch_notification(). Frontend call removed to prevent duplicates.
-  // notifyDmRecipient(threadId).catch((e) => {
-  //   // eslint-disable-next-line no-console
-  //   console.warn('notifyDmRecipient: non-fatal failure', e?.message || e);
-  // });
 
   return messageId;
 }

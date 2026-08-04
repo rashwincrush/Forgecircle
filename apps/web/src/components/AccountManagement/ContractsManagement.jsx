@@ -30,7 +30,7 @@ dayjs.extend(relativeTime);
 
 const STATUS_META = {
   active: { label: 'Active', color: 'bg-green-100 text-green-800' },
-  expiring: { label: 'Expiring', color: 'bg-amber-100 text-amber-800' },
+  expiring: { label: 'Expiring', color: 'bg-slate-100 text-slate-800' },
   expired: { label: 'Expired', color: 'bg-red-100 text-red-800' },
   renewed: { label: 'Renewed', color: 'bg-blue-100 text-blue-800' },
   cancelled: { label: 'Cancelled', color: 'bg-gray-100 text-gray-800' },

@@ -1,7 +1,7 @@
 import { supabase } from '../utils/supabase';
 
-export async function getDashboardSummaryForUser(userId) {
-  const { data, error } = await supabase.rpc('get_dashboard_summary_for_user', { p_user_id: userId });
+export async function getDashboardSummaryForUser(userId, { signal } = {}) {
+  const { data, error } = await supabase.rpc('get_dashboard_summary_for_user', { p_user_id: userId }, { abortSignal: signal });
   if (error) throw error;
   return data;
 }

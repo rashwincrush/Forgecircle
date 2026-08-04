@@ -125,21 +125,31 @@ const MessagingSystem = () => {
       return;
     }
     fetchingConvsRef.current = true;
+    // P0 fix: network timeout — prevent indefinite spinner
+    const fetchController = new AbortController();
+    const fetchTimeout = setTimeout(() => fetchController.abort(), 15000);
     try {
       const hasThreads = Array.isArray(threads) && threads.length > 0;
       if (!hasThreads) setLoading(true);
-      const data = await fetchMyThreads();
+      const data = await fetchMyThreads({ abortSignal: fetchController.signal });
       setThreads(Array.isArray(data) ? data : []);
+      setError(null);
       logActivity({ action: 'dm_threads_list_load', meta: { count: (data || []).length }, route: '/messages' });
     } catch (err) {
-      logger.error('Error fetching threads:', err);
-      setError('Failed to load conversations');
+      if (err.name === 'AbortError') {
+        logger.error('Thread fetch timed out after 15s');
+        setError('Loading conversations timed out. Please refresh the page.');
+      } else {
+        logger.error('Error fetching threads:', err);
+        setError('Failed to load conversations');
+      }
       if (!convErrNotifiedRef.current) {
-        showError('Failed to load conversations');
+        showError(err.name === 'AbortError' ? 'Loading timed out. Please refresh.' : 'Failed to load conversations');
         convErrNotifiedRef.current = true;
         setTimeout(() => { convErrNotifiedRef.current = false; }, 5000);
       }
     } finally {
+      clearTimeout(fetchTimeout);
       setLoading(false);
       fetchingConvsRef.current = false;
       lastFetchAtRef.current = Date.now();
@@ -390,16 +400,24 @@ const MessagingSystem = () => {
                 </>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Message categories">
               <button
                 className={`px-3 py-1 rounded-full border ${activeTab==='chats' ? 'bg-ocean-50 border-ocean-300 text-ocean-700' : 'bg-white border-gray-300 text-gray-700'}`}
                 onClick={() => setTab('chats')}
+                role="tab"
+                aria-selected={activeTab === 'chats'}
+                aria-controls="chats-panel"
+                id="chats-tab"
               >
                 Chats
               </button>
               <button
                 className={`px-3 py-1 rounded-full border ${activeTab==='connections' ? 'bg-ocean-50 border-ocean-300 text-ocean-700' : 'bg-white border-gray-300 text-gray-700'}`}
                 onClick={() => setTab('connections')}
+                role="tab"
+                aria-selected={activeTab === 'connections'}
+                aria-controls="connections-panel"
+                id="connections-tab"
               >
                 Connections {counts?.received > 0 ? `(${counts.received})` : ''}
               </button>
@@ -427,13 +445,13 @@ const MessagingSystem = () => {
 
         {/* Content */}
         {activeTab === 'connections' ? (
-          <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
+          <div className="flex flex-col flex-1 min-h-0 overflow-y-auto" role="tabpanel" id="connections-panel" aria-labelledby="connections-tab">
             <div className="w-full">
               <ConnectionsPanel currentUserId={currentUser?.id} />
             </div>
           </div>
         ) : (
-          <div className="flex flex-col md:flex-row flex-1 min-h-0">
+          <div className="flex flex-col md:flex-row flex-1 min-h-0" role="tabpanel" id="chats-panel" aria-labelledby="chats-tab">
             {/* Sidebar */}
             <div className={`${selectedThread ? 'hidden' : 'block'} md:block w-full md:w-96 lg:w-[26rem] border-r border-gray-200 overflow-y-auto`}>
               <ConversationList

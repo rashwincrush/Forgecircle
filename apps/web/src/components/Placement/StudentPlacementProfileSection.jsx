@@ -280,7 +280,7 @@ export default function StudentPlacementProfileSection() {
           {hasActiveApplications && (
             <div
               data-testid="cgpa-update-warning"
-              className="rounded-md bg-yellow-50 border border-yellow-200 p-3 text-sm text-yellow-800"
+              className="rounded-md bg-slate-50 border border-slate-200 p-3 text-sm text-slate-800"
             >
               Note: Updating your CGPA will affect your eligibility for future drives. Existing applications will not be affected.
             </div>
@@ -427,7 +427,7 @@ export default function StudentPlacementProfileSection() {
               {autosaveStatus === 'saved' && 'Auto-saved'}
               {autosaveStatus === 'restored' && 'Restored from auto-save'}
               {autosaveStatus === 'conflict' && (
-                <span className="text-amber-600 font-medium">
+                <span className="text-slate-600 font-medium">
                   ⚠ Auto-save from another device is outdated. Server data shown is newer.
                 </span>
               )}

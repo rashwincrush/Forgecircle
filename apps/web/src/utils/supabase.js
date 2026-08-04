@@ -979,7 +979,7 @@ export const fetchConversations = async (userId) => {
     try {
       const { data: myConvs, error: convsError } = await supabase
         .from('conversation_participants')
-        .select('conversation_id, conversation:conversations(id, last_message_at, created_at)')
+        .select('conversation_id, conversation:conversations(id, created_at)')
         .eq('user_id', userId);
       if (convsError) return { data: null, error: convsError };
 
@@ -989,7 +989,7 @@ export const fetchConversations = async (userId) => {
       (myConvs || []).forEach(r => {
         if (!seen.has(r.conversation_id)) {
           seen.add(r.conversation_id);
-          convIds.push({ id: r.conversation_id, last_message_at: r.conversation?.last_message_at || null, created_at: r.conversation?.created_at || null });
+          convIds.push({ id: r.conversation_id, last_message_at: null, created_at: r.conversation?.created_at || null });
         }
       });
 
@@ -997,7 +997,7 @@ export const fetchConversations = async (userId) => {
       const detailed = await Promise.all(convIds.map(async (c) => {
         const { data: otherRow } = await supabase
           .from('conversation_participants')
-          .select('user:profiles(id, full_name, avatar_url, is_online)')
+          .select('user:profiles(id, full_name, avatar_url)')
           .eq('conversation_id', c.id)
           .neq('user_id', userId)
           .limit(1)

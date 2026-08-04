@@ -81,12 +81,12 @@ export default function PublicProfilePreview({ userId }) {
   if (error === 'not_public') {
     return (
       <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-6">
           <div className="flex items-start gap-3">
-            <InformationCircleIcon className="w-5 h-5 text-amber-600 mt-0.5" aria-hidden="true" />
+            <InformationCircleIcon className="w-5 h-5 text-slate-600 mt-0.5" aria-hidden="true" />
             <div>
-              <p className="text-amber-800 font-medium">Your profile isn't public yet</p>
-              <p className="text-amber-700 text-sm mt-1">
+              <p className="text-slate-800 font-medium">Your profile isn't public yet</p>
+              <p className="text-slate-700 text-sm mt-1">
                 Your profile will appear in the directory once approved. This preview will be available then.
               </p>
             </div>

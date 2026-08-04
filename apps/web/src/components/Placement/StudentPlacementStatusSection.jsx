@@ -348,7 +348,7 @@ export default function StudentPlacementStatusSection() {
                       onClick={() => handleAppeal(app)}
                       disabled={appealingId === app.id}
                       data-testid={`appeal-${app.id}`}
-                      className="text-xs font-medium text-amber-600 hover:text-amber-800 disabled:opacity-50"
+                      className="text-xs font-medium text-slate-600 hover:text-slate-800 disabled:opacity-50"
                     >
                       {appealingId === app.id ? 'Submitting...' : 'Request Appeal'}
                     </button>
@@ -429,7 +429,7 @@ export default function StudentPlacementStatusSection() {
                             isExpired
                               ? 'bg-red-100 text-red-800'
                               : isUrgent
-                              ? 'bg-orange-100 text-orange-800'
+                              ? 'bg-slate-100 text-slate-800'
                               : 'bg-blue-50 text-blue-700'
                           }`} data-testid={`offer-deadline-${offer.id}`}>
                             {isExpired ? (

@@ -15,7 +15,7 @@ import logger from '../../utils/logger';
 
 const SCORE_COLORS = [
   { min: 50, color: '#16a34a', label: 'Highly engaged' },
-  { min: 20, color: '#d97706', label: 'Moderately engaged' },
+  { min: 20, color: '#475569', label: 'Moderately engaged' },
   { min: 0,  color: '#dc2626', label: 'Low engagement' },
 ];
 
@@ -99,11 +99,11 @@ export default function AlumniEngagementScore({ academicYear }) {
           </div>
           <div style={{ fontSize: '11px', color: '#15803d' }}>Highly engaged</div>
         </div>
-        <div style={{ padding: '10px', background: '#fffbeb', borderRadius: '8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: '#d97706' }}>
+        <div style={{ padding: '10px', background: '#f8fafc', borderRadius: '8px', textAlign: 'center' }}>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: '#475569' }}>
             {summary.moderately_engaged || 0}
           </div>
-          <div style={{ fontSize: '11px', color: '#d97706' }}>Moderate</div>
+          <div style={{ fontSize: '11px', color: '#475569' }}>Moderate</div>
         </div>
         <div style={{ padding: '10px', background: '#fef2f2', borderRadius: '8px', textAlign: 'center' }}>
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#dc2626' }}>

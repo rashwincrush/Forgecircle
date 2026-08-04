@@ -85,9 +85,9 @@ function DisconnectConfirmDialog({ peer, onConfirm, onCancel, impact, checkingIm
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Disconnect from {name}?</h3>
 
         {impact && (
-          <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-            <p className="text-sm font-medium text-yellow-800 mb-2">⚠️ This will affect:</p>
-            <ul className="text-sm text-yellow-700 space-y-1">
+          <div className="mb-4 p-3 bg-slate-50 border border-slate-200 rounded-lg">
+            <p className="text-sm font-medium text-slate-800 mb-2">⚠️ This will affect:</p>
+            <ul className="text-sm text-slate-700 space-y-1">
               {impact.mentorships > 0 && <li>• {impact.mentorships} active mentorship relationship(s)</li>}
               {impact.applications > 0 && <li>• {impact.applications} job application(s)</li>}
               {impact.events > 0 && <li>• {impact.events} upcoming event(s)</li>}

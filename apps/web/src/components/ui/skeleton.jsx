@@ -4,7 +4,7 @@ function Skeleton({
   className,
   ...props
 }) {
-  return (<div className={cn("animate-pulse rounded-lg bg-ocean-100", className)} {...props} />);
+  return (<div className={cn("animate-pulse rounded-lg bg-[var(--fc-border-soft)]", className)} {...props} />);
 }
 
 export { Skeleton }

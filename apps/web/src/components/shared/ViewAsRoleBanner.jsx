@@ -96,7 +96,7 @@ export default function ViewAsRoleBanner() {
   // Role preview mode (amber banner — original behavior)
   return (
     <div
-      className="fixed top-0 left-0 right-0 z-[9999] bg-amber-500 text-white shadow-lg"
+      className="fixed top-0 left-0 right-0 z-[9999] bg-slate-500 text-white shadow-lg"
       role="alert"
       aria-live="polite"
     >
@@ -108,14 +108,14 @@ export default function ViewAsRoleBanner() {
             <span className="mx-2 opacity-75">|</span>
             <span className="opacity-90">Read Only — writes are blocked</span>
           </span>
-          <span className="flex items-center gap-1 ml-2 px-2 py-0.5 rounded bg-amber-600 text-xs">
+          <span className="flex items-center gap-1 ml-2 px-2 py-0.5 rounded bg-slate-600 text-xs">
             <ClockIcon className="h-3.5 w-3.5" />
             {timeLabel}
           </span>
         </div>
         <button
           onClick={exitPreview}
-          className="flex items-center gap-1 px-3 py-1 rounded bg-white text-amber-700 text-sm font-medium hover:bg-amber-50 transition-colors"
+          className="flex items-center gap-1 px-3 py-1 rounded bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
         >
           <XMarkIcon className="h-4 w-4" />
           Exit Preview

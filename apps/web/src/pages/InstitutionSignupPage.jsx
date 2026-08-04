@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTenant } from '../contexts/TenantContext';
-import { supabase } from '../utils/supabase';
+import { rpcWithRetry } from '../utils/rpcWithRetry';
 import logger from '../utils/logger';
 import { getDisciplines, getDisciplineTheme } from '../services/templateService';
 
@@ -58,7 +58,7 @@ export default function InstitutionSignupPage() {
       if (!form.name || form.name.length < 2) throw new Error('Institution name is required');
       if (!form.slug || form.slug.length < 2) throw new Error('Institution slug is required');
 
-      const { data: tenantId, error: rpcError } = await supabase.rpc('create_institution', {
+      const { data: tenantId, error: rpcError } = await rpcWithRetry('create_institution', {
         p_name: form.name.trim(),
         p_slug: form.slug,
         p_domain: form.domain?.trim() || null,

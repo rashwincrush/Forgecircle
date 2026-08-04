@@ -229,6 +229,22 @@
   transform: translateY(-1px);
 }
 
+.v3-stat-card-clickable {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.v3-stat-card-clickable:hover {
+  border-color: var(--fc-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.v3-stat-card-clickable:focus-visible {
+  outline: 2px solid var(--fc-primary);
+  outline-offset: 2px;
+}
+
 .v3-stat-icon {
   width: 48px;
   height: 48px;
@@ -337,7 +353,7 @@ body.night .v3-form-textarea:focus {
 
 .profile-strength-card:hover {
   border-color: var(--fc-border-strong, #d1d5db);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--fc-shadow-hover);
 }
 
 .profile-strength-header {
@@ -383,7 +399,7 @@ body.night .v3-form-textarea:focus {
   background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.5s infinite;
-  border-radius: 4px;
+  border-radius: var(--fc-radius-small);
 }
 
 @keyframes skeleton-shimmer {

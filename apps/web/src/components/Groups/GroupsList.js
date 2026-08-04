@@ -80,7 +80,7 @@ const GroupCard = ({ group, isMember, isGroupAdmin, hasPendingRequest, onJoinLea
     membershipState = 'pending_request';
     ctaLabel = 'Request pending';
     ctaDisabled = true;
-    ctaClass = 'text-sm px-3 py-1.5 rounded-md bg-yellow-100 text-yellow-700 border border-yellow-300 cursor-not-allowed';
+    ctaClass = 'text-sm px-3 py-1.5 rounded-md bg-slate-100 text-slate-700 border border-slate-300 cursor-not-allowed';
   } else if (!joinCheck.allowed) {
     // Use centralized join check reason
     membershipState = 'blocked';
@@ -190,7 +190,7 @@ const GroupCard = ({ group, isMember, isGroupAdmin, hasPendingRequest, onJoinLea
               <span
                 className={`px-2 py-1 rounded-full ${
                   groupStatus.statusColor === 'green' ? 'bg-green-100 text-green-700' :
-                  groupStatus.statusColor === 'yellow' ? 'bg-yellow-100 text-yellow-700' :
+                  groupStatus.statusColor === 'yellow' ? 'bg-slate-100 text-slate-700' :
                   groupStatus.statusColor === 'red' ? 'bg-red-100 text-red-700' :
                   'bg-gray-100 text-gray-700'
                 }`}

@@ -2,7 +2,7 @@
  * sidebarNav.test.js
  *
  * TST-07: Tests that the Placement sidebar parent has a path (P3-3 fix)
- * so clicking it navigates to /admin/placement-drives.
+ * so clicking it navigates to /placement-staff/drives.
  */
 import sidebarNav from '../sidebarNav';
 
@@ -15,7 +15,7 @@ describe('sidebarNav Placement group (P3-3)', () => {
 
   test('placement group has path property for clickable parent', () => {
     expect(placementGroup.path).toBeDefined();
-    expect(placementGroup.path).toBe('/admin/placement-drives');
+    expect(placementGroup.path).toBe('/placement-staff/drives');
   });
 
   test('placement group has 5 sub-items', () => {
@@ -24,11 +24,11 @@ describe('sidebarNav Placement group (P3-3)', () => {
 
   test('placement group items have correct paths', () => {
     const paths = placementGroup.items.map((i) => i.path);
-    expect(paths).toContain('/admin/companies');
-    expect(paths).toContain('/admin/placement-drives');
-    expect(paths).toContain('/admin/outcomes');
-    expect(paths).toContain('/admin/placement-referrals');
-    expect(paths).toContain('/admin/placement-audit-trail');
+    expect(paths).toContain('/placement-staff/companies');
+    expect(paths).toContain('/placement-staff/drives');
+    expect(paths).toContain('/placement-staff/outcomes');
+    expect(paths).toContain('/placement-staff/referrals');
+    expect(paths).toContain('/placement-staff/audit-trail');
   });
 
   test('placement group has placementOnly flag', () => {

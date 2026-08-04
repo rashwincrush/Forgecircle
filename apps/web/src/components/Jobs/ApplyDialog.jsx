@@ -241,6 +241,8 @@ export default function ApplyDialog({ open, onClose, jobId, deadline, onSuccess 
               context="employer_inquiry"
               placeholder="Write a short note to the employer (optional)."
               rows={4}
+              maxLength={1000}
+              id="apply-dialog-note"
             />
           </div>
           <div className="flex items-center justify-end gap-2">

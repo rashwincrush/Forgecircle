@@ -52,6 +52,7 @@ import {
   getProfileFieldTemplates,
   buildColumnMappingWithAliases,
 } from '../../services/templateService';
+import { ConfirmationDialog } from '../../components/shared/ConfirmationDialog';
 
 const SUPPORTED_TABLES = [
   { value: 'profiles', label: 'User Profiles' },
@@ -109,6 +110,9 @@ const CSVImportExport = () => {
   const [executed, setExecuted] = useState(false);
   const [profileFieldTemplates, setProfileFieldTemplates] = useState([]);
   const selectedFileRef = useRef(null);
+
+  // Confirmation dialog state
+  const [confirmDialog, setConfirmDialog] = useState(null);
 
   useEffect(() => {
     selectedFileRef.current = selectedFile;
@@ -411,28 +415,36 @@ const CSVImportExport = () => {
     }
   };
 
-  const handleRollback = async (batchId) => {
+  const handleRollback = (batchId) => {
     if (!batchId) return;
-    if (!window.confirm(`Rollback import batch ${batchId}? This cannot be undone.`)) return;
+    setConfirmDialog({
+      title: 'Rollback Import Batch',
+      description: `Rollback import batch ${batchId}? This cannot be undone.`,
+      confirmText: 'Rollback',
+      variant: 'danger',
+      itemName: `Batch ${batchId}`,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        setLoading(true);
+        setError('');
+        setSuccess('');
 
-    setLoading(true);
-    setError('');
-    setSuccess('');
+        try {
+          const data = await invokeImportProcessor('rollback', { batchId });
+          if (!data || !data.success) {
+            throw new Error(data?.errors?.[0]?.message || 'Rollback failed');
+          }
 
-    try {
-      const data = await invokeImportProcessor('rollback', { batchId });
-      if (!data || !data.success) {
-        throw new Error(data?.errors?.[0]?.message || 'Rollback failed');
-      }
-
-      setSuccess(`Batch ${batchId} rolled back successfully`);
-      fetchImportHistory();
-    } catch (err) {
-      logger.error('Error rolling back import:', err);
-      setError(`Rollback failed: ${err.message}`);
-    } finally {
-      setLoading(false);
-    }
+          setSuccess(`Batch ${batchId} rolled back successfully`);
+          fetchImportHistory();
+        } catch (err) {
+          logger.error('Error rolling back import:', err);
+          setError(`Rollback failed: ${err.message}`);
+        } finally {
+          setLoading(false);
+        }
+      },
+    });
   };
 
   const handleExport = async (tableName) => {
@@ -453,7 +465,12 @@ const CSVImportExport = () => {
         const value = row[header];
         if (value === null || value === undefined) return '';
         if (typeof value === 'object') return JSON.stringify(value);
-        return value;
+        // CSV injection prevention: prepend single quote to cells starting with formula characters
+        const strValue = String(value);
+        if (/^[=+\-@\t\r]/.test(strValue)) {
+          return `'${strValue}`;
+        }
+        return strValue;
       }));
 
       const csvContent = Papa.unparse({ fields: headers, data: rows });
@@ -601,8 +618,8 @@ const CSVImportExport = () => {
         </Box>
       </Box>
 
-      {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
-      {success && <Alert severity="success" sx={{ mb: 3 }}>{success}</Alert>}
+      {error && <Alert severity="error" sx={{ mb: 3 }} role="alert">{error}</Alert>}
+      {success && <Alert severity="success" sx={{ mb: 3 }} role="status" aria-live="polite">{success}</Alert>}
 
       {showHistory ? (
         <Paper sx={{ p: 3, mb: 4 }}>
@@ -1021,6 +1038,20 @@ const CSVImportExport = () => {
           )}
         </Paper>
       )}
+
+      <ConfirmationDialog
+        isOpen={!!confirmDialog}
+        onClose={() => setConfirmDialog(null)}
+        onConfirm={confirmDialog?.onConfirm}
+        title={confirmDialog?.title || ''}
+        description={confirmDialog?.description || ''}
+        confirmText={confirmDialog?.confirmText || 'Confirm'}
+        variant={confirmDialog?.variant || 'danger'}
+        itemName={confirmDialog?.itemName}
+        loading={confirmDialog?.loading}
+      >
+        {confirmDialog?.children}
+      </ConfirmationDialog>
     </Box>
   );
 };

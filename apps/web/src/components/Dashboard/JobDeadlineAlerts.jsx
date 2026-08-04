@@ -20,9 +20,9 @@ import logger from '../../utils/logger';
  */
 
 const URGENCY_STYLES = {
-  critical: { color: '#dc2626', bg: '#fef2f2', border: '#fecaca', label: 'Critical' },
-  urgent:   { color: '#d97706', bg: '#fffbeb', border: '#fde68a', label: 'Urgent' },
-  warning:  { color: '#2563eb', bg: '#eff6ff', border: '#bfdbfe', label: 'Closing soon' },
+  critical: { color: 'var(--fc-error)', bg: 'var(--fc-error-soft)', border: 'var(--fc-border)', label: 'Critical' },
+  urgent:   { color: 'var(--fc-accent)', bg: 'var(--fc-surface-soft)', border: 'var(--fc-border)', label: 'Urgent' },
+  warning:  { color: 'var(--fc-primary)', bg: 'var(--fc-surface-soft)', border: 'var(--fc-border)', label: 'Closing soon' },
 };
 
 function formatHoursRemaining(hours) {
@@ -38,15 +38,18 @@ export default function JobDeadlineAlerts() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const fetchAlerts = useCallback(async () => {
     if (!user?.id) return;
     setLoading(true);
+    setError(null);
     try {
       const result = await getJobDeadlineAlerts(user.id);
       setData(result);
     } catch (err) {
       logger.error('[JobDeadlineAlerts] Error:', err);
+      setError(err);
       setData(null);
     } finally {
       setLoading(false);
@@ -62,9 +65,29 @@ export default function JobDeadlineAlerts() {
 
   if (loading) {
     return (
-      <div className="v3-card" style={{ padding: '20px' }}>
-        <div className="skeleton-line" style={{ width: '40%', height: '16px', marginBottom: '12px' }} />
-        <div className="skeleton-line" style={{ width: '100%', height: '50px' }} />
+      <div className="v3-card" style={{ padding: '20px' }} role="status" aria-live="polite">
+        <div className="skeleton-line" style={{ width: '40%', height: '16px', marginBottom: '12px' }} aria-hidden="true" />
+        <div className="skeleton-line" style={{ width: '100%', height: '50px' }} aria-hidden="true" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="v3-card" style={{ padding: '20px' }} role="alert">
+        <h3 className="v3-card-title" style={{ fontSize: '16px', marginBottom: '8px' }}>
+          <span style={{ fontSize: '18px' }}>⏰</span> Closing soon
+        </h3>
+        <p style={{ fontSize: '13px', color: '#6b7280', marginBottom: '8px' }}>
+          Unable to load deadline alerts right now.
+        </p>
+        <button
+          onClick={fetchAlerts}
+          aria-label="Retry loading job deadline alerts"
+          style={{ fontSize: '13px', fontWeight: 600, color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer' }}
+        >
+          Retry
+        </button>
       </div>
     );
   }
@@ -72,22 +95,22 @@ export default function JobDeadlineAlerts() {
   const alerts = data?.items || [];
 
   if (alerts.length === 0) {
-    return null; // Don't show this widget if no alerts — clean dashboard
+    return null; // No urgent deadlines — clean dashboard, intentional design
   }
 
   return (
-    <div className="v3-card" style={{ padding: '20px', border: '1px solid #fde68a', background: '#fffbeb' }}>
-      <div className="v3-card-header" style={{ marginBottom: '12px' }}>
+    <div className="v3-card" style={{ padding: '20px', border: '1px solid var(--fc-border)', background: 'var(--fc-surface-soft)', minWidth: 0 }}>
+      <div className="v3-card-header flex flex-col sm:flex-row sm:items-center sm:justify-between" style={{ marginBottom: '12px', gap: '4px' }}>
         <h3 className="v3-card-title" style={{ fontSize: '16px', display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span style={{ fontSize: '18px' }}>⏰</span>
           Closing soon
         </h3>
-        <span style={{ fontSize: '12px', color: '#6b7280' }}>
+        <span style={{ fontSize: '12px', color: 'var(--fc-text-muted)' }}>
           {alerts.length} {alerts.length === 1 ? 'job' : 'jobs'} need your attention
         </span>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div className="flex flex-col gap-2">
         {alerts.slice(0, 3).map((alert) => {
           const style = URGENCY_STYLES[alert.urgency_level] || URGENCY_STYLES.warning;
           return (
@@ -105,22 +128,23 @@ export default function JobDeadlineAlerts() {
                 textDecoration: 'none',
                 color: 'inherit',
                 transition: 'transform 0.15s',
+                minWidth: 0,
               }}
               onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
             >
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{
-                  fontSize: '14px', fontWeight: 600, color: '#111827',
+                  fontSize: '14px', fontWeight: 600, color: 'var(--fc-text-heading)',
                   whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                 }}>
                   {alert.title}
                 </div>
-                <div style={{ fontSize: '12px', color: '#6b7280' }}>
+                <div style={{ fontSize: '12px', color: 'var(--fc-text-muted)' }}>
                   {alert.company_name || 'Company'} · {alert.location || 'Remote'}
                 </div>
               </div>
-              <div style={{ textAlign: 'right', flexShrink: 0, marginLeft: '8px' }}>
+              <div style={{ textAlign: 'right', flexShrink: 0, marginLeft: '8px', minWidth: 0 }}>
                 <div style={{
                   fontSize: '13px', fontWeight: 700, color: style.color,
                 }}>
@@ -141,12 +165,9 @@ export default function JobDeadlineAlerts() {
       {alerts.length > 3 && (
         <Link
           to="/jobs?filter=closing-soon"
+          className="block mt-3 text-[13px] font-semibold hover:underline"
           style={{
-            display: 'block',
-            marginTop: '12px',
-            fontSize: '13px',
-            fontWeight: 600,
-            color: '#d97706',
+            color: 'var(--fc-accent)',
             textDecoration: 'none',
           }}
         >

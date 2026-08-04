@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { getDataVerificationSnapshot } from '../../api/admin';
+import { usePermissions } from '../../hooks/usePermissions';
+import logger from '../../utils/logger';
 
 const Section = ({ title, children, actions }) => (
   <div className="glass-card rounded-lg p-6">
@@ -52,7 +54,9 @@ export default function DataVerificationDashboard() {
       setApplications(applications);
       setCompanies(companies);
     } catch (e) {
-      setError(e.message || String(e));
+      // P2 fix: Don't expose raw error strings to users
+      setError('Unable to load data verification snapshot. Please try again.');
+      logger.error('DataVerificationDashboard fetch error:', e);
     } finally {
       setLoading(false);
     }
@@ -118,6 +122,37 @@ export default function DataVerificationDashboard() {
 
   const appIssueRows = useMemo(() => appIssues.filter(i => i.resume_missing_for_inapp), [appIssues]);
 
+  // P1 fix: Defense-in-depth — verify admin role at component level
+  const { isAdminLike } = usePermissions();
+  if (!isAdminLike) {
+    return <div className="p-6 text-center text-gray-500">You do not have permission to access this page.</div>;
+  }
+
+  // Build issue badges for a job row
+  const renderJobIssues = (r) => {
+    const badges = [];
+    if (r.missing_created_by) badges.push(<span key="mc" className="inline-block px-2 py-0.5 text-xs rounded bg-red-100 text-red-700 mr-1">Missing created_by</span>);
+    if (r.url_exclusive_violation) badges.push(<span key="uv" className="inline-block px-2 py-0.5 text-xs rounded bg-slate-100 text-slate-700 mr-1">&gt;1 URL set</span>);
+    if (r.deadline_past_active_approved) badges.push(<span key="pd" className="inline-block px-2 py-0.5 text-xs rounded bg-slate-100 text-slate-700 mr-1">Past deadline</span>);
+    return badges.length ? badges : <span className="text-xs text-gray-400">—</span>;
+  };
+
+  // Detail tooltip text for technical columns
+  const renderJobDetail = (r) => {
+    const parts = [];
+    if (r.created_by) parts.push(`Created By: ${r.created_by}`);
+    if (r.posted_by) parts.push(`Posted By: ${r.posted_by}`);
+    if (r.company_id) parts.push(`Company: ${r.company_id}`);
+    if (r.company_owner) parts.push(`Owner: ${r.company_owner}`);
+    if (r.deadline) parts.push(`Deadline: ${r.deadline}`);
+    if (r.url_fields != null) parts.push(`URL Fields: ${r.url_fields}`);
+    return parts.join(' · ') || 'No additional details';
+  };
+
+  const StatusBadge = ({ value, label }) => (
+    <span className={`inline-block px-2 py-0.5 text-xs rounded ${value ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{label}</span>
+  );
+
   return (
     <div className="space-y-6">
       <div className="glass-card rounded-lg p-6">
@@ -145,55 +180,60 @@ export default function DataVerificationDashboard() {
         </div>
       </div>
 
-      <Section title="Jobs: Issues">
-        <Table
-          columns={[
-            { key: 'id', label: 'Job ID' },
-            { key: 'title', label: 'Title' },
-            { key: 'created_by', label: 'Created By' },
-            { key: 'posted_by', label: 'Posted By' },
-            { key: 'company_id', label: 'Company' },
-            { key: 'company_owner', label: 'Company Owner' },
-            { key: 'is_active', label: 'Active' },
-            { key: 'is_approved', label: 'Approved' },
-            { key: 'deadline', label: 'Deadline' },
-            { key: 'url_fields', label: 'URL Fields' },
-            { key: 'missing_created_by', label: 'Missing created_by' },
-            { key: 'url_exclusive_violation', label: '>1 URL set' },
-            { key: 'deadline_past_active_approved', label: 'Past deadline & visible' },
-          ]}
-          rows={jobIssueRows}
-          empty="No issues detected in sampled jobs"
-        />
-      </Section>
+      {loading ? (
+        <div className="space-y-3" role="status" aria-live="polite">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="h-12 bg-gray-100 rounded-lg animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <>
+          <Section title="Jobs: Issues">
+            <Table
+              columns={[
+                { key: 'id', label: 'Job ID' },
+                { key: 'title', label: 'Title', render: (r) => (
+                  <span title={renderJobDetail(r)} className="cursor-help">{r.title || '—'}</span>
+                ) },
+                { key: 'issues', label: 'Issues', render: renderJobIssues },
+                { key: 'is_active', label: 'Active', render: (r) => <StatusBadge value={r.is_active} label={r.is_active ? 'Yes' : 'No'} /> },
+                { key: 'is_approved', label: 'Approved', render: (r) => <StatusBadge value={r.is_approved} label={r.is_approved ? 'Yes' : 'No'} /> },
+                { key: 'action', label: 'Action', render: (r) => <a href={`/admin/jobs/${r.id}`} className="text-ocean-600 hover:underline text-xs">View</a> },
+              ]}
+              rows={jobIssueRows}
+              empty="No issues detected in sampled jobs"
+            />
+          </Section>
 
-      <Section title="Applications: Issues">
-        <Table
-          columns={[
-            { key: 'id', label: 'Application ID' },
-            { key: 'job_id', label: 'Job ID' },
-            { key: 'applicant_id', label: 'Applicant' },
-            { key: 'status', label: 'Status' },
-            { key: 'resume_url', label: 'Resume URL' },
-            { key: 'created_at', label: 'Applied' },
-            { key: 'resume_missing_for_inapp', label: 'Missing resume (in-app)' },
-          ]}
-          rows={appIssueRows}
-          empty="No issues detected in sampled applications"
-        />
-      </Section>
+          <Section title="Applications: Issues">
+            <Table
+              columns={[
+                { key: 'id', label: 'Application ID' },
+                { key: 'job_id', label: 'Job ID' },
+                { key: 'applicant_id', label: 'Applicant' },
+                { key: 'status', label: 'Status' },
+                { key: 'resume_url', label: 'Resume URL' },
+                { key: 'created_at', label: 'Applied' },
+                { key: 'resume_missing_for_inapp', label: 'Missing resume (in-app)' },
+              ]}
+              rows={appIssueRows}
+              empty="No issues detected in sampled applications"
+            />
+          </Section>
 
-      <Section title="Companies (sample)">
-        <Table
-          columns={[
-            { key: 'id', label: 'Company ID' },
-            { key: 'name', label: 'Name' },
-            { key: 'created_by', label: 'Created By' },
-          ]}
-          rows={companies}
-          empty="No companies in sample"
-        />
-      </Section>
+          <Section title="Companies (sample)">
+            <Table
+              columns={[
+                { key: 'id', label: 'Company ID' },
+                { key: 'name', label: 'Name' },
+                { key: 'created_by', label: 'Created By' },
+              ]}
+              rows={companies}
+              empty="No companies in sample"
+            />
+          </Section>
+        </>
+      )}
     </div>
   );
 }

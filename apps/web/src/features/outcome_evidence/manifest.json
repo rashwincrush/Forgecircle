@@ -4,7 +4,7 @@
   "display_name": "Outcome Evidence Center",
   "description": "Read-only analytics dashboard for institutional outcome tracking — leadership summary and placement outcomes with drill-downs.",
   "routes": [
-    "/admin/outcomes"
+    "/placement-staff/outcomes"
   ],
   "sidebar": {
     "group_id": "placement",

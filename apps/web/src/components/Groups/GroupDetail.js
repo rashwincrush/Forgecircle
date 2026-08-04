@@ -1044,7 +1044,7 @@ const GroupDetail = () => {
           <div className="max-w-3xl mx-auto px-4 py-12">
             <div className="bg-white rounded-2xl shadow-lg p-10 text-center">
               <div className="flex justify-center mb-6">
-                <div className="p-4 rounded-full bg-amber-100 text-amber-600">
+                <div className="p-4 rounded-full bg-slate-100 text-slate-600">
                   <Shield className="w-8 h-8" />
                 </div>
               </div>
@@ -1095,7 +1095,7 @@ const GroupDetail = () => {
         <div className="max-w-3xl mx-auto px-4 py-12">
           <div className="bg-white rounded-2xl shadow-lg p-10 text-center">
             <div className="flex justify-center mb-6">
-              <div className="p-4 rounded-full bg-amber-100 text-amber-600">
+              <div className="p-4 rounded-full bg-slate-100 text-slate-600">
                 <Shield className="w-8 h-8" />
               </div>
             </div>
@@ -1445,7 +1445,7 @@ const GroupDetail = () => {
                     ) : (group.is_approved || group.approval_status === 'approved') ? (
                       <span className="px-2 py-1 rounded-full text-xs bg-green-100 text-green-700">Approved</span>
                     ) : (
-                      <span className="px-2 py-1 rounded-full text-xs bg-yellow-100 text-yellow-700">Pending</span>
+                      <span className="px-2 py-1 rounded-full text-xs bg-slate-100 text-slate-700">Pending</span>
                     )
                   )}
                 </div>
@@ -1527,7 +1527,7 @@ const GroupDetail = () => {
           </div>
           {/* Pending approval banner for creator/admins */}
           {((user?.id === group.created_by) || (isAdminLike)) && !group.is_approved && (
-            <div className="rounded-lg border-2 border-amber-300 bg-amber-50 text-amber-800 p-4 mt-6 flex items-start gap-3">
+            <div className="rounded-lg border-2 border-slate-300 bg-slate-50 text-slate-800 p-4 mt-6 flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold mb-1">Pending Approval</p>
@@ -1870,17 +1870,17 @@ const GroupDetail = () => {
               {(isAdmin || isModerator) && pendingMembers.length > 0 && (
                 <div className="mb-8">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                    <span className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></span>
+                    <span className="w-2 h-2 bg-slate-500 rounded-full animate-pulse"></span>
                     Pending Join Requests ({pendingMembers.length})
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {pendingMembers.map(pending => (
-                      <article key={pending.user_id} className="bg-yellow-50 border border-yellow-200 p-4 rounded-lg shadow-sm">
+                      <article key={pending.user_id} className="bg-slate-50 border border-slate-200 p-4 rounded-lg shadow-sm">
                         <div className="flex items-center gap-3 mb-3">
                           <img
                             src={pending.user?.avatar_url || '/default-avatar.svg'}
                             alt={`${pending.user?.full_name || 'Member'}'s avatar`}
-                            className="w-12 h-12 rounded-full border-2 border-yellow-300"
+                            className="w-12 h-12 rounded-full border-2 border-slate-300"
                             onError={(e) => {
                               e.target.onerror = null;
                               e.target.src = '/default-avatar.svg';
@@ -1930,7 +1930,7 @@ const GroupDetail = () => {
                     <article key={member.user.id} className="bg-white p-4 rounded-lg shadow relative" aria-label={`Member: ${member.user.full_name}`}>
                       {/* Admin/owner badge */}
                       {member.role === 'owner' && (
-                        <span className="absolute top-2 right-2 bg-amber-500 text-white text-xs px-2 py-1 rounded-full flex items-center font-medium">
+                        <span className="absolute top-2 right-2 bg-slate-500 text-white text-xs px-2 py-1 rounded-full flex items-center font-medium">
                           <Shield size={12} className="mr-1" aria-hidden="true" /> Owner
                         </span>
                       )}

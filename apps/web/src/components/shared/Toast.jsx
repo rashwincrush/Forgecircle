@@ -20,8 +20,8 @@ const toastStyles = {
     className: 'bg-red-50 border-red-200 text-red-800',
   },
   warning: {
-    icon: <AlertTriangle className="w-5 h-5 text-amber-500" />,
-    className: 'bg-amber-50 border-amber-200 text-amber-800',
+    icon: <AlertTriangle className="w-5 h-5 text-slate-500" />,
+    className: 'bg-slate-50 border-slate-200 text-slate-800',
   },
   info: {
     icon: <Info className="w-5 h-5 text-sky-500" />,

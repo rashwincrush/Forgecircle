@@ -163,7 +163,7 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
         </div>
       )}
       {!isOAuthOnly && (
-        <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800" role="note">
+        <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-sm text-slate-800" role="note">
           ⚠️ For security, you'll be signed out after changing your password. You'll need to log in again with your new password.
         </div>
       )}

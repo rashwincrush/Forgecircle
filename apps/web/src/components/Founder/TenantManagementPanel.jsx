@@ -35,8 +35,8 @@ import LanguageAdminPanel from './LanguageAdminPanel';
 
 // ─── Tenant Card ───────────────────────────────────────────────────────
 const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, onRemoveMember, expanded, onToggleExpand }) => {
-  const planColors = { alumni_connect: '#2563EB', placements: '#10b981', complete_campus: '#ec4899' };
-  const planColor = planColors[tenant.plan] || '#6b7280';
+  const planColors = { alumni_connect: 'var(--fc-primary)', placements: 'var(--fc-success)', complete_campus: 'var(--fc-super-admin-accent)' };
+  const planColor = planColors[tenant.plan] || 'var(--fc-text-muted)';
 
   return (
     <div className="fc-tenant-card" style={{ borderLeftColor: tenant.primary_color || planColor }}>
@@ -84,7 +84,7 @@ const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, on
                   <span className="fc-tenant-member-name">{m.profiles?.full_name || m.profiles?.email || m.user_id.slice(0, 8)}</span>
                   <span className="fc-tenant-member-email">{m.profiles?.email}</span>
                   {/* P0-SEC: Use purple accent for admin role — not error red */}
-                  <span className="fc-tenant-member-role" style={{ color: isAdmin(m.tenant_role) ? '#7c3aed' : 'var(--fc-text-muted)' }}>{m.tenant_role ? ROLE_LABELS[m.tenant_role] : m.tenant_role}</span>
+                  <span className="fc-tenant-member-role" style={{ color: isAdmin(m.tenant_role) ? 'var(--fc-super-admin-accent)' : 'var(--fc-text-muted)' }}>{m.tenant_role ? ROLE_LABELS[m.tenant_role] : m.tenant_role}</span>
                   {onRemoveMember && (
                     <button type="button" onClick={() => onRemoveMember(tenant.id, m.user_id, m.profiles?.full_name || m.profiles?.email || 'member')} className="fc-tenant-btn fc-tenant-btn-sm fc-tenant-btn-danger">Remove</button>
                   )}
@@ -113,7 +113,7 @@ const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, on
 
           {/* Tenant ID */}
           <div className="fc-tenant-id-row">
-            <span className="fc-tenant-id-label">Tenant ID:</span>
+            <span className="fc-tenant-id-label">Institution ID:</span>
             <code className="fc-tenant-id-value">{tenant.id}</code>
           </div>
         </div>
@@ -129,7 +129,7 @@ const TenantModal = ({ tenant, onSave, onClose, saving: parentSaving = false }) 
     slug: tenant?.slug || '',
     name: tenant?.name || '',
     plan: tenant?.plan || 'alumni_connect',
-    primary_color: tenant?.primary_color || '#2563EB',
+    primary_color: tenant?.primary_color || '#0f172a', // matches var(--fc-primary); hex required for type="color" input
     domain: tenant?.domain || '',
     logo_url: tenant?.logo_url || '',
     is_active: tenant?.is_active ?? true,
@@ -227,7 +227,7 @@ const TenantModal = ({ tenant, onSave, onClose, saving: parentSaving = false }) 
           <div className="fc-modal-actions">
             <button type="button" onClick={onClose} className="fc-tenant-btn">Cancel</button>
             <button type="submit" disabled={saving} className="fc-tenant-btn fc-tenant-btn-primary">
-              {saving ? 'Saving...' : isEdit ? 'Update Tenant' : 'Create Tenant'}
+              {saving ? 'Saving...' : isEdit ? 'Update Institution' : 'Create Institution'}
             </button>
           </div>
         </form>
@@ -310,7 +310,7 @@ const AddMemberModal = ({ tenant, onAdd, onClose, saving: parentSaving = false }
             </div>
           )}
           <label className="fc-form-label">
-            Tenant Role
+            Institute Role
             <select value={role} onChange={(e) => setRole(e.target.value)} className="fc-form-input">
               {TENANT_ROLE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -419,9 +419,9 @@ const TenantManagementPanel = () => {
   return (
     <div className="fc-tenant-panel">
       <div className="fc-section-header">
-        <h2>Tenant Management</h2>
+        <h2>Institution Management</h2>
         <button type="button" onClick={() => { setEditingTenant(null); setShowCreateModal(true); }} className="fc-tenant-btn fc-tenant-btn-primary">
-          + New Tenant
+          + New Institution
         </button>
       </div>
       <p className="fc-section-subtitle">

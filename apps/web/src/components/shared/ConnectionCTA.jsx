@@ -175,7 +175,7 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
             )}
           </button>
           {(!isFullyApproved || isBlocked) && (
-            <p className="mt-1 text-xs text-amber-700" role="note">
+            <p className="mt-1 text-xs text-slate-700" role="note">
               {isBlocked
                 ? 'Your account is currently restricted. You cannot send connection requests.'
                 : approvalStatus === 'pending'

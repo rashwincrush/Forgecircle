@@ -30,18 +30,18 @@ export default function ProfileRoutes() {
       {/* Security settings and password management */}
       <Route path="/profile/security" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><Security /></ErrorBoundary></ProtectedRoute>} />
       <Route path="/profile/resume" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><ResumeProfileSettings /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/settings/notifications" element={<ProtectedRoute requiredPermission="access:profile_settings"><ErrorBoundary><NotificationSettings /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/settings/notifications" element={<ProtectedRoute requiredPermission="notifications.access"><ErrorBoundary><NotificationSettings /></ErrorBoundary></ProtectedRoute>} />
       {/* Allow password update page for logged-in users too (e.g., via header button) */}
       <Route path="/update-password" element={<UpdatePassword />} />
       {/* Legacy company creation path */}
-      <Route path="/companies/new" element={<Navigate to="/admin/companies/new" replace />} />
+      <Route path="/companies/new" element={<Navigate to="/placement-staff/companies/new" replace />} />
       <Route path="/companies/:id" element={<PublicCompanyProfile />} />
       <Route path="/company/edit" element={<ProtectedRoute requiredPermission="manage:company_profile"><EditCompanyProfile user={profile || user} /></ProtectedRoute>} />
       {/* Employer company details — single page with hiring team section inline */}
       <Route path="/company" element={<ProtectedRoute requiredPermission="manage:company_profile"><ErrorBoundary><EmployerCompanyProfile /></ErrorBoundary></ProtectedRoute>} />
       {/* Legacy /company/team route redirects to canonical /company */}
       <Route path="/company/team" element={<Navigate to="/company" replace />} />
-      <Route path="/profile/:id" element={<ProtectedRoute requiredPermission="view:alumni_directory"><AlumniProfile /></ProtectedRoute>} />
+      <Route path="/profile/:id" element={<ProtectedRoute requiredPermission="directory.alumni.view"><AlumniProfile /></ProtectedRoute>} />
       <Route path="/privacy-center" element={<ProtectedRoute requiredPermission="access:profile_settings"><PrivacyCenter /></ProtectedRoute>} />
       {/* Employer billing placeholder */}
       <Route path="/billing" element={<ProtectedRoute requiredPermission="access:profile_settings"><FeatureUnavailable /></ProtectedRoute>} />

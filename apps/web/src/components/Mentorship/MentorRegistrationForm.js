@@ -270,7 +270,7 @@ const MentorRegistrationForm = () => {
   const renderStatusPill = () => {
     if (!existingMentorStatus) return null;
 
-    let bg = 'bg-yellow-100 text-yellow-800';
+    let bg = 'bg-slate-100 text-slate-800';
     let icon = '⏳';
     let label = 'Pending review';
 

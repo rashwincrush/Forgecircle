@@ -290,7 +290,7 @@ export default function GroupModerationPanel({ groupId, isAdmin, isModerator }) 
                         <button
                           onClick={() => handleResolve(report.id, 'warn')}
                           disabled={actionLoading === report.id}
-                          className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-yellow-700 bg-yellow-50 border border-yellow-200 rounded-md hover:bg-yellow-100 disabled:opacity-50"
+                          className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md hover:bg-slate-100 disabled:opacity-50"
                         >
                           <AlertTriangle className="w-3.5 h-3.5 mr-1" />
                           Warn
@@ -346,7 +346,7 @@ export default function GroupModerationPanel({ groupId, isAdmin, isModerator }) 
                       ) : isApprove ? (
                         <CheckCircle2 className="w-4 h-4 text-blue-500" />
                       ) : (
-                        <AlertTriangle className="w-4 h-4 text-yellow-500" />
+                        <AlertTriangle className="w-4 h-4 text-slate-500" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">

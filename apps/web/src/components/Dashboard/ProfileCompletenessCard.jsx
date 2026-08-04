@@ -23,7 +23,7 @@ import logger from '../../utils/logger';
 const TIERS = [
   { min: 90, label: 'Excellent',  color: '#16a34a', bg: '#f0fdf4', border: '#bbf7d0' },
   { min: 70, label: 'Strong',     color: '#2563eb', bg: '#eff6ff', border: '#bfdbfe' },
-  { min: 40, label: 'Developing', color: '#d97706', bg: '#fffbeb', border: '#fde68a' },
+  { min: 40, label: 'Developing', color: '#475569', bg: '#f8fafc', border: '#e2e8f0' },
   { min: 0,  label: 'Getting started', color: '#dc2626', bg: '#fef2f2', border: '#fecaca' },
 ];
 
@@ -35,16 +35,19 @@ export default function ProfileCompletenessCard({ onNavigateToProfile }) {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
   const fetchScore = useCallback(async () => {
     if (!user?.id) return;
     setLoading(true);
+    setError(null);
     try {
       const result = await getProfileCompletenessScore(user.id);
       setData(result);
     } catch (err) {
       logger.error('[ProfileCompletenessCard] Error fetching score:', err);
+      setError(err);
       setData(null);
     } finally {
       setLoading(false);
@@ -57,20 +60,36 @@ export default function ProfileCompletenessCard({ onNavigateToProfile }) {
 
   if (loading) {
     return (
-      <div className="v3-card profile-strength-card" style={{ padding: '20px' }}>
+      <div className="v3-card profile-strength-card" style={{ padding: '20px' }} role="status" aria-live="polite">
         <div className="profile-strength-skeleton">
-          <div className="profile-strength-ring-skeleton" />
+          <div className="profile-strength-ring-skeleton" aria-hidden="true" />
           <div className="profile-strength-text-skeleton">
-            <div className="skeleton-line" style={{ width: '60%', height: '16px' }} />
-            <div className="skeleton-line" style={{ width: '40%', height: '12px' }} />
+            <div className="skeleton-line" style={{ width: '60%', height: '16px' }} aria-hidden="true" />
+            <div className="skeleton-line" style={{ width: '40%', height: '12px' }} aria-hidden="true" />
           </div>
         </div>
       </div>
     );
   }
 
-  if (!data) {
-    return null; // Silent fail — don't break the dashboard
+  if (error || !data) {
+    return (
+      <div className="v3-card profile-strength-card" style={{ padding: '20px' }} role="alert">
+        <h3 className="profile-strength-title" style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: 700, color: '#111827' }}>
+          Profile Strength
+        </h3>
+        <p style={{ fontSize: '13px', color: '#6b7280', marginBottom: '8px' }}>
+          Unable to load profile score right now.
+        </p>
+        <button
+          onClick={fetchScore}
+          aria-label="Retry loading profile completeness score"
+          style={{ fontSize: '13px', fontWeight: 600, color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer' }}
+        >
+          Retry
+        </button>
+      </div>
+    );
   }
 
   const score = data.score || 0;

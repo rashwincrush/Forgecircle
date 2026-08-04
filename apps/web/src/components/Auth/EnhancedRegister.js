@@ -827,14 +827,28 @@ const EnhancedRegister = () => {
       }
 
       logger.log('[Register] Starting signup process');
-      const signUpData = await signUpUser(
-        formData.email.trim().toLowerCase(),
-        formData.password,
-        {
-          data: stage2,
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+      // P0 fix: AbortController timeout — prevent indefinite hang on slow network
+      const signupController = new AbortController();
+      const signupTimeout = setTimeout(() => signupController.abort(), 30000);
+      let signUpData;
+      try {
+        signUpData = await signUpUser(
+          formData.email.trim().toLowerCase(),
+          formData.password,
+          {
+            data: stage2,
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            options: { abortSignal: signupController.signal },
+          }
+        );
+      } catch (signupErr) {
+        if (signupErr.name === 'AbortError') {
+          throw new Error('Registration timed out. Please check your connection and try again.');
         }
-      );
+        throw signupErr;
+      } finally {
+        clearTimeout(signupTimeout);
+      }
 
       didSignUp = true;
 
@@ -1132,12 +1146,12 @@ const EnhancedRegister = () => {
         <div>
           <label htmlFor="password" className={commonLabelClass}>Password *</label>
           <div className="relative">
-            <input id="password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required value={formData.password} onChange={handleChange} placeholder="••••••••" className={commonInputClass(errors.password)} />
-            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
-              {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+            <input id="password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required value={formData.password} onChange={handleChange} placeholder="••••••••" className={commonInputClass(errors.password)} aria-required="true" aria-invalid={!!errors.password} aria-describedby={errors.password ? 'password-error' : undefined} />
+            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 rounded-md" aria-label={showPassword ? 'Hide password' : 'Show password'}>
+              {showPassword ? <EyeSlashIcon className="h-5 w-5" aria-hidden="true" /> : <EyeIcon className="h-5 w-5" aria-hidden="true" />}
             </button>
           </div>
-          {errors.password && <p className={commonErrorClass}>{errors.password}</p>}
+          {errors.password && <p id="password-error" className={commonErrorClass} role="alert">{errors.password}</p>}
         </div>
         <div>
           <label htmlFor="confirmPassword" className={commonLabelClass}>Confirm Password *</label>
@@ -1186,7 +1200,7 @@ const EnhancedRegister = () => {
             ) : null}
           </div>
           {errors.confirmPassword && <p className={commonErrorClass}>{errors.confirmPassword}</p>}
-          <div className="flex items-center text-xs text-yellow-700 mt-1 bg-yellow-50 p-1 rounded">
+          <div className="flex items-center text-xs text-slate-700 mt-1 bg-slate-50 p-1 rounded">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
@@ -1422,9 +1436,9 @@ const EnhancedRegister = () => {
           const actualAge = monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate()) ? age - 1 : age;
           if (actualAge >= 18) return null;
           return (
-            <div className="mt-6 p-4 bg-amber-50 border-2 border-amber-300 rounded-lg">
-              <h4 className="text-sm font-semibold text-amber-800 mb-1">Parental Consent Required</h4>
-              <p className="text-xs text-amber-700 mb-4">
+            <div className="mt-6 p-4 bg-slate-50 border-2 border-slate-300 rounded-lg">
+              <h4 className="text-sm font-semibold text-slate-800 mb-1">Parental Consent Required</h4>
+              <p className="text-xs text-slate-700 mb-4">
                 You are under 18. A parent or legal guardian must provide consent to complete registration.
               </p>
               <div className="space-y-4">
