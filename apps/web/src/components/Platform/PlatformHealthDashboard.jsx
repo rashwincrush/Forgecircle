@@ -163,7 +163,7 @@ export default function PlatformHealthDashboard() {
         <button
           onClick={fetchHealth}
           aria-label="Refresh health data"
-          className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
+          className="flex items-center gap-1 text-sm text-slate-700 hover:text-slate-900"
         >
           <ArrowPathIcon className="w-4 h-4" /> Refresh
         </button>
@@ -172,10 +172,10 @@ export default function PlatformHealthDashboard() {
       {/* Health stat cards */}
       {health && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <StatCard label="Total Tenants" value={health.total_tenants} sublabel={`${health.active_tenants} active`} color="#2563eb" />
-          <StatCard label="Total Users" value={health.total_users} sublabel={`${health.billable_seats} billable`} color="#16a34a" />
-          <StatCard label="Avg Seat Util" value={`${Math.round(health.avg_seat_utilization_pct || 0)}%`} color="#d97706" />
-          <StatCard label="Warnings" value={health.tenants_with_warnings} sublabel={`${health.tenants_with_errors} errors`} color="#dc2626" />
+          <StatCard label="Total Institutions" value={health.total_tenants} sublabel={`${health.active_tenants} active`} color="var(--fc-primary)" />
+          <StatCard label="Total Users" value={health.total_users} sublabel={`${health.billable_seats} billable`} color="var(--fc-success)" />
+          <StatCard label="Avg Seat Util" value={`${Math.round(health.avg_seat_utilization_pct || 0)}%`} color="var(--fc-accent)" />
+          <StatCard label="Warnings" value={health.tenants_with_warnings} sublabel={`${health.tenants_with_errors} errors`} color="var(--fc-error)" />
         </div>
       )}
 
@@ -204,7 +204,7 @@ export default function PlatformHealthDashboard() {
         </button>
         <button
           onClick={toggleSelectAll}
-          className="ml-auto text-sm text-slate-500 hover:text-slate-700"
+          className="ml-auto text-sm text-slate-700 hover:text-slate-900"
         >
           {selected.size === tenants.length ? 'Deselect all' : 'Select all'}
         </button>
@@ -213,7 +213,7 @@ export default function PlatformHealthDashboard() {
       {/* Tenant health table */}
       <div className="overflow-x-auto rounded-lg border border-slate-200">
         <table className="min-w-full divide-y divide-slate-200">
-          <caption className="sr-only">Tenant health metrics</caption>
+          <caption className="sr-only">Institution health metrics</caption>
           <thead className="bg-slate-50">
             <tr>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">
@@ -221,11 +221,11 @@ export default function PlatformHealthDashboard() {
                   type="checkbox"
                   checked={selected.size === tenants.length && tenants.length > 0}
                   onChange={toggleSelectAll}
-                  aria-label="Select all tenants"
+                  aria-label="Select all institutions"
                   className="rounded border-slate-300"
                 />
               </th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Tenant</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Institution</th>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Package</th>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Users</th>
               <th className="px-4 py-2 text-left text-xs font-medium text-slate-500 uppercase">Seats</th>
@@ -241,8 +241,8 @@ export default function PlatformHealthDashboard() {
                     <svg className="w-12 h-12 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
-                    <p className="text-sm font-medium text-slate-600">No tenant health data available</p>
-                    <p className="text-xs text-slate-400">Tenant health summaries will appear here once data is available.</p>
+                    <p className="text-sm font-medium text-slate-600">No institution health data available</p>
+                    <p className="text-xs text-slate-400">Institution health summaries will appear here once data is available.</p>
                   </div>
                 </td>
               </tr>
@@ -309,8 +309,8 @@ export default function PlatformHealthDashboard() {
       {/* Empty state */}
       {tenants.length === 0 && !loading && !error && (
         <div className="text-center py-12">
-          <p className="text-slate-500 mb-2">No tenants found.</p>
-          <p className="text-sm text-slate-400">Tenants will appear here once created.</p>
+          <p className="text-slate-500 mb-2">No institutions found.</p>
+          <p className="text-sm text-slate-400">Institutions will appear here once created.</p>
         </div>
       )}
     </div>

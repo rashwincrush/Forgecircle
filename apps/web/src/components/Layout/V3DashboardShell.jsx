@@ -3,6 +3,8 @@ import V3Sidebar from './V3Sidebar';
 import Header from './Header';
 import BlockedUserBanner from '../common/BlockedUserBanner';
 import WarningBanner from '../common/WarningBanner';
+import HelpCenter from '../common/HelpCenter';
+import { ErrorBoundary } from '../shared/ErrorBoundary';
 import { TenantProvider, useTenant } from '../../contexts/TenantContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { PLATFORM_ROLES } from '../../utils/roleLabels';
@@ -86,7 +88,7 @@ function V3DashboardShellInner({ children }) {
 
       {/* Right column: header + main content */}
       <div className="v3-dashboard-right">
-        <div className="v3-dashboard-banners">
+        <aside className="v3-dashboard-banners" aria-label="System banners and alerts">
           <BlockedUserBanner />
           <WarningBanner />
           {showTenantError && (
@@ -103,7 +105,7 @@ function V3DashboardShellInner({ children }) {
               ) : (
                 <>
                   <strong>Could not load your institution.</strong>{' '}
-                  {resolutionError || 'An unexpected error occurred while resolving your tenant context.'}
+                  {resolutionError || 'An unexpected error occurred while resolving your institution context.'}
                   {' '}
                   <button
                     onClick={() => window.location.reload()}
@@ -115,7 +117,7 @@ function V3DashboardShellInner({ children }) {
               )}
             </div>
           )}
-        </div>
+        </aside>
         <Header user={headerUser} />
         <main
           id="main-content"
@@ -126,6 +128,9 @@ function V3DashboardShellInner({ children }) {
           {children}
         </main>
       </div>
+
+      {/* In-app help widget — appears on all authenticated pages */}
+      <ErrorBoundary><HelpCenter /></ErrorBoundary>
     </div>
   );
 }

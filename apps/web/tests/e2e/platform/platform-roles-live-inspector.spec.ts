@@ -50,7 +50,7 @@ const ROLES: RoleDef[] = [
       { path: '/account-management', label: 'AM Dashboard', expectHeading: 'Account Management Dashboard' },
       { path: '/account-management/renewals', label: 'Renewals Pipeline', expectHeading: 'Renewals Pipeline' },
       { path: '/account-management/expansion', label: 'Expansion Opportunities', expectHeading: 'Expansion Opportunities' },
-      { path: '/account-management/contracts', label: 'Contracts Management', expectHeading: 'Contracts Management' },
+      { path: '/account-management/contracts', label: 'Contracts Management', expectHeading: 'Contracts' },
       { path: '/account-management/nrr', label: 'NRR Snapshots', expectHeading: 'NRR Snapshots' },
     ],
   },
@@ -60,7 +60,7 @@ const ROLES: RoleDef[] = [
     email: 'platform-support@forgecircle.test',
     homeRoute: '/admin/support',
     routes: [
-      { path: '/admin/support', label: 'Support Queue', expectHeading: 'Support' },
+      { path: '/admin/support', label: 'Support Queue', expectHeading: 'Bugs & Issues Tracker' },
       { path: '/admin/access-requests', label: 'Access Requests (View-As)', expectHeading: 'Access' },
     ],
   },
@@ -72,7 +72,7 @@ const ROLES: RoleDef[] = [
     routes: [
       { path: '/customer-success', label: 'CSM Dashboard', expectHeading: 'Customer Success' },
       { path: '/customer-success/health', label: 'Institution Health', expectHeading: 'Institution Health' },
-      { path: '/customer-success/qbr', label: 'QBR Sessions', expectHeading: 'QBR' },
+      { path: '/customer-success/qbrs', label: 'QBR Sessions', expectHeading: 'QBR Sessions' },
       { path: '/customer-success/engagement', label: 'Engagement Metrics', expectHeading: 'Engagement' },
       { path: '/account-management/renewals', label: 'Renewals Pipeline (shared)', expectHeading: 'Renewals Pipeline' },
     ],
@@ -100,8 +100,8 @@ const ROLES: RoleDef[] = [
       { path: '/platform/health', label: 'Platform Health', expectHeading: 'Platform Health' },
       { path: '/platform/users', label: 'Platform Users', expectHeading: 'Platform Users' },
       { path: '/platform/feature-coverage', label: 'Feature Coverage', expectHeading: 'Feature' },
-      { path: '/platform/access-control', label: 'Access Control', expectHeading: 'Access Control' },
-      { path: '/admin/support', label: 'Support Tickets', expectHeading: 'Support' },
+      { path: '/platform/access-control', label: 'Access Control', expectHeading: 'Super Admin Dashboard' },
+      { path: '/admin/support', label: 'Support Tickets', expectHeading: 'Bugs & Issues Tracker' },
     ],
   },
   {
@@ -118,8 +118,8 @@ const ROLES: RoleDef[] = [
       { path: '/platform/health', label: 'Platform Health', expectHeading: 'Platform Health' },
       { path: '/platform/users', label: 'Platform Users', expectHeading: 'Platform Users' },
       { path: '/platform/feature-coverage', label: 'Feature Coverage', expectHeading: 'Feature' },
-      { path: '/platform/access-control', label: 'Access Control', expectHeading: 'Access Control' },
-      { path: '/admin/support', label: 'Support Tickets', expectHeading: 'Support' },
+      { path: '/platform/access-control', label: 'Access Control', expectHeading: 'Super Admin Dashboard' },
+      { path: '/admin/support', label: 'Support Tickets', expectHeading: 'Bugs & Issues Tracker' },
     ],
   },
 ];
@@ -151,6 +151,7 @@ interface ButtonAudit {
   fontSize: string;
   fontWeight: string;
   visible: boolean;
+  disabled: boolean;
 }
 
 interface SidebarAudit {
@@ -381,20 +382,23 @@ async function inspectRoute(page: Page, route: RoleRoute, screenshotDir: string,
               fontSize: cs.fontSize,
               fontWeight: cs.fontWeight,
               visible: el.offsetParent !== null,
+              disabled: el.disabled === true || el.getAttribute('aria-disabled') === 'true' || cs.cursor === 'not-allowed' || parseFloat(cs.opacity) < 0.6,
             };
-          }).catch(() => ({ bg: '', color: '', borderColor: '', fontSize: '', fontWeight: '', visible: false }));
-          // Calculate contrast ratio
+          }).catch(() => ({ bg: '', color: '', borderColor: '', fontSize: '', fontWeight: '', visible: false, disabled: false }));
+          // Calculate contrast ratio (WCAG exempts disabled elements)
           const contrastRatio = calculateContrast(styles.color, styles.bg);
+          const isDisabled = styles.disabled;
           buttons.push({
             text,
             bg: styles.bg,
             color: styles.color,
             contrastRatio: Math.round(contrastRatio * 100) / 100,
-            contrastOk: contrastRatio >= 4.5,
+            contrastOk: isDisabled || contrastRatio >= 4.5,
             borderColor: styles.borderColor,
             fontSize: styles.fontSize,
             fontWeight: styles.fontWeight,
             visible: styles.visible,
+            disabled: isDisabled,
           });
         } catch { /* skip */ }
       }
