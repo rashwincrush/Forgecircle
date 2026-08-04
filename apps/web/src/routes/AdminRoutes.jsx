@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useState, useEffect } from 'react';
-import { Route, Navigate } from 'react-router-dom';
+import { Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useFeatureFlagChecker } from '../hooks/useFeatureFlag';
 import { useFeatureFlags, useEntitledFeatures } from '../hooks/usePayments';
@@ -7,6 +7,15 @@ import ProtectedRoute from '../components/Auth/ProtectedRoute';
 import AdminGate from '../components/Admin/AdminGate';
 import { ErrorBoundary } from '../components/shared/ErrorBoundary';
 import { FeatureUnavailable } from '../components/shared';
+
+// RCA-Eagle fix: Preserve query params and hash on backward-compat redirects.
+// React Router's <Navigate to="string"> strips query params and hash by default.
+// This helper reads the current location and appends search + hash to the target.
+function PlacementRedirect({ to }) {
+  const location = useLocation();
+  const target = `${to}${location.search || ''}${location.hash || ''}`;
+  return <Navigate to={target} replace />;
+}
 
 // Admin feature components
 const Analytics = lazy(() => import('../components/Admin/Analytics'));
@@ -76,6 +85,7 @@ function AdminCatchAll() {
   const { isLoading: entLoading } = useEntitledFeatures();
 
   const [ready, setReady] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   useEffect(() => {
     setReady(true);
   }, []);
@@ -87,7 +97,7 @@ function AdminCatchAll() {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg mb-4 mx-auto animate-pulse">
+          <div className="w-16 h-16 bg-[var(--fc-primary)] rounded-lg flex items-center justify-center shadow-lg mb-4 mx-auto animate-pulse">
             <span className="text-white font-bold text-xl">FC</span>
           </div>
           <div className="text-gray-600 text-lg mb-2">Loading...</div>
@@ -99,7 +109,30 @@ function AdminCatchAll() {
   // For admin/platform_owner: if admin_console_enabled is true, the specific routes
   // should have matched. If we're here, either the flag is false or the route doesn't exist.
   // For non-admin: always redirect to dashboard.
-  return <Navigate to="/dashboard" replace />;
+  // Show a brief "Page not found" message before redirecting.
+  if (!redirecting) {
+    setTimeout(() => setRedirecting(true), 3000);
+  }
+  if (redirecting) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return (
+    <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="text-center max-w-md px-6">
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">Page not found</h2>
+        <p className="text-gray-600 mb-6">
+          The admin page you're looking for doesn't exist or may have been moved.
+        </p>
+        <Link
+          to="/dashboard"
+          className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[var(--fc-primary)] hover:bg-[var(--fc-primary-hover)]"
+        >
+          Return to Dashboard
+        </Link>
+        <p className="mt-4 text-xs text-gray-400">Redirecting automatically…</p>
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -122,6 +155,32 @@ export default function AdminRoutes() {
       <Route path="/admin/super-admin" element={<Navigate to="/platform/access-control" replace />} />
       {/* Legacy invitation route — redirect to canonical /admin/invites */}
       <Route path="/admin/invitations" element={<Navigate to="/admin/invites" replace />} />
+
+      {/* RCA-A4: Backward-compat redirects for placement routes renamed from /admin/* to /placement-staff/*
+          These keep old bookmarks working for one release cycle. Safe to remove after 2026-09-04.
+          RCA-Eagle fix: Using PlacementRedirect to preserve query params and hash fragments. */}
+      <Route path="/admin/companies" element={<PlacementRedirect to="/placement-staff/companies" />} />
+      <Route path="/admin/companies/new" element={<PlacementRedirect to="/placement-staff/companies/new" />} />
+      <Route path="/admin/companies/:id" element={<PlacementRedirect to="/placement-staff/companies/:id" />} />
+      <Route path="/admin/companies/:id/edit" element={<PlacementRedirect to="/placement-staff/companies/:id/edit" />} />
+      <Route path="/admin/placement-drives" element={<PlacementRedirect to="/placement-staff/drives" />} />
+      <Route path="/admin/placement-drives/new" element={<PlacementRedirect to="/placement-staff/drives/new" />} />
+      <Route path="/admin/placement-drives/:id" element={<PlacementRedirect to="/placement-staff/drives/:id" />} />
+      <Route path="/admin/placement-drives/:id/edit" element={<PlacementRedirect to="/placement-staff/drives/:id/edit" />} />
+      <Route path="/admin/placement-drives/:id/jobs/new" element={<PlacementRedirect to="/placement-staff/drives/:id/jobs/new" />} />
+      <Route path="/admin/placement-drives/:id/link-jobs" element={<PlacementRedirect to="/placement-staff/drives/:id/link-jobs" />} />
+      <Route path="/admin/placement-drives/:id/eligibility" element={<PlacementRedirect to="/placement-staff/drives/:id/eligibility" />} />
+      <Route path="/admin/placement-drives/:id/applicants" element={<PlacementRedirect to="/placement-staff/drives/:id/applicants" />} />
+      <Route path="/admin/placement-drives/:id/interviews" element={<PlacementRedirect to="/placement-staff/drives/:id/interviews" />} />
+      <Route path="/admin/placement-drives/:id/offers" element={<PlacementRedirect to="/placement-staff/drives/:id/offers" />} />
+      <Route path="/admin/placement-drives/:id/reports" element={<PlacementRedirect to="/placement-staff/drives/:id/reports" />} />
+      <Route path="/admin/jobs/applications/:id" element={<PlacementRedirect to="/placement-staff/jobs/applications/:id" />} />
+      <Route path="/admin/placement-reports/:id" element={<PlacementRedirect to="/placement-staff/reports/:id" />} />
+      <Route path="/admin/placement-referrals" element={<PlacementRedirect to="/placement-staff/referrals" />} />
+      <Route path="/admin/placement-audit-trail" element={<PlacementRedirect to="/placement-staff/audit-trail" />} />
+      <Route path="/admin/placement-funnel" element={<PlacementRedirect to="/placement-staff/funnel" />} />
+      <Route path="/admin/accreditation-reports" element={<PlacementRedirect to="/placement-staff/accreditation-reports" />} />
+      <Route path="/admin/outcomes" element={<PlacementRedirect to="/placement-staff/outcomes" />} />
 
       {/* Admin Console routes */}
       {isEnabled('admin_console_enabled') && (
@@ -152,8 +211,11 @@ export default function AdminRoutes() {
           <Route path="/admin/package-builder" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><PackageBuilder /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/news" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminNewsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/breach" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminBreachWorkflow /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          {/* Tenant admin access requests queue — consent flow for platform_support */}
-          <Route path="/admin/access-requests" element={<ProtectedRoute requiredPermission="tenant.members.manage"><AdminGate><ErrorBoundary><TenantAccessRequestsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          {/* Tenant admin access requests queue — consent flow for platform_support.
+              Ship-Ready fix (2026-08-05): Removed AdminGate wrapper and changed permission
+              from 'tenant.members.manage' to 'platform.support.access' so platform_support
+              role can access its own access-requests consent flow. PS is NOT admin-level. */}
+          <Route path="/admin/access-requests" element={<ProtectedRoute requiredPermission="platform.support.access" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><TenantAccessRequestsPage /></ErrorBoundary></ProtectedRoute>} />
         </>
       )}
 
@@ -391,6 +453,7 @@ function PlatformCatchAll() {
   const { isLoading: entLoading } = useEntitledFeatures();
 
   const [ready, setReady] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   useEffect(() => {
     setReady(true);
   }, []);
@@ -401,7 +464,7 @@ function PlatformCatchAll() {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg mb-4 mx-auto animate-pulse">
+          <div className="w-16 h-16 bg-[var(--fc-primary)] rounded-lg flex items-center justify-center shadow-lg mb-4 mx-auto animate-pulse">
             <span className="text-white font-bold text-xl">FC</span>
           </div>
           <div className="text-gray-600 text-lg mb-2">Loading...</div>
@@ -410,5 +473,28 @@ function PlatformCatchAll() {
     );
   }
 
-  return <Navigate to="/platform" replace />;
+  // Show a brief "Page not found" message before redirecting to /platform.
+  if (!redirecting) {
+    setTimeout(() => setRedirecting(true), 3000);
+  }
+  if (redirecting) {
+    return <Navigate to="/platform" replace />;
+  }
+  return (
+    <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="text-center max-w-md px-6">
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">Page not found</h2>
+        <p className="text-gray-600 mb-6">
+          The platform page you're looking for doesn't exist or may have been moved.
+        </p>
+        <Link
+          to="/platform"
+          className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[var(--fc-primary)] hover:bg-[var(--fc-primary-hover)]"
+        >
+          Return to Platform
+        </Link>
+        <p className="mt-4 text-xs text-gray-400">Redirecting automatically…</p>
+      </div>
+    </div>
+  );
 }

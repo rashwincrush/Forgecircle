@@ -19566,3 +19566,13 @@ COMMIT;
 -- Reset passwords for am@forgecircle.test, csm@forgecircle.test, platform-owner@forgecircle.test
 -- to ForgeP1lot2026! (canonical test password)
 -- Applied via FoundersOS MCP apply_migration
+
+-- 2026-08-05: ship_ready_fix_support_rpc_access_requests_fk_sidebar
+-- P0-1: Modified admin_list_support_tickets RPC to also allow platform_support
+--       (checks has_platform_permission('platform.support.access') in addition to app_is_admin())
+-- P1-3: Added FK constraints on platform_owner_role_changes (target_user_id, requested_by,
+--       resolved_by → profiles.id) so PostgREST resource embedding works
+-- P0-4: Removed tenant_membership (tenant_role='admin') from platform-owner test account
+--       so PO is a pure platform user and doesn't see tenant-scoped sidebar items
+-- Applied via ForgeCircle MCP apply_migration
+-- Verified: RPC has platform.support.access check, 3 FK constraints exist, PO tenant_memberships=0
