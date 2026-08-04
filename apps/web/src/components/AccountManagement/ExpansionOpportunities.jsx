@@ -95,7 +95,7 @@ export default function ExpansionOpportunities() {
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-4">
       <div className="flex items-center gap-3">
-        <Link to="/account-management" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
+        <Link to="/account-management" className="inline-flex items-center gap-1 text-sm text-gray-800 hover:text-gray-800">
           <ArrowLeftIcon className="w-4 h-4" />
           Dashboard
         </Link>
@@ -121,10 +121,10 @@ export default function ExpansionOpportunities() {
           <RocketLaunchIcon className="w-6 h-6" />
         </div>
         <div>
-          <div className="text-sm text-slate-500 font-medium">Total Pipeline Value</div>
+          <div className="text-sm text-slate-800 font-medium">Total Pipeline Value</div>
           <div className="text-2xl font-semibold text-slate-900">${totalValue.toLocaleString()}</div>
         </div>
-        <div className="ml-auto text-sm text-slate-500">
+        <div className="ml-auto text-sm text-slate-800">
           {filtered.length} opportunity{filtered.length !== 1 ? 'ies' : ''}
         </div>
       </div>
@@ -154,7 +154,7 @@ export default function ExpansionOpportunities() {
           <button
             type="button"
             onClick={() => { setStatusFilter(''); setSearch(''); }}
-            className="text-xs text-gray-500 hover:text-red-600"
+            className="text-xs text-gray-800 hover:text-red-600"
           >
             Clear filters
           </button>
@@ -180,7 +180,7 @@ export default function ExpansionOpportunities() {
         <div className="text-center py-12">
           <RocketLaunchIcon className="mx-auto h-12 w-12 text-gray-400" />
           <h3 className="mt-2 text-sm font-medium text-gray-900">No expansion opportunities</h3>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-800">
             {(statusFilter || search) ? 'Try adjusting your filters.' : 'Opportunities will appear here once they are identified.'}
           </p>
         </div>
@@ -190,7 +190,7 @@ export default function ExpansionOpportunities() {
         <div className="space-y-3">
           {filtered.map((opp) => {
             const meta = STATUS_META[opp.status] || STATUS_META.identified;
-            const tenantName = opp.tenants?.name || 'Unknown Tenant';
+            const tenantName = opp.tenants?.name || 'Unknown Institution';
             return (
               <div key={opp.id} className="flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-3">
@@ -199,7 +199,7 @@ export default function ExpansionOpportunities() {
                   </div>
                   <div>
                     <div className="text-sm font-medium text-gray-900">{tenantName}</div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-gray-800">
                       {TYPE_LABELS[opp.type] || opp.type}
                       {opp.notes && <span className="ml-2">— {opp.notes}</span>}
                     </div>
@@ -207,7 +207,7 @@ export default function ExpansionOpportunities() {
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <div className="text-xs text-gray-500">Est. Value</div>
+                    <div className="text-xs text-gray-800">Est. Value</div>
                     <div className="text-sm font-semibold text-gray-900">${Number(opp.estimated_value || 0).toLocaleString()}</div>
                   </div>
                   <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${meta.color}`}>

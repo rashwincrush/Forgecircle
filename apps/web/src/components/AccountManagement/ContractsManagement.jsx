@@ -33,7 +33,7 @@ const STATUS_META = {
   expiring: { label: 'Expiring', color: 'bg-amber-100 text-amber-800' },
   expired: { label: 'Expired', color: 'bg-red-100 text-red-800' },
   renewed: { label: 'Renewed', color: 'bg-blue-100 text-blue-800' },
-  cancelled: { label: 'Cancelled', color: 'bg-gray-100 text-gray-700' },
+  cancelled: { label: 'Cancelled', color: 'bg-gray-100 text-gray-800' },
 };
 
 export default function ContractsManagement() {
@@ -89,7 +89,7 @@ export default function ContractsManagement() {
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-4">
       <div className="flex items-center gap-3">
-        <Link to="/account-management" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
+        <Link to="/account-management" className="inline-flex items-center gap-1 text-sm text-gray-800 hover:text-gray-800">
           <ArrowLeftIcon className="w-4 h-4" />
           Dashboard
         </Link>
@@ -115,10 +115,10 @@ export default function ContractsManagement() {
           <DocumentTextIcon className="w-6 h-6" />
         </div>
         <div>
-          <div className="text-sm text-slate-500 font-medium">Total Contract ARR</div>
+          <div className="text-sm text-slate-800 font-medium">Total Contract ARR</div>
           <div className="text-2xl font-semibold text-slate-900">${totalArr.toLocaleString()}</div>
         </div>
-        <div className="ml-auto text-sm text-slate-500">
+        <div className="ml-auto text-sm text-slate-800">
           {filtered.length} contract{filtered.length !== 1 ? 's' : ''}
         </div>
       </div>
@@ -148,7 +148,7 @@ export default function ContractsManagement() {
           <button
             type="button"
             onClick={() => { setStatusFilter(''); setSearch(''); }}
-            className="text-xs text-gray-500 hover:text-red-600"
+            className="text-xs text-gray-800 hover:text-red-600"
           >
             Clear filters
           </button>
@@ -174,7 +174,7 @@ export default function ContractsManagement() {
         <div className="text-center py-12">
           <DocumentTextIcon className="mx-auto h-12 w-12 text-gray-400" />
           <h3 className="mt-2 text-sm font-medium text-gray-900">No contracts found</h3>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-800">
             {(statusFilter || search) ? 'Try adjusting your filters.' : 'Contracts will appear here once they are created.'}
           </p>
         </div>
@@ -184,7 +184,7 @@ export default function ContractsManagement() {
         <div className="space-y-3">
           {filtered.map((contract) => {
             const meta = STATUS_META[contract.status] || STATUS_META.active;
-            const tenantName = contract.tenants?.name || 'Unknown Tenant';
+            const tenantName = contract.tenants?.name || 'Unknown Institution';
             return (
               <div key={contract.id} className="flex items-center justify-between p-4 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-3">
@@ -193,7 +193,7 @@ export default function ContractsManagement() {
                   </div>
                   <div>
                     <div className="text-sm font-medium text-gray-900">{tenantName}</div>
-                    <div className="text-xs text-gray-500 flex items-center gap-1">
+                    <div className="text-xs text-gray-800 flex items-center gap-1">
                       <CalendarIcon className="w-3 h-3" />
                       {contract.start_date ? dayjs(contract.start_date).format('MMM D, YYYY') : '—'} → {contract.end_date ? dayjs(contract.end_date).format('MMM D, YYYY') : '—'}
                     </div>
@@ -201,7 +201,7 @@ export default function ContractsManagement() {
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <div className="text-xs text-gray-500">ARR</div>
+                    <div className="text-xs text-gray-800">ARR</div>
                     <div className="text-sm font-semibold text-gray-900">${Number(contract.arr || 0).toLocaleString()}</div>
                   </div>
                   <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${meta.color}`}>

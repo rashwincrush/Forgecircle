@@ -87,7 +87,7 @@ export default function RenewalsPipeline() {
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-4">
       <div className="flex items-center gap-3">
-        <Link to={homePath} className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
+        <Link to={homePath} className="inline-flex items-center gap-1 text-sm text-gray-800 hover:text-gray-800">
           <ArrowLeftIcon className="w-4 h-4" />
           Dashboard
         </Link>
@@ -98,7 +98,7 @@ export default function RenewalsPipeline() {
       {homePath === '/customer-success' && (
         <div className="flex flex-wrap gap-2 text-xs">
           <Link to="/customer-success/health" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
-            <HeartIcon className="w-3.5 h-3.5" /> Tenant Health
+            <HeartIcon className="w-3.5 h-3.5" /> Institution Health
           </Link>
           <Link to="/customer-success/qbrs" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
             <ClipboardDocumentListIcon className="w-3.5 h-3.5" /> QBR Sessions
@@ -152,7 +152,7 @@ export default function RenewalsPipeline() {
             <button
               type="button"
               onClick={() => { setSearch(''); setStatusFilter(''); }}
-              className="inline-flex items-center gap-1 px-3 py-2 text-sm text-gray-500 hover:text-gray-700"
+              className="inline-flex items-center gap-1 px-3 py-2 text-sm text-gray-800 hover:text-gray-800"
             >
               <XCircleIcon className="w-4 h-4" />
               Clear
@@ -167,7 +167,7 @@ export default function RenewalsPipeline() {
           <h3 className="mt-2 text-sm font-medium text-gray-900">
             {hasFilters ? 'No renewals match your filters' : 'No renewals in pipeline'}
           </h3>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-800">
             {hasFilters ? 'Try adjusting your search or filter.' : 'Renewals will appear here as contract end dates approach.'}
           </p>
         </div>
@@ -175,9 +175,9 @@ export default function RenewalsPipeline() {
 
       {!loading && !error && filteredRenewals.length > 0 && (
         <div className="space-y-3">
-          <div className="text-xs text-gray-500">{filteredRenewals.length} of {renewals.length} renewals</div>
+          <div className="text-xs text-gray-800">{filteredRenewals.length} of {renewals.length} renewals</div>
           {filteredRenewals.map((entry) => {
-            const tenantName = entry.tenants?.name || 'Unknown Tenant';
+            const tenantName = entry.tenants?.name || 'Unknown Institution';
             const statusColor = entry.status === 'renewed' ? 'bg-green-100 text-green-800'
               : entry.status === 'churned' ? 'bg-red-100 text-red-800'
               : entry.status === 'in_review' ? 'bg-amber-100 text-amber-800'
@@ -190,10 +190,10 @@ export default function RenewalsPipeline() {
                   </div>
                   <div>
                     <div className="text-sm font-medium text-gray-900">{tenantName}</div>
-                    <div className="text-xs text-gray-500 flex items-center gap-1">
+                    <div className="text-xs text-gray-800 flex items-center gap-1">
                       <CalendarIcon className="w-3 h-3" />
                       {entry.renewal_date ? dayjs(entry.renewal_date).format('MMM D, YYYY') : 'No date set'}
-                      {entry.arr && <span className="ml-2 font-medium text-gray-700">${Number(entry.arr).toLocaleString()}</span>}
+                      {entry.arr && <span className="ml-2 font-medium text-gray-800">${Number(entry.arr).toLocaleString()}</span>}
                     </div>
                   </div>
                 </div>

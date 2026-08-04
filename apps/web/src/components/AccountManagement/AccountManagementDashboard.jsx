@@ -44,9 +44,9 @@ function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
         <Icon className="w-6 h-6" />
       </div>
       <div className="min-w-0">
-        <div className="text-sm text-slate-500 font-medium">{label}</div>
+        <div className="text-sm text-slate-800 font-medium">{label}</div>
         <div className="text-2xl font-semibold text-slate-900 truncate">{value}</div>
-        {subtext && <div className="text-xs text-slate-500 mt-1">{subtext}</div>}
+        {subtext && <div className="text-xs text-slate-800 mt-1">{subtext}</div>}
       </div>
     </div>
   );
@@ -124,7 +124,7 @@ export default function AccountManagementDashboard() {
       {/* Header */}
       <div>
         <h1 className="text-xl font-semibold text-gray-900">Account Management Dashboard</h1>
-        <p className="text-sm text-gray-500 mt-1">Manage renewals pipeline, expansion, and contracts</p>
+        <p className="text-sm text-gray-800 mt-1">Manage renewals pipeline, expansion, and contracts</p>
       </div>
 
       {/* KPI Cards */}
@@ -144,7 +144,7 @@ export default function AccountManagementDashboard() {
             </div>
             <div>
               <div className="text-sm font-medium text-gray-900">Renewals Pipeline</div>
-              <div className="text-xs text-gray-500">Track upcoming renewals</div>
+              <div className="text-xs text-gray-800">Track upcoming renewals</div>
             </div>
           </div>
           <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
@@ -156,7 +156,7 @@ export default function AccountManagementDashboard() {
             </div>
             <div>
               <div className="text-sm font-medium text-gray-900">Expansion</div>
-              <div className="text-xs text-gray-500">Upsell opportunities</div>
+              <div className="text-xs text-gray-800">Upsell opportunities</div>
             </div>
           </div>
           <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
@@ -168,7 +168,7 @@ export default function AccountManagementDashboard() {
             </div>
             <div>
               <div className="text-sm font-medium text-gray-900">Contracts</div>
-              <div className="text-xs text-gray-500">View and manage contracts</div>
+              <div className="text-xs text-gray-800">View and manage contracts</div>
             </div>
           </div>
           <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
@@ -180,7 +180,7 @@ export default function AccountManagementDashboard() {
             </div>
             <div>
               <div className="text-sm font-medium text-gray-900">NRR Snapshots</div>
-              <div className="text-xs text-gray-500">Net Revenue Retention</div>
+              <div className="text-xs text-gray-800">Net Revenue Retention</div>
             </div>
           </div>
           <ArrowRightIcon className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
@@ -216,7 +216,7 @@ export default function AccountManagementDashboard() {
           <div className="text-center py-12">
             <BuildingOffice2Icon className="mx-auto h-12 w-12 text-gray-400" />
             <h3 className="mt-2 text-sm font-medium text-gray-900">No accounts found</h3>
-            <p className="mt-1 text-sm text-gray-500">Accounts will appear here once tenants are provisioned.</p>
+            <p className="mt-1 text-sm text-gray-800">Accounts will appear here once institutions are provisioned.</p>
           </div>
         )}
 
@@ -244,19 +244,19 @@ export default function AccountManagementDashboard() {
                 <option value="churned">Churned</option>
               </select>
               {(tenantSearch || tenantStatusFilter) && (
-                <button type="button" onClick={() => { setTenantSearch(''); setTenantStatusFilter(''); }} className="text-xs text-gray-500 hover:text-red-600">
+                <button type="button" onClick={() => { setTenantSearch(''); setTenantStatusFilter(''); }} className="text-xs text-gray-800 hover:text-red-600">
                   Clear filters
                 </button>
               )}
-              <span className="ml-auto text-xs text-gray-500">{filteredTenants.length} of {tenants.length}</span>
+              <span className="ml-auto text-xs text-gray-800">{filteredTenants.length} of {tenants.length}</span>
             </div>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200 text-sm">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Account</th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer Since</th>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Account</th>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Status</th>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Customer Since</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -269,11 +269,11 @@ export default function AccountManagementDashboard() {
                         </div>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${tenant.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'}`}>
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${tenant.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
                           {tenant.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500" title={dayjs(tenant.created_at).format()}>
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-800" title={dayjs(tenant.created_at).format()}>
                         {dayjs(tenant.created_at).fromNow()}
                       </td>
                     </tr>

@@ -99,7 +99,7 @@ export default function NRRSnapshots() {
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-4">
       <div className="flex items-center gap-3">
-        <Link to="/account-management" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
+        <Link to="/account-management" className="inline-flex items-center gap-1 text-sm text-gray-800 hover:text-gray-800">
           <ArrowLeftIcon className="w-4 h-4" />
           Dashboard
         </Link>
@@ -125,10 +125,10 @@ export default function NRRSnapshots() {
           <ChartBarSquareIcon className="w-6 h-6" />
         </div>
         <div>
-          <div className="text-sm text-slate-500 font-medium">Average NRR (All Tenants)</div>
+          <div className="text-sm text-slate-800 font-medium">Average NRR (All Institutions)</div>
           <div className={`text-2xl font-semibold ${nrrColorClass(avgNrr)}`}>{avgNrr.toFixed(1)}%</div>
         </div>
-        <div className="ml-auto text-sm text-slate-500">
+        <div className="ml-auto text-sm text-slate-800">
           {filtered.length} snapshot{filtered.length !== 1 ? 's' : ''}
         </div>
       </div>
@@ -158,12 +158,12 @@ export default function NRRSnapshots() {
           <button
             type="button"
             onClick={() => { setPeriodFilter(''); setSearch(''); }}
-            className="text-xs text-gray-500 hover:text-red-600"
+            className="text-xs text-gray-800 hover:text-red-600"
           >
             Clear filters
           </button>
         )}
-        <span className="ml-auto text-xs text-gray-500">{filtered.length} of {snapshots.length}</span>
+        <span className="ml-auto text-xs text-gray-800">{filtered.length} of {snapshots.length}</span>
       </div>
 
       {loading && (
@@ -185,7 +185,7 @@ export default function NRRSnapshots() {
         <div className="text-center py-12">
           <ChartBarSquareIcon className="mx-auto h-12 w-12 text-gray-400" />
           <h3 className="mt-2 text-sm font-medium text-gray-900">No NRR snapshots found</h3>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-800">
             {(periodFilter || search) ? 'Try adjusting your filters.' : 'NRR snapshots will appear here once they are recorded.'}
           </p>
         </div>
@@ -196,7 +196,7 @@ export default function NRRSnapshots() {
           <table className="min-w-full divide-y divide-slate-200">
             <thead className="bg-slate-50">
               <tr>
-                <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Tenant</th>
+                <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Institution</th>
                 <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Period</th>
                 <th scope="col" className="px-4 py-3 text-right text-xs font-semibold text-slate-600">Starting ARR</th>
                 <th scope="col" className="px-4 py-3 text-right text-xs font-semibold text-slate-600">Ending ARR</th>
@@ -205,7 +205,7 @@ export default function NRRSnapshots() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered.map((snap) => {
-                const tenantName = snap.tenants?.name || 'Unknown Tenant';
+                const tenantName = snap.tenants?.name || 'Unknown Institution';
                 const nrr = Number(snap.nrr_percentage) || 0;
                 return (
                   <tr key={snap.id} className="hover:bg-slate-50 transition-colors">
