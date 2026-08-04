@@ -59,7 +59,11 @@ function V3DashboardShellInner({ children }) {
 
   // Gate 2: inject tenant brand color into the dashboard subtree.
   // Fallback to the locked monochrome system when no tenant color is set.
+  // Platform roles (implementation_officer, platform_admin, platform_owner,
+  // customer_success_manager, account_manager, platform_support) always use
+  // the locked monochrome system — they manage tenants, not belong to one.
   const brandStyle = React.useMemo(() => {
+    if (isPlatformRole) return undefined;
     const color = tenant?.primary_color;
     if (!color) return undefined;
     return {
@@ -69,7 +73,7 @@ function V3DashboardShellInner({ children }) {
       '--fc-primary-hover': `color-mix(in srgb, ${color} 80%, black)`,
       '--fc-primary-soft': `color-mix(in srgb, ${color} 10%, transparent)`,
     };
-  }, [tenant?.primary_color]);
+  }, [tenant?.primary_color, isPlatformRole]);
 
   return (
     <div className="v3-dashboard-shell" style={brandStyle}>

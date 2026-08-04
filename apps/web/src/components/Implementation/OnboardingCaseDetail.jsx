@@ -37,15 +37,15 @@ import {
 dayjs.extend(relativeTime);
 
 const STATUS_META = {
-  in_progress: { label: 'In Progress', color: 'bg-blue-100 text-blue-800', dot: 'bg-blue-500' },
-  completed: { label: 'Completed', color: 'bg-green-100 text-green-800', dot: 'bg-green-500' },
-  failed: { label: 'Failed', color: 'bg-red-100 text-red-800', dot: 'bg-red-500' },
-  abandoned: { label: 'Abandoned', color: 'bg-gray-100 text-gray-700', dot: 'bg-gray-400' },
+  in_progress: { label: 'In Progress', color: 'bg-slate-100 text-slate-800', dot: 'bg-slate-500' },
+  completed: { label: 'Completed', color: 'bg-slate-100 text-slate-800', dot: 'bg-slate-700' },
+  failed: { label: 'Failed', color: 'bg-slate-200 text-slate-900', dot: 'bg-slate-900' },
+  abandoned: { label: 'Abandoned', color: 'bg-gray-100 text-gray-800', dot: 'bg-slate-400' },
 };
 
 const STEP_LABELS = {
   welcome: 'Welcome',
-  tenant_setup: 'Tenant Setup',
+  tenant_setup: 'Institution Setup',
   admin_account: 'Admin Account',
   branding: 'Branding',
   features: 'Feature Configuration',
@@ -172,13 +172,13 @@ export default function OnboardingCaseDetail() {
   if (error) {
     return (
       <div className="max-w-5xl mx-auto p-6 space-y-4">
-        <Link to="/implementation/onboarding" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
+        <Link to="/implementation/onboarding" className="inline-flex items-center gap-1 text-sm text-gray-800 hover:text-gray-800">
           <ArrowLeftIcon className="w-4 h-4" /> Back to queue
         </Link>
         <div role="alert" className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
           {error}
         </div>
-        <button onClick={fetchCase} className="text-sm text-teal-600 hover:text-teal-800 font-medium">
+        <button onClick={fetchCase} className="text-sm text-slate-800 hover:text-slate-900 font-medium">
           Retry
         </button>
       </div>
@@ -192,24 +192,24 @@ export default function OnboardingCaseDetail() {
   const blocker = session.step_state?.blocker;
   const notes = session.step_state?.notes || [];
   const tenantId = session.tenant_id;
-  const tenantName = tenant?.name || 'Unknown Tenant';
+  const tenantName = tenant?.name || 'Unknown Institution';
   const progressPct = Math.round((completedSteps.length / CHECKLIST_STEPS.length) * 100);
 
   // Action links for the implementation officer
   const actionLinks = [
-    { label: 'Tenant Details', href: `/platform/tenants/${tenantId}`, icon: BuildingOffice2Icon, description: 'View tenant configuration' },
+    { label: 'Institution Details', href: `/platform/tenants/${tenantId}`, icon: BuildingOffice2Icon, description: 'View institution configuration' },
     { label: 'Branding Setup', href: `/admin/settings`, icon: PaintBrushIcon, description: 'Institution branding & colors' },
     { label: 'Invite Users', href: `/admin/invites`, icon: UserPlusIcon, description: 'Manage team invitations' },
     { label: 'Package Status', href: `/platform/tenants/${tenantId}`, icon: TagIcon, description: 'View package & add-ons' },
-    { label: 'Support Access', href: `/admin/access-requests`, icon: LifebuoyIcon, description: 'Tenant support access requests' },
-    { label: 'Tenant Settings', href: `/admin/settings`, icon: Cog6ToothIcon, description: 'Configuration & preferences' },
+    { label: 'Support Access', href: `/admin/access-requests`, icon: LifebuoyIcon, description: 'Institution support access requests' },
+    { label: 'Institution Settings', href: `/admin/settings`, icon: Cog6ToothIcon, description: 'Configuration & preferences' },
   ];
 
   return (
     <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
       {/* Breadcrumb */}
       <div className="flex items-center gap-3">
-        <Link to="/implementation/onboarding" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
+        <Link to="/implementation/onboarding" className="inline-flex items-center gap-1 text-sm text-gray-800 hover:text-gray-800">
           <ArrowLeftIcon className="w-4 h-4" /> Back to queue
         </Link>
         <span className="text-gray-300">/</span>
@@ -224,14 +224,14 @@ export default function OnboardingCaseDetail() {
       {blocker && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4" role="alert">
           <div className="flex items-start gap-3">
-            <ExclamationTriangleIcon className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+            <ExclamationTriangleIcon className="w-5 h-5 text-slate-800 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <div className="text-sm font-semibold text-red-900">Onboarding Blocked</div>
               <div className="text-sm text-red-700 mt-1">{blocker}</div>
               <div className="mt-3 flex gap-2">
                 <button
                   onClick={() => window.location.href = `mailto:${owner?.email || ''}?subject=ForgeCircle Onboarding Blocker - ${tenantName}`}
-                  className="inline-flex items-center gap-1 rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
+                  className="inline-flex items-center gap-1 rounded-md bg-slate-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
                 >
                   Contact owner
                 </button>
@@ -257,12 +257,12 @@ export default function OnboardingCaseDetail() {
               Onboarding Progress
             </h2>
             <div className="mb-4">
-              <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+              <div className="flex items-center justify-between text-xs text-gray-800 mb-1">
                 <span>{completedSteps.length} of {CHECKLIST_STEPS.length} steps complete</span>
                 <span>{progressPct}%</span>
               </div>
               <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-                <div className={`h-full rounded-full ${session.status === 'completed' ? 'bg-green-500' : 'bg-teal-500'}`} style={{ width: `${progressPct}%` }} />
+                <div className={`h-full rounded-full ${session.status === 'completed' ? 'bg-slate-700' : 'bg-teal-500'}`} style={{ width: `${progressPct}%` }} />
               </div>
             </div>
             <div className="space-y-2">
@@ -282,12 +282,12 @@ export default function OnboardingCaseDetail() {
                       <CheckCircleIcon className="w-5 h-5 text-green-600 flex-shrink-0" />
                     ) : isCurrent ? (
                       <div className="w-5 h-5 rounded-full border-2 border-blue-500 flex-shrink-0 flex items-center justify-center">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full" />
+                        <div className="w-2 h-2 bg-slate-500 rounded-full" />
                       </div>
                     ) : (
                       <div className="w-5 h-5 rounded-full border-2 border-gray-300 flex-shrink-0" />
                     )}
-                    <span className={`text-sm ${isComplete ? 'text-green-900 font-medium' : isCurrent ? 'text-blue-900 font-medium' : 'text-gray-500'}`}>
+                    <span className={`text-sm ${isComplete ? 'text-green-900 font-medium' : isCurrent ? 'text-blue-900 font-medium' : 'text-gray-800'}`}>
                       {STEP_LABELS[step] || step}
                     </span>
                     {isCurrent && !isComplete && (
@@ -304,10 +304,10 @@ export default function OnboardingCaseDetail() {
             <h2 className="text-sm font-semibold text-gray-900 mb-4">Activity Timeline</h2>
             <div className="space-y-3">
               <div className="flex items-start gap-3 text-sm">
-                <div className="w-2 h-2 rounded-full bg-gray-400 mt-1.5 flex-shrink-0" />
+                <div className="w-2 h-2 rounded-full bg-slate-400 mt-1.5 flex-shrink-0" />
                 <div>
                   <div className="text-gray-900">Session started</div>
-                  <div className="text-xs text-gray-500" title={dayjs(session.started_at).format()}>
+                  <div className="text-xs text-gray-800" title={dayjs(session.started_at).format()}>
                     {dayjs(session.started_at).fromNow()}
                   </div>
                 </div>
@@ -317,7 +317,7 @@ export default function OnboardingCaseDetail() {
                   <div className="w-2 h-2 rounded-full bg-teal-500 mt-1.5 flex-shrink-0" />
                   <div>
                     <div className="text-gray-900">Last advanced to: {STEP_LABELS[session.current_step] || session.current_step}</div>
-                    <div className="text-xs text-gray-500" title={dayjs(session.last_advanced_at).format()}>
+                    <div className="text-xs text-gray-800" title={dayjs(session.last_advanced_at).format()}>
                       {dayjs(session.last_advanced_at).fromNow()}
                     </div>
                   </div>
@@ -325,10 +325,10 @@ export default function OnboardingCaseDetail() {
               )}
               {session.completed_at && (
                 <div className="flex items-start gap-3 text-sm">
-                  <div className="w-2 h-2 rounded-full bg-green-500 mt-1.5 flex-shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-slate-700 mt-1.5 flex-shrink-0" />
                   <div>
                     <div className="text-gray-900">Session completed</div>
-                    <div className="text-xs text-gray-500" title={dayjs(session.completed_at).format()}>
+                    <div className="text-xs text-gray-800" title={dayjs(session.completed_at).format()}>
                       {dayjs(session.completed_at).fromNow()}
                     </div>
                   </div>
@@ -339,7 +339,7 @@ export default function OnboardingCaseDetail() {
                   <div className="w-2 h-2 rounded-full bg-amber-500 mt-1.5 flex-shrink-0" />
                   <div>
                     <div className="text-gray-900">{note.text}</div>
-                    <div className="text-xs text-gray-500" title={dayjs(note.timestamp).format()}>
+                    <div className="text-xs text-gray-800" title={dayjs(note.timestamp).format()}>
                       {dayjs(note.timestamp).fromNow()}
                     </div>
                   </div>
@@ -356,13 +356,13 @@ export default function OnboardingCaseDetail() {
                   onChange={(e) => setNoteText(e.target.value)}
                   placeholder="Add a note (e.g. 'Called owner, left voicemail')..."
                   aria-label="Add implementation note"
-                  className="flex-1 rounded-md border-gray-300 text-sm focus:border-teal-500 focus:ring-teal-500"
+                  className="flex-1 rounded-md border-gray-300 text-sm focus:border-teal-500 focus:ring-slate-500"
                   onKeyDown={(e) => { if (e.key === 'Enter') handleAddNote(); }}
                 />
                 <button
                   onClick={handleAddNote}
                   disabled={!noteText.trim() || addingNote}
-                  className="inline-flex items-center rounded-md bg-teal-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+                  className="inline-flex items-center rounded-md bg-slate-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-700 disabled:opacity-50"
                 >
                   {addingNote ? 'Adding...' : 'Add note'}
                 </button>
@@ -390,12 +390,12 @@ export default function OnboardingCaseDetail() {
                     <div className="text-sm font-medium text-gray-900">
                       {owner.first_name} {owner.last_name}
                     </div>
-                    <div className="text-xs text-gray-500">{owner.email}</div>
+                    <div className="text-xs text-gray-800">{owner.email}</div>
                   </div>
                 </div>
                 <a
                   href={`mailto:${owner.email}?subject=ForgeCircle Onboarding - ${tenantName}`}
-                  className="inline-flex items-center gap-1 text-xs text-teal-600 hover:text-teal-800 font-medium"
+                  className="inline-flex items-center gap-1 text-xs text-slate-800 hover:text-slate-900 font-medium"
                 >
                   <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
                   Email owner
@@ -435,7 +435,7 @@ export default function OnboardingCaseDetail() {
                     <Icon className="w-5 h-5 text-gray-400 group-hover:text-teal-600 flex-shrink-0" />
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium text-gray-900">{action.label}</div>
-                      <div className="text-xs text-gray-500">{action.description}</div>
+                      <div className="text-xs text-gray-800">{action.description}</div>
                     </div>
                     <ArrowTopRightOnSquareIcon className="w-4 h-4 text-gray-300 group-hover:text-teal-500 flex-shrink-0" />
                   </Link>
@@ -449,20 +449,20 @@ export default function OnboardingCaseDetail() {
             <h2 className="text-sm font-semibold text-gray-900 mb-3">Session Metadata</h2>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <dt className="text-gray-500">Session ID</dt>
-                <dd className="font-mono text-xs text-gray-700">{session.id.slice(0, 8)}...</dd>
+                <dt className="text-gray-800">Session ID</dt>
+                <dd className="font-mono text-xs text-gray-800">{session.id.slice(0, 8)}...</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-gray-500">Tenant slug</dt>
-                <dd className="text-gray-700">{tenant?.slug || '—'}</dd>
+                <dt className="text-gray-800">Institution slug</dt>
+                <dd className="text-gray-800">{tenant?.slug || '—'}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-gray-500">Plan</dt>
-                <dd className="text-gray-700 capitalize">{tenant?.plan || '—'}</dd>
+                <dt className="text-gray-800">Plan</dt>
+                <dd className="text-gray-800 capitalize">{tenant?.plan || '—'}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-gray-500">Created</dt>
-                <dd className="text-gray-700" title={dayjs(session.created_at).format()}>
+                <dt className="text-gray-800">Created</dt>
+                <dd className="text-gray-800" title={dayjs(session.created_at).format()}>
                   {dayjs(session.created_at).fromNow()}
                 </dd>
               </div>

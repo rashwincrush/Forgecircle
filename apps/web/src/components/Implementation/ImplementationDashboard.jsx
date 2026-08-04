@@ -33,15 +33,15 @@ import {
 dayjs.extend(relativeTime);
 
 const STATUS_META = {
-  in_progress: { label: 'In Progress', color: 'bg-blue-100 text-blue-800', dot: 'bg-blue-500' },
-  completed: { label: 'Completed', color: 'bg-green-100 text-green-800', dot: 'bg-green-500' },
-  failed: { label: 'Failed', color: 'bg-red-100 text-red-800', dot: 'bg-red-500' },
-  abandoned: { label: 'Abandoned', color: 'bg-gray-100 text-gray-700', dot: 'bg-gray-400' },
+  in_progress: { label: 'In Progress', color: 'bg-slate-100 text-slate-800', dot: 'bg-slate-500' },
+  completed: { label: 'Completed', color: 'bg-slate-100 text-slate-800', dot: 'bg-slate-700' },
+  failed: { label: 'Failed', color: 'bg-slate-200 text-slate-900', dot: 'bg-slate-900' },
+  abandoned: { label: 'Abandoned', color: 'bg-gray-100 text-gray-800', dot: 'bg-slate-400' },
 };
 
 const STEP_LABELS = {
   welcome: 'Welcome',
-  tenant_setup: 'Tenant Setup',
+  tenant_setup: 'Institution Setup',
   admin_account: 'Admin Account',
   branding: 'Branding',
   features: 'Feature Configuration',
@@ -51,11 +51,11 @@ const STEP_LABELS = {
 
 function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
   const toneBg = {
-    blue: 'bg-blue-600',
-    emerald: 'bg-emerald-600',
-    red: 'bg-red-600',
-    teal: 'bg-teal-600',
-    amber: 'bg-amber-600',
+    blue: 'bg-slate-800',
+    emerald: 'bg-slate-800',
+    red: 'bg-slate-800',
+    teal: 'bg-slate-800',
+    amber: 'bg-slate-800',
   };
   return (
     <div className="flex items-start gap-4 p-5 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
@@ -63,9 +63,9 @@ function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
         <Icon className="w-6 h-6" />
       </div>
       <div className="min-w-0">
-        <div className="text-sm text-slate-500 font-medium">{label}</div>
+        <div className="text-sm text-slate-800 font-medium">{label}</div>
         <div className="text-2xl font-semibold text-slate-900 truncate">{value}</div>
-        {subtext && <div className="text-xs text-slate-500 mt-1">{subtext}</div>}
+        {subtext && <div className="text-xs text-slate-800 mt-1">{subtext}</div>}
       </div>
     </div>
   );
@@ -140,11 +140,11 @@ export default function ImplementationDashboard() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">Implementation Dashboard</h1>
-          <p className="text-sm text-gray-500 mt-1">Track and manage tenant onboarding sessions</p>
+          <p className="text-sm text-gray-800 mt-1">Track and manage tenant onboarding sessions</p>
         </div>
         <Link
           to="/implementation/onboarding"
-          className="inline-flex items-center gap-2 rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="inline-flex items-center gap-2 rounded-md bg-slate-800 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-slate-500"
         >
           View Full Queue
           <ArrowRightIcon className="w-4 h-4" />
@@ -167,7 +167,7 @@ export default function ImplementationDashboard() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by session status"
-            className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-teal-500"
+            className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-slate-500"
           >
             <option value="">All statuses</option>
             {Object.entries(STATUS_META).map(([k, v]) => (
@@ -192,7 +192,7 @@ export default function ImplementationDashboard() {
             <button
               type="button"
               onClick={fetchDashboard}
-              className="mt-3 text-sm text-teal-600 hover:text-teal-800 font-medium"
+              className="mt-3 text-sm text-slate-800 hover:text-slate-900 font-medium"
             >
               Retry
             </button>
@@ -203,7 +203,7 @@ export default function ImplementationDashboard() {
           <div className="text-center py-12">
             <ClipboardDocumentCheckIcon className="mx-auto h-12 w-12 text-gray-400" />
             <h3 className="mt-2 text-sm font-medium text-gray-900">No onboarding sessions found</h3>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-gray-800">
               {statusFilter
                 ? 'Try a different status filter.'
                 : 'When tenants are provisioned, their onboarding sessions will appear here.'}
@@ -212,7 +212,7 @@ export default function ImplementationDashboard() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('')}
-                className="mt-4 inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+                className="mt-4 inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-800 shadow-sm hover:bg-gray-50"
               >
                 Clear filter
               </button>
@@ -225,17 +225,17 @@ export default function ImplementationDashboard() {
             <table className="min-w-full divide-y divide-gray-200 text-sm">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tenant</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Step</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Started</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Activity</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Institution</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Current Step</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Started</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Last Activity</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {filteredSessions.slice(0, 10).map((session) => {
                   const meta = STATUS_META[session.status] || STATUS_META.in_progress;
-                  const tenantName = tenants[session.tenant_id]?.name || 'Unknown Tenant';
+                  const tenantName = tenants[session.tenant_id]?.name || 'Unknown Institution';
                   const completedSteps = session.step_state?.completed_steps || [];
                   return (
                     <tr key={session.id} className="hover:bg-gray-50 transition">
@@ -251,16 +251,16 @@ export default function ImplementationDashboard() {
                           {meta.label}
                         </span>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-600">
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-800">
                         {STEP_LABELS[session.current_step] || session.current_step}
                         {completedSteps.length > 0 && (
-                          <span className="text-gray-400 ml-1">({completedSteps.length} steps done)</span>
+                          <span className="text-gray-800 ml-1">({completedSteps.length} steps done)</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500" title={dayjs(session.started_at).format()}>
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-800" title={dayjs(session.started_at).format()}>
                         {dayjs(session.started_at).fromNow()}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500" title={session.last_advanced_at ? dayjs(session.last_advanced_at).format() : ''}>
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-800" title={session.last_advanced_at ? dayjs(session.last_advanced_at).format() : ''}>
                         {session.last_advanced_at ? dayjs(session.last_advanced_at).fromNow() : '—'}
                       </td>
                     </tr>

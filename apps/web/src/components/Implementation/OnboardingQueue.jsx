@@ -26,15 +26,15 @@ import {
 dayjs.extend(relativeTime);
 
 const STATUS_META = {
-  in_progress: { label: 'In Progress', color: 'bg-blue-100 text-blue-800', dot: 'bg-blue-500' },
-  completed: { label: 'Completed', color: 'bg-green-100 text-green-800', dot: 'bg-green-500' },
-  failed: { label: 'Failed', color: 'bg-red-100 text-red-800', dot: 'bg-red-500' },
-  abandoned: { label: 'Abandoned', color: 'bg-gray-100 text-gray-700', dot: 'bg-gray-400' },
+  in_progress: { label: 'In Progress', color: 'bg-slate-100 text-slate-800', dot: 'bg-slate-500' },
+  completed: { label: 'Completed', color: 'bg-slate-100 text-slate-800', dot: 'bg-slate-700' },
+  failed: { label: 'Failed', color: 'bg-slate-200 text-slate-900', dot: 'bg-slate-900' },
+  abandoned: { label: 'Abandoned', color: 'bg-gray-100 text-gray-800', dot: 'bg-slate-400' },
 };
 
 const STEP_LABELS = {
   welcome: 'Welcome',
-  tenant_setup: 'Tenant Setup',
+  tenant_setup: 'Institution Setup',
   admin_account: 'Admin Account',
   branding: 'Branding',
   features: 'Feature Configuration',
@@ -115,7 +115,7 @@ export default function OnboardingQueue() {
         <div className="flex items-center gap-3">
           <Link
             to="/implementation"
-            className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
+            className="inline-flex items-center gap-1 text-sm text-gray-800 hover:text-gray-800"
           >
             <ArrowLeftIcon className="w-4 h-4" />
             Dashboard
@@ -125,7 +125,7 @@ export default function OnboardingQueue() {
         <button
           type="button"
           onClick={fetchSessions}
-          className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-800 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-slate-500"
         >
           Refresh
         </button>
@@ -137,7 +137,7 @@ export default function OnboardingQueue() {
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); setOffset(0); }}
           aria-label="Filter by session status"
-          className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-teal-500"
+          className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-slate-500"
         >
           <option value="">All statuses</option>
           {Object.entries(STATUS_META).map(([k, v]) => (
@@ -150,13 +150,13 @@ export default function OnboardingQueue() {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search tenant name, step…"
           aria-label="Search onboarding sessions"
-          className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-teal-500 min-w-[200px]"
+          className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-slate-500 min-w-[200px]"
         />
         <select
           value={limit}
           onChange={(e) => { setLimit(Number(e.target.value)); setOffset(0); }}
           aria-label="Select page size"
-          className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-teal-500"
+          className="rounded-md border-gray-300 text-xs focus:border-teal-500 focus:ring-slate-500"
           title="Page size"
         >
           {PAGE_SIZES.map((n) => (
@@ -167,7 +167,7 @@ export default function OnboardingQueue() {
           <button
             type="button"
             onClick={handleClearFilters}
-            className="text-xs text-gray-500 hover:text-red-600"
+            className="text-xs text-gray-800 hover:text-slate-800"
           >
             Clear filters
           </button>
@@ -192,7 +192,7 @@ export default function OnboardingQueue() {
           <button
             type="button"
             onClick={fetchSessions}
-            className="text-sm text-teal-600 hover:text-teal-800 font-medium"
+            className="text-sm text-slate-800 hover:text-slate-900 font-medium"
           >
             Retry
           </button>
@@ -204,7 +204,7 @@ export default function OnboardingQueue() {
         <div className="text-center py-12">
           <ClipboardDocumentCheckIcon className="mx-auto h-12 w-12 text-gray-400" />
           <h3 className="mt-2 text-sm font-medium text-gray-900">No onboarding sessions found</h3>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-800">
             {(statusFilter || search)
               ? 'Try adjusting your filters or search terms.'
               : 'When tenants are provisioned, their onboarding sessions will appear here.'}
@@ -213,7 +213,7 @@ export default function OnboardingQueue() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="mt-4 inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+              className="mt-4 inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-800 shadow-sm hover:bg-gray-50"
             >
               Clear filters
             </button>
@@ -228,25 +228,32 @@ export default function OnboardingQueue() {
             <table className="min-w-full divide-y divide-gray-200 text-sm">
               <thead className="bg-gray-50">
                 <tr>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tenant</th>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Step</th>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Started</th>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Activity</th>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><span className="sr-only">Actions</span></th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Institution</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Status</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Current Step</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Progress</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Started</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">Last Activity</th>
+                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {filteredSessions.map((session) => {
                   const meta = STATUS_META[session.status] || STATUS_META.in_progress;
-                  const tenantName = session.tenants?.name || 'Unknown Tenant';
+                  const tenantName = session.tenants?.name || 'Unknown Institution';
                   const completedSteps = session.step_state?.completed_steps || [];
                   const totalSteps = 6;
                   const progressPct = Math.round((completedSteps.length / totalSteps) * 100);
                   const hasBlocker = session.step_state?.blocker;
                   return (
-                    <tr key={session.id} className="hover:bg-gray-50 transition cursor-pointer" onClick={() => window.location.href = `/implementation/onboarding/${session.id}`}>
+                    <tr
+                      key={session.id}
+                      className="hover:bg-gray-50 transition cursor-pointer"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => window.location.href = `/implementation/onboarding/${session.id}`}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.location.href = `/implementation/onboarding/${session.id}`; } }}
+                    >
                       <td className="px-4 py-3 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <BuildingOffice2Icon className="w-4 h-4 text-gray-400" />
@@ -259,10 +266,10 @@ export default function OnboardingQueue() {
                           {meta.label}
                         </span>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-600">
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-800">
                         {STEP_LABELS[session.current_step] || session.current_step}
                         {hasBlocker && (
-                          <span className="ml-1 inline-flex items-center gap-0.5 text-red-600" title={hasBlocker}>
+                          <span className="ml-1 inline-flex items-center gap-0.5 text-slate-800" title={hasBlocker}>
                             <ExclamationTriangleIcon className="w-3 h-3" />
                           </span>
                         )}
@@ -270,21 +277,21 @@ export default function OnboardingQueue() {
                       <td className="px-4 py-3 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <div className="w-20 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                            <div className={`h-full rounded-full ${session.status === 'completed' ? 'bg-green-500' : 'bg-teal-500'}`} style={{ width: `${progressPct}%` }} />
+                            <div className={`h-full rounded-full ${session.status === 'completed' ? 'bg-slate-700' : 'bg-teal-500'}`} style={{ width: `${progressPct}%` }} />
                           </div>
-                          <span className="text-xs text-gray-500">{progressPct}%</span>
+                          <span className="text-xs text-gray-800">{progressPct}%</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500" title={dayjs(session.started_at).format()}>
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-800" title={dayjs(session.started_at).format()}>
                         {dayjs(session.started_at).fromNow()}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500" title={session.last_advanced_at ? dayjs(session.last_advanced_at).format() : ''}>
+                      <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-800" title={session.last_advanced_at ? dayjs(session.last_advanced_at).format() : ''}>
                         {session.last_advanced_at ? dayjs(session.last_advanced_at).fromNow() : '—'}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-right">
                         <Link
                           to={`/implementation/onboarding/${session.id}`}
-                          className="text-xs font-medium text-teal-600 hover:text-teal-800"
+                          className="text-xs font-medium text-slate-800 hover:text-slate-900"
                           onClick={(e) => e.stopPropagation()}
                         >
                           Open →
@@ -299,7 +306,7 @@ export default function OnboardingQueue() {
 
           {/* Pagination */}
           <div className="flex items-center justify-between">
-            <div className="text-xs text-gray-500">
+            <div className="text-xs text-gray-800">
               Showing {offset + 1}–{offset + filteredSessions.length}
             </div>
             <div className="flex gap-2">
@@ -307,7 +314,7 @@ export default function OnboardingQueue() {
                 type="button"
                 onClick={() => setOffset((o) => Math.max(o - limit, 0))}
                 disabled={!hasPrev}
-                className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 ← Previous
               </button>
@@ -315,7 +322,7 @@ export default function OnboardingQueue() {
                 type="button"
                 onClick={() => setOffset((o) => o + limit)}
                 disabled={!hasNext}
-                className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next →
               </button>
