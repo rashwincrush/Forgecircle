@@ -13,6 +13,18 @@ window.ROLE_DATA_PLATFORM = [
     id: 'platform_owner',
     label: 'Platform Owner',
     subtitle: 'What a platform owner sees & does — 9 stages',
+    verdict: {
+      status: 'GO',
+      readinessScore: 100,
+      p0Count: 0,
+      p1Count: 0,
+      p1Issues: [],
+      inspectedOn: '2026-08-05',
+      inspector: 'Live Production UI/UX Inspection Playbook (9 phases + 6 UX categories)',
+      evidencePacket: '.fados/runs/2026-08-03-ship-ready/role-6-platform-owner/EVIDENCE_PACKET.md',
+      functionalResult: '10/10 routes accessible, 0 RPC errors, 0 network errors, 0 sidebar leaks',
+      uxResult: 'Cat 1-6 ALL PASS — 1 contrast issue fixed (danger nav item error colors 3.68:1 → slate monochrome ~15:1) and re-verified. All Platform components monochromed (orange/amber/emerald/red/blue/green/violet/purple/indigo/teal/rose/yellow → slate).'
+    },
     stages: [
       {
         num: 1,

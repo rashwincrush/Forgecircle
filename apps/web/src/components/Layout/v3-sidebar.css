@@ -35,7 +35,7 @@
 .v3-brand-mark {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   background: var(--fc-primary);
   display: flex;
   align-items: center;
@@ -82,7 +82,7 @@
   height: 40px;
   background: var(--fc-surface-soft);
   border: 1px solid var(--fc-border);
-  border-radius: 12px;
+  border-radius: var(--fc-radius-input);
   display: flex;
   align-items: center;
   padding: 0 12px;
@@ -141,7 +141,7 @@
 
 .v3-sidebar-nav::-webkit-scrollbar-thumb {
   background: var(--fc-border);
-  border-radius: 999px;
+  border-radius: var(--fc-radius-pill);
 }
 
 .v3-sidebar-nav::-webkit-scrollbar-thumb:hover {
@@ -170,7 +170,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   cursor: pointer;
   transition: background 0.15s ease;
   user-select: none;
@@ -245,7 +245,7 @@
   background: var(--fc-surface-soft);
   border: 1px solid var(--fc-border);
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--fc-radius-pill);
   min-width: 22px;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -299,7 +299,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   font-size: 13px;
   font-weight: 500;
   color: var(--fc-sidebar-text);
@@ -338,22 +338,22 @@
   width: 4px; /* Enhanced active indicator */
   height: 20px;
   background: var(--fc-primary);
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 var(--fc-radius-small) var(--fc-radius-small) 0;
 }
 
 .v3-nav-item.danger {
-  border-left: 2px solid var(--fc-error);
+  border-left: 2px solid var(--fc-primary);
   padding-left: 8px;
 }
 
 .v3-nav-item.danger:hover {
-  background: var(--fc-error-soft);
-  color: var(--fc-error-text);
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary-text);
 }
 
 .v3-nav-item.danger.active {
-  background: var(--fc-error-soft);
-  color: var(--fc-error-text);
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary-text);
 }
 
 .v3-nav-item-icon {
@@ -384,7 +384,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   font-size: 13px;
   font-weight: 500;
   color: var(--fc-sidebar-text);
@@ -473,7 +473,7 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   color: var(--fc-sidebar-text);
   text-decoration: none;
   cursor: pointer;
@@ -505,7 +505,7 @@
   width: 3px;
   height: 16px;
   background: var(--fc-primary);
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 var(--fc-radius-small) var(--fc-radius-small) 0;
 }
 
 /* Collapse toggle button */
@@ -514,7 +514,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--fc-radius-button);
   font-size: 13px;
   font-weight: 500;
   color: var(--fc-sidebar-text);
