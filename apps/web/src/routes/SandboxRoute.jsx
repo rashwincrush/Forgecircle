@@ -19,11 +19,13 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Navigate, useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
+import { useTranslation } from 'react-i18next';
 import { ClockIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 
 const SandboxPage = lazy(() => import('../pages/SandboxPage'));
 
 export default function SandboxRoute() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const sessionToken = searchParams.get('session');
 
@@ -86,7 +88,7 @@ export default function SandboxRoute() {
       <div className="flex items-center justify-center min-h-screen bg-gray-50">
         <div className="text-center">
           <div className="spinner spinner-lg mx-auto mb-4" aria-hidden="true" />
-          <p className="text-gray-500 text-sm">Loading your sandbox session…</p>
+          <p className="text-gray-500 text-sm">{t('sandbox.route.loading')}</p>
         </div>
       </div>
     );
@@ -102,18 +104,18 @@ export default function SandboxRoute() {
               : <MagnifyingGlassIcon className="w-12 h-12" style={{ color: 'var(--fc-text-muted)' }} />}
           </div>
           <h1 id="session-error-title" className="text-2xl font-bold text-gray-900 mb-2">
-            {state === 'expired' ? 'Session Expired' : 'Session Not Found'}
+            {state === 'expired' ? t('sandbox.route.sessionExpired') : t('sandbox.route.sessionNotFound')}
           </h1>
           <p id="session-error-desc" className="text-gray-600 mb-6">
             {state === 'expired'
-              ? 'Your 15-minute sandbox session has ended. Start a new one to explore again.'
-              : 'This sandbox session could not be found. It may have been cleaned up after expiration.'}
+              ? t('sandbox.route.expiredDesc')
+              : t('sandbox.route.notFoundDesc')}
           </p>
           <Link
             to="/explore"
             className="inline-block rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition-colors"
           >
-            Start New Sandbox →
+            {t('sandbox.route.startNew')}
           </Link>
         </div>
       </div>

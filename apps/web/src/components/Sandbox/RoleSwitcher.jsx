@@ -14,33 +14,24 @@ import './sandbox-v3.css';
 // Sandbox offers only the 6 roles a prospect cares about.
 // NO platform roles (platform_owner, platform_admin, etc.) — those are internal.
 // NO tenant_admin — it's an internal admin alias, not a role a prospect identifies with.
-const SANDBOX_ROLES = [
-  { key: 'institute_owner', label: 'Institute Owner' },
-  { key: 'admin', label: 'Program Admin' },
-  { key: 'placement_officer', label: 'Placement Officer' },
-  { key: 'alumni', label: 'Alumni' },
-  { key: 'student', label: 'Student' },
-  { key: 'employer', label: 'Employer' },
+const SANDBOX_ROLE_KEYS = [
+  { key: 'institute_owner', labelKey: 'sandbox.roles.instituteOwner', descKey: 'sandbox.roles.instituteOwnerDesc' },
+  { key: 'admin', labelKey: 'sandbox.roles.admin', descKey: 'sandbox.roles.adminDesc' },
+  { key: 'placement_officer', labelKey: 'sandbox.roles.placementOfficer', descKey: 'sandbox.roles.placementOfficerDesc' },
+  { key: 'alumni', labelKey: 'sandbox.roles.alumni', descKey: 'sandbox.roles.alumniDesc' },
+  { key: 'student', labelKey: 'sandbox.roles.student', descKey: 'sandbox.roles.studentDesc' },
+  { key: 'employer', labelKey: 'sandbox.roles.employer', descKey: 'sandbox.roles.employerDesc' },
 ];
-
-const ROLE_DESCRIPTIONS = {
-  institute_owner: 'Full access: billing, settings, all features',
-  admin: 'Manage users, content moderation, analytics, settings',
-  placement_officer: 'Manage placement drives, companies, outcomes',
-  alumni: 'Update profile, attend events, apply for jobs, mentor',
-  student: 'View directory, apply for jobs, find mentors',
-  employer: 'Post jobs, manage applicants, company profile',
-};
 
 export default function RoleSwitcher({ activeRole, onRoleChange }) {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
-  const current = SANDBOX_ROLES.find((r) => r.key === activeRole) || SANDBOX_ROLES[0];
+  const current = SANDBOX_ROLE_KEYS.find((r) => r.key === activeRole) || SANDBOX_ROLE_KEYS[0];
 
   return (
     <div style={{ position: 'relative', zIndex: 100 }}>
       <button onClick={() => setOpen(!open)} className="sandbox-control" aria-label="Switch role" aria-expanded={open}>
-        <span>{current.label}</span>
+        <span>{t(current.labelKey)}</span>
         <ChevronDownIcon className="w-3 h-3" style={{ opacity: 0.5 }} />
       </button>
 
@@ -49,7 +40,7 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
           <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} onClick={() => setOpen(false)} />
           <div className="sandbox-dropdown" style={{ zIndex: 101 }}>
             <div className="sandbox-dropdown-header">{t('sandbox.roles.viewAs')}</div>
-            {SANDBOX_ROLES.map((role) => (
+            {SANDBOX_ROLE_KEYS.map((role) => (
               <button
                 key={role.key}
                 onClick={() => {
@@ -59,8 +50,8 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
                 className={`sandbox-dropdown-item ${activeRole === role.key ? 'active' : ''}`}
               >
                 <div>
-                  <div className="sandbox-dropdown-item-label">{role.label}</div>
-                  <div className="sandbox-dropdown-item-desc">{ROLE_DESCRIPTIONS[role.key] || ''}</div>
+                  <div className="sandbox-dropdown-item-label">{t(role.labelKey)}</div>
+                  <div className="sandbox-dropdown-item-desc">{t(role.descKey)}</div>
                 </div>
                 {activeRole === role.key && (
                   <CheckIcon className="w-4 h-4" style={{ marginLeft: 'auto', color: 'var(--fc-primary)' }} />
@@ -74,4 +65,4 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
   );
 }
 
-export { SANDBOX_ROLES };
+export { SANDBOX_ROLE_KEYS };

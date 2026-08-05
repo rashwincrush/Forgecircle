@@ -174,7 +174,7 @@ function DashboardView({ seedData, discipline, activeRole, t }) {
                   <div className="fc-job-title">{t('sandbox.dashboard.noPending')}</div>
                   <div className="fc-job-meta">{t('sandbox.dashboard.noPendingMeta')}</div>
                 </div>
-                <span className="fc-status-pill fc-status-success">Clear</span>
+                <span className="fc-status-pill fc-status-success">{t('sandbox.common.clear')}</span>
               </div>
             </div>
           </section>
@@ -183,7 +183,7 @@ function DashboardView({ seedData, discipline, activeRole, t }) {
         {/* Recent Alumni — shows first 5 alumni in fc-job-row format */}
         <section className="v3-card">
           <div className="v3-card-header">
-            <h2>Recent Alumni</h2>
+            <h2>{t('sandbox.common.recentAlumni')}</h2>
           </div>
           {alumniCount > 0 ? (
             <div className="fc-job-list">
@@ -203,14 +203,14 @@ function DashboardView({ seedData, discipline, activeRole, t }) {
               ))}
             </div>
           ) : (
-            <EmptyState message={t('sandbox.directory.noData')} />
+            <EmptyState t={t} message={t('sandbox.directory.noData')} />
           )}
         </section>
 
         {/* Open Jobs — shows first 5 jobs */}
         <section className="v3-card">
           <div className="v3-card-header">
-            <h2>Open Jobs</h2>
+            <h2>{t('sandbox.common.openJobs')}</h2>
           </div>
           {jobsCount > 0 ? (
             <div className="fc-job-list">
@@ -222,12 +222,12 @@ function DashboardView({ seedData, discipline, activeRole, t }) {
                       {job.company} · {job.location} · {job.type}
                     </div>
                   </div>
-                  <span className="fc-status-pill fc-status-success">Live</span>
+                  <span className="fc-status-pill fc-status-success">{t('sandbox.common.live')}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <EmptyState message={t('sandbox.jobs.noData')} />
+            <EmptyState t={t} message={t('sandbox.jobs.noData')} />
           )}
         </section>
       </div>
@@ -261,7 +261,7 @@ function DirectoryView({ alumni, t }) {
 
       {alumni.length === 0 ? (
         <div className="v3-card">
-          <EmptyState message={t('sandbox.directory.noData')} />
+          <EmptyState t={t} message={t('sandbox.directory.noData')} />
         </div>
       ) : (
         <>
@@ -387,7 +387,7 @@ function PenpotCard({ alumnus }) {
             className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold"
             style={{ background: 'var(--fc-gray-pill, var(--fc-surface-soft))', color: 'var(--fc-text-muted)' }}
           >
-            Open to connect
+            {t('sandbox.common.openToConnect')}
           </span>
         </div>
 
@@ -398,14 +398,14 @@ function PenpotCard({ alumnus }) {
             style={{ background: 'var(--fc-primary)', color: 'var(--fc-text-on-primary)', borderRadius: 'var(--fc-radius-button)' }}
             className="flex-1 px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98]"
           >
-            Connect
+            {t('sandbox.common.connect')}
           </button>
           <button
             type="button"
             style={{ background: 'var(--fc-surface)', color: 'var(--fc-text-heading)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)' }}
             className="px-4 py-2.5 text-sm font-semibold transition-all hover:bg-slate-50 active:scale-[0.98]"
           >
-            View profile
+            {t('sandbox.common.viewProfile')}
           </button>
         </div>
       </div>
@@ -426,7 +426,7 @@ function JobsView({ jobs, t }) {
 
       {jobs.length === 0 ? (
         <div className="v3-card">
-          <EmptyState message={t('sandbox.jobs.noData')} />
+          <EmptyState t={t} message={t('sandbox.jobs.noData')} />
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -466,7 +466,7 @@ function JobCardView({ job, t }) {
               borderColor: 'var(--fc-success)',
             }}
           >
-            Live
+            {t('sandbox.common.live')}
           </span>
           {job.type && (
             <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)' }}>
@@ -501,7 +501,7 @@ function JobCardView({ job, t }) {
             borderRadius: 'var(--fc-radius-button)',
           }}
         >
-          Apply now
+          {t('sandbox.common.applyNow')}
         </button>
         <button
           type="button"
@@ -512,7 +512,7 @@ function JobCardView({ job, t }) {
             borderRadius: 'var(--fc-radius-button)',
           }}
         >
-          View details
+          {t('sandbox.common.viewDetails')}
         </button>
       </div>
     </article>
@@ -532,7 +532,7 @@ function EventsView({ events, t }) {
 
       {events.length === 0 ? (
         <div className="v3-card">
-          <EmptyState message={t('sandbox.events.noData')} />
+          <EmptyState t={t} message={t('sandbox.events.noData')} />
         </div>
       ) : (
         <div className="v3-card">
@@ -551,7 +551,7 @@ function EventsView({ events, t }) {
                   <div className="fc-event-info">
                     <div className="fc-event-title">{event.name}</div>
                     <div className="fc-event-meta">
-                      {event.location} · {event.attendees} attendees
+                      {event.location} · {t('sandbox.common.attendees', { count: event.attendees })}
                     </div>
                   </div>
                   <span className="fc-status-pill fc-status-success">{event.type || 'Event'}</span>
@@ -578,7 +578,7 @@ function MentorshipView({ mentors, t }) {
 
       {mentors.length === 0 ? (
         <div className="v3-card">
-          <EmptyState message={t('sandbox.mentorship.noData')} />
+          <EmptyState t={t} message={t('sandbox.mentorship.noData')} />
         </div>
       ) : (
         <div className="v3-card">
@@ -591,10 +591,10 @@ function MentorshipView({ mentors, t }) {
                 <div className="fc-job-info">
                   <div className="fc-job-title">{mentor.mentor_name}</div>
                   <div className="fc-job-meta">
-                    {mentor.expertise} · Mentoring: {mentor.mentee_name} · {mentor.sessions} sessions
+                    {mentor.expertise} · {t('sandbox.common.mentoring', { name: mentor.mentee_name })} · {t('sandbox.common.sessions', { count: mentor.sessions })}
                   </div>
                 </div>
-                <span className="fc-status-pill fc-status-success">Active</span>
+                <span className="fc-status-pill fc-status-success">{t('sandbox.common.active')}</span>
               </div>
             ))}
           </div>
@@ -616,7 +616,7 @@ function NewsView({ news, t }) {
 
       {news.length === 0 ? (
         <div className="v3-card">
-          <EmptyState message={t('sandbox.news.noData')} />
+          <EmptyState t={t} message={t('sandbox.news.noData')} />
         </div>
       ) : (
         <div className="fc-dashboard-content">
@@ -638,10 +638,10 @@ function NewsView({ news, t }) {
 // ═══════════════════════════════════════════════════════════════
 function GroupsView({ t }) {
   const groups = [
-    { name: 'Class of 2020', members: 156, posts: 12 },
-    { name: 'Computer Science Alumni', members: 234, posts: 18 },
-    { name: 'Mumbai Chapter', members: 89, posts: 7 },
-    { name: 'Entrepreneurs Circle', members: 67, posts: 15 },
+    { name: t('sandbox.groups.group1'), members: 156, posts: 12 },
+    { name: t('sandbox.groups.group2'), members: 234, posts: 18 },
+    { name: t('sandbox.groups.group3'), members: 89, posts: 7 },
+    { name: t('sandbox.groups.group4'), members: 67, posts: 15 },
   ];
   return (
     <div>
@@ -660,7 +660,7 @@ function GroupsView({ t }) {
                 <div className="fc-job-title">{g.name}</div>
                 <div className="fc-job-meta">{t('sandbox.groups.members', { count: g.members, posts: g.posts })}</div>
               </div>
-              <span className="fc-status-pill fc-status-success">Active</span>
+              <span className="fc-status-pill fc-status-success">{t('sandbox.common.active')}</span>
             </div>
           ))}
         </div>
@@ -713,20 +713,20 @@ function CompanyView({ t }) {
   return (
     <div>
       <header className="v3-dashboard-page-header">
-        <h1>Company Profile</h1>
-        <p>Your company details and hiring team.</p>
+        <h1>{t('sandbox.company.title')}</h1>
+        <p>{t('sandbox.company.subtitle')}</p>
       </header>
       <div className="v3-card">
         <div className="v3-card-header">
-          <h2>Company Details</h2>
+          <h2>{t('sandbox.company.details')}</h2>
         </div>
         <div className="fc-job-list">
           <div className="fc-job-row">
             <div className="fc-job-info">
-              <div className="fc-job-title">Acme Technologies</div>
-              <div className="fc-job-meta">IT Services · Bangalore · 500-1000 employees</div>
+              <div className="fc-job-title">{t('sandbox.company.companyName')}</div>
+              <div className="fc-job-meta">{t('sandbox.company.companyMeta')}</div>
             </div>
-            <span className="fc-status-pill fc-status-success">Verified</span>
+            <span className="fc-status-pill fc-status-success">{t('sandbox.common.verified')}</span>
           </div>
         </div>
       </div>
@@ -739,15 +739,15 @@ function CompanyView({ t }) {
 // ═══════════════════════════════════════════════════════════════
 function PlacementView({ t }) {
   const drives = [
-    { name: 'Campus Drive 2026 — TCS', applicants: 120, selected: 45 },
-    { name: 'Campus Drive 2026 — Infosys', applicants: 98, selected: 38 },
-    { name: 'Campus Drive 2026 — Wipro', applicants: 76, selected: 29 },
+    { name: t('sandbox.placement.drive1'), applicants: 120, selected: 45 },
+    { name: t('sandbox.placement.drive2'), applicants: 98, selected: 38 },
+    { name: t('sandbox.placement.drive3'), applicants: 76, selected: 29 },
   ];
   return (
     <div>
       <header className="v3-dashboard-page-header">
-        <h1>Placement Drives</h1>
-        <p>Manage campus placement drives and track outcomes.</p>
+        <h1>{t('sandbox.placement.title')}</h1>
+        <p>{t('sandbox.placement.subtitle')}</p>
       </header>
       <div className="v3-card">
         <div className="fc-job-list">
@@ -756,10 +756,10 @@ function PlacementView({ t }) {
               <div className="fc-job-info">
                 <div className="fc-job-title">{d.name}</div>
                 <div className="fc-job-meta">
-                  {d.applicants} applicants · {d.selected} selected · {Math.round((d.selected / d.applicants) * 100)}% selection rate
+                  {t('sandbox.placement.applicants', { count: d.applicants })} · {t('sandbox.placement.selected', { count: d.selected })} · {t('sandbox.placement.selectionRate', { rate: Math.round((d.selected / d.applicants) * 100) })}
                 </div>
               </div>
-              <span className="fc-status-pill fc-status-success">Active</span>
+              <span className="fc-status-pill fc-status-success">{t('sandbox.common.active')}</span>
             </div>
           ))}
         </div>
@@ -775,33 +775,33 @@ function AdminView({ t }) {
   return (
     <div>
       <header className="v3-dashboard-page-header">
-        <h1>Admin Console</h1>
-        <p>User management, moderation, and institution settings.</p>
+        <h1>{t('sandbox.admin.title')}</h1>
+        <p>{t('sandbox.admin.subtitle')}</p>
       </header>
       <div className="fc-dashboard-content">
         <section className="v3-card">
           <div className="v3-card-header">
-            <h2>User Management</h2>
+            <h2>{t('sandbox.admin.userManagement')}</h2>
           </div>
           <div className="fc-job-list">
             <div className="fc-job-row fc-clickable-row">
               <div className="fc-job-info">
-                <div className="fc-job-title">Manage Users</div>
-                <div className="fc-job-meta">Manage users, roles, and permissions</div>
+                <div className="fc-job-title">{t('sandbox.admin.manageUsers')}</div>
+                <div className="fc-job-meta">{t('sandbox.admin.manageUsersMeta')}</div>
               </div>
               <ArrowRightIcon className="w-5 h-5" style={{ color: 'var(--fc-text-muted)' }} />
             </div>
             <div className="fc-job-row fc-clickable-row">
               <div className="fc-job-info">
-                <div className="fc-job-title">Content Moderation</div>
-                <div className="fc-job-meta">Review and approve user-generated content</div>
+                <div className="fc-job-title">{t('sandbox.admin.contentModeration')}</div>
+                <div className="fc-job-meta">{t('sandbox.admin.contentModerationMeta')}</div>
               </div>
               <ArrowRightIcon className="w-5 h-5" style={{ color: 'var(--fc-text-muted)' }} />
             </div>
             <div className="fc-job-row fc-clickable-row">
               <div className="fc-job-info">
-                <div className="fc-job-title">Institution Settings</div>
-                <div className="fc-job-meta">Branding, email templates, and configuration</div>
+                <div className="fc-job-title">{t('sandbox.admin.institutionSettings')}</div>
+                <div className="fc-job-meta">{t('sandbox.admin.institutionSettingsMeta')}</div>
               </div>
               <ArrowRightIcon className="w-5 h-5" style={{ color: 'var(--fc-text-muted)' }} />
             </div>
@@ -819,12 +819,12 @@ function LockedFeatureView({ featureName, icon, t }) {
   return (
     <div>
       <header className="v3-dashboard-page-header">
-        <h1>Crown Jewel Feature</h1>
+        <h1>{t('sandbox.common.crownJewelFeature')}</h1>
       </header>
       <div className="v3-card">
         <div className="fc-empty-state">
           {icon}
-          <div className="fc-empty-title">Premium Feature</div>
+          <div className="fc-empty-title">{t('sandbox.common.premiumFeature')}</div>
           <div className="fc-empty-text">{featureName}</div>
         </div>
       </div>
@@ -983,11 +983,11 @@ curl -X GET \\
 // ═══════════════════════════════════════════════════════════════
 // SHARED HELPERS
 // ═══════════════════════════════════════════════════════════════
-function EmptyState({ message }) {
+function EmptyState({ message, t }) {
   return (
     <div className="fc-empty-state">
       <ExclamationCircleIcon className="fc-empty-icon" />
-      <div className="fc-empty-title">No data yet</div>
+      <div className="fc-empty-title">{t ? t('sandbox.common.noDataYet') : 'No data yet'}</div>
       <div className="fc-empty-text">{message}</div>
     </div>
   );

@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
+import { useTranslation } from 'react-i18next';
 import { LockClosedIcon, ShieldCheckIcon, CalendarDaysIcon } from '@heroicons/react/24/outline';
 import './sandbox-v3.css';
 
@@ -24,6 +25,7 @@ const SUB_PROCESSORS = [
 ];
 
 export default function SecurityPanel({ onClose, leadData }) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('overview');
   const [rlsProof, setRlsProof] = useState(null);
   const [checkingRls, setCheckingRls] = useState(false);
@@ -62,7 +64,7 @@ export default function SecurityPanel({ onClose, leadData }) {
         <div style={{ position: 'sticky', top: 0, background: 'var(--fc-surface)', borderBottom: '1px solid var(--fc-border)', padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '20px' }}>�️</span>
-            <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--fc-text-heading)', margin: 0 }}>Security & Trust</h2>
+            <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--fc-text-heading)', margin: 0 }}>{t('sandbox.security.title')}</h2>
           </div>
           <button onClick={onClose} aria-label="Close security panel" style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '20px', color: 'var(--fc-text-muted)' }}>✕</button>
         </div>
@@ -97,7 +99,7 @@ export default function SecurityPanel({ onClose, leadData }) {
               <div className="sandbox-card">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                   <LockClosedIcon className="w-5 h-5" />
-                  <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--fc-text-heading)', margin: 0 }}>Encryption</h3>
+                  <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--fc-text-heading)', margin: 0 }}>{t('sandbox.security.encryption')}</h3>
                 </div>
                 <ul style={{ fontSize: '13px', color: 'var(--fc-text-body)', lineHeight: 1.6, paddingLeft: '20px', margin: 0 }}>
                   <li><strong>AES-256</strong> at rest (Postgres TDE)</li>
@@ -130,13 +132,13 @@ export default function SecurityPanel({ onClose, leadData }) {
               <div className="sandbox-card">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                   <CalendarDaysIcon className="w-5 h-5" />
-                  <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--fc-text-heading)', margin: 0 }}>Data Retention</h3>
+                  <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--fc-text-heading)', margin: 0 }}>{t('sandbox.security.dataRetention')}</h3>
                 </div>
                 <ul style={{ fontSize: '13px', color: 'var(--fc-text-body)', lineHeight: 1.6, paddingLeft: '20px', margin: 0 }}>
-                  <li>Data retained while institution is active</li>
-                  <li>On cancellation: 30-day grace period</li>
-                  <li>Full export available before deletion</li>
-                  <li>Deletion verified with cryptographic proof</li>
+                  <li>{t('sandbox.security.retention1')}</li>
+                  <li>{t('sandbox.security.retention2')}</li>
+                  <li>{t('sandbox.security.retention3')}</li>
+                  <li>{t('sandbox.security.retention4')}</li>
                 </ul>
               </div>
             </>

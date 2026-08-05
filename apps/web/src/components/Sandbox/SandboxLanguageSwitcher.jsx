@@ -4,15 +4,19 @@
  */
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronDownIcon, CheckIcon, LockClosedIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
 import { LOCALE_METADATA } from '../../hooks/useTenantLocales';
 import './sandbox-v3.css';
 
-const UNLOCKED_LANGUAGES = ['en', 'hi', 'ta', 'bn', 'ar'];
-const LOCKED_INDIAN = ['te', 'mr', 'kn', 'gu', 'ml', 'ur', 'pa', 'or'];
+// Sandbox unlocks: English + Hindi + Tamil + Malayalam
+// All other languages are LOCKED (upsell to paid plans)
+const UNLOCKED_LANGUAGES = ['en', 'hi', 'ta', 'ml'];
+const LOCKED_INDIAN = ['bn', 'ar', 'te', 'mr', 'kn', 'gu', 'ur', 'pa', 'or'];
 const LOCKED_INTERNATIONAL = ['fil', 'fa'];
 
 export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [showLockedInfo, setShowLockedInfo] = useState(null);
   const current = LOCALE_METADATA[activeLocale] || LOCALE_METADATA.en;
@@ -44,7 +48,7 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
             {isLocked && <span style={{ fontSize: '11px', color: 'var(--fc-text-light)', marginLeft: '4px' }}>({meta.englishName})</span>}
           </div>
           {!isLocked && <div className="sandbox-dropdown-item-desc">{meta.englishName}</div>}
-          {isLocked && <div className="sandbox-dropdown-item-desc">Add-on · {meta.englishName}</div>}
+          {isLocked && <div className="sandbox-dropdown-item-desc">{t('sandbox.language.addOn')} · {meta.englishName}</div>}
         </div>
         {activeLocale === locale && !isLocked && (
           <CheckIcon className="w-4 h-4" style={{ marginLeft: 'auto', color: 'var(--fc-primary)' }} />
@@ -59,7 +63,7 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
       <button
         onClick={() => setOpen(!open)}
         className="sandbox-control"
-        title="Switch language — 22 Indian languages supported (NEP 2020)"
+        title={t('sandbox.language.switcherTitle')}
       >
         <span style={{ fontSize: '16px' }}>{current.flag || '🌐'}</span>
         <span>{current.nativeName}</span>
@@ -71,16 +75,16 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
           <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} onClick={() => setOpen(false)} />
           <div className="sandbox-dropdown" style={{ maxWidth: '320px', zIndex: 101 }}>
             <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <GlobeAltIcon className="w-4 h-4" /> Language Switcher · 22 Indian languages · NEP 2020
+              <GlobeAltIcon className="w-4 h-4" /> {t('sandbox.language.switcherTitle')}
             </div>
-            <div className="sandbox-dropdown-header" style={{ color: 'var(--fc-success-text)', borderBottom: 'none' }}>Try them now</div>
+            <div className="sandbox-dropdown-header" style={{ color: 'var(--fc-success-text)', borderBottom: 'none' }}>{t('sandbox.language.tryNow')}</div>
             {UNLOCKED_LANGUAGES.map((locale) => renderLanguageButton(locale, false))}
             <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <LockClosedIcon className="w-4 h-4" /> Indian languages (add-on)
+              <LockClosedIcon className="w-4 h-4" /> {t('sandbox.language.indianAddOn')}
             </div>
             {LOCKED_INDIAN.map((locale) => renderLanguageButton(locale, true))}
             <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <LockClosedIcon className="w-4 h-4" /> International (enterprise)
+              <LockClosedIcon className="w-4 h-4" /> {t('sandbox.language.internationalEnterprise')}
             </div>
             {LOCKED_INTERNATIONAL.map((locale) => renderLanguageButton(locale, true))}
           </div>
@@ -104,17 +108,16 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
             <div className="sandbox-callout">
               <div>
                 <div className="sandbox-callout-text">
-                  This language is available as an add-on in the{' '}
-                  <strong>Professional</strong> and <strong>Enterprise</strong> plans.
+                  {t('sandbox.language.availableInPlans')}
                 </div>
               </div>
             </div>
             <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
               <button onClick={() => setShowLockedInfo(null)} className="sandbox-btn sandbox-btn-secondary" style={{ flex: 1 }}>
-                Maybe later
+                {t('sandbox.language.maybeLater')}
               </button>
               <button onClick={() => setShowLockedInfo(null)} className="sandbox-btn sandbox-btn-primary" style={{ flex: 1 }}>
-                See pricing →
+                {t('sandbox.language.seePricing')}
               </button>
             </div>
           </div>

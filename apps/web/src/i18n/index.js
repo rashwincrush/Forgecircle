@@ -21,6 +21,7 @@ import hi from './locales/hi.json';
 import ar from './locales/ar.json';
 import ta from './locales/ta.json';
 import bn from './locales/bn.json';
+import ml from './locales/ml.json';
 
 i18n.use(initReactI18next).init({
   resources: {
@@ -29,10 +30,11 @@ i18n.use(initReactI18next).init({
     ar: { translation: ar },
     ta: { translation: ta },
     bn: { translation: bn },
+    ml: { translation: ml },
   },
   lng: 'en',
   fallbackLng: 'en',
-  supportedLngs: ['en', 'hi', 'ar', 'ta', 'bn'],
+  supportedLngs: ['en', 'hi', 'ar', 'ta', 'bn', 'ml'],
   interpolation: {
     escapeValue: false, // React already escapes by default
   },

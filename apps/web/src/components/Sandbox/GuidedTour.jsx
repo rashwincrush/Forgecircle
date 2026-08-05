@@ -5,69 +5,20 @@
  */
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import './sandbox-v3.css';
 
-const TOUR_STEPS = [
-  {
-    title: 'Welcome to your sandbox!',
-    body: 'This is a fully interactive ForgeCircle sandbox with realistic sample data for your discipline. You have 15 minutes to explore freely. I\'ll guide you through the highlights — but feel free to click around.',
-    action: 'Start the tour',
-    feature: 'dashboard',
-  },
-  {
-    title: 'Alumni Directory',
-    body: 'Alumni profiles are pre-loaded with realistic sample data for your discipline. Click any profile to see details. This is exactly what your alumni directory will look like after you import your data.',
-    action: 'View directory',
-    feature: 'directory',
-  },
-  {
-    title: 'Your data is isolated',
-    body: 'See the callout below? That\'s proof that Row-Level Security (RLS) ensures no other institution can see your alumni data. This is built into every plan.',
-    action: 'Got it',
-    feature: 'directory',
-  },
-  {
-    title: 'Events & Reunions',
-    body: 'Create and manage alumni events. Track RSVPs, send reminders, and measure attendance. All included in the base plan.',
-    action: 'View events',
-    feature: 'events',
-  },
-  {
-    title: 'Job Board',
-    body: 'Alumni can post jobs, students can apply. Track applications and match alumni to openings. Great for placement cells.',
-    action: 'View jobs',
-    feature: 'jobs',
-  },
-  {
-    title: 'Mentorship Program',
-    body: 'Connect alumni mentors with current students. Track sessions, gather feedback, and build a mentorship culture.',
-    action: 'View mentorship',
-    feature: 'mentorship',
-  },
-  {
-    title: 'Language Switcher',
-    body: 'Try the platform in Hindi, Tamil, Bengali, or Arabic. Use the language dropdown in the top bar. 22 Indian languages supported on paid plans — aligned with NEP 2020.',
-    action: 'Try a language',
-    feature: 'dashboard',
-  },
-  {
-    title: 'Role Switcher',
-    body: 'See the platform from different perspectives. Switch between Institute Owner, Program Admin, Placement Officer, Alumni, Student, and Employer views using the dropdown in the top bar.',
-    action: 'Try a role',
-    feature: 'dashboard',
-  },
-  {
-    title: 'Data Export — Proof, not claims',
-    body: 'Your data is YOUR data. Export alumni, events, and jobs to CSV right now — no fee, no ticket, no waiting. Full API access included in every plan.',
-    action: 'Try export',
-    feature: 'export',
-  },
-  {
-    title: 'Security & Trust',
-    body: 'Click the shield icon in the top bar to see our security details: encryption, compliance, data retention, and sub-processors. Full DPA available on request.',
-    action: 'Finish tour',
-    feature: 'dashboard',
-  },
+const TOUR_STEP_KEYS = [
+  { titleKey: 'sandbox.tour.step0Title', bodyKey: 'sandbox.tour.step0Body', actionKey: 'sandbox.tour.step0Action', feature: 'dashboard' },
+  { titleKey: 'sandbox.tour.step1Title', bodyKey: 'sandbox.tour.step1Body', actionKey: 'sandbox.tour.step1Action', feature: 'directory' },
+  { titleKey: 'sandbox.tour.step2Title', bodyKey: 'sandbox.tour.step2Body', actionKey: 'sandbox.tour.step2Action', feature: 'directory' },
+  { titleKey: 'sandbox.tour.step3Title', bodyKey: 'sandbox.tour.step3Body', actionKey: 'sandbox.tour.step3Action', feature: 'events' },
+  { titleKey: 'sandbox.tour.step4Title', bodyKey: 'sandbox.tour.step4Body', actionKey: 'sandbox.tour.step4Action', feature: 'jobs' },
+  { titleKey: 'sandbox.tour.step5Title', bodyKey: 'sandbox.tour.step5Body', actionKey: 'sandbox.tour.step5Action', feature: 'mentorship' },
+  { titleKey: 'sandbox.tour.step6Title', bodyKey: 'sandbox.tour.step6Body', actionKey: 'sandbox.tour.step6Action', feature: 'dashboard' },
+  { titleKey: 'sandbox.tour.step7Title', bodyKey: 'sandbox.tour.step7Body', actionKey: 'sandbox.tour.step7Action', feature: 'dashboard' },
+  { titleKey: 'sandbox.tour.step8Title', bodyKey: 'sandbox.tour.step8Body', actionKey: 'sandbox.tour.step8Action', feature: 'export' },
+  { titleKey: 'sandbox.tour.step9Title', bodyKey: 'sandbox.tour.step9Body', actionKey: 'sandbox.tour.step9Action', feature: 'dashboard' },
 ];
 
 export default function GuidedTour({
@@ -82,8 +33,9 @@ export default function GuidedTour({
   onSwitchLanguage,
   onSwitchRole,
 }) {
-  const total = totalSteps || TOUR_STEPS.length;
-  const current = TOUR_STEPS[step] || TOUR_STEPS[0];
+  const { t } = useTranslation();
+  const total = totalSteps || TOUR_STEP_KEYS.length;
+  const current = TOUR_STEP_KEYS[step] || TOUR_STEP_KEYS[0];
   const isLastStep = step >= total - 1;
   const isFirstStep = step === 0;
 
@@ -114,8 +66,8 @@ export default function GuidedTour({
     <div className="sandbox-tour">
       {/* Header */}
       <div className="sandbox-tour-header">
-        <span className="sandbox-tour-title">Tour Step {step + 1} of {total}</span>
-        <button onClick={onSkip} className="sandbox-tour-skip">Skip tour ✕</button>
+        <span className="sandbox-tour-title">{t('sandbox.tour.step', { current: step + 1, total })}</span>
+        <button onClick={onSkip} className="sandbox-tour-skip">{t('sandbox.tour.skip')}</button>
       </div>
 
       {/* Progress bar */}
@@ -128,8 +80,8 @@ export default function GuidedTour({
 
       {/* Content */}
       <div className="sandbox-tour-body">
-        <h3>{current.title}</h3>
-        <p>{current.body}</p>
+        <h3>{t(current.titleKey)}</h3>
+        <p>{t(current.bodyKey)}</p>
 
         {/* Step indicators */}
         <div className="sandbox-tour-dots">
@@ -146,13 +98,13 @@ export default function GuidedTour({
         <div className="sandbox-tour-actions">
           {!isFirstStep ? (
             <button onClick={handleBack} className="sandbox-tour-back">
-              ← Back
+              {t('sandbox.tour.back')}
             </button>
           ) : (
             <span />
           )}
           <button onClick={handleNext} className="sandbox-btn sandbox-btn-primary">
-            {isLastStep ? 'Finish & explore →' : `${current.action} →`}
+            {isLastStep ? t('sandbox.tour.finish') : `${t(current.actionKey)} →`}
           </button>
         </div>
       </div>

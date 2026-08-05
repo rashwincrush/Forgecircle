@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
+import { useTranslation } from 'react-i18next';
 import {
   ChartBarIcon,
   EnvelopeIcon,
@@ -53,6 +54,7 @@ const CROWN_JEWELS = [
 ];
 
 export default function SessionEndScreen({ sessionData, leadData, rolesTried, languagesTried, onExit }) {
+  const { t } = useTranslation();
   const [demoRequested, setDemoRequested] = useState(false);
   const [requesting, setRequesting] = useState(false);
 
@@ -87,44 +89,44 @@ export default function SessionEndScreen({ sessionData, leadData, rolesTried, la
         {/* Session Summary */}
         <div style={{ textAlign: 'center', marginBottom: '48px' }}>
           <span className="sandbox-pill" style={{ marginBottom: '16px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <CheckBadgeIcon className="w-4 h-4" /> Session Complete
+            <CheckBadgeIcon className="w-4 h-4" /> {t('sandbox.sessionEnd.sessionComplete')}
           </span>
           <h1 style={{ fontSize: '32px', fontWeight: 800, color: 'var(--fc-text-heading)', marginBottom: '12px', letterSpacing: '-0.5px' }}>
-            You explored ForgeCircle for 15 minutes
+            {t('sandbox.sessionEnd.youExplored', { minutes: 15 })}
           </h1>
           <p style={{ fontSize: '18px', color: 'var(--fc-text-muted)', maxWidth: '640px', margin: '0 auto' }}>
-            Your sandbox data has been deleted. Here's what you saw — and what's next.
+            {t('sandbox.sessionEnd.dataDeleted')}
           </p>
         </div>
 
         {/* What You Explored */}
         <div className="sandbox-card" style={{ marginBottom: '32px' }}>
-          <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--fc-text-heading)', marginBottom: '16px' }}>What you explored</h2>
+          <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--fc-text-heading)', marginBottom: '16px' }}>{t('sandbox.sessionEnd.whatYouExplored')}</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '16px' }}>
             <div style={{ textAlign: 'center' }}>
               <div className="sandbox-stat-value">{rolesTried.length}</div>
-              <div className="sandbox-stat-label">Roles tried</div>
+              <div className="sandbox-stat-label">{t('sandbox.sessionEnd.rolesTried')}</div>
             </div>
             <div style={{ textAlign: 'center' }}>
               <div className="sandbox-stat-value">{languagesTried.length}</div>
-              <div className="sandbox-stat-label">Languages tried</div>
+              <div className="sandbox-stat-label">{t('sandbox.sessionEnd.languagesTried')}</div>
             </div>
             <div style={{ textAlign: 'center' }}>
               <div className="sandbox-stat-value">15</div>
-              <div className="sandbox-stat-label">Minutes explored</div>
+              <div className="sandbox-stat-label">{t('sandbox.sessionEnd.minutesExplored')}</div>
             </div>
             <div style={{ textAlign: 'center' }}>
               <div className="sandbox-stat-value">100%</div>
-              <div className="sandbox-stat-label">Real product</div>
+              <div className="sandbox-stat-label">{t('sandbox.sessionEnd.realProduct')}</div>
             </div>
           </div>
         </div>
 
         {/* Crown Jewels */}
         <div className="sandbox-card" style={{ marginBottom: '32px' }}>
-          <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--fc-text-heading)', marginBottom: '8px' }}>Crown Jewels — what you didn't see</h2>
+          <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--fc-text-heading)', marginBottom: '8px' }}>{t('sandbox.sessionEnd.crownJewelsTitle')}</h2>
           <p style={{ fontSize: '14px', color: 'var(--fc-text-muted)', marginBottom: '16px' }}>
-            These features are available in paid plans. Request a demo to see them in action.
+            {t('sandbox.sessionEnd.crownJewelsDesc')}
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
             {CROWN_JEWELS.map((jewel) => (

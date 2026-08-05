@@ -39,11 +39,11 @@ import './sandbox-v3.css';
 
 // Crown Jewels — locked features shown to all roles (upsell to paid plans)
 const CROWN_JEWELS = [
-  { key: 'analytics', label: 'Advanced Analytics', icon: ChartBarIcon },
-  { key: 'bulk_email', label: 'Bulk Email Campaigns', icon: EnvelopeIcon },
-  { key: 'branding', label: 'Custom Branding', icon: AdjustmentsHorizontalIcon },
-  { key: 'api_keys', label: 'API Keys & Webhooks', icon: KeyIcon },
-  { key: 'multi_campus', label: 'Multi-campus Management', icon: BuildingOffice2Icon },
+  { key: 'analytics', labelKey: 'sandbox.nav.advancedAnalytics', icon: ChartBarIcon },
+  { key: 'bulk_email', labelKey: 'sandbox.nav.bulkEmail', icon: EnvelopeIcon },
+  { key: 'branding', labelKey: 'sandbox.nav.customBranding', icon: AdjustmentsHorizontalIcon },
+  { key: 'api_keys', labelKey: 'sandbox.nav.apiKeys', icon: KeyIcon },
+  { key: 'multi_campus', labelKey: 'sandbox.nav.multiCampus', icon: BuildingOffice2Icon },
 ];
 
 /**
@@ -248,7 +248,7 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
         <MagnifyingGlassIcon className="v3-search-icon" />
         <input
           type="text"
-          placeholder="Search modules…"
+          placeholder={t('sandbox.common.searchModules')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="v3-search-input"
@@ -335,7 +335,7 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
               title={t('sandbox.nav.availableInPaid')}
             >
               <Icon className="sandbox-nav-item-icon" />
-              <span>{jewel.label}</span>
+              <span>{t(jewel.labelKey)}</span>
               <LockClosedIcon
                 style={{ marginLeft: 'auto', width: '14px', height: '14px', color: 'var(--fc-text-light)' }}
               />
