@@ -3,7 +3,7 @@
  * Uses sandbox-control + sandbox-dropdown classes from sandbox-v3.css.
  */
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDownIcon, CheckIcon, LockClosedIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
 import { LOCALE_METADATA } from '../../hooks/useTenantLocales';
@@ -58,9 +58,20 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
     );
   };
 
+  // Get button position for fixed dropdown positioning
+  const [buttonRect, setButtonRect] = useState<DOMRect | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (open && buttonRef.current) {
+      setButtonRect(buttonRef.current.getBoundingClientRect());
+    }
+  }, [open]);
+
   return (
-    <div style={{ position: 'relative', zIndex: 100 }}>
+    <div style={{ position: 'relative' }}>
       <button
+        ref={buttonRef}
         onClick={() => setOpen(!open)}
         className="sandbox-control"
         title={t('sandbox.language.switcherTitle')}
@@ -73,7 +84,16 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
       {open && (
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} onClick={() => setOpen(false)} />
-          <div className="sandbox-dropdown" style={{ maxWidth: '320px', zIndex: 101 }}>
+          <div
+            className="sandbox-dropdown"
+            style={{
+              maxWidth: '320px',
+              zIndex: 101,
+              position: 'fixed',
+              top: buttonRect ? buttonRect.bottom + 8 : 'auto',
+              right: buttonRect ? window.innerWidth - buttonRect.right : 'auto',
+            }}
+          >
             <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <GlobeAltIcon className="w-4 h-4" /> {t('sandbox.language.switcherTitle')}
             </div>

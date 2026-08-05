@@ -5,7 +5,7 @@
  * Uses sandbox-control + sandbox-dropdown classes from sandbox-v3.css.
  */
 
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDownIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { ROLE_LABELS } from '../../utils/roleLabels';
@@ -25,12 +25,26 @@ const SANDBOX_ROLE_KEYS = [
 
 export default function RoleSwitcher({ activeRole, onRoleChange }) {
   const { t } = useTranslation();
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
+  const [buttonRect, setButtonRect] = useState<DOMRect | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const current = SANDBOX_ROLE_KEYS.find((r) => r.key === activeRole) || SANDBOX_ROLE_KEYS[0];
 
+  useEffect(() => {
+    if (open && buttonRef.current) {
+      setButtonRect(buttonRef.current.getBoundingClientRect());
+    }
+  }, [open]);
+
   return (
-    <div style={{ position: 'relative', zIndex: 100 }}>
-      <button onClick={() => setOpen(!open)} className="sandbox-control" aria-label="Switch role" aria-expanded={open}>
+    <div style={{ position: 'relative' }}>
+      <button
+        ref={buttonRef}
+        onClick={() => setOpen(!open)}
+        className="sandbox-control"
+        aria-label="Switch role"
+        aria-expanded={open}
+      >
         <span>{t(current.labelKey)}</span>
         <ChevronDownIcon className="w-3 h-3" style={{ opacity: 0.5 }} />
       </button>
@@ -38,7 +52,15 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
       {open && (
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} onClick={() => setOpen(false)} />
-          <div className="sandbox-dropdown" style={{ zIndex: 101 }}>
+          <div
+            className="sandbox-dropdown"
+            style={{
+              zIndex: 101,
+              position: 'fixed',
+              top: buttonRect ? buttonRect.bottom + 8 : 'auto',
+              right: buttonRect ? window.innerWidth - buttonRect.right : 'auto',
+            }}
+          >
             <div className="sandbox-dropdown-header">{t('sandbox.roles.viewAs')}</div>
             {SANDBOX_ROLE_KEYS.map((role) => (
               <button
