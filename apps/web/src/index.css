@@ -998,4 +998,5 @@ a[class*="focus:ring-emerald-"]:focus-visible {
 /* Force all form controls (checkboxes, radios, range sliders) to use slate accent */
 input[type="checkbox"], input[type="radio"], input[type="range"] {
   accent-color: #475569 !important;
+  color: #475569 !important;
 }
