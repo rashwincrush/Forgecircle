@@ -64,6 +64,8 @@ export default function OnboardingCaseDetail() {
   const [error, setError] = useState(null);
   const [noteText, setNoteText] = useState('');
   const [addingNote, setAddingNote] = useState(false);
+  const [advancing, setAdvancing] = useState(false);
+  const [statusUpdating, setStatusUpdating] = useState(false);
 
   const fetchCase = useCallback(async () => {
     setLoading(true);
@@ -154,6 +156,39 @@ export default function OnboardingCaseDetail() {
       logger.error('Failed to add note:', err);
     } finally {
       setAddingNote(false);
+    }
+  };
+
+  const handleAdvanceStep = async () => {
+    if (!session) return;
+    setAdvancing(true);
+    try {
+      const { data, error: rpcError } = await supabase
+        .rpc('advance_onboarding_step', { p_session_id: session.id });
+      if (rpcError) throw rpcError;
+      if (!data?.success) throw new Error(data?.error || 'Failed to advance step');
+      // Refresh case data
+      fetchCase();
+    } catch (err) {
+      logger.error('Failed to advance step:', err);
+    } finally {
+      setAdvancing(false);
+    }
+  };
+
+  const handleStatusChange = async (newStatus) => {
+    if (!session) return;
+    setStatusUpdating(true);
+    try {
+      const { data, error: rpcError } = await supabase
+        .rpc('update_onboarding_status', { p_session_id: session.id, p_new_status: newStatus });
+      if (rpcError) throw rpcError;
+      if (!data?.success) throw new Error(data?.error || 'Failed to update status');
+      fetchCase();
+    } catch (err) {
+      logger.error('Failed to update status:', err);
+    } finally {
+      setStatusUpdating(false);
     }
   };
 
@@ -297,6 +332,54 @@ export default function OnboardingCaseDetail() {
                 );
               })}
             </div>
+
+            {/* Step Advance & Status Change Actions */}
+            {session.status !== 'completed' && session.status !== 'abandoned' && (
+              <div className="mt-4 pt-4 border-t border-slate-200 space-y-3" data-testid="onboarding-actions">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleAdvanceStep}
+                    disabled={advancing || session.current_step === 'complete'}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-slate-800 rounded-md hover:bg-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
+                    data-testid="advance-step-btn"
+                  >
+                    {advancing ? 'Advancing...' : 'Advance to Next Step'}
+                  </button>
+                  {session.current_step !== 'complete' && (
+                    <span className="text-xs text-slate-600">
+                      Current: {STEP_LABELS[session.current_step] || session.current_step}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-slate-600">Change status:</span>
+                  <button
+                    onClick={() => handleStatusChange('completed')}
+                    disabled={statusUpdating}
+                    className="px-3 py-1 text-xs font-medium text-slate-800 border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50"
+                    data-testid="status-complete-btn"
+                  >
+                    Mark Completed
+                  </button>
+                  <button
+                    onClick={() => handleStatusChange('failed')}
+                    disabled={statusUpdating}
+                    className="px-3 py-1 text-xs font-medium text-slate-800 border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50"
+                    data-testid="status-fail-btn"
+                  >
+                    Mark Failed
+                  </button>
+                  <button
+                    onClick={() => handleStatusChange('abandoned')}
+                    disabled={statusUpdating}
+                    className="px-3 py-1 text-xs font-medium text-slate-800 border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50"
+                    data-testid="status-abandon-btn"
+                  >
+                    Abandon
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Activity timeline */}

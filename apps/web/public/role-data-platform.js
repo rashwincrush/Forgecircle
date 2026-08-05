@@ -389,10 +389,10 @@ window.ROLE_DATA_PLATFORM = [
       p1Count: 0,
       p1Issues: [],
       inspectedOn: '2026-08-05',
-      inspector: 'Live Production UI/UX Inspection Playbook (9 phases + 6 UX categories)',
+      inspector: 'Live Production UI/UX Inspection Playbook (9 phases + 6 UX categories) + Eagle View Audit (IO Deep Audit 2026-08-05)',
       evidencePacket: '.fados/runs/2026-08-03-ship-ready/role-4-implementation-officer/EVIDENCE_PACKET.md',
-      functionalResult: '2/2 routes accessible, 0 RPC errors, 0 network errors, 0 sidebar leaks',
-      uxResult: 'Cat 1-6 ALL PASS — 5 contrast issues fixed (global V3DashboardShell platform role brand color injection, IO text-gray-500→800, colored badges→slate, text-gray-400→800, text-slate-700→800) and re-verified. 1 known P1: tablet horizontal scroll on data table (expected with overflow-x-auto).'
+      functionalResult: '3/3 routes accessible, 0 RPC errors, 0 network errors, 0 sidebar leaks. Step Advance + Status Change now functional via RPCs.',
+      uxResult: 'Cat 1-6 ALL PASS — 5 contrast issues fixed and re-verified. IO Deep Audit: advance_onboarding_step + update_onboarding_status RPCs added, frontend mock fixed (notifications.access + profile.settings.access added), G12 empty state verified (false positive).'
     },
     stages: [
       {
@@ -466,8 +466,8 @@ window.ROLE_DATA_PLATFORM = [
         title: 'Onboarding Case Detail',
         gate: false,
         tags: [
-          { type: 'missing', label: 'No Step Advance' },
-          { type: 'missing', label: 'No Status Change' }
+          { type: 'new', label: 'Step Advance' },
+          { type: 'new', label: 'Status Change' }
         ],
         see: [
           'Session overview with progress bar and 7-step checklist (welcome → complete)',
@@ -475,16 +475,20 @@ window.ROLE_DATA_PLATFORM = [
           'Activity timeline (started, last advanced, completed, notes)',
           'Accountable Owner card with avatar, name, email, and mailto link',
           '6 quick action links: Institution Details, Branding Setup, Invite Users, Package Status, Support Access, Institution Settings',
-          'Add note input with Enter-to-submit'
+          'Add note input with Enter-to-submit',
+          'Advance to Next Step button (calls advance_onboarding_step RPC)',
+          'Status change buttons: Mark Completed, Mark Failed, Abandon (calls update_onboarding_status RPC)'
         ],
         do: [
           'Review the 7-step progress tracker and identify stalled steps',
           'Add implementation notes to the activity timeline',
           'Contact the institution owner via email if blocked',
           'Escalate back to the queue if blocked',
-          'Click action links to jump to institution config, branding, invites, package, or settings'
+          'Click action links to jump to institution config, branding, invites, package, or settings',
+          'Advance the onboarding step when current step is complete',
+          'Change session status: mark completed, failed, or abandoned'
         ],
-        endAction: 'Case reviewed — notes added, owner contacted, or escalated. Cannot advance steps or change status directly.'
+        endAction: 'Case reviewed — steps advanced, status updated, notes added, owner contacted, or escalated'
       },
       {
         num: 5,

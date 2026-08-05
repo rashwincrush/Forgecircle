@@ -302,6 +302,8 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'access:events',
     'events:create',
     'platform.tenants.manage.io',
+    'notifications.access',
+    'profile.settings.access',
   ],
   customer_success_manager: [
     'access:all',

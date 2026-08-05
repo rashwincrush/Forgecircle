@@ -19609,3 +19609,11 @@ COMMIT;
 -- Supports /platform/settings route for PA's platform.settings.manage permission
 -- Applied via ForgeCircle MCP apply_migration
 -- Verified: table exists with RLS enabled
+
+-- 2026-08-05: io_onboarding_step_status_rpcs
+-- Created advance_onboarding_step(p_session_id, p_new_step) RPC — IO can advance onboarding steps
+-- Created update_onboarding_status(p_session_id, p_new_status) RPC — IO can change session status
+-- Both RPCs verify caller is active implementation_officer via platform_memberships
+-- Both RPCs log to platform_role_audit_log
+-- advance_onboarding_step also updates tenant lifecycle_stage
+-- Applied via ForgeCircle MCP apply_migration
