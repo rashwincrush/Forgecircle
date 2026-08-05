@@ -529,10 +529,10 @@ window.ROLE_DATA_PLATFORM = [
       p1Count: 0,
       p1Issues: [],
       inspectedOn: '2026-08-05',
-      inspector: 'Live Production UI/UX Inspection Playbook (9 phases + 6 UX categories)',
+      inspector: 'Live Production UI/UX Inspection Playbook (9 phases + 6 UX categories) + Eagle View Audit (CSM Deep Audit 2026-08-05)',
       evidencePacket: '.fados/runs/2026-08-03-ship-ready/role-3-customer-success-manager/EVIDENCE_PACKET.md',
-      functionalResult: '5/5 routes accessible, 0 RPC errors, 0 network errors, 0 sidebar leaks',
-      uxResult: 'Cat 1-6 ALL PASS — 5 contrast issues fixed (global sidebar --sb-text slate-500→slate-800, CSM text-gray-500→800, colored badges→slate, cookie banner) and re-verified'
+      functionalResult: '5/5 routes accessible, 0 RPC errors, 0 network errors, 0 sidebar leaks. G14 error state verified (false positive). G11 empty state verified (false positive).',
+      uxResult: 'Cat 1-6 ALL PASS — 5 contrast issues fixed and re-verified. CSM Deep Audit: 4 missing permissions added to frontend mock (notifications.access, profile.settings.access, platform.email.send, platform.email.send_templated). K4 RenewalsPipeline shared with AM is by design (permission split handles isolation).'
     },
     stages: [
       {

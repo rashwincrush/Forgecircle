@@ -309,6 +309,10 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'access:all',
     'access:dashboard',
     'platform.tenants.manage.csm',
+    'notifications.access',
+    'profile.settings.access',
+    'platform.email.send',
+    'platform.email.send_templated',
   ],
   account_manager: [
     'access:all',
