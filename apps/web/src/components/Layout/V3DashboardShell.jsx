@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import V3Sidebar from './V3Sidebar';
 import Header from './Header';
 import BlockedUserBanner from '../common/BlockedUserBanner';
@@ -41,6 +42,16 @@ function V3DashboardShellInner({ children }) {
   const headerUser = null; // Header resolves user from AuthContext internally
   const { tenant, resolutionState, resolutionError, isLoading: tenantLoading } = useTenant();
   const { userRole } = useAuth();
+  const location = useLocation();
+
+  // Move focus to main content on route change (WCAG 2.4.3 — focus order)
+  useEffect(() => {
+    const main = document.getElementById('main-content');
+    if (main) {
+      main.focus();
+      main.scrollIntoView({ block: 'start' });
+    }
+  }, [location.pathname]);
 
   // Platform roles legitimately have no tenant — don't show error states for them.
   // Only tenant roles (alumni, student, employer, admin, institute_owner, etc.)

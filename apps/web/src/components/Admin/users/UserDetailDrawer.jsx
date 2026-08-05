@@ -184,7 +184,7 @@ export default function UserDetailDrawer({
                         <div className="au-drawer-email">{user.email}</div>
                       </div>
                     </div>
-                    <button className="au-drawer-close" onClick={onClose}>
+                    <button className="au-drawer-close" onClick={onClose} aria-label="Close user details drawer">
                       <XMarkIcon />
                     </button>
                   </div>

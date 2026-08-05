@@ -138,7 +138,7 @@ const EmailOutbox = ({ limit = 20 }) => {
     <div className="fc-email-outbox">
       <div className="fc-section-header">
         <h3>Email Outbox (last {limit})</h3>
-        <button type="button" onClick={fetchEmails} className="fc-refresh-btn" disabled={loading}>
+        <button type="button" onClick={fetchEmails} className="fc-refresh-btn" disabled={loading} aria-label="Refresh email outbox">
           <Icon name="refresh" className={loading ? 'fc-spin' : ''} />
         </button>
       </div>

@@ -508,7 +508,8 @@ export default function GroupAnnouncementsTab({ groupId, isMember, isAdmin, isMo
                   <div className="relative">
                     <img src={imagePreview} alt="Preview" className="w-24 h-24 rounded-lg object-cover" />
                     <button type="button" onClick={() => { setImageFile(null); setImagePreview(''); }}
-                      className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5 hover:bg-red-600">
+                      className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5 hover:bg-red-600"
+                      aria-label="Remove image preview">
                       <X className="w-3 h-3" />
                     </button>
                   </div>
