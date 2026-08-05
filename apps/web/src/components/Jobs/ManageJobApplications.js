@@ -588,7 +588,7 @@ const ManageJobApplications = () => {
         );
       } catch (rpcError) {
         // Clean up uploaded file on RPC failure
-        try { await removeOfferLetter(filePath); } catch (_) { /* ignore */ }
+        try { await removeOfferLetter(filePath); } catch (e) { logger.warn('ManageJobApplications: offer letter cleanup failed:', e); }
         throw rpcError;
       }
 

@@ -106,7 +106,7 @@ const JobDetails = () => {
               logo_url: contactRow.logo_url || null,
             };
           }
-        } catch (_) { /* ignore */ }
+        } catch (e) { logger.warn('JobDetails: contact data fetch failed:', e); }
 
         if (row) {
           // Process data to ensure arrays and new RPC fields are handled properly

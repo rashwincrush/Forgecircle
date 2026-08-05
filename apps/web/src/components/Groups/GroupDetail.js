@@ -651,7 +651,7 @@ const GroupDetail = () => {
         if (r.user_id === user.id) map[r.post_id].myReaction = r.reaction;
       }
       setReactions(map);
-    }).catch(() => {});
+    }).catch((e) => logger.warn('GroupDetail: fetchReactions failed:', e));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [posts.map(p => p.id).join(','), user?.id]); // posts in dep is intentional via derived key
 

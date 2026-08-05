@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
+import logger from '../../utils/logger';
 import {
   signInWithPassword,
   updateUserEmail,
@@ -47,7 +48,7 @@ export default function ChangeEmailForm({ currentEmail }) {
           user_id: user.id,
           details: { old_email: currentEmail, new_email: trimmed },
           user_agent: navigator.userAgent,
-        }).catch(() => {}); // non-blocking
+        }).catch((e) => logger.warn('ChangeEmailForm: security event log failed:', e)); // non-blocking
       }
 
       setSuccess('Confirmation emails sent. Please check both your old and new email to confirm the change. You will be signed out momentarily.');

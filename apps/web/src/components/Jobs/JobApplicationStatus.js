@@ -62,7 +62,7 @@ const JobApplicationStatus = () => {
                 out._resume_signed_url = signedUrl;
               }
             }
-          } catch (_) { /* ignore */ }
+          } catch (e) { logger.warn('JobApplicationStatus: resume URL signing failed:', e); }
           return out;
         }));
 

@@ -334,7 +334,7 @@ export default function AdminWorklistPage() {
         const groupItems = selectedPendingItems.filter((item) => item.category === 'group_approval');
         for (const item of groupItems) {
           if (item.created_by) {
-            notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.title, approved: true }).catch(() => {});
+            notifyGroupCreatorDecision({ creatorId: item.created_by, groupName: item.title, approved: true }).catch((e) => logger.warn('AdminWorklistPage: notifyGroupCreatorDecision failed:', e));
           }
         }
       }
