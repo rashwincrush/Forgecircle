@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
+import logger from '../../utils/logger';
 import {
   checkPasswordHistory,
   signInWithPassword,
@@ -73,7 +74,7 @@ export default function SecurityPasswordForm({ user, providers = [] }) {
         user_id: user.id,
         details: { method: isOAuthOnly ? 'oauth_set' : 'password_change' },
         user_agent: navigator.userAgent,
-      }).catch(() => {}); // non-blocking — don't fail the flow if logging fails
+      }).catch((e) => logger.warn('SecurityPasswordForm: activity logging failed:', e));
 
       setOk(isOAuthOnly ? 'Password has been set.' : 'Password changed successfully.');
       setCurrent(''); setNext(''); setConfirm('');

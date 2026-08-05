@@ -579,9 +579,9 @@ export default function DirectoryPage() {
                   type="button"
                   onClick={() => {
                     if (typeof navigator !== 'undefined' && navigator.share) {
-                      navigator.share({ title: t('directory.title'), url: window.location.href }).catch(() => {});
+                      navigator.share({ title: t('directory.title'), url: window.location.href }).catch((e) => logger.warn('DirectoryPage: share failed:', e));
                     } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                      navigator.clipboard.writeText(window.location.href).catch(() => {});
+                      navigator.clipboard.writeText(window.location.href).catch((e) => logger.warn('DirectoryPage: clipboard failed:', e));
                     }
                   }}
                   style={{ background: 'var(--fc-surface)', color: 'var(--fc-text-heading)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)', boxShadow: 'var(--fc-shadow-card)' }}

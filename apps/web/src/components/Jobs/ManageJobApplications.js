@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import logger from '../../utils/logger';
 import {
   getAuthSession,
   getJobForOwner,
@@ -278,7 +279,7 @@ const ManageJobApplications = () => {
             const resumePath = await getResumePathForViewer(row.id);
             const signedUrl = await getSignedResumeUrl(resumePath, 60 * 60);
             out._resume_signed_url = signedUrl;
-          } catch (_) { /* ignore */ }
+          } catch (e) { logger.warn('ManageJobApplications: resume URL failed:', e); }
 
           try {
             // Applicant display name fallback if RPC did not return applicant_name
@@ -293,7 +294,7 @@ const ManageJobApplications = () => {
                 );
               }
             }
-          } catch (_) { /* ignore */ }
+          } catch (e) { logger.warn('ManageJobApplications: applicant name enrichment failed:', e); }
           return out;
         }));
 

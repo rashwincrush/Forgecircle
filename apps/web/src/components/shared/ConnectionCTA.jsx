@@ -94,7 +94,7 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
       }
       onChanged?.();
       setOverrideRel({ status: 'pending', pending_side: 'sent' });
-      logActivity({ action: 'connection_request', meta: { peer_id: peerId, has_context: !!contextMessage.trim() } }).catch(() => {});
+      logActivity({ action: 'connection_request', meta: { peer_id: peerId, has_context: !!contextMessage.trim() } }).catch((e) => logger.warn('ConnectionCTA: non-critical operation failed:', e));
       setShowContextModal(false);
       setContextMessage('');
     } catch (e) {
@@ -117,13 +117,13 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
     await cancelPending(meId, peerId);
     // Reset optimistic state
     setOverrideRel({ status: null, pending_side: null });
-    logActivity({ action: 'connection_cancelled', meta: { peer_id: peerId } }).catch(() => {});
+    logActivity({ action: 'connection_cancelled', meta: { peer_id: peerId } }).catch((e) => logger.warn('ConnectionCTA: non-critical operation failed:', e));
   });
 
   const doAccept = safe(async () => {
     if (blockedGuard()) return;
     await acceptPending(meId, peerId);
-    logActivity({ action: 'connection_accepted', meta: { peer_id: peerId } }).catch(() => {});
+    logActivity({ action: 'connection_accepted', meta: { peer_id: peerId } }).catch((e) => logger.warn('ConnectionCTA: non-critical operation failed:', e));
     // NET-07: Notification now handled by trg_dispatch_connection DB trigger
     // calling dispatch_notification(). Frontend call removed to prevent duplicates.
     // notifyConnectionAccepted(meId, peerId).catch(() => {});
@@ -131,14 +131,14 @@ export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', s
   const doDecline = safe(async () => {
     if (blockedGuard()) return;
     await declinePending(meId, peerId);
-    logActivity({ action: 'connection_declined', meta: { peer_id: peerId } }).catch(() => {});
+    logActivity({ action: 'connection_declined', meta: { peer_id: peerId } }).catch((e) => logger.warn('ConnectionCTA: non-critical operation failed:', e));
   });
   const doRemove = safe(async () => {
     if (blockedGuard()) return;
     await removeConnection(meId, peerId);
     // Immediately reflect as disconnected in UI
     setOverrideRel({ status: null, pending_side: null });
-    logActivity({ action: 'connection_removed', meta: { peer_id: peerId } }).catch(() => {});
+    logActivity({ action: 'connection_removed', meta: { peer_id: peerId } }).catch((e) => logger.warn('ConnectionCTA: non-critical operation failed:', e));
   });
 
   const effStatus = (overrideRel?.status ?? rel?.status) ?? null;

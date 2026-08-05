@@ -411,7 +411,7 @@ const AdminMentorApprovals = () => {
       toast.success('Mentor ' + (decision === 'approved' ? 'approved' : 'rejected') + ' successfully.');
       setPending((prev) => prev.filter((p) => p.applicant?.id !== userId));
       // P3 fix: Notify mentor of approval/rejection decision (fire-and-forget)
-      notifyMentorApprovalDecision({ mentorUserId: userId, decision, reason }).catch(() => { /* non-critical */ });
+      notifyMentorApprovalDecision({ mentorUserId: userId, decision, reason }).catch((e) => logger.warn('AdminMentorApprovals: notification failed:', e));
     } catch (e) {
       const friendlyMessage = e?.message || 'Unknown error';
       logger.error('Mentor approval error:', e);
@@ -464,7 +464,7 @@ const AdminMentorApprovals = () => {
       }
       // P3 fix: Notify each approved mentor (fire-and-forget)
       Array.from(selectedIds).forEach((uid) => {
-        notifyMentorApprovalDecision({ mentorUserId: uid, decision: 'approved' }).catch(() => {});
+        notifyMentorApprovalDecision({ mentorUserId: uid, decision: 'approved' }).catch((e) => logger.warn('AdminMentorApprovals: notification failed:', e));
       });
       setPending((prev) => prev.filter((p) => !selectedIds.has(p.applicant?.id)));
       setSelectedIds(new Set());
@@ -490,7 +490,7 @@ const AdminMentorApprovals = () => {
       }
       // P3 fix: Notify each rejected mentor (fire-and-forget)
       Array.from(selectedIds).forEach((uid) => {
-        notifyMentorApprovalDecision({ mentorUserId: uid, decision: 'rejected', reason }).catch(() => {});
+        notifyMentorApprovalDecision({ mentorUserId: uid, decision: 'rejected', reason }).catch((e) => logger.warn('AdminMentorApprovals: notification failed:', e));
       });
       setPending((prev) => prev.filter((p) => !selectedIds.has(p.applicant?.id)));
       setSelectedIds(new Set());

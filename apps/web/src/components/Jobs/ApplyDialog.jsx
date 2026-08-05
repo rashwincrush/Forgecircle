@@ -190,7 +190,7 @@ export default function ApplyDialog({ open, onClose, jobId, deadline, onSuccess 
       }
 
       if (onSuccess) onSuccess({ path: storagePath });
-      logActivity({ action: 'job_application', meta: { job_id: jobId } }).catch(() => {});
+      logActivity({ action: 'job_application', meta: { job_id: jobId } }).catch((e) => logger.warn('ApplyDialog: activity logging failed:', e));
       toast.success('Your application has been submitted successfully.', { id: toastId });
       onClose();
     } catch (err) {

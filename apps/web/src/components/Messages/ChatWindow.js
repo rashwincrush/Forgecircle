@@ -252,7 +252,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
         }
         // If missing or invalid thread_id but we have other_user_id, try to create/resolve
         if (thread.other_user_id) {
-          try { await createThread(currentUser.id, thread.other_user_id); } catch(_) { /* ignore */ }
+          try { await createThread(currentUser.id, thread.other_user_id); } catch(e) { logger.warn('ChatWindow: thread creation failed:', e); }
           const resolved = await getMyDmThreadByOtherUserId(thread.other_user_id);
           if (!cancelled && isMountedRef.current) setActiveThread(resolved || { other_user_id: thread.other_user_id });
         } else {
@@ -569,7 +569,7 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
       }
 
       if (typeof onMessageSent === 'function') {
-        try { onMessageSent(); } catch (_) { /* no-op */ }
+        try { onMessageSent(); } catch (e) { logger.warn('ChatWindow: onMessageSent callback failed:', e); }
       }
     } catch (err) {
       // eslint-disable-next-line no-console

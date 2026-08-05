@@ -410,7 +410,7 @@ const GroupsList = () => {
 
     if (isBlocked) {
       // UX-only guard; backend RLS already enforces
-      try { toast.error('Your account is restricted and cannot perform this action'); } catch (e) { void e; }
+      try { toast.error('Your account is restricted and cannot perform this action'); } catch (e) { logger.warn('GroupsList: toast notification failed:', e); }
       return;
     }
 
