@@ -73,7 +73,7 @@ export default function TenantOwnerSetupBanner() {
         if (cancelled) return;
 
         const hasCustomBranding =
-          tenantData?.primary_color && tenantData.primary_color !== '#2563EB';
+          tenantData?.primary_color && tenantData.primary_color !== '#475569';
         const hasTeamMembers = (memberCount || 0) > 1;
         // "Explore" is marked complete only when the user has actually visited
         // a feature page — tracked via sessionStorage so it persists within the

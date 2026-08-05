@@ -22,7 +22,7 @@ const ROLES = [
   { id: 'alumni', label: 'Alumni', color: '#64748b' },
   { id: 'student', label: 'Student', color: '#475569' },
   { id: 'employer', label: 'Employer', color: 'var(--fc-primary)' },
-  { id: 'placement_officer', label: 'Placement', color: '#10b981' },
+  { id: 'placement_officer', label: 'Placement', color: '#64748b' },
   { id: 'admin', label: 'Program Admin', color: '#64748b' },
   { id: 'platform_owner', label: 'Platform Owner', color: '#475569' },
 ];

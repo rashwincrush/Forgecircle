@@ -23,7 +23,7 @@ import MatchBadge from './MatchBadge';
 const ELIGIBILITY_TIERS = [
   { score: 4, label: 'Eligible', color: '#475569', bg: '#f1f5f9', border: '#e2e8f0' },
   { score: 2, label: 'Partially eligible', color: '#475569', bg: '#f8fafc', border: '#e2e8f0' },
-  { score: 0, label: 'Not eligible', color: '#475569', bg: '#fef2f2', border: '#e2e8f0' },
+  { score: 0, label: 'Not eligible', color: '#475569', bg: '#f1f5f9', border: '#e2e8f0' },
 ];
 
 function getTier(score) {

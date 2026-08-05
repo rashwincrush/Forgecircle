@@ -339,14 +339,14 @@ function App() {
                       },
                       success: {
                         style: {
-                          background: '#e6f7e6',
-                          border: '1px solid #c3e6cb',
+                          background: '#f1f5f9',
+                          border: '1px solid #e2e8f0',
                         },
                       },
                       error: {
                         style: {
-                          background: '#f8d7da',
-                          border: '1px solid #f5c6cb',
+                          background: '#f1f5f9',
+                          border: '1px solid #e2e8f0',
                         },
                         duration: 5000,
                       },

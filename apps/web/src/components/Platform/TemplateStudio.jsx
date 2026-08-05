@@ -112,7 +112,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
     discipline_key: '',
     display_name: '',
     icon: '',
-    primary_color: '#2563EB',
+    primary_color: '#475569',
     sort_order: 0,
     is_active: true,
   });
@@ -138,7 +138,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
 
   const handleOpenNew = () => {
     setEditingRow(null);
-    setForm({ discipline_key: '', display_name: '', icon: '', primary_color: '#2563EB', sort_order: 0, is_active: true });
+    setForm({ discipline_key: '', display_name: '', icon: '', primary_color: '#475569', sort_order: 0, is_active: true });
     setModalOpen(true);
   };
 
@@ -148,7 +148,7 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
       discipline_key: row.discipline_key,
       display_name: row.display_name,
       icon: row.icon || '',
-      primary_color: row.primary_color || '#2563EB',
+      primary_color: row.primary_color || '#475569',
       sort_order: row.sort_order || 0,
       is_active: row.is_active,
     });

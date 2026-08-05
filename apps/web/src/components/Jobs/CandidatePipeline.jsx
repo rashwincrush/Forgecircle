@@ -16,13 +16,13 @@ import { ErrorBoundary } from '../shared/ErrorBoundary';
 
 // Pipeline stages in order — includes rejected and withdrawn for full visibility
 const DEFAULT_PIPELINE_STAGES = [
-  { key: 'submitted', label: 'New', color: '#4165E1', bg: '#EEF3FF' },
-  { key: 'under_review', label: 'Under Review', color: '#2563EB', bg: '#DBEAFE' },
-  { key: 'shortlisted', label: 'Shortlisted', color: '#F59E0B', bg: '#FEF3C7' },
-  { key: 'interviewing', label: 'Interview', color: '#459B6E', bg: '#DCFCE7' },
-  { key: 'offered', label: 'Offer', color: '#2563EB', bg: '#DBEAFE' },
-  { key: 'hired', label: 'Hired', color: '#459B6E', bg: '#DCFCE7' },
-  { key: 'rejected', label: 'Rejected', color: '#991B1B', bg: '#FEE2E2' },
+  { key: 'submitted', label: 'New', color: '#475569', bg: '#f1f5f9' },
+  { key: 'under_review', label: 'Under Review', color: '#475569', bg: '#e2e8f0' },
+  { key: 'shortlisted', label: 'Shortlisted', color: '#94a3b8', bg: '#f1f5f9' },
+  { key: 'interviewing', label: 'Interview', color: '#475569', bg: '#f1f5f9' },
+  { key: 'offered', label: 'Offer', color: '#475569', bg: '#e2e8f0' },
+  { key: 'hired', label: 'Hired', color: '#475569', bg: '#f1f5f9' },
+  { key: 'rejected', label: 'Rejected', color: '#1e293b', bg: '#f1f5f9' },
   { key: 'withdrawn', label: 'Withdrawn', color: '#6B7280', bg: '#F3F4F6' },
 ];
 
@@ -44,7 +44,7 @@ const CandidateCard = ({ applicant, onMove, onview, onDragStart, onDragEnd, isDr
       <div className="flex items-center gap-2 mb-2">
         <div
           className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-          style={{ background: 'var(--fc-accent-teal, #55B5A6)' }}
+          style={{ background: 'var(--fc-accent-teal, #64748b)' }}
           aria-hidden="true"
         >
           {initials}

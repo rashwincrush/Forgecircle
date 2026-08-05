@@ -858,12 +858,15 @@ a[class*="focus:ring-emerald-"]:focus-visible {
 }
 
 /* Monochrome content layer. Semantic copy remains intact, while legacy
-   chromatic utility classes render as ink/neutral surfaces across every page. */
+   chromatic utility classes render as ink/neutral surfaces across every page.
+   This safety net catches ALL Tailwind color utility classes (bg, text, border,
+   fill, stroke, ring, from, to, via, shadow, decoration, outline, divide, accent). */
 [class*="bg-green-"], [class*="bg-emerald-"], [class*="bg-teal-"],
 [class*="bg-blue-"], [class*="bg-indigo-"], [class*="bg-purple-"],
 [class*="bg-violet-"], [class*="bg-red-"], [class*="bg-rose-"],
 [class*="bg-amber-"], [class*="bg-yellow-"], [class*="bg-orange-"],
-[class*="bg-cyan-"] {
+[class*="bg-cyan-"], [class*="bg-sky-"], [class*="bg-lime-"],
+[class*="bg-fuchsia-"], [class*="bg-pink-"] {
   background-image: none !important;
   background-color: #f1f5f9 !important;
 }
@@ -880,7 +883,11 @@ a[class*="focus:ring-emerald-"]:focus-visible {
 [class*="bg-amber-5"], [class*="bg-amber-6"], [class*="bg-amber-7"], [class*="bg-amber-8"],
 [class*="bg-yellow-5"], [class*="bg-yellow-6"], [class*="bg-yellow-7"], [class*="bg-yellow-8"],
 [class*="bg-orange-5"], [class*="bg-orange-6"], [class*="bg-orange-7"], [class*="bg-orange-8"],
-[class*="bg-cyan-5"], [class*="bg-cyan-6"], [class*="bg-cyan-7"], [class*="bg-cyan-8"] {
+[class*="bg-cyan-5"], [class*="bg-cyan-6"], [class*="bg-cyan-7"], [class*="bg-cyan-8"],
+[class*="bg-sky-5"], [class*="bg-sky-6"], [class*="bg-sky-7"], [class*="bg-sky-8"],
+[class*="bg-lime-5"], [class*="bg-lime-6"], [class*="bg-lime-7"], [class*="bg-lime-8"],
+[class*="bg-fuchsia-5"], [class*="bg-fuchsia-6"], [class*="bg-fuchsia-7"], [class*="bg-fuchsia-8"],
+[class*="bg-pink-5"], [class*="bg-pink-6"], [class*="bg-pink-7"], [class*="bg-pink-8"] {
   background-color: #0f172a !important;
   color: #ffffff !important;
 }
@@ -889,10 +896,106 @@ a[class*="focus:ring-emerald-"]:focus-visible {
 [class*="text-blue-"], [class*="text-indigo-"], [class*="text-purple-"],
 [class*="text-violet-"], [class*="text-red-"], [class*="text-rose-"],
 [class*="text-amber-"], [class*="text-yellow-"], [class*="text-orange-"],
-[class*="text-cyan-"] { color: #334155 !important; }
+[class*="text-cyan-"], [class*="text-sky-"], [class*="text-lime-"],
+[class*="text-fuchsia-"], [class*="text-pink-"] { color: #334155 !important; }
 
 [class*="border-green-"], [class*="border-emerald-"], [class*="border-teal-"],
 [class*="border-blue-"], [class*="border-indigo-"], [class*="border-purple-"],
 [class*="border-violet-"], [class*="border-red-"], [class*="border-rose-"],
 [class*="border-amber-"], [class*="border-yellow-"], [class*="border-orange-"],
-[class*="border-cyan-"] { border-color: #cbd5e1 !important; }
+[class*="border-cyan-"], [class*="border-sky-"], [class*="border-lime-"],
+[class*="border-fuchsia-"], [class*="border-pink-"] { border-color: #cbd5e1 !important; }
+
+/* Fill/stroke for SVG icons */
+[class*="fill-green-"], [class*="fill-emerald-"], [class*="fill-teal-"],
+[class*="fill-blue-"], [class*="fill-indigo-"], [class*="fill-purple-"],
+[class*="fill-violet-"], [class*="fill-red-"], [class*="fill-rose-"],
+[class*="fill-amber-"], [class*="fill-yellow-"], [class*="fill-orange-"],
+[class*="fill-cyan-"], [class*="fill-sky-"], [class*="fill-lime-"],
+[class*="fill-fuchsia-"], [class*="fill-pink-"] { fill: #334155 !important; }
+
+[class*="stroke-green-"], [class*="stroke-emerald-"], [class*="stroke-teal-"],
+[class*="stroke-blue-"], [class*="stroke-indigo-"], [class*="stroke-purple-"],
+[class*="stroke-violet-"], [class*="stroke-red-"], [class*="stroke-rose-"],
+[class*="stroke-amber-"], [class*="stroke-yellow-"], [class*="stroke-orange-"],
+[class*="stroke-cyan-"], [class*="stroke-sky-"], [class*="stroke-lime-"],
+[class*="stroke-fuchsia-"], [class*="stroke-pink-"] { stroke: #334155 !important; }
+
+/* Ring color for focus states */
+[class*="ring-green-"], [class*="ring-emerald-"], [class*="ring-teal-"],
+[class*="ring-blue-"], [class*="ring-indigo-"], [class*="ring-purple-"],
+[class*="ring-violet-"], [class*="ring-red-"], [class*="ring-rose-"],
+[class*="ring-amber-"], [class*="ring-yellow-"], [class*="ring-orange-"],
+[class*="ring-cyan-"], [class*="ring-sky-"], [class*="ring-lime-"],
+[class*="ring-fuchsia-"], [class*="ring-pink-"] { --tw-ring-color: #475569 !important; }
+
+/* Gradient color stops */
+[class*="from-green-"], [class*="from-emerald-"], [class*="from-teal-"],
+[class*="from-blue-"], [class*="from-indigo-"], [class*="from-purple-"],
+[class*="from-violet-"], [class*="from-red-"], [class*="from-rose-"],
+[class*="from-amber-"], [class*="from-yellow-"], [class*="from-orange-"],
+[class*="from-cyan-"], [class*="from-sky-"], [class*="from-lime-"],
+[class*="from-fuchsia-"], [class*="from-pink-"],
+[class*="to-green-"], [class*="to-emerald-"], [class*="to-teal-"],
+[class*="to-blue-"], [class*="to-indigo-"], [class*="to-purple-"],
+[class*="to-violet-"], [class*="to-red-"], [class*="to-rose-"],
+[class*="to-amber-"], [class*="to-yellow-"], [class*="to-orange-"],
+[class*="to-cyan-"], [class*="to-sky-"], [class*="to-lime-"],
+[class*="to-fuchsia-"], [class*="to-pink-"],
+[class*="via-green-"], [class*="via-emerald-"], [class*="via-teal-"],
+[class*="via-blue-"], [class*="via-indigo-"], [class*="via-purple-"],
+[class*="via-violet-"], [class*="via-red-"], [class*="via-rose-"],
+[class*="via-amber-"], [class*="via-yellow-"], [class*="via-orange-"],
+[class*="via-cyan-"], [class*="via-sky-"], [class*="via-lime-"],
+[class*="via-fuchsia-"], [class*="via-pink-"] {
+  --tw-gradient-from: #475569 !important;
+  --tw-gradient-to: #334155 !important;
+  --tw-gradient-via: #64748b !important;
+}
+
+/* Shadow color classes */
+[class*="shadow-green-"], [class*="shadow-emerald-"], [class*="shadow-teal-"],
+[class*="shadow-blue-"], [class*="shadow-indigo-"], [class*="shadow-purple-"],
+[class*="shadow-violet-"], [class*="shadow-red-"], [class*="shadow-rose-"],
+[class*="shadow-amber-"], [class*="shadow-yellow-"], [class*="shadow-orange-"],
+[class*="shadow-cyan-"], [class*="shadow-sky-"], [class*="shadow-lime-"],
+[class*="shadow-fuchsia-"], [class*="shadow-pink-"] {
+  --tw-shadow-color: rgba(15,23,42,0.1) !important;
+}
+
+/* Decoration (text-decoration-color) */
+[class*="decoration-green-"], [class*="decoration-emerald-"], [class*="decoration-teal-"],
+[class*="decoration-blue-"], [class*="decoration-indigo-"], [class*="decoration-purple-"],
+[class*="decoration-violet-"], [class*="decoration-red-"], [class*="decoration-rose-"],
+[class*="decoration-amber-"], [class*="decoration-yellow-"], [class*="decoration-orange-"],
+[class*="decoration-cyan-"], [class*="decoration-sky-"], [class*="decoration-lime-"],
+[class*="decoration-fuchsia-"], [class*="decoration-pink-"] { text-decoration-color: #334155 !important; }
+
+/* Divide color */
+[class*="divide-green-"], [class*="divide-emerald-"], [class*="divide-teal-"],
+[class*="divide-blue-"], [class*="divide-indigo-"], [class*="divide-purple-"],
+[class*="divide-violet-"], [class*="divide-red-"], [class*="divide-rose-"],
+[class*="divide-amber-"], [class*="divide-yellow-"], [class*="divide-orange-"],
+[class*="divide-cyan-"], [class*="divide-sky-"], [class*="divide-lime-"],
+[class*="divide-fuchsia-"], [class*="divide-pink-"] { border-color: #cbd5e1 !important; }
+
+/* Outline color */
+[class*="outline-green-"], [class*="outline-emerald-"], [class*="outline-teal-"],
+[class*="outline-blue-"], [class*="outline-indigo-"], [class*="outline-purple-"],
+[class*="outline-violet-"], [class*="outline-red-"], [class*="outline-rose-"],
+[class*="outline-amber-"], [class*="outline-yellow-"], [class*="outline-orange-"],
+[class*="outline-cyan-"], [class*="outline-sky-"], [class*="outline-lime-"],
+[class*="outline-fuchsia-"], [class*="outline-pink-"] { outline-color: #475569 !important; }
+
+/* Accent color (form controls) */
+[class*="accent-green-"], [class*="accent-emerald-"], [class*="accent-teal-"],
+[class*="accent-blue-"], [class*="accent-indigo-"], [class*="accent-purple-"],
+[class*="accent-violet-"], [class*="accent-red-"], [class*="accent-rose-"],
+[class*="accent-amber-"], [class*="accent-yellow-"], [class*="accent-orange-"],
+[class*="accent-cyan-"], [class*="accent-sky-"], [class*="accent-lime-"],
+[class*="accent-fuchsia-"], [class*="accent-pink-"] { accent-color: #475569 !important; }
+
+/* Force all form controls (checkboxes, radios, range sliders) to use slate accent */
+input[type="checkbox"], input[type="radio"], input[type="range"] {
+  accent-color: #475569 !important;
+}

@@ -291,7 +291,7 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
           if (hoursLeft <= 0 || hoursLeft > 48) return null;
           const urgency = hoursLeft <= 6 ? 'critical' : hoursLeft <= 24 ? 'urgent' : 'warning';
           const styles = {
-            critical: { bg: '#fef2f2', border: '#e2e8f0', color: '#475569', label: 'Critical' },
+            critical: { bg: '#f1f5f9', border: '#e2e8f0', color: '#475569', label: 'Critical' },
             urgent:   { bg: '#f8fafc', border: '#e2e8f0', color: '#475569', label: 'Urgent' },
             warning:  { bg: '#f1f5f9', border: '#cbd5e1', color: '#475569', label: 'Closing soon' },
           };

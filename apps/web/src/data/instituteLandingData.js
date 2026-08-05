@@ -123,7 +123,7 @@ export const PACKAGE_CONFIG = {
     tagline: 'Alumni Engagement Platform',
     heroHeadline: 'Your Alumni Community, Unified.',
     heroSub: 'Connect your alumni with a purpose-built platform for mentorship, events, networking, and engagement.',
-    accentColor: '#2563EB',
+    accentColor: '#475569',
   },
   placements: {
     name: 'Placements',
@@ -137,7 +137,7 @@ export const PACKAGE_CONFIG = {
     tagline: 'Alumni + Placements + AI',
     heroHeadline: 'One Platform. Complete Campus.',
     heroSub: 'Everything your institution needs — alumni engagement, campus placements, mentorship, AI-powered career guidance, and accreditation-ready analytics.',
-    accentColor: '#6366F1',
+    accentColor: '#475569',
   },
 };
 

@@ -147,7 +147,7 @@ export default function JobShareModal({ open, onClose, job }) {
               href={linkedInUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 text-sm font-medium text-white bg-[#0a66c2] rounded-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0a66c2]"
+              className="px-4 py-2 text-sm font-medium text-white bg-[#475569] rounded-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#475569]"
             >
               LinkedIn
             </a>

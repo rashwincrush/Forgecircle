@@ -706,7 +706,7 @@ const CSVImportExport = () => {
                       mb: 2,
                       cursor: 'pointer',
                       '&:focus': {
-                        outline: '2px solid #1976d2',
+                        outline: '2px solid #475569',
                         outlineOffset: '2px'
                       },
                       ...( !canImport ? { opacity: 0.5, cursor: 'not-allowed', pointerEvents: 'none' } : {} )

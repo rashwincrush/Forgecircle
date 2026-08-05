@@ -21,10 +21,10 @@ import logger from '../../utils/logger';
  */
 
 const TIERS = [
-  { min: 90, label: 'Excellent',  color: '#475569', bg: '#f0fdf4', border: '#e2e8f0' },
+  { min: 90, label: 'Excellent',  color: '#475569', bg: '#f1f5f9', border: '#e2e8f0' },
   { min: 70, label: 'Strong',     color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' },
   { min: 40, label: 'Developing', color: '#475569', bg: '#f8fafc', border: '#e2e8f0' },
-  { min: 0,  label: 'Getting started', color: '#475569', bg: '#fef2f2', border: '#e2e8f0' },
+  { min: 0,  label: 'Getting started', color: '#475569', bg: '#f1f5f9', border: '#e2e8f0' },
 ];
 
 function getTier(score) {

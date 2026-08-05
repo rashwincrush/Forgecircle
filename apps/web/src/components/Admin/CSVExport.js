@@ -269,7 +269,7 @@ const CSVExport = () => {
             >
               <CardContent sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                  <FileSpreadsheet size={24} style={{ marginRight: 8, color: '#1976d2' }} />
+                  <FileSpreadsheet size={24} style={{ marginRight: 8, color: '#475569' }} />
                   <Typography variant="h6" component="div">
                     {table.label}
                   </Typography>
@@ -300,7 +300,7 @@ const CSVExport = () => {
         </Divider>
       </Box>
 
-      <Paper variant="outlined" sx={{ p: 3, bgcolor: '#f8f9fa' }}>
+      <Paper variant="outlined" sx={{ p: 3, bgcolor: '#f8fafc' }}>
         <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 'medium' }}>
           Tips for Working with CSV Exports
         </Typography>
@@ -316,7 +316,7 @@ const CSVExport = () => {
           </ul>
         </Typography>
 
-        <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid #e0e0e0' }}>
+        <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid #e2e8f0' }}>
           <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 'medium' }}>
             Company Profile Access
           </Typography>

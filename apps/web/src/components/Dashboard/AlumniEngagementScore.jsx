@@ -105,7 +105,7 @@ export default function AlumniEngagementScore({ academicYear }) {
           </div>
           <div style={{ fontSize: '11px', color: '#475569' }}>Moderate</div>
         </div>
-        <div style={{ padding: '10px', background: '#fef2f2', borderRadius: '8px', textAlign: 'center' }}>
+        <div style={{ padding: '10px', background: '#f1f5f9', borderRadius: '8px', textAlign: 'center' }}>
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#475569' }}>
             {summary.low_engagement || 0}
           </div>

@@ -377,7 +377,7 @@ const NotificationsPage = () => {
         </div>
         <div className="fc-card p-5 flex items-start gap-4">
           <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(245, 158, 11, 0.12)' }}>
-            <EnvelopeOpenIcon className="w-6 h-6" style={{ color: '#B45309' }} />
+            <EnvelopeOpenIcon className="w-6 h-6" style={{ color: '#475569' }} />
           </div>
           <div>
             <p className="text-sm fc-muted">Unread</p>
@@ -387,7 +387,7 @@ const NotificationsPage = () => {
         {isPlacementOfficer && (
           <div className="fc-card p-5 flex items-start gap-4">
             <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(85, 181, 166, 0.12)' }}>
-              <BriefcaseIcon className="w-6 h-6" style={{ color: '#3D8B7E' }} />
+              <BriefcaseIcon className="w-6 h-6" style={{ color: '#475569' }} />
             </div>
             <div>
               <p className="text-sm fc-muted">Placement</p>

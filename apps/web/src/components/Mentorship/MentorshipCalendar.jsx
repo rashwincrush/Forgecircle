@@ -152,7 +152,7 @@ const MentorshipCalendar = () => {
             defaultView="week"
             eventPropGetter={(event) => ({
               style: {
-                backgroundColor: '#1976d2',
+                backgroundColor: '#475569',
                 borderRadius: '4px',
                 opacity: 0.8,
                 border: 'none',

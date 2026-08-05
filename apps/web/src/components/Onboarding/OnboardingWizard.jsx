@@ -412,7 +412,7 @@ export default function OnboardingWizard() {
                 onClick={() => setPartialFailures([])}
                 style={{
                   background: 'transparent',
-                  color: '#78350F',
+                  color: '#334155',
                   border: '1px solid #94a3b8',
                   borderRadius: '6px',
                   padding: '8px 16px',
@@ -441,7 +441,7 @@ export default function OnboardingWizard() {
                 borderTopColor: 'transparent', borderRadius: '50%',
                 animation: 'spin 1s linear infinite', display: 'inline-block',
               }} />
-              <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--fc-text-body, #486581)' }}>
+              <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--fc-text-body, #475569)' }}>
                 Saving your profile...
               </span>
             </div>

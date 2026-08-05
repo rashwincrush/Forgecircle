@@ -194,8 +194,8 @@ const EmailOutbox = ({ limit = 20 }) => {
 // ─── Notification Channel Status ───────────────────────────────────────
 const NotificationChannelStatus = () => {
   const channels = [
-    { id: 'in-app', label: 'In-App', status: 'active', color: '#10b981' },
-    { id: 'email', label: 'Email (Resend)', status: 'active', color: '#10b981' },
+    { id: 'in-app', label: 'In-App', status: 'active', color: '#64748b' },
+    { id: 'email', label: 'Email (Resend)', status: 'active', color: '#64748b' },
     { id: 'whatsapp', label: 'WhatsApp', status: 'not-built', color: '#64748b' },
     { id: 'slack', label: 'Slack', status: 'not-built', color: '#64748b' },
   ];

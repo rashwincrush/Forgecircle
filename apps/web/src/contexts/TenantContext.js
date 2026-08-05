@@ -33,7 +33,7 @@ const defaultTenant = {
   slug: 'default',
   name: 'Alumni Network',
   plan: 'alumni_connect',
-  primary_color: '#2563EB',
+  primary_color: '#475569',
   logo_url: null,
   settings: {},
 };

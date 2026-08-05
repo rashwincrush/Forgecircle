@@ -15,7 +15,7 @@ export default function InstitutionSignupPage() {
     slug: '',
     domain: '',
     discipline: 'generic',
-    primaryColor: '#2563EB',
+    primaryColor: '#475569',
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);

@@ -16,8 +16,8 @@ import {
 // ─── Event Card ───
 const EventCard = ({ event, onView }) => {
   const isLive = isEventLiveNow(event);
-  const statusBg = isLive ? '#DCFCE7' : '#EEF3FF';
-  const statusText = isLive ? '#1e293b' : '#2E4FB8';
+  const statusBg = isLive ? '#f1f5f9' : '#f1f5f9';
+  const statusText = isLive ? '#1e293b' : '#475569';
   const statusLabel = isLive ? 'Live' : 'Upcoming';
 
   const capacity = event.max_attendees || 200;
@@ -63,7 +63,7 @@ const EventCard = ({ event, onView }) => {
         <div className="h-2 rounded-full bg-[var(--fc-divider)] overflow-hidden">
           <div
             className="h-full rounded-full transition-all duration-500"
-            style={{ width: `${Math.max(2, pct)}%`, background: 'var(--fc-accent-teal, #55B5A6)' }}
+            style={{ width: `${Math.max(2, pct)}%`, background: 'var(--fc-accent-teal, #64748b)' }}
           />
         </div>
       </div>

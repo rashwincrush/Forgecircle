@@ -152,7 +152,7 @@ const EmployerCompanyProfile = () => {
             {/* Logo */}
             <div
               className="w-20 h-20 rounded-2xl flex items-center justify-center flex-shrink-0"
-              style={{ background: company.logo_url ? 'transparent' : 'var(--fc-accent-teal, #55B5A6)' }}
+              style={{ background: company.logo_url ? 'transparent' : 'var(--fc-accent-teal, #64748b)' }}
             >
               {company.logo_url ? (
                 <img src={company.logo_url} alt={company.name} className="w-full h-full rounded-2xl object-cover" />
@@ -180,7 +180,7 @@ const EmployerCompanyProfile = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm mt-1 block hover:underline"
-                  style={{ color: 'var(--fc-accent-teal, #55B5A6)' }}
+                  style={{ color: 'var(--fc-accent-teal, #64748b)' }}
                 >
                   {safeWebsite.url}
                 </a>
@@ -228,7 +228,7 @@ const EmployerCompanyProfile = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm mt-2 inline-block hover:underline"
-                style={{ color: 'var(--fc-accent-teal, #55B5A6)' }}
+                style={{ color: 'var(--fc-accent-teal, #64748b)' }}
               >
                 View on LinkedIn
               </a>
@@ -260,7 +260,7 @@ const EmployerCompanyProfile = () => {
                 <Link
                   to="/jobs/manage"
                   className="block text-center text-sm font-semibold mt-3 hover:underline"
-                  style={{ color: 'var(--fc-accent-teal, #55B5A6)' }}
+                  style={{ color: 'var(--fc-accent-teal, #64748b)' }}
                 >
                   View all {jobs.length} jobs
                 </Link>

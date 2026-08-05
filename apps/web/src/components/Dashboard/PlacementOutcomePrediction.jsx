@@ -24,7 +24,7 @@ const CONFIDENCE_STYLES = {
   High:              { color: '#475569', bg: '#f1f5f9', border: '#e2e8f0' },
   Moderate:          { color: '#475569', bg: '#f8fafc', border: '#e2e8f0' },
   Developing:        { color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' },
-  'Needs improvement': { color: '#475569', bg: '#fef2f2', border: '#e2e8f0' },
+  'Needs improvement': { color: '#475569', bg: '#f1f5f9', border: '#e2e8f0' },
 };
 
 function getGaugeColor(score) {

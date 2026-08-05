@@ -112,7 +112,7 @@ const AppSettings = () => {
         { key: 'auto_approve_alumni_email', value: 'true', description: 'Auto-approve users with alumni email', type: 'boolean' },
         { key: 'email_verification', value: 'true', description: 'Require email verification', type: 'boolean' },
         { key: 'max_file_size', value: '5', description: 'Maximum file upload size (MB)', type: 'number' },
-        { key: 'primary_color', value: '#2563EB', description: 'Primary brand color', type: 'color' },
+        { key: 'primary_color', value: '#475569', description: 'Primary brand color', type: 'color' },
       ];
 
       const { error } = await supabase
