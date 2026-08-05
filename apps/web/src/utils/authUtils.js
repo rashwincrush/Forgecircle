@@ -329,6 +329,8 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'access:dashboard',
     'platform.support.access',
     'platform.impersonation.start',
+    'notifications.access',
+    'profile.settings.access',
   ],
 };
 

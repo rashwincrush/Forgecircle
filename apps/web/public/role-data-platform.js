@@ -708,10 +708,10 @@ window.ROLE_DATA_PLATFORM = [
       p1Count: 0,
       p1Issues: [],
       inspectedOn: '2026-08-05',
-      inspector: 'Live Production UI/UX Inspection Playbook (9 phases + 6 UX categories)',
+      inspector: 'Live Production UI/UX Inspection Playbook (9 phases + 6 UX categories) + Eagle View Audit (PS Deep Audit 2026-08-05)',
       evidencePacket: '.fados/runs/2026-08-03-ship-ready/role-2-platform-support/EVIDENCE_PACKET.md',
-      functionalResult: '2/2 routes accessible, 0 RPC errors, 0 network errors, 0 sidebar leaks',
-      uxResult: 'Cat 1-6 ALL PASS — 5 contrast issues fixed (monochrome theme bg-orange-50 → bg-slate-50, text-gray-500 → text-gray-800) and re-verified'
+      functionalResult: '2/2 routes accessible, 0 RPC errors, 0 network errors, 0 sidebar leaks. W7 verified: RPC failure handled gracefully.',
+      uxResult: 'Cat 1-6 ALL PASS — 5 contrast issues fixed and re-verified. PS Deep Audit: 2 missing permissions added to frontend mock (notifications.access, profile.settings.access). View-As consent-based flow verified.'
     },
     stages: [
       {
