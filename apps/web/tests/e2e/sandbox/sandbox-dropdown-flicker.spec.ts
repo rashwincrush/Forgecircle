@@ -15,6 +15,7 @@
  * Run: npx playwright test tests/e2e/sandbox/sandbox-dropdown-flicker.spec.ts --headed
  */
 
+/// <reference types="node" />
 import { test, expect, Page } from '@playwright/test';
 
 const BASE_URL = process.env.INSPECTION_BASE_URL || 'http://localhost:3000';
@@ -334,10 +335,28 @@ test.describe('Sandbox Dropdown Flicker RCA', () => {
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2000);
 
-    // The language switcher is the second .sandbox-control in header-right
-    const langButton = page
-      .locator('.sandbox-header-right .sandbox-control')
-      .nth(1);
+    // Find the language switcher button by looking for the one with the flag emoji
+    // It's a .sandbox-control that contains a span with the globe/flag icon
+    const allControls = page.locator('.sandbox-header-right .sandbox-control');
+    const controlCount = await allControls.count();
+    
+    // Language switcher should be one of the first few controls
+    // Try to find it by checking for the globe icon or English text
+    let langButton = null;
+    for (let i = 0; i < controlCount; i++) {
+      const control = allControls.nth(i);
+      const text = await control.textContent();
+      if (text && (text.includes('English') || text.includes('🌐') || text.includes('en'))) {
+        langButton = control;
+        break;
+      }
+    }
+    
+    if (!langButton) {
+      // Fallback: assume it's the second control (after role switcher)
+      langButton = allControls.nth(1);
+    }
+    
     await expect(langButton).toBeVisible();
     await langButton.click();
     await page.waitForTimeout(500);
