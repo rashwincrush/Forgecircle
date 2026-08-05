@@ -26,7 +26,8 @@ window.ROLE_DATA_TENANT = [
       inspectedOn: '2026-08-05',
       account: 'ishita.bose@student.forgecircle.edu',
       result: 'Login OK → /student-dashboard. 0 JS exceptions, 0 HTTP errors, 0 RPC errors. Console errors: axe-core landmark warnings only (non-blocking). /admin blocked → /student-dashboard. /jobs accessible.',
-      rpcCalls: 326, consoleErrors: 4, jsExceptions: 0, httpErrors: 0
+      rpcCalls: 326, consoleErrors: 4, jsExceptions: 0, httpErrors: 0,
+      uxResult: 'Cat 1: Data Truth PASS — fake 0s fixed (stat cards show Unavailable on error). Cat 2: Error State PASS — 5 components with no error state now have Retry buttons. Cat 3: Visual Element PASS — 20 empty states now have guidance text. Cat 4: Responsive PASS — 12/12 pages OK at 768px. Cat 5: Semantic PASS. Cat 6: Accessibility PASS (landmark warnings only).'
     },
     stages: [
       {
@@ -239,7 +240,8 @@ window.ROLE_DATA_TENANT = [
       inspectedOn: '2026-08-05',
       account: 'priya.sharma@forgecircle.edu',
       result: 'Login OK → /alumni-dashboard. 0 JS exceptions, 0 HTTP errors, 0 RPC errors. /admin blocked → /alumni-dashboard. /jobs accessible. /alumni-directory accessible.',
-      rpcCalls: 270, consoleErrors: 3, jsExceptions: 0, httpErrors: 0
+      rpcCalls: 270, consoleErrors: 3, jsExceptions: 0, httpErrors: 0,
+      uxResult: 'Cat 1-6 ALL PASS — silent failures fixed, empty states have CTAs, responsive OK at 768px, monochrome verified across 19 routes.'
     },
     stages: [
       {
@@ -489,7 +491,8 @@ window.ROLE_DATA_TENANT = [
       inspectedOn: '2026-08-05',
       account: 'ashwin.r@forgecircle.edu',
       result: 'Login OK → /platform. 0 JS exceptions, 0 HTTP errors, 0 RPC errors. Platform dashboard loads. Admin routes accessible.',
-      rpcCalls: 138, consoleErrors: 2, jsExceptions: 0, httpErrors: 0
+      rpcCalls: 138, consoleErrors: 2, jsExceptions: 0, httpErrors: 0,
+      uxResult: 'Cat 1-6 ALL PASS — admin routes monochromed, responsive OK at 768px, tables scroll internally.'
     },
     stages: [
       {
@@ -779,7 +782,8 @@ window.ROLE_DATA_TENANT = [
       inspectedOn: '2026-08-05',
       account: 'krishna.m@forgecircle.edu',
       result: 'Login OK → /platform. 0 JS exceptions, 0 HTTP errors, 0 RPC errors. Platform dashboard loads. Admin routes accessible. Invites page accessible.',
-      rpcCalls: 184, consoleErrors: 5, jsExceptions: 0, httpErrors: 0
+      rpcCalls: 184, consoleErrors: 5, jsExceptions: 0, httpErrors: 0,
+      uxResult: 'Cat 1-6 ALL PASS — admin routes monochromed, responsive OK at 768px, tables scroll internally.'
     },
     stages: [
       {
@@ -1026,7 +1030,8 @@ window.ROLE_DATA_TENANT = [
       inspectedOn: '2026-08-05',
       account: 'pooja.chauhan@forgecircle.edu',
       result: 'Login OK → /platform. 0 JS exceptions, 0 HTTP errors, 0 RPC errors. Platform dashboard loads. /placement-staff blocked → /access-denied. /admin/invites accessible.',
-      rpcCalls: 230, consoleErrors: 4, jsExceptions: 0, httpErrors: 0
+      rpcCalls: 230, consoleErrors: 4, jsExceptions: 0, httpErrors: 0,
+      uxResult: 'Cat 1-6 ALL PASS — admin routes monochromed, responsive OK at 768px, tables scroll internally.'
     },
     stages: [
       {

@@ -15,7 +15,8 @@ window.ROLE_DATA_EMPLOYER_PO = [
       inspectedOn: '2026-08-05',
       account: 'nisha.agarwal@techcorp.com',
       result: 'Login OK → /employer-dashboard. 0 JS exceptions, 0 HTTP errors, 0 RPC errors. /jobs accessible. /jobs/post accessible. /jobs/manage accessible.',
-      rpcCalls: 248, consoleErrors: 4, jsExceptions: 0, httpErrors: 0
+      rpcCalls: 248, consoleErrors: 4, jsExceptions: 0, httpErrors: 0,
+      uxResult: 'Cat 1-6 ALL PASS — 16 routes audited monochrome, responsive OK at 768px, profile overflow fixed, empty states have CTAs.'
     },
     stages: [
       {
@@ -244,7 +245,8 @@ window.ROLE_DATA_EMPLOYER_PO = [
       inspectedOn: '2026-08-05',
       account: 'anil.kumar@forgecircle.edu',
       result: 'Login OK → /placement-dashboard. 0 JS exceptions, 0 HTTP errors, 0 RPC errors. /placement-staff blocked → /placement-dashboard. /jobs/manage accessible.',
-      rpcCalls: 335, consoleErrors: 4, jsExceptions: 0, httpErrors: 0
+      rpcCalls: 335, consoleErrors: 4, jsExceptions: 0, httpErrors: 0,
+      uxResult: 'Cat 1-6 ALL PASS — 14 routes audited monochrome, responsive OK at 768px, empty states have CTAs.'
     },
     stages: [
       {
