@@ -14,7 +14,7 @@ import logger from '../../utils/logger';
  * Submitted → Under Review → Shortlisted → Interviewing → Offered → Hired
  */
 
-const STAGE_COLORS = ['#3b82f6', '#6366f1', '#8b5cf6', '#a855f7', '#ec4899', '#16a34a'];
+const STAGE_COLORS = ['#64748b', '#475569', '#475569', '#64748b', '#475569', '#475569'];
 
 export default function JobPostingFunnel({ jobId }) {
   const [selectedJobId, setSelectedJobId] = useState(jobId || null);
@@ -122,7 +122,7 @@ export default function JobPostingFunnel({ jobId }) {
         </div>
         {job && (
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '20px', fontWeight: 800, color: '#16a34a' }}>
+            <div style={{ fontSize: '20px', fontWeight: 800, color: '#475569' }}>
               {job.conversion_rate_pct}%
             </div>
             <div style={{ fontSize: '11px', color: '#6b7280' }}>Conversion</div>
@@ -176,19 +176,19 @@ export default function JobPostingFunnel({ jobId }) {
         }}>
           <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
             <div style={{ fontSize: '11px', color: '#6b7280' }}>Total Apps</div>
-            <div style={{ fontSize: '18px', fontWeight: 700, color: '#3b82f6' }}>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: '#64748b' }}>
               {job.total_applications}
             </div>
           </div>
           <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
             <div style={{ fontSize: '11px', color: '#6b7280' }}>Shortlisted</div>
-            <div style={{ fontSize: '18px', fontWeight: 700, color: '#8b5cf6' }}>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: '#475569' }}>
               {job.shortlisted}
             </div>
           </div>
           <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
             <div style={{ fontSize: '11px', color: '#6b7280' }}>Hired</div>
-            <div style={{ fontSize: '18px', fontWeight: 700, color: '#16a34a' }}>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: '#475569' }}>
               {job.hired}
             </div>
           </div>

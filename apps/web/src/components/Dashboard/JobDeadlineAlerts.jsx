@@ -84,7 +84,7 @@ export default function JobDeadlineAlerts() {
         <button
           onClick={fetchAlerts}
           aria-label="Retry loading job deadline alerts"
-          style={{ fontSize: '13px', fontWeight: 600, color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer' }}
+          style={{ fontSize: '13px', fontWeight: 600, color: '#475569', background: 'none', border: 'none', cursor: 'pointer' }}
         >
           Retry
         </button>

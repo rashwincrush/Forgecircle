@@ -439,7 +439,7 @@ body.night .v3-job-row:hover {
   cursor: pointer;
 }
 .fc-clickable-row:hover {
-  background-color: var(--fc-surface-hover, #f5f7fa);
+  background-color: var(--fc-surface-hover, #f1f5f9);
   border-radius: var(--fc-radius-small);
   padding-left: 8px;
   padding-right: 8px;

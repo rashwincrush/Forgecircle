@@ -65,9 +65,9 @@ export default function MentorshipEffectivenessReport() {
   }));
 
   const getScoreColor = (score) => {
-    if (score >= 70) return '#16a34a';
+    if (score >= 70) return '#475569';
     if (score >= 40) return '#475569';
-    return '#dc2626';
+    return '#475569';
   };
 
   return (
@@ -88,16 +88,16 @@ export default function MentorshipEffectivenessReport() {
         gap: '12px',
         marginBottom: '16px',
       }}>
-        <div style={{ padding: '10px', background: '#dcfce7', borderRadius: '8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '18px', fontWeight: 800, color: '#16a34a' }}>{summary.overall_completion_rate || 0}%</div>
-          <div style={{ fontSize: '11px', color: '#15803d' }}>Completion</div>
+        <div style={{ padding: '10px', background: '#f1f5f9', borderRadius: '8px', textAlign: 'center' }}>
+          <div style={{ fontSize: '18px', fontWeight: 800, color: '#475569' }}>{summary.overall_completion_rate || 0}%</div>
+          <div style={{ fontSize: '11px', color: '#334155' }}>Completion</div>
         </div>
-        <div style={{ padding: '10px', background: '#eff6ff', borderRadius: '8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '18px', fontWeight: 800, color: '#2563eb' }}>{summary.overall_placement_rate || 0}%</div>
-          <div style={{ fontSize: '11px', color: '#2563eb' }}>Mentee Placement</div>
+        <div style={{ padding: '10px', background: '#f1f5f9', borderRadius: '8px', textAlign: 'center' }}>
+          <div style={{ fontSize: '18px', fontWeight: 800, color: '#475569' }}>{summary.overall_placement_rate || 0}%</div>
+          <div style={{ fontSize: '11px', color: '#475569' }}>Mentee Placement</div>
         </div>
         <div style={{ padding: '10px', background: '#f3f4f6', borderRadius: '8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '18px', fontWeight: 800, color: '#8b5cf6' }}>{summary.avg_duration_days || 0}</div>
+          <div style={{ fontSize: '18px', fontWeight: 800, color: '#475569' }}>{summary.avg_duration_days || 0}</div>
           <div style={{ fontSize: '11px', color: '#6b7280' }}>Avg Days</div>
         </div>
         <div style={{ padding: '10px', background: '#f1f5f9', borderRadius: '8px', textAlign: 'center' }}>

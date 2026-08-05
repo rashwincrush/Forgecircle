@@ -98,7 +98,7 @@ export default function NIRFPlacementReport({ academicYear }) {
           } : undefined}
           style={{
             padding: '6px 12px', fontSize: '12px', fontWeight: 600,
-            background: '#2563eb', color: '#fff', border: 'none',
+            background: '#475569', color: '#fff', border: 'none',
             borderRadius: '6px',
             opacity: canExport ? 1 : 0.5,
             cursor: canExport ? 'pointer' : 'not-allowed',
@@ -117,19 +117,19 @@ export default function NIRFPlacementReport({ academicYear }) {
       }}>
         <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
           <div style={{ fontSize: '11px', color: '#6b7280' }}>Total Graduated</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#3b82f6' }}>{summary.total_graduated || 0}</div>
+          <div style={{ fontSize: '18px', fontWeight: 700, color: '#64748b' }}>{summary.total_graduated || 0}</div>
         </div>
         <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
           <div style={{ fontSize: '11px', color: '#6b7280' }}>Total Placed</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#16a34a' }}>{summary.total_placed || 0}</div>
+          <div style={{ fontSize: '18px', fontWeight: 700, color: '#475569' }}>{summary.total_placed || 0}</div>
         </div>
         <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
           <div style={{ fontSize: '11px', color: '#6b7280' }}>Placement %</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#16a34a' }}>{summary.overall_placement_pct || 0}%</div>
+          <div style={{ fontSize: '18px', fontWeight: 700, color: '#475569' }}>{summary.overall_placement_pct || 0}%</div>
         </div>
         <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
           <div style={{ fontSize: '11px', color: '#6b7280' }}>Higher Studies</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#8b5cf6' }}>{summary.total_higher_studies || 0}</div>
+          <div style={{ fontSize: '18px', fontWeight: 700, color: '#475569' }}>{summary.total_higher_studies || 0}</div>
         </div>
       </div>
 
@@ -141,9 +141,9 @@ export default function NIRFPlacementReport({ academicYear }) {
           <YAxis tick={{ fontSize: 12, fill: '#6b7280' }} />
           <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '13px' }} />
           <Legend wrapperStyle={{ fontSize: '12px' }} />
-          <Bar dataKey="placed" name="Placed" fill="#16a34a" radius={[4, 4, 0, 0]} barSize={20} />
-          <Bar dataKey="employed" name="Employed" fill="#3b82f6" radius={[4, 4, 0, 0]} barSize={20} />
-          <Bar dataKey="higherStudies" name="Higher Studies" fill="#8b5cf6" radius={[4, 4, 0, 0]} barSize={20} />
+          <Bar dataKey="placed" name="Placed" fill="#475569" radius={[4, 4, 0, 0]} barSize={20} />
+          <Bar dataKey="employed" name="Employed" fill="#64748b" radius={[4, 4, 0, 0]} barSize={20} />
+          <Bar dataKey="higherStudies" name="Higher Studies" fill="#475569" radius={[4, 4, 0, 0]} barSize={20} />
         </BarChart>
       </ResponsiveContainer>
     </div>

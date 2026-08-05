@@ -4,7 +4,7 @@
  *
  * Features:
  * - Dark brand rail on the left (logo, tagline, 5-step flow indicator)
- * - Teal (#0D9488) primary color design system
+ * - Teal (#0f172a) primary color design system
  * - Responsive: brand rail hides on mobile
  * - Flow indicator shows current step in the auth journey
  */

@@ -19,12 +19,12 @@ import { useAuth } from '../../contexts/AuthContext';
 const isDevRuntime = process.env.NODE_ENV === 'development';
 
 const ROLES = [
-  { id: 'alumni', label: 'Alumni', color: '#3b82f6' },
-  { id: 'student', label: 'Student', color: '#8b5cf6' },
+  { id: 'alumni', label: 'Alumni', color: '#64748b' },
+  { id: 'student', label: 'Student', color: '#475569' },
   { id: 'employer', label: 'Employer', color: 'var(--fc-primary)' },
   { id: 'placement_officer', label: 'Placement', color: '#10b981' },
-  { id: 'admin', label: 'Program Admin', color: '#ef4444' },
-  { id: 'platform_owner', label: 'Platform Owner', color: '#ec4899' },
+  { id: 'admin', label: 'Program Admin', color: '#64748b' },
+  { id: 'platform_owner', label: 'Platform Owner', color: '#475569' },
 ];
 
 const DevRoleSwitcher = () => {

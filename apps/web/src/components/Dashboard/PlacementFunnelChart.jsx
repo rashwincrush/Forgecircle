@@ -23,12 +23,12 @@ import logger from '../../utils/logger';
  */
 
 const STAGE_COLORS = [
-  '#3b82f6', // Applied - blue
-  '#6366f1', // Screening - indigo
-  '#8b5cf6', // Shortlisted - violet
-  '#a855f7', // Interviewed - purple
-  '#ec4899', // Offered - pink
-  '#16a34a', // Hired - green
+  '#64748b', // Applied - blue
+  '#475569', // Screening - indigo
+  '#475569', // Shortlisted - violet
+  '#64748b', // Interviewed - purple
+  '#475569', // Offered - pink
+  '#475569', // Hired - green
 ];
 
 export default function PlacementFunnelChart({ academicYear: initialYear, driveId: initialDrive }) {
@@ -173,7 +173,7 @@ export default function PlacementFunnelChart({ academicYear: initialYear, driveI
       </div>
 
       <div style={{ textAlign: 'right', marginBottom: '12px' }}>
-        <div style={{ fontSize: '24px', fontWeight: 800, color: '#16a34a' }}>
+        <div style={{ fontSize: '24px', fontWeight: 800, color: '#475569' }}>
           {totals.overall_conversion_pct || 0}%
         </div>
         <div style={{ fontSize: '11px', color: '#6b7280' }}>Overall conversion</div>
@@ -228,7 +228,7 @@ export default function PlacementFunnelChart({ academicYear: initialYear, driveI
               background: '#f3f4f6',
               fontSize: '11px',
               fontWeight: 600,
-              color: stage.conversionPct >= 50 ? '#16a34a' : stage.conversionPct >= 25 ? '#475569' : '#dc2626',
+              color: stage.conversionPct >= 50 ? '#475569' : stage.conversionPct >= 25 ? '#475569' : '#475569',
             }}
           >
             {chartData[i].stage} → {stage.stage}: {stage.conversionPct}%
@@ -245,19 +245,19 @@ export default function PlacementFunnelChart({ academicYear: initialYear, driveI
       }}>
         <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
           <div style={{ fontSize: '11px', color: '#6b7280' }}>Offer Acceptance</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#2563eb' }}>
+          <div style={{ fontSize: '18px', fontWeight: 700, color: '#475569' }}>
             {totals.offer_acceptance_pct || 0}%
           </div>
         </div>
         <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
           <div style={{ fontSize: '11px', color: '#6b7280' }}>Total Hired</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#16a34a' }}>
+          <div style={{ fontSize: '18px', fontWeight: 700, color: '#475569' }}>
             {totals.total_hired || 0}
           </div>
         </div>
         <div style={{ padding: '10px', background: '#f9fafb', borderRadius: '8px' }}>
           <div style={{ fontSize: '11px', color: '#6b7280' }}>Rejected</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#dc2626' }}>
+          <div style={{ fontSize: '18px', fontWeight: 700, color: '#475569' }}>
             {totals.total_rejected || 0}
           </div>
         </div>

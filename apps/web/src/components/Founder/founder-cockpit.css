@@ -162,7 +162,7 @@
   align-items: center;
   gap: 8px;
   background: var(--fc-error-soft);
-  border: 1px solid #fecaca;
+  border: 1px solid #e2e8f0;
   border-radius: var(--fc-radius-small);
   padding: 12px 16px;
   margin-bottom: 16px;
@@ -607,7 +607,7 @@
   gap: 8px;
   padding: 10px;
   background: var(--fc-lavender-bg);
-  border: 1px solid #fed7aa;
+  border: 1px solid #e2e8f0;
   border-radius: var(--fc-radius-small);
   font-size: 11px;
   color: var(--fc-error-text);
@@ -1043,7 +1043,7 @@ body:has(.roleplay-banner) .app-v2-content-wrapper {
 .fc-user-found {
   padding: 12px;
   background: var(--fc-success-soft);
-  border: 1px solid #a7f3d0;
+  border: 1px solid #e2e8f0;
   border-radius: var(--fc-radius-small);
 }
 

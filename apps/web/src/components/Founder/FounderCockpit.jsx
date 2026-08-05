@@ -196,8 +196,8 @@ const NotificationChannelStatus = () => {
   const channels = [
     { id: 'in-app', label: 'In-App', status: 'active', color: '#10b981' },
     { id: 'email', label: 'Email (Resend)', status: 'active', color: '#10b981' },
-    { id: 'whatsapp', label: 'WhatsApp', status: 'not-built', color: '#ef4444' },
-    { id: 'slack', label: 'Slack', status: 'not-built', color: '#ef4444' },
+    { id: 'whatsapp', label: 'WhatsApp', status: 'not-built', color: '#64748b' },
+    { id: 'slack', label: 'Slack', status: 'not-built', color: '#64748b' },
   ];
 
   return (

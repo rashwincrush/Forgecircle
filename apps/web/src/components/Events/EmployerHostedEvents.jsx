@@ -17,7 +17,7 @@ import {
 const EventCard = ({ event, onView }) => {
   const isLive = isEventLiveNow(event);
   const statusBg = isLive ? '#DCFCE7' : '#EEF3FF';
-  const statusText = isLive ? '#166534' : '#2E4FB8';
+  const statusText = isLive ? '#1e293b' : '#2E4FB8';
   const statusLabel = isLive ? 'Live' : 'Upcoming';
 
   const capacity = event.max_attendees || 200;

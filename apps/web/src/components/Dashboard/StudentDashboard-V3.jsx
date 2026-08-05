@@ -190,8 +190,8 @@ export default function StudentDashboardV3() {
                           <span className="v3-job-title">{job.title || 'Open Position'}</span>
                           {isNew && (
                             <span style={{
-                              fontSize: '10px', fontWeight: 700, color: '#16a34a',
-                              background: '#dcfce7', padding: '1px 6px', borderRadius: '8px',
+                              fontSize: '10px', fontWeight: 700, color: '#475569',
+                              background: '#f1f5f9', padding: '1px 6px', borderRadius: '8px',
                             }}>
                               NEW
                             </span>

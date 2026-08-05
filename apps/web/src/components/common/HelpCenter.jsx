@@ -116,7 +116,7 @@ export default function HelpCenter() {
       <button
         type="button"
         aria-label="Help & Support"
-        className="fixed bottom-6 right-6 z-50 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--fc-primary,#0D9488)] text-white shadow-lg transition-colors hover:bg-[var(--fc-primary-hover,#0F766E)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0D9488)] focus-visible:ring-offset-2"
+        className="fixed bottom-6 right-6 z-50 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--fc-primary,#0f172a)] text-white shadow-lg transition-colors hover:bg-[var(--fc-primary-hover,#1e293b)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0f172a)] focus-visible:ring-offset-2"
       >
         <QuestionMarkCircleIcon className="h-6 w-6" aria-hidden="true" />
       </button>
@@ -129,7 +129,7 @@ export default function HelpCenter() {
         <button
           type="button"
           aria-label="Help & Support"
-          className="fixed bottom-6 right-6 z-50 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--fc-primary,#0D9488)] text-white shadow-lg transition-colors hover:bg-[var(--fc-primary-hover,#0F766E)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0D9488)] focus-visible:ring-offset-2"
+          className="fixed bottom-6 right-6 z-50 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--fc-primary,#0f172a)] text-white shadow-lg transition-colors hover:bg-[var(--fc-primary-hover,#1e293b)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0f172a)] focus-visible:ring-offset-2"
         >
           <QuestionMarkCircleIcon className="h-6 w-6" aria-hidden="true" />
         </button>
@@ -145,14 +145,14 @@ export default function HelpCenter() {
           {/* Header */}
           <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
             <div className="flex items-center gap-2">
-              <LifebuoyIcon className="h-5 w-5 text-[var(--fc-primary,#0D9488)]" aria-hidden="true" />
+              <LifebuoyIcon className="h-5 w-5 text-[var(--fc-primary,#0f172a)]" aria-hidden="true" />
               <h2 className="text-base font-semibold text-gray-900">Quick Help</h2>
             </div>
             <Popover.Close asChild>
               <button
                 type="button"
                 aria-label="Close help"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0D9488)]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0f172a)]"
               >
                 <XMarkIcon className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -169,15 +169,15 @@ export default function HelpCenter() {
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className={`flex items-center justify-between rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0D9488)] ${
+                    className={`flex items-center justify-between rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0f172a)] ${
                       isLinkActive(link.to)
-                        ? 'bg-[var(--fc-primary-soft,rgba(13,148,136,0.1))] font-medium text-[var(--fc-primary-text,#0D9488)]'
+                        ? 'bg-[var(--fc-primary-soft,rgba(15,23,42,0.08))] font-medium text-[var(--fc-primary-text,#0f172a)]'
                         : 'text-gray-700 hover:bg-gray-50'
                     }`}
                   >
                     <span>{link.label}</span>
                     {isLinkActive(link.to) && (
-                      <CheckCircleIcon className="h-4 w-4 text-[var(--fc-primary,#0D9488)]" aria-hidden="true" />
+                      <CheckCircleIcon className="h-4 w-4 text-[var(--fc-primary,#0f172a)]" aria-hidden="true" />
                     )}
                   </Link>
                 </li>
@@ -195,7 +195,7 @@ export default function HelpCenter() {
                 {canAccessSupport ? (
                   <Link
                     to="/admin/support"
-                    className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0D9488)]"
+                    className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0f172a)]"
                   >
                     <LifebuoyIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
                     Contact Support
@@ -203,7 +203,7 @@ export default function HelpCenter() {
                 ) : (
                   <a
                     href="mailto:support@forgecircle.com"
-                    className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0D9488)]"
+                    className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0f172a)]"
                   >
                     <LifebuoyIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
                     Contact Support
@@ -215,7 +215,7 @@ export default function HelpCenter() {
                   <Link
                     to="/admin/reports"
                     onClick={handleReportBug}
-                    className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0D9488)]"
+                    className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0f172a)]"
                   >
                     <BugAntIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
                     Report a Bug
@@ -224,7 +224,7 @@ export default function HelpCenter() {
                   <button
                     type="button"
                     onClick={handleReportBug}
-                    className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0D9488)]"
+                    className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0f172a)]"
                   >
                     <BugAntIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
                     Report a Bug

@@ -414,7 +414,7 @@ body.night .profile-strength-card {
 }
 
 body.night .profile-strength-title {
-  color: var(--fc-text, #f9fafb) !important;
+  color: var(--fc-text, #f8fafc) !important;
 }
 
 body.night .profile-strength-hint {
@@ -427,7 +427,7 @@ body.night .profile-strength-suggestion-item {
 }
 
 body.night .profile-strength-suggestion-item span:first-child {
-  color: var(--fc-text, #f9fafb) !important;
+  color: var(--fc-text, #f8fafc) !important;
 }
 
 /* Mobile responsive */

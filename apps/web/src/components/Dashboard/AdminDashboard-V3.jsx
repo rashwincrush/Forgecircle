@@ -123,7 +123,7 @@ export default function AdminDashboardV3() {
               <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#64748b' }}>Last updated {timeStr}</div>
             )}
             {dataUnavailable && (
-              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#ef4444' }}>Data could not be retrieved</div>
+              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#64748b' }}>Data could not be retrieved</div>
             )}
           </div>
         </div>
@@ -138,7 +138,7 @@ export default function AdminDashboardV3() {
               <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#64748b' }}>Last updated {timeStr}</div>
             )}
             {dataUnavailable && (
-              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#ef4444' }}>Data could not be retrieved</div>
+              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#64748b' }}>Data could not be retrieved</div>
             )}
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function AdminDashboardV3() {
               <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#64748b' }}>Last updated {timeStr}</div>
             )}
             {dataUnavailable && (
-              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#ef4444' }}>Data could not be retrieved</div>
+              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#64748b' }}>Data could not be retrieved</div>
             )}
           </div>
         </div>

@@ -130,7 +130,7 @@ export const PACKAGE_CONFIG = {
     tagline: 'Campus Placement Platform',
     heroHeadline: 'Placements, Reimagined.',
     heroSub: 'From job postings to offer letters — manage your entire placement cycle with education-matched recommendations and real-time analytics.',
-    accentColor: '#0D9488',
+    accentColor: '#0f172a',
   },
   complete_campus: {
     name: 'Complete Campus',

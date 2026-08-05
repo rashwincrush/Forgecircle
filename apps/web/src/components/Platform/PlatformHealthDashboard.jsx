@@ -277,7 +277,7 @@ export default function PlatformHealthDashboard() {
                           className="h-full rounded-full"
                           style={{
                             width: `${Math.min(100, t.seat_utilization_pct)}%`,
-                            backgroundColor: t.seat_utilization_pct > 90 ? '#dc2626' : t.seat_utilization_pct > 75 ? '#475569' : '#16a34a',
+                            backgroundColor: t.seat_utilization_pct > 90 ? '#475569' : t.seat_utilization_pct > 75 ? '#475569' : '#475569',
                           }}
                         />
                       </div>

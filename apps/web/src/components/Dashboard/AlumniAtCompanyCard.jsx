@@ -66,7 +66,7 @@ export default function AlumniAtCompanyCard() {
         <button
           onClick={fetchAlumni}
           aria-label="Retry loading alumni at company"
-          style={{ fontSize: '13px', fontWeight: 600, color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer' }}
+          style={{ fontSize: '13px', fontWeight: 600, color: '#475569', background: 'none', border: 'none', cursor: 'pointer' }}
         >
           Retry
         </button>
@@ -165,9 +165,9 @@ export default function AlumniAtCompanyCard() {
                 )}
               </div>
               {person.is_connected ? (
-                <span style={{ fontSize: '11px', color: '#16a34a', fontWeight: 600 }}>Connected</span>
+                <span style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}>Connected</span>
               ) : (
-                <span style={{ fontSize: '11px', color: '#2563eb', fontWeight: 600 }}>Connect →</span>
+                <span style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}>Connect →</span>
               )}
             </Link>
           );
@@ -182,7 +182,7 @@ export default function AlumniAtCompanyCard() {
             marginTop: '12px',
             fontSize: '13px',
             fontWeight: 600,
-            color: '#2563eb',
+            color: '#475569',
             textDecoration: 'none',
           }}
         >

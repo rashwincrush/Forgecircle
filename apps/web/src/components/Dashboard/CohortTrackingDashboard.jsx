@@ -91,9 +91,9 @@ export default function CohortTrackingDashboard() {
           <YAxis tick={{ fontSize: 12, fill: '#6b7280' }} />
           <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '13px' }} />
           <Legend wrapperStyle={{ fontSize: '12px' }} />
-          <Bar dataKey="total" name="Total" fill="#3b82f6" radius={[4, 4, 0, 0]} barSize={24} />
-          <Bar dataKey="employed" name="Employed" fill="#16a34a" radius={[4, 4, 0, 0]} barSize={24} />
-          <Bar dataKey="placed" name="Placed" fill="#8b5cf6" radius={[4, 4, 0, 0]} barSize={24} />
+          <Bar dataKey="total" name="Total" fill="#64748b" radius={[4, 4, 0, 0]} barSize={24} />
+          <Bar dataKey="employed" name="Employed" fill="#475569" radius={[4, 4, 0, 0]} barSize={24} />
+          <Bar dataKey="placed" name="Placed" fill="#475569" radius={[4, 4, 0, 0]} barSize={24} />
         </BarChart>
       </ResponsiveContainer>
 
@@ -117,12 +117,12 @@ export default function CohortTrackingDashboard() {
                 <td style={{ padding: '8px 6px', color: '#111827', fontWeight: 600 }}>{c.graduation_year}</td>
                 <td style={{ padding: '8px 6px', color: '#6b7280' }}>{c.department || '—'}</td>
                 <td style={{ padding: '8px 6px', textAlign: 'right', color: '#374151' }}>{c.total_students}</td>
-                <td style={{ padding: '8px 6px', textAlign: 'right', color: '#16a34a', fontWeight: 600 }}>{c.employed_count}</td>
+                <td style={{ padding: '8px 6px', textAlign: 'right', color: '#475569', fontWeight: 600 }}>{c.employed_count}</td>
                 <td style={{ padding: '8px 6px', textAlign: 'right' }}>
                   <span style={{
                     padding: '2px 6px', borderRadius: '8px', fontSize: '11px', fontWeight: 600,
-                    background: c.employment_rate_pct >= 60 ? '#dcfce7' : c.employment_rate_pct >= 30 ? '#f1f5f9' : '#fee2e2',
-                    color: c.employment_rate_pct >= 60 ? '#15803d' : c.employment_rate_pct >= 30 ? '#475569' : '#dc2626',
+                    background: c.employment_rate_pct >= 60 ? '#f1f5f9' : c.employment_rate_pct >= 30 ? '#f1f5f9' : '#f1f5f9',
+                    color: c.employment_rate_pct >= 60 ? '#334155' : c.employment_rate_pct >= 30 ? '#475569' : '#475569',
                   }}>
                     {c.employment_rate_pct}%
                   </span>

@@ -45,7 +45,7 @@ const PACKAGES = [
     key: 'complete_campus',
     label: 'Complete Campus',
     description: 'Everything in Alumni Connect + Placements, cross-module analytics, and all add-ons included.',
-    color: '#ec4899',
+    color: '#475569',
   },
 ];
 

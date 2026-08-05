@@ -12,8 +12,8 @@ import PropTypes from 'prop-types';
  */
 
 const WEIGHT_COLORS = {
-  3: { bg: '#dcfce7', color: '#15803d', border: '#bbf7d0' },   // green
-  2: { bg: '#dbeafe', color: '#1d4ed8', border: '#bfdbfe' },   // blue
+  3: { bg: '#f1f5f9', color: '#334155', border: '#e2e8f0' },   // green
+  2: { bg: '#e2e8f0', color: '#475569', border: '#cbd5e1' },   // blue
   1: { bg: '#f3f4f6', color: '#4b5563', border: '#e5e7eb' },   // gray
 };
 

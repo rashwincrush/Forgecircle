@@ -59,18 +59,18 @@ export default function OfferDetailsForm({ application, onSave, onCancel, loadin
 <title>Offer Letter - ${studentName}</title>
 <style>
   body { font-family: 'Georgia', 'Times New Roman', serif; max-width: 800px; margin: 40px auto; padding: 0 40px; color: #1f2937; line-height: 1.6; }
-  .header { text-align: center; border-bottom: 3px solid #1e3a8a; padding-bottom: 20px; margin-bottom: 30px; }
-  .header h1 { font-size: 28px; letter-spacing: 4px; color: #1e3a8a; margin: 0; }
+  .header { text-align: center; border-bottom: 3px solid #1e293b; padding-bottom: 20px; margin-bottom: 30px; }
+  .header h1 { font-size: 28px; letter-spacing: 4px; color: #1e293b; margin: 0; }
   .date { text-align: right; margin-bottom: 30px; font-size: 14px; color: #4b5563; }
   .salutation { font-size: 16px; margin-bottom: 20px; }
   .body p { font-size: 15px; margin-bottom: 16px; }
-  .details { background: #f9fafb; padding: 20px; border-left: 4px solid #1e3a8a; margin: 20px 0; }
+  .details { background: #f9fafb; padding: 20px; border-left: 4px solid #1e293b; margin: 20px 0; }
   .details p { margin: 8px 0; font-size: 14px; }
-  .details strong { color: #1e3a8a; }
+  .details strong { color: #1e293b; }
   .signature { margin-top: 50px; }
   .signature-line { border-top: 1px solid #1f2937; width: 200px; margin-top: 60px; padding-top: 8px; font-size: 14px; }
-  .print-btn { position: fixed; top: 20px; right: 20px; background: #1e3a8a; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; }
-  .print-btn:hover { background: #1e40af; }
+  .print-btn { position: fixed; top: 20px; right: 20px; background: #1e293b; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .print-btn:hover { background: #334155; }
   @media print { .print-btn { display: none; } }
 </style>
 </head>

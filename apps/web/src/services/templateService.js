@@ -22,9 +22,9 @@ export const DISCIPLINE_THEME = {
     label: 'Engineering College',
   },
   medical: {
-    primaryColor: '#0F766E',
+    primaryColor: '#1e293b',
     sidebarBackground: '#134e4a',
-    accent: '#14B8A6',
+    accent: '#64748b',
     icon: '🩺',
     label: 'Medical College / Hospital',
   },

@@ -94,7 +94,7 @@ const VerifyEmailPage = () => {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '24px' }}>
         {nextSteps.map((step, idx) => (
           <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', border: '1px solid #E2E8F0', borderRadius: '12px' }}>
-            <div style={{ width: '24px', height: '24px', background: '#CCFBF1', color: '#0D9488', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700, flexShrink: 0 }}>
+            <div style={{ width: '24px', height: '24px', background: '#e2e8f0', color: '#0f172a', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700, flexShrink: 0 }}>
               {idx + 1}
             </div>
             <span style={{ fontSize: '13px', fontWeight: 600, color: '#0F172A' }}>{step}</span>
@@ -116,7 +116,7 @@ const VerifyEmailPage = () => {
       </div>
 
       <p style={{ fontSize: '12px', color: '#94A3B8', textAlign: 'center', marginTop: '16px' }}>
-        Need help? Contact <a href={SUPPORT_MAILTO} style={{ color: '#0D9488', fontWeight: 700 }}>{SUPPORT_EMAIL}</a>
+        Need help? Contact <a href={SUPPORT_MAILTO} style={{ color: '#0f172a', fontWeight: 700 }}>{SUPPORT_EMAIL}</a>
       </p>
     </AuthLayout>
   );

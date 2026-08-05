@@ -61,7 +61,7 @@ export default function CareerTrajectoryJobs() {
         <button
           onClick={fetchJobs}
           aria-label="Retry loading career trajectory jobs"
-          style={{ fontSize: '13px', fontWeight: 600, color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer' }}
+          style={{ fontSize: '13px', fontWeight: 600, color: '#475569', background: 'none', border: 'none', cursor: 'pointer' }}
         >
           Retry
         </button>
@@ -91,7 +91,7 @@ export default function CareerTrajectoryJobs() {
         <h3 className="v3-card-title" style={{ fontSize: '16px' }}>
           Next step in your career
         </h3>
-        <Link to="/jobs" style={{ fontSize: '13px', color: '#2563eb', textDecoration: 'none', fontWeight: 600 }}>
+        <Link to="/jobs" style={{ fontSize: '13px', color: '#475569', textDecoration: 'none', fontWeight: 600 }}>
           View all →
         </Link>
       </div>

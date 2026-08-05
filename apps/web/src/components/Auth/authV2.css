@@ -1294,7 +1294,7 @@
   --v2-teal-light: var(--fc-primary-soft);
   --v2-text-primary: var(--fc-sidebar-text-active);
   --v2-text-secondary: var(--fc-sidebar-text);
-  --v2-text-muted: #9FB3C8;
+  --v2-text-muted: #94a3b8;
   --v2-text-faint: #475569;
   --v2-surface: var(--fc-surface);
   --v2-surface-hover: var(--fc-surface-soft);
@@ -1643,7 +1643,7 @@
 }
 
 .super-admin-role-card::before {
-  background: linear-gradient(180deg, #8b5cf6, #6366f1) !important;
+  background: linear-gradient(180deg, #475569, #334155) !important;
   opacity: 0.8 !important;
 }
 

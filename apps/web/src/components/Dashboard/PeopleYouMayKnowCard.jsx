@@ -65,7 +65,7 @@ export default function PeopleYouMayKnowCard() {
         <button
           onClick={fetchSuggestions}
           aria-label="Retry loading people you may know"
-          style={{ fontSize: '13px', fontWeight: 600, color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer' }}
+          style={{ fontSize: '13px', fontWeight: 600, color: '#475569', background: 'none', border: 'none', cursor: 'pointer' }}
         >
           Retry
         </button>
@@ -162,12 +162,12 @@ export default function PeopleYouMayKnowCard() {
               ) : hasStrongMatch ? (
                 <span style={{
                   fontSize: '11px', fontWeight: 600, color: '#ffffff',
-                  background: '#2563eb', padding: '4px 10px', borderRadius: '12px',
+                  background: '#475569', padding: '4px 10px', borderRadius: '12px',
                 }}>
                   Connect
                 </span>
               ) : (
-                <span style={{ fontSize: '11px', color: '#2563eb', fontWeight: 600 }}>View →</span>
+                <span style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}>View →</span>
               )}
             </Link>
           );
@@ -181,7 +181,7 @@ export default function PeopleYouMayKnowCard() {
           marginTop: '12px',
           fontSize: '13px',
           fontWeight: 600,
-          color: '#2563eb',
+          color: '#475569',
           textDecoration: 'none',
         }}
       >

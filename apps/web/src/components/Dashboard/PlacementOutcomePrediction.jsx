@@ -21,17 +21,17 @@ import logger from '../../utils/logger';
  */
 
 const CONFIDENCE_STYLES = {
-  High:              { color: '#16a34a', bg: '#dcfce7', border: '#bbf7d0' },
+  High:              { color: '#475569', bg: '#f1f5f9', border: '#e2e8f0' },
   Moderate:          { color: '#475569', bg: '#f8fafc', border: '#e2e8f0' },
-  Developing:        { color: '#2563eb', bg: '#eff6ff', border: '#bfdbfe' },
-  'Needs improvement': { color: '#dc2626', bg: '#fef2f2', border: '#fecaca' },
+  Developing:        { color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' },
+  'Needs improvement': { color: '#475569', bg: '#fef2f2', border: '#e2e8f0' },
 };
 
 function getGaugeColor(score) {
-  if (score >= 70) return '#16a34a';
+  if (score >= 70) return '#475569';
   if (score >= 50) return '#475569';
-  if (score >= 30) return '#2563eb';
-  return '#dc2626';
+  if (score >= 30) return '#475569';
+  return '#475569';
 }
 
 export default function PlacementOutcomePrediction() {
@@ -153,7 +153,7 @@ export default function PlacementOutcomePrediction() {
                     {factor.value}
                   </div>
                 </div>
-                <div style={{ fontSize: '14px', fontWeight: 700, color: '#16a34a' }}>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: '#475569' }}>
                   +{factor.points}
                 </div>
               </div>
@@ -172,13 +172,13 @@ export default function PlacementOutcomePrediction() {
             {recommendations.slice(0, 4).map((rec, i) => (
               <div key={i} style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                padding: '8px 12px', background: '#eff6ff', borderRadius: '6px',
-                border: '1px solid #bfdbfe',
+                padding: '8px 12px', background: '#f1f5f9', borderRadius: '6px',
+                border: '1px solid #cbd5e1',
               }}>
-                <div style={{ fontSize: '13px', color: '#2563eb', fontWeight: 500 }}>
+                <div style={{ fontSize: '13px', color: '#475569', fontWeight: 500 }}>
                   {rec.action}
                 </div>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: '#2563eb' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
                   +{rec.potential_points} pts
                 </div>
               </div>
@@ -210,7 +210,7 @@ export default function PlacementOutcomePrediction() {
         background: '#f8fafc',
         borderRadius: '6px',
         fontSize: '11px',
-        color: '#92400e',
+        color: '#334155',
         lineHeight: 1.4,
       }}>
         ⚠ {data.disclaimer}
@@ -224,7 +224,7 @@ export default function PlacementOutcomePrediction() {
             marginTop: '12px',
             textAlign: 'center',
             padding: '10px',
-            background: '#2563eb',
+            background: '#475569',
             color: '#fff',
             borderRadius: '8px',
             textDecoration: 'none',

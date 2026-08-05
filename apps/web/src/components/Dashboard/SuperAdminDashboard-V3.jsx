@@ -94,7 +94,7 @@ export default function SuperAdminDashboardV3() {
               </div>
             )}
             {dataUnavailable && (
-              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#ef4444' }}>
+              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#64748b' }}>
                 Data could not be retrieved
               </div>
             )}
@@ -115,7 +115,7 @@ export default function SuperAdminDashboardV3() {
               </div>
             )}
             {dataUnavailable && (
-              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#ef4444' }}>
+              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#64748b' }}>
                 Data could not be retrieved
               </div>
             )}
@@ -136,7 +136,7 @@ export default function SuperAdminDashboardV3() {
               </div>
             )}
             {dataUnavailable && (
-              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#ef4444' }}>
+              <div className="v3-stat-change" style={{ fontSize: '0.75rem', color: '#64748b' }}>
                 Status could not be verified
               </div>
             )}

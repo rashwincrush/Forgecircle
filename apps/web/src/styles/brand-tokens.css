@@ -32,7 +32,7 @@
   --sb-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* App content area */
-  --app-bg: #f0f4f8;
+  --app-bg: #f1f5f9;
   --app-surface: #ffffff;
   --app-border: #e2e8f0;
   --app-heading: #0f172a;
@@ -46,28 +46,28 @@
   --fc-border-soft: #f1f5f9;
   --fc-border-strong: #cbd5e1;
   --fc-text-muted: #1e293b;
-  --fc-text-light: #b8c7d9;
+  --fc-text-light: #94a3b8;
   --fc-text-on-primary: #ffffff;
   /* Status Colors (monochromatic integration) */
   --fc-accent: var(--sb-accent);
   --fc-accent-soft: var(--sb-accent-soft);
   --fc-accent-text: var(--sb-accent);
-  --fc-success: #16a34a;
-  --fc-success-soft: #dcfce7;
-  --fc-success-text: #166534;
-  --fc-error: #dc2626;
-  --fc-error-soft: #fee2e2;
-  --fc-error-text: #991b1b;
-  
+  --fc-success: #475569;
+  --fc-success-soft: #f1f5f9;
+  --fc-success-text: #334155;
+  --fc-error: #475569;
+  --fc-error-soft: #f1f5f9;
+  --fc-error-text: #334155;
+
   /* Legacy aliases mapped to the locked monochrome system */
   --fc-blue: var(--sb-accent);
   --fc-blue-soft: var(--sb-accent-soft);
   --fc-blue-text: var(--sb-accent);
-  --fc-green: #16a34a;
+  --fc-green: #475569;
   --fc-lavender-bg: var(--sb-accent-soft);
-  /* P0-SEC: Distinct purple color for super admin — not error red, not default black */
-  --fc-super-admin-accent: #8b5cf6;
-  --fc-gray-pill: #f1f4f8;
+  /* Monochrome: super admin accent is slate, not purple */
+  --fc-super-admin-accent: #334155;
+  --fc-gray-pill: #f1f5f9;
 
   /* Radius System — Floating template (24px locked) */
   --fc-radius-container: 24px;

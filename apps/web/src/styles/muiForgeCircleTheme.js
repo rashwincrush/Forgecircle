@@ -49,7 +49,7 @@ const BRAND = {
   divider: 'rgba(0, 0, 0, 0.06)',
   success: '#16A34A',
   successSoft: '#DCFCE7',
-  successText: '#166534',
+  successText: '#1e293b',
   error: '#DC2626',
   errorSoft: '#FEE2E2',
   errorText: '#991B1B',

@@ -21,10 +21,10 @@ import logger from '../../utils/logger';
  */
 
 const TIERS = [
-  { min: 90, label: 'Excellent',  color: '#16a34a', bg: '#f0fdf4', border: '#bbf7d0' },
-  { min: 70, label: 'Strong',     color: '#2563eb', bg: '#eff6ff', border: '#bfdbfe' },
+  { min: 90, label: 'Excellent',  color: '#475569', bg: '#f0fdf4', border: '#e2e8f0' },
+  { min: 70, label: 'Strong',     color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' },
   { min: 40, label: 'Developing', color: '#475569', bg: '#f8fafc', border: '#e2e8f0' },
-  { min: 0,  label: 'Getting started', color: '#dc2626', bg: '#fef2f2', border: '#fecaca' },
+  { min: 0,  label: 'Getting started', color: '#475569', bg: '#fef2f2', border: '#e2e8f0' },
 ];
 
 function getTier(score) {
@@ -84,7 +84,7 @@ export default function ProfileCompletenessCard({ onNavigateToProfile }) {
         <button
           onClick={fetchScore}
           aria-label="Retry loading profile completeness score"
-          style={{ fontSize: '13px', fontWeight: 600, color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer' }}
+          style={{ fontSize: '13px', fontWeight: 600, color: '#475569', background: 'none', border: 'none', cursor: 'pointer' }}
         >
           Retry
         </button>

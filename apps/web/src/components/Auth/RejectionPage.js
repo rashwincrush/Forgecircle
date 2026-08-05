@@ -72,7 +72,7 @@ const RejectionPage = () => {
         <span className="auth-v2-alert-icon">{'\u2139'}</span>
         <span>
           If you believe this is a mistake, please contact{' '}
-          <a href={SUPPORT_MAILTO} style={{ color: '#0D9488', fontWeight: 700 }}>{SUPPORT_EMAIL}</a>.
+          <a href={SUPPORT_MAILTO} style={{ color: '#0f172a', fontWeight: 700 }}>{SUPPORT_EMAIL}</a>.
         </span>
       </div>
 

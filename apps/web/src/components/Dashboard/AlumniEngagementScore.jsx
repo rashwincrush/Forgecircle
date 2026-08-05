@@ -14,9 +14,9 @@ import logger from '../../utils/logger';
  */
 
 const SCORE_COLORS = [
-  { min: 50, color: '#16a34a', label: 'Highly engaged' },
+  { min: 50, color: '#475569', label: 'Highly engaged' },
   { min: 20, color: '#475569', label: 'Moderately engaged' },
-  { min: 0,  color: '#dc2626', label: 'Low engagement' },
+  { min: 0,  color: '#475569', label: 'Low engagement' },
 ];
 
 function getScoreColor(score) {
@@ -93,11 +93,11 @@ export default function AlumniEngagementScore({ academicYear }) {
         gap: '12px',
         marginBottom: '16px',
       }}>
-        <div style={{ padding: '10px', background: '#dcfce7', borderRadius: '8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: '#16a34a' }}>
+        <div style={{ padding: '10px', background: '#f1f5f9', borderRadius: '8px', textAlign: 'center' }}>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: '#475569' }}>
             {summary.highly_engaged || 0}
           </div>
-          <div style={{ fontSize: '11px', color: '#15803d' }}>Highly engaged</div>
+          <div style={{ fontSize: '11px', color: '#334155' }}>Highly engaged</div>
         </div>
         <div style={{ padding: '10px', background: '#f8fafc', borderRadius: '8px', textAlign: 'center' }}>
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#475569' }}>
@@ -106,10 +106,10 @@ export default function AlumniEngagementScore({ academicYear }) {
           <div style={{ fontSize: '11px', color: '#475569' }}>Moderate</div>
         </div>
         <div style={{ padding: '10px', background: '#fef2f2', borderRadius: '8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: '#dc2626' }}>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: '#475569' }}>
             {summary.low_engagement || 0}
           </div>
-          <div style={{ fontSize: '11px', color: '#dc2626' }}>Low</div>
+          <div style={{ fontSize: '11px', color: '#475569' }}>Low</div>
         </div>
       </div>
 

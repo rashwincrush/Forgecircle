@@ -396,7 +396,7 @@ export default function OnboardingWizard() {
               <button
                 onClick={() => navigate(getRoleHomePath(role || userRole))}
                 style={{
-                  background: 'var(--fc-primary, #0D9488)',
+                  background: 'var(--fc-primary, #0f172a)',
                   color: 'white',
                   border: 'none',
                   borderRadius: '6px',
@@ -413,7 +413,7 @@ export default function OnboardingWizard() {
                 style={{
                   background: 'transparent',
                   color: '#78350F',
-                  border: '1px solid #F59E0B',
+                  border: '1px solid #94a3b8',
                   borderRadius: '6px',
                   padding: '8px 16px',
                   fontSize: '13px',
@@ -437,7 +437,7 @@ export default function OnboardingWizard() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <span style={{
                 width: '20px', height: '20px',
-                border: '3px solid var(--fc-primary, #0D9488)',
+                border: '3px solid var(--fc-primary, #0f172a)',
                 borderTopColor: 'transparent', borderRadius: '50%',
                 animation: 'spin 1s linear infinite', display: 'inline-block',
               }} />
@@ -487,7 +487,7 @@ export default function OnboardingWizard() {
                   // Confetti colors kept as hardcoded hex — these are decorative
                   // animation values picked at random; CSS variables would all
                   // resolve to the same computed color, defeating the visual effect.
-                  const colors = ['#0D9488', '#14B8A6', '#F59E0B', '#3B82F6', '#EC4899', '#8B5CF6'];
+                  const colors = ['#0f172a', '#64748b', '#94a3b8', '#64748b', '#475569', '#475569'];
                   const left = Math.random() * 100;
                   const delay = Math.random() * 0.5;
                   const duration = 1.8 + Math.random() * 0.7;
@@ -519,7 +519,7 @@ export default function OnboardingWizard() {
               >
                 <CheckCircleIcon
                   className="h-16 w-16"
-                  style={{ color: 'var(--fc-primary, #0D9488)' }}
+                  style={{ color: 'var(--fc-primary, #0f172a)' }}
                   aria-hidden="true"
                 />
                 <h2 className="text-xl font-bold text-gray-900 text-center">
