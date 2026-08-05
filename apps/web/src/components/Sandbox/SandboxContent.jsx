@@ -1,17 +1,13 @@
 /**
  * SandboxContent — Main content area for the sandbox shell.
  *
- * Renders different views based on the active feature:
- *   - dashboard: Overview with stats
- *   - directory: Alumni directory (seeded data)
- *   - events: Events list (seeded data)
- *   - jobs: Job board (seeded data)
- *   - mentorship: Mentorship connections (seeded data)
- *   - news: News & announcements (seeded data)
- *   - export: Data export section (working CSV export)
+ * REPLICATES the real V3 dashboard design + uses i18n for full-page
+ * translation (not just the sidebar).
  */
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import './sandbox-v3.css';
 
 export default function SandboxContent({
   activeFeature,
@@ -22,126 +18,319 @@ export default function SandboxContent({
   sessionToken,
   onTrackActivity,
 }) {
+  const { t } = useTranslation();
 
   if (!seedData) {
     return (
-      <div className="flex items-center justify-center h-full py-20">
-        <div className="spinner spinner-lg" aria-hidden="true" />
+      <div className="sandbox-empty">
+        <div className="sandbox-empty-icon">⏳</div>
+        <div className="sandbox-empty-title">{t('sandbox.empty.loading')}</div>
       </div>
     );
   }
 
   switch (activeFeature) {
     case 'dashboard':
-      return <DashboardView seedData={seedData} discipline={discipline} />;
+      return <DashboardView seedData={seedData} discipline={discipline} activeRole={activeRole} t={t} />;
     case 'directory':
-      return <DirectoryView alumni={seedData.alumni_data || []} />;
+      return <DirectoryView alumni={seedData.alumni_data || []} t={t} />;
     case 'events':
-      return <EventsView events={seedData.events_data || []} />;
+      return <EventsView events={seedData.events_data || []} t={t} />;
+    case 'groups':
+      return <GroupsView t={t} />;
+    case 'contributions':
+      return <ContributionsView t={t} />;
     case 'jobs':
-      return <JobsView jobs={seedData.jobs_data || []} />;
+      return <JobsView jobs={seedData.jobs_data || []} t={t} />;
     case 'mentorship':
-      return <MentorshipView mentors={seedData.mentorship_data || []} />;
+      return <MentorshipView mentors={seedData.mentorship_data || []} t={t} />;
     case 'news':
-      return <NewsView news={seedData.news_data || []} />;
+      return <NewsView news={seedData.news_data || []} t={t} />;
     case 'export':
-      return <ExportView seedData={seedData} onTrackActivity={onTrackActivity} />;
+      return <ExportView seedData={seedData} onTrackActivity={onTrackActivity} t={t} />;
+    case 'analytics':
+      return <LockedFeatureView featureName={t('sandbox.empty.locked', { plan: 'Professional' })} icon="📈" t={t} />;
+    case 'campaigns':
+      return <LockedFeatureView featureName={t('sandbox.empty.locked', { plan: 'Professional' })} icon="📧" t={t} />;
+    case 'company':
+      return <CompanyView t={t} />;
+    case 'placement-staff':
+      return <PlacementView t={t} />;
+    case 'admin':
+      return <AdminView t={t} />;
     default:
-      return <DashboardView seedData={seedData} discipline={discipline} />;
+      return <DashboardView seedData={seedData} discipline={discipline} activeRole={activeRole} t={t} />;
   }
 }
 
-function DashboardView({ seedData, discipline }) {
+function DashboardView({ seedData, discipline, activeRole, t }) {
   const stats = [
-    { label: 'Alumni', value: (seedData.alumni_data || []).length, icon: '🎓' },
-    { label: 'Events', value: (seedData.events_data || []).length, icon: '📅' },
-    { label: 'Jobs', value: (seedData.jobs_data || []).length, icon: '💼' },
-    { label: 'Mentors', value: (seedData.mentorship_data || []).length, icon: '🤝' },
+    { label: t('sandbox.dashboard.alumni'), value: (seedData.alumni_data || []).length, icon: '🎓' },
+    { label: t('sandbox.dashboard.events'), value: (seedData.events_data || []).length, icon: '📅' },
+    { label: t('sandbox.dashboard.jobs'), value: (seedData.jobs_data || []).length, icon: '💼' },
+    { label: t('sandbox.dashboard.mentors'), value: (seedData.mentorship_data || []).length, icon: '🤝' },
   ];
 
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Dashboard</h1>
-      <p className="text-gray-600 mb-6">
-        Welcome to your sandbox. This is the real ForgeCircle dashboard with seeded data.
-      </p>
+  const dashboardConfig = {
+    institute_owner: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.adminSubtitle'), showWorklist: true },
+    admin: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.adminSubtitle'), showWorklist: true },
+    tenant_admin: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.adminSubtitle'), showWorklist: true },
+    placement_officer: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.placementSubtitle'), showWorklist: false },
+    alumni: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.alumniSubtitle'), showWorklist: false },
+    student: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.studentSubtitle'), showWorklist: false },
+    employer: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.employerSubtitle'), showWorklist: false },
+  };
+  const config = dashboardConfig[activeRole] || dashboardConfig.alumni;
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+  return (
+    <div>
+      <div className="sandbox-page-header">
+        <h1>{config.title}</h1>
+        <p>{config.subtitle}</p>
+      </div>
+
+      <div className="sandbox-stats-grid">
         {stats.map((stat) => (
-          <div key={stat.label} className="rounded-xl border border-gray-200 bg-white p-5">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-2xl">{stat.icon}</span>
-              <span className="text-2xl font-bold text-gray-900">{stat.value}</span>
+          <div key={stat.label} className="sandbox-stat-card">
+            <div className="sandbox-stat-icon">{stat.icon}</div>
+            <div>
+              <div className="sandbox-stat-label">{stat.label}</div>
+              <div className="sandbox-stat-value">{stat.value}</div>
             </div>
-            <p className="text-sm text-gray-500">{stat.label}</p>
           </div>
         ))}
       </div>
 
-      <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-        <div className="flex items-start gap-3">
-          <span className="text-xl">💡</span>
-          <div>
-            <p className="font-semibold text-blue-800">Guided Tour Active</p>
-            <p className="text-sm text-blue-700">
-              Follow the tour callouts to explore each feature. You can also
-              click any sidebar item to explore freely.
-            </p>
+      {config.showWorklist && (
+        <div className="sandbox-card">
+          <div className="sandbox-card-header">
+            <h2>{t('sandbox.dashboard.adminWorklist')}</h2>
           </div>
+          <div className="sandbox-list">
+            <div className="sandbox-list-row">
+              <div className="sandbox-list-info">
+                <div className="sandbox-list-title">{t('sandbox.dashboard.noPending')}</div>
+                <div className="sandbox-list-meta">{t('sandbox.dashboard.noPendingMeta')}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="sandbox-callout">
+        <div className="sandbox-callout-icon">💡</div>
+        <div>
+          <div className="sandbox-callout-title">{t('sandbox.dashboard.tourActive')}</div>
+          <div className="sandbox-callout-text">{t('sandbox.dashboard.tourActiveText')}</div>
         </div>
       </div>
     </div>
   );
 }
 
-function DirectoryView({ alumni }) {
+function DirectoryView({ alumni, t }) {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-4">Alumni Directory</h1>
-      <p className="text-gray-600 mb-6">
-        {alumni.length} alumni profiles in your sandbox.
-      </p>
+    <div>
+      <div className="sandbox-page-header">
+        <h1>{t('sandbox.directory.title')}</h1>
+        <p>{t('sandbox.directory.subtitle', { count: alumni.length })}</p>
+      </div>
 
       {alumni.length === 0 ? (
-        <EmptyState message="No alumni data seeded yet for this discipline/language." />
+        <EmptyState message={t('sandbox.directory.noData')} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="sandbox-list">
           {alumni.slice(0, 50).map((alumnus, i) => (
-            <div key={i} className="rounded-xl border border-gray-200 bg-white p-4">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-semibold text-sm">
-                  {(alumnus.name || '??').charAt(0)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-gray-900 truncate">{alumnus.name}</p>
-                  <p className="text-xs text-gray-500 truncate">
-                    {alumnus.graduation_year} · {alumnus.degree}
-                  </p>
+            <div key={i} className="sandbox-list-row">
+              <div className="sandbox-list-info">
+                <div className="sandbox-list-title">{alumnus.name}</div>
+                <div className="sandbox-list-meta">
+                  {alumnus.graduation_year} · {alumnus.degree}
+                  {alumnus.company && ` · ${alumnus.position} at ${alumnus.company}`}
+                  {alumnus.city && ` · ${alumnus.city}, ${alumnus.country}`}
                 </div>
               </div>
-              {alumnus.company && (
-                <p className="text-sm text-gray-600 mt-2 truncate">
-                  💼 {alumnus.position} at {alumnus.company}
-                </p>
-              )}
-              {alumnus.city && (
-                <p className="text-xs text-gray-400 mt-1">📍 {alumnus.city}, {alumnus.country}</p>
-              )}
             </div>
           ))}
         </div>
       )}
 
-      {/* Data Isolation Proof Callout */}
-      <div className="mt-6 rounded-xl border border-green-200 bg-green-50 p-4">
-        <div className="flex items-start gap-3">
-          <span className="text-xl">🔒</span>
+      <div className="sandbox-callout">
+        <div className="sandbox-callout-icon">🔒</div>
+        <div>
+          <div className="sandbox-callout-title">{t('sandbox.directory.dataIsolated')}</div>
+          <div className="sandbox-callout-text">{t('sandbox.directory.dataIsolatedText', { count: alumni.length })}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EventsView({ events, t }) {
+  return (
+    <div>
+      <div className="sandbox-page-header">
+        <h1>{t('sandbox.events.title')}</h1>
+        <p>{t('sandbox.events.subtitle', { count: events.length })}</p>
+      </div>
+
+      {events.length === 0 ? (
+        <EmptyState message={t('sandbox.events.noData')} />
+      ) : (
+        <div className="sandbox-list">
+          {events.map((event, i) => (
+            <div key={i} className="sandbox-list-row">
+              <div className="sandbox-list-info">
+                <div className="sandbox-list-title">{event.name}</div>
+                <div className="sandbox-list-meta">
+                  {event.date} · {event.location} · {event.attendees} attendees
+                </div>
+              </div>
+              <span className="sandbox-pill">{event.type}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function JobsView({ jobs, t }) {
+  return (
+    <div>
+      <div className="sandbox-page-header">
+        <h1>{t('sandbox.jobs.title')}</h1>
+        <p>{t('sandbox.jobs.subtitle', { count: jobs.length })}</p>
+      </div>
+
+      {jobs.length === 0 ? (
+        <EmptyState message={t('sandbox.jobs.noData')} />
+      ) : (
+        <div className="sandbox-list">
+          {jobs.map((job, i) => (
+            <div key={i} className="sandbox-list-row">
+              <div className="sandbox-list-info">
+                <div className="sandbox-list-title">{job.title}</div>
+                <div className="sandbox-list-meta">
+                  {job.company} · {job.location} · {job.type} · {job.salary || '—'}
+                </div>
+              </div>
+              <span className="sandbox-pill">{t('sandbox.jobs.applicants', { count: job.applicants || 0 })}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MentorshipView({ mentors, t }) {
+  return (
+    <div>
+      <div className="sandbox-page-header">
+        <h1>{t('sandbox.mentorship.title')}</h1>
+        <p>{t('sandbox.mentorship.subtitle', { count: mentors.length })}</p>
+      </div>
+
+      {mentors.length === 0 ? (
+        <EmptyState message={t('sandbox.mentorship.noData')} />
+      ) : (
+        <div className="sandbox-list">
+          {mentors.map((mentor, i) => (
+            <div key={i} className="sandbox-list-row">
+              <div className="sandbox-list-info">
+                <div className="sandbox-list-title">{mentor.mentor_name}</div>
+                <div className="sandbox-list-meta">
+                  {mentor.expertise} · Mentoring: {mentor.mentee_name} · {mentor.sessions} sessions
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NewsView({ news, t }) {
+  return (
+    <div>
+      <div className="sandbox-page-header">
+        <h1>{t('sandbox.news.title')}</h1>
+      </div>
+
+      {news.length === 0 ? (
+        <EmptyState message={t('sandbox.news.noData')} />
+      ) : (
+        <div className="sandbox-list">
+          {news.map((item, i) => (
+            <div key={i} className="sandbox-card">
+              <div className="sandbox-list-meta" style={{ marginBottom: '4px' }}>{item.date}</div>
+              <div className="sandbox-list-title">{item.title}</div>
+              <div className="sandbox-list-meta" style={{ marginTop: '4px' }}>{item.content}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GroupsView({ t }) {
+  const groups = [
+    { name: 'Class of 2020', members: 156, posts: 12 },
+    { name: 'Computer Science Alumni', members: 234, posts: 18 },
+    { name: 'Mumbai Chapter', members: 89, posts: 7 },
+    { name: 'Entrepreneurs Circle', members: 67, posts: 15 },
+  ];
+  return (
+    <div>
+      <div className="sandbox-page-header">
+        <h1>{t('sandbox.groups.title')}</h1>
+        <p>{t('sandbox.groups.subtitle')}</p>
+      </div>
+      <div className="sandbox-list">
+        {groups.map((g) => (
+          <div key={g.name} className="sandbox-list-row">
+            <div className="sandbox-list-info">
+              <div className="sandbox-list-title">{g.name}</div>
+              <div className="sandbox-list-meta">{t('sandbox.groups.members', { count: g.members, posts: g.posts })}</div>
+            </div>
+            <span className="sandbox-pill">Active</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ContributionsView({ t }) {
+  return (
+    <div>
+      <div className="sandbox-page-header">
+        <h1>{t('sandbox.contributions.title')}</h1>
+        <p>{t('sandbox.contributions.subtitle')}</p>
+      </div>
+      <div className="sandbox-stats-grid">
+        <div className="sandbox-stat-card">
+          <div className="sandbox-stat-icon">💰</div>
           <div>
-            <p className="font-semibold text-green-800">Your data is isolated</p>
-            <p className="text-sm text-green-700">
-              This sandbox has {alumni.length} alumni. No other institution can see them.
-              Row-Level Security (RLS) ensures complete data isolation between tenants.
-            </p>
+            <div className="sandbox-stat-label">{t('sandbox.contributions.totalRaised')}</div>
+            <div className="sandbox-stat-value">₹12.4L</div>
+          </div>
+        </div>
+        <div className="sandbox-stat-card">
+          <div className="sandbox-stat-icon">🤝</div>
+          <div>
+            <div className="sandbox-stat-label">{t('sandbox.contributions.donors')}</div>
+            <div className="sandbox-stat-value">342</div>
+          </div>
+        </div>
+        <div className="sandbox-stat-card">
+          <div className="sandbox-stat-icon">📈</div>
+          <div>
+            <div className="sandbox-stat-label">{t('sandbox.contributions.avgGift')}</div>
+            <div className="sandbox-stat-value">₹3,630</div>
           </div>
         </div>
       </div>
@@ -149,126 +338,112 @@ function DirectoryView({ alumni }) {
   );
 }
 
-function EventsView({ events }) {
+function CompanyView({ t }) {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-4">Events</h1>
-      <p className="text-gray-600 mb-6">{events.length} events in your sandbox.</p>
-
-      {events.length === 0 ? (
-        <EmptyState message="No events seeded yet." />
-      ) : (
-        <div className="space-y-3">
-          {events.map((event, i) => (
-            <div key={i} className="rounded-xl border border-gray-200 bg-white p-4 flex items-center gap-4">
-              <div className="h-12 w-12 rounded-lg bg-blue-100 flex flex-col items-center justify-center text-blue-700 flex-shrink-0">
-                <span className="text-xs font-semibold">{event.date?.split(' ')[0] || 'TBD'}</span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-gray-900">{event.name}</p>
-                <p className="text-sm text-gray-500 truncate">
-                  {event.date} · {event.location} · {event.attendees} attendees
-                </p>
-              </div>
-              <span className="text-xs rounded-full px-2 py-1 bg-gray-100 text-gray-600">
-                {event.type}
-              </span>
-            </div>
-          ))}
+    <div>
+      <div className="sandbox-page-header">
+        <h1>Company Profile</h1>
+        <p>Your company details and hiring team.</p>
+      </div>
+      <div className="sandbox-card">
+        <div className="sandbox-card-header">
+          <h2>Company Details</h2>
         </div>
-      )}
+        <div className="sandbox-list">
+          <div className="sandbox-list-row">
+            <div className="sandbox-list-info">
+              <div className="sandbox-list-title">Acme Technologies</div>
+              <div className="sandbox-list-meta">IT Services · Bangalore · 500-1000 employees</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
-function JobsView({ jobs }) {
+function PlacementView({ t }) {
+  const drives = [
+    { name: 'Campus Drive 2026 — TCS', applicants: 120, selected: 45 },
+    { name: 'Campus Drive 2026 — Infosys', applicants: 98, selected: 38 },
+    { name: 'Campus Drive 2026 — Wipro', applicants: 76, selected: 29 },
+  ];
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-4">Job Board</h1>
-      <p className="text-gray-600 mb-6">{jobs.length} job postings in your sandbox.</p>
-
-      {jobs.length === 0 ? (
-        <EmptyState message="No jobs seeded yet." />
-      ) : (
-        <div className="space-y-3">
-          {jobs.map((job, i) => (
-            <div key={i} className="rounded-xl border border-gray-200 bg-white p-4">
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-gray-900">{job.title}</p>
-                  <p className="text-sm text-gray-600">{job.company}</p>
-                  <p className="text-xs text-gray-400 mt-1">
-                    {job.location} · {job.type} · {job.salary || 'Salary not specified'}
-                  </p>
-                </div>
-                <span className="text-xs rounded-full px-2 py-1 bg-green-100 text-green-700 flex-shrink-0">
-                  {job.applicants || 0} applicants
-                </span>
-              </div>
+    <div>
+      <div className="sandbox-page-header">
+        <h1>Placement Drives</h1>
+        <p>Manage campus placement drives and track outcomes.</p>
+      </div>
+      <div className="sandbox-list">
+        {drives.map((d) => (
+          <div key={d.name} className="sandbox-list-row">
+            <div className="sandbox-list-info">
+              <div className="sandbox-list-title">{d.name}</div>
+              <div className="sandbox-list-meta">{d.applicants} applicants · {d.selected} selected · {Math.round((d.selected / d.applicants) * 100)}% selection rate</div>
             </div>
-          ))}
-        </div>
-      )}
+            <span className="sandbox-pill">Active</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-function MentorshipView({ mentors }) {
+function AdminView({ t }) {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-4">Mentorship</h1>
-      <p className="text-gray-600 mb-6">{mentors.length} mentorship connections in your sandbox.</p>
-
-      {mentors.length === 0 ? (
-        <EmptyState message="No mentorship connections seeded yet." />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {mentors.map((mentor, i) => (
-            <div key={i} className="rounded-xl border border-gray-200 bg-white p-4">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="h-10 w-10 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-white font-semibold text-sm">
-                  {(mentor.mentor_name || '??').charAt(0)}
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900">{mentor.mentor_name}</p>
-                  <p className="text-xs text-gray-500">{mentor.expertise}</p>
-                </div>
-              </div>
-              <p className="text-sm text-gray-600">
-                Mentoring: <span className="font-medium">{mentor.mentee_name}</span>
-              </p>
-              <p className="text-xs text-gray-400 mt-1">{mentor.sessions} sessions completed</p>
-            </div>
-          ))}
+    <div>
+      <div className="sandbox-page-header">
+        <h1>Admin Console</h1>
+        <p>User management, moderation, and institution settings.</p>
+      </div>
+      <div className="sandbox-card">
+        <div className="sandbox-card-header">
+          <h2>Quick Actions</h2>
         </div>
-      )}
+        <div className="sandbox-list">
+          <div className="sandbox-list-row">
+            <div className="sandbox-list-info">
+              <div className="sandbox-list-title">User Management</div>
+              <div className="sandbox-list-meta">Manage users, roles, and permissions</div>
+            </div>
+            <span className="sandbox-pill">→</span>
+          </div>
+          <div className="sandbox-list-row">
+            <div className="sandbox-list-info">
+              <div className="sandbox-list-title">Content Moderation</div>
+              <div className="sandbox-list-meta">Review and approve user-generated content</div>
+            </div>
+            <span className="sandbox-pill">→</span>
+          </div>
+          <div className="sandbox-list-row">
+            <div className="sandbox-list-info">
+              <div className="sandbox-list-title">Institution Settings</div>
+              <div className="sandbox-list-meta">Branding, email templates, and configuration</div>
+            </div>
+            <span className="sandbox-pill">→</span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
-function NewsView({ news }) {
+function LockedFeatureView({ featureName, icon, t }) {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-4">News & Announcements</h1>
-
-      {news.length === 0 ? (
-        <EmptyState message="No news items seeded yet." />
-      ) : (
-        <div className="space-y-4">
-          {news.map((item, i) => (
-            <div key={i} className="rounded-xl border border-gray-200 bg-white p-5">
-              <p className="text-xs text-gray-400 mb-1">{item.date}</p>
-              <h3 className="font-semibold text-gray-900 mb-2">{item.title}</h3>
-              <p className="text-sm text-gray-600">{item.content}</p>
-            </div>
-          ))}
-        </div>
-      )}
+    <div>
+      <div className="sandbox-page-header">
+        <h1>Crown Jewel Feature</h1>
+      </div>
+      <div className="sandbox-empty">
+        <div className="sandbox-empty-icon">{icon}</div>
+        <div className="sandbox-empty-title">Premium Feature</div>
+        <div className="sandbox-empty-text">{featureName}</div>
+      </div>
     </div>
   );
 }
 
-function ExportView({ seedData, onTrackActivity }) {
+function ExportView({ seedData, onTrackActivity, t }) {
   const [exported, setExported] = useState(false);
 
   const exportToCSV = (data, filename, headers) => {
@@ -277,7 +452,6 @@ function ExportView({ seedData, onTrackActivity }) {
     const csvRows = data.map((row) =>
       headers.map((h) => {
         const val = row[h] || '';
-        // Escape quotes and wrap in quotes if contains comma
         const escaped = String(val).replace(/"/g, '""');
         return escaped.includes(',') || escaped.includes('"') || escaped.includes('\n')
           ? `"${escaped}"`
@@ -299,44 +473,35 @@ function ExportView({ seedData, onTrackActivity }) {
   };
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Your Data, Always</h1>
-      <p className="text-gray-600 mb-6">
-        Your alumni data is YOUR data. Here's proof — export it right now.
-      </p>
+    <div>
+      <div className="sandbox-page-header">
+        <h1>{t('sandbox.export.title')}</h1>
+        <p>{t('sandbox.export.subtitle')}</p>
+      </div>
 
-      <div className="rounded-xl border border-green-200 bg-green-50 p-4 mb-6">
-        <div className="flex items-start gap-3">
-          <span className="text-xl">✅</span>
-          <div>
-            <p className="font-semibold text-green-800">No lock-in. Ever.</p>
-            <p className="text-sm text-green-700">
-              Export all data to CSV anytime — no fee, no ticket, no waiting.
-              Full API access included in every plan.
-            </p>
-          </div>
+      <div className="sandbox-callout">
+        <div className="sandbox-callout-icon">✅</div>
+        <div>
+          <div className="sandbox-callout-title">{t('sandbox.export.noLockin')}</div>
+          <div className="sandbox-callout-text">{t('sandbox.export.noLockinText')}</div>
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="sandbox-list">
         <button
           onClick={() => exportToCSV(
             seedData.alumni_data,
             'forgecircle_alumni_export.csv',
             ['name', 'email', 'graduation_year', 'degree', 'company', 'position', 'city', 'country']
           )}
-          className="w-full flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 hover:border-blue-500 hover:shadow-md transition-all"
+          className="sandbox-list-row"
+          style={{ cursor: 'pointer', width: '100%', textAlign: 'left' }}
         >
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">📥</span>
-            <div className="text-left">
-              <p className="font-semibold text-gray-900">Export Alumni to CSV</p>
-              <p className="text-sm text-gray-500">
-                {(seedData.alumni_data || []).length} records · Downloads instantly
-              </p>
-            </div>
+          <div className="sandbox-list-info">
+            <div className="sandbox-list-title">📥 {t('sandbox.export.exportAlumni')}</div>
+            <div className="sandbox-list-meta">{t('sandbox.export.records', { count: (seedData.alumni_data || []).length })}</div>
           </div>
-          <span className="text-blue-600 font-medium">Download →</span>
+          <span className="sandbox-pill">{t('sandbox.export.download')}</span>
         </button>
 
         <button
@@ -345,18 +510,14 @@ function ExportView({ seedData, onTrackActivity }) {
             'forgecircle_events_export.csv',
             ['name', 'date', 'location', 'attendees', 'type']
           )}
-          className="w-full flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 hover:border-blue-500 hover:shadow-md transition-all"
+          className="sandbox-list-row"
+          style={{ cursor: 'pointer', width: '100%', textAlign: 'left' }}
         >
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">📥</span>
-            <div className="text-left">
-              <p className="font-semibold text-gray-900">Export Events to CSV</p>
-              <p className="text-sm text-gray-500">
-                {(seedData.events_data || []).length} records · Downloads instantly
-              </p>
-            </div>
+          <div className="sandbox-list-info">
+            <div className="sandbox-list-title">📥 {t('sandbox.export.exportEvents')}</div>
+            <div className="sandbox-list-meta">{t('sandbox.export.records', { count: (seedData.events_data || []).length })}</div>
           </div>
-          <span className="text-blue-600 font-medium">Download →</span>
+          <span className="sandbox-pill">{t('sandbox.export.download')}</span>
         </button>
 
         <button
@@ -365,34 +526,42 @@ function ExportView({ seedData, onTrackActivity }) {
             'forgecircle_jobs_export.csv',
             ['title', 'company', 'location', 'type', 'salary', 'applicants']
           )}
-          className="w-full flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 hover:border-blue-500 hover:shadow-md transition-all"
+          className="sandbox-list-row"
+          style={{ cursor: 'pointer', width: '100%', textAlign: 'left' }}
         >
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">📥</span>
-            <div className="text-left">
-              <p className="font-semibold text-gray-900">Export Jobs to CSV</p>
-              <p className="text-sm text-gray-500">
-                {(seedData.jobs_data || []).length} records · Downloads instantly
-              </p>
-            </div>
+          <div className="sandbox-list-info">
+            <div className="sandbox-list-title">📥 {t('sandbox.export.exportJobs')}</div>
+            <div className="sandbox-list-meta">{t('sandbox.export.records', { count: (seedData.jobs_data || []).length })}</div>
           </div>
-          <span className="text-blue-600 font-medium">Download →</span>
+          <span className="sandbox-pill">{t('sandbox.export.download')}</span>
         </button>
       </div>
 
       {exported && (
-        <div className="mt-4 rounded-xl bg-green-50 border border-green-200 p-4">
-          <p className="text-sm text-green-700">
-            ✅ File downloaded! Open it in Excel or Google Sheets — your data is in standard CSV format.
-            This is the same export you get in the paid platform. No fees, no restrictions.
-          </p>
+        <div className="sandbox-callout">
+          <div className="sandbox-callout-icon">✅</div>
+          <div>
+            <div className="sandbox-callout-title">{t('sandbox.export.downloaded')}</div>
+            <div className="sandbox-callout-text">{t('sandbox.export.downloadedText')}</div>
+          </div>
         </div>
       )}
 
-      {/* API Access Preview */}
-      <div className="mt-6 rounded-xl border border-gray-200 bg-gray-900 p-4">
-        <p className="text-sm font-semibold text-white mb-2">API Access Preview</p>
-        <pre className="text-xs text-gray-300 overflow-x-auto">
+      <div className="sandbox-card">
+        <div className="sandbox-card-header">
+          <h2>{t('sandbox.export.apiAccess')}</h2>
+        </div>
+        <pre style={{
+          fontSize: '12px',
+          color: 'var(--fc-text-body)',
+          overflowX: 'auto',
+          background: 'var(--fc-surface-soft)',
+          borderRadius: 'var(--fc-radius-input)',
+          border: '1px solid var(--fc-border)',
+          padding: '12px',
+          margin: 0,
+          fontFamily: 'monospace',
+        }}>
 {`# Get all alumni from your institution
 curl -X GET \\
   https://api.forgecircle.com/v1/alumni \\
@@ -408,12 +577,10 @@ curl -X GET \\
 
 function EmptyState({ message }) {
   return (
-    <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-12 text-center">
-      <span className="text-4xl block mb-3">📭</span>
-      <p className="text-gray-500">{message}</p>
-      <p className="text-xs text-gray-400 mt-2">
-        This is what day 1 looks like — before you import your alumni data.
-      </p>
+    <div className="sandbox-empty">
+      <div className="sandbox-empty-icon">📭</div>
+      <div className="sandbox-empty-title">No data yet</div>
+      <div className="sandbox-empty-text">{message}</div>
     </div>
   );
 }

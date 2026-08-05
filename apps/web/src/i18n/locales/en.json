@@ -960,5 +960,115 @@
     "student": "Student",
     "alumni": "Alumni",
     "placementOfficer": "Placement Officer"
+  },
+  "sandbox": {
+    "header": {
+      "title": "ForgeCircle Sandbox",
+      "subtitle": "This is the real product, not a demo video",
+      "endSession": "End Session",
+      "security": "Security & Trust"
+    },
+    "nav": {
+      "explore": "Explore",
+      "crownJewels": "Crown Jewels",
+      "locked": "Locked",
+      "availableInPaid": "Available in paid plans"
+    },
+    "dashboard": {
+      "welcome": "Welcome back, Ashwin",
+      "adminSubtitle": "Administration overview and pending actions.",
+      "placementSubtitle": "Drives, companies, and outcomes at a glance.",
+      "alumniSubtitle": "Your alumni network, events, and opportunities.",
+      "studentSubtitle": "Your opportunities, mentors, and campus placements.",
+      "employerSubtitle": "Your job postings and applicant pipeline.",
+      "alumni": "Alumni",
+      "events": "Events",
+      "jobs": "Jobs",
+      "mentors": "Mentors",
+      "adminWorklist": "Admin Worklist",
+      "noPending": "No pending items",
+      "noPendingMeta": "The worklist is clear. Check back for approvals.",
+      "tourActive": "Guided Tour Active",
+      "tourActiveText": "Follow the tour callouts to explore each feature. You can also click any sidebar item to explore freely."
+    },
+    "directory": {
+      "title": "Alumni Directory",
+      "subtitle": "{{count}} alumni profiles in your sandbox.",
+      "noData": "No alumni data seeded yet for this discipline/language.",
+      "dataIsolated": "Your data is isolated",
+      "dataIsolatedText": "This sandbox has {{count}} alumni. No other institution can see them. Row-Level Security (RLS) ensures complete data isolation between tenants."
+    },
+    "events": {
+      "title": "Events",
+      "subtitle": "{{count}} events in your sandbox.",
+      "noData": "No events seeded yet."
+    },
+    "jobs": {
+      "title": "Job Board",
+      "subtitle": "{{count}} job postings in your sandbox.",
+      "noData": "No jobs seeded yet.",
+      "applicants": "{{count}} applicants"
+    },
+    "mentorship": {
+      "title": "Mentorship",
+      "subtitle": "{{count}} mentorship connections in your sandbox.",
+      "noData": "No mentorship connections seeded yet."
+    },
+    "news": {
+      "title": "News & Announcements",
+      "noData": "No news items seeded yet."
+    },
+    "groups": {
+      "title": "Groups",
+      "subtitle": "Alumni communities and interest-based groups.",
+      "members": "{{count}} members · {{posts}} posts this month"
+    },
+    "contributions": {
+      "title": "Contributions",
+      "subtitle": "Alumni giving and contributions to your institution.",
+      "totalRaised": "Total Raised",
+      "donors": "Donors",
+      "avgGift": "Avg Gift"
+    },
+    "export": {
+      "title": "Your Data, Always",
+      "subtitle": "Your alumni data is YOUR data. Here's proof — export it right now.",
+      "noLockin": "No lock-in. Ever.",
+      "noLockinText": "Export all data to CSV anytime — no fee, no ticket, no waiting. Full API access included in every plan.",
+      "exportAlumni": "Export Alumni to CSV",
+      "exportEvents": "Export Events to CSV",
+      "exportJobs": "Export Jobs to CSV",
+      "records": "{{count}} records · Downloads instantly",
+      "download": "Download →",
+      "downloaded": "File downloaded!",
+      "downloadedText": "Open it in Excel or Google Sheets — your data is in standard CSV format. This is the same export you get in the paid platform.",
+      "apiAccess": "API Access Preview"
+    },
+    "empty": {
+      "loading": "Loading sandbox data…",
+      "noData": "No data yet",
+      "locked": "This is a Crown Jewel feature available in the {{plan}} plan. Request a demo to see it in action with your data."
+    },
+    "roles": {
+      "instituteOwner": "Institute Owner",
+      "admin": "Program Admin",
+      "placementOfficer": "Placement Officer",
+      "alumni": "Alumni",
+      "student": "Student",
+      "employer": "Employer",
+      "viewAs": "View as different role",
+      "instituteOwnerDesc": "Full access: billing, settings, all features",
+      "adminDesc": "Manage users, content moderation, analytics, settings",
+      "placementOfficerDesc": "Manage placement drives, companies, outcomes",
+      "alumniDesc": "Update profile, attend events, apply for jobs, mentor",
+      "studentDesc": "View directory, apply for jobs, find mentors",
+      "employerDesc": "Post jobs, manage applicants, company profile"
+    },
+    "tour": {
+      "step": "Tour Step {{current}} of {{total}}",
+      "skip": "Skip tour ✕",
+      "back": "← Back",
+      "finish": "Finish & explore →"
+    }
   }
 }

@@ -1,122 +1,71 @@
 /**
- * RoleSwitcher — Phase 4 confidence fix.
+ * RoleSwitcher — V3-styled role picker dropdown.
  *
- * Upgrades the inline <select> in SandboxPage to a visual role picker
- * that shows what each role sees. This helps prospects understand the
- * platform's role-based access control (RBAC) visually.
- *
- * Used as a popover/dropdown from the top bar.
+ * Uses the REAL canonical roles from roleLabels.js (not fake roles).
+ * Uses sandbox-control + sandbox-dropdown classes from sandbox-v3.css.
  */
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { ROLE_LABELS } from '../../utils/roleLabels';
+import './sandbox-v3.css';
 
-const ROLES = [
-  {
-    key: 'institute_owner',
-    label: 'Institute Owner',
-    icon: '👑',
-    description: 'Full access: billing, settings, all features',
-    color: 'purple',
-  },
-  {
-    key: 'alumni_coordinator',
-    label: 'Alumni Coordinator',
-    icon: '📅',
-    description: 'Manage alumni, events, mentorship, exports',
-    color: 'blue',
-  },
-  {
-    key: 'faculty',
-    label: 'Faculty Member',
-    icon: '🎓',
-    description: 'View directory, post jobs, mentor students',
-    color: 'green',
-  },
-  {
-    key: 'alumni',
-    label: 'Alumni Member',
-    icon: '🤝',
-    description: 'Update profile, attend events, apply for jobs',
-    color: 'orange',
-  },
-  {
-    key: 'student',
-    label: 'Student',
-    icon: '📚',
-    description: 'View directory, apply for jobs, find mentors',
-    color: 'teal',
-  },
+// Sandbox offers only the 6 roles a prospect cares about.
+// NO platform roles (platform_owner, platform_admin, etc.) — those are internal.
+// NO tenant_admin — it's an internal admin alias, not a role a prospect identifies with.
+const SANDBOX_ROLES = [
+  { key: 'institute_owner', label: 'Institute Owner' },
+  { key: 'admin', label: 'Program Admin' },
+  { key: 'placement_officer', label: 'Placement Officer' },
+  { key: 'alumni', label: 'Alumni' },
+  { key: 'student', label: 'Student' },
+  { key: 'employer', label: 'Employer' },
 ];
 
-const COLOR_CLASSES = {
-  purple: 'bg-purple-50 border-purple-200 text-purple-700',
-  blue: 'bg-blue-50 border-blue-200 text-blue-700',
-  green: 'bg-green-50 border-green-200 text-green-700',
-  orange: 'bg-slate-50 border-slate-200 text-slate-700',
-  teal: 'bg-teal-50 border-teal-200 text-teal-700',
+const ROLE_DESCRIPTIONS = {
+  institute_owner: 'Full access: billing, settings, all features',
+  admin: 'Manage users, content moderation, analytics, settings',
+  placement_officer: 'Manage placement drives, companies, outcomes',
+  alumni: 'Update profile, attend events, apply for jobs, mentor',
+  student: 'View directory, apply for jobs, find mentors',
+  employer: 'Post jobs, manage applicants, company profile',
 };
 
 export default function RoleSwitcher({ activeRole, onRoleChange }) {
+  const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
-  const current = ROLES.find((r) => r.key === activeRole) || ROLES[0];
+  const current = SANDBOX_ROLES.find((r) => r.key === activeRole) || SANDBOX_ROLES[0];
 
   return (
-    <div className="relative">
-      {/* Trigger */}
-      <button
-        onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 rounded-lg bg-white/10 border border-white/20 px-3 py-1.5 text-sm text-white hover:bg-white/20 transition-colors"
-      >
-        <span>{current.icon}</span>
-        <span className="hidden sm:inline">{current.label}</span>
-        <svg className="h-4 w-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+    <div style={{ position: 'relative' }}>
+      <button onClick={() => setOpen(!open)} className="sandbox-control" aria-label="Switch role" aria-expanded={open}>
+        <span>{current.label}</span>
+        <span style={{ opacity: 0.5, fontSize: '10px' }}>▼</span>
       </button>
 
-      {/* Dropdown */}
       {open && (
         <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 mt-2 w-72 rounded-xl bg-white shadow-2xl border border-gray-200 z-50 overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-100">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                View as different role
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                See exactly what each user type sees
-              </p>
-            </div>
-            <div className="p-2">
-              {ROLES.map((role) => (
-                <button
-                  key={role.key}
-                  onClick={() => {
-                    onRoleChange(role.key);
-                    setOpen(false);
-                  }}
-                  className={`w-full flex items-start gap-3 rounded-lg p-3 text-left transition-colors ${
-                    activeRole === role.key
-                      ? 'bg-gray-50 ring-1 ring-blue-200'
-                      : 'hover:bg-gray-50'
-                  }`}
-                >
-                  <span className="text-xl flex-shrink-0">{role.icon}</span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-gray-900">{role.label}</p>
-                    <p className="text-xs text-gray-500">{role.description}</p>
-                  </div>
-                  {activeRole === role.key && (
-                    <span className="text-blue-600 flex-shrink-0">✓</span>
-                  )}
-                </button>
-              ))}
-            </div>
-            <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
-              <p className="text-xs text-gray-500">
-                💡 Roles use Row-Level Security — users only see data they're authorized for.
-              </p>
-            </div>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setOpen(false)} />
+          <div className="sandbox-dropdown">
+            <div className="sandbox-dropdown-header">{t('sandbox.roles.viewAs')}</div>
+            {SANDBOX_ROLES.map((role) => (
+              <button
+                key={role.key}
+                onClick={() => {
+                  onRoleChange(role.key);
+                  setOpen(false);
+                }}
+                className={`sandbox-dropdown-item ${activeRole === role.key ? 'active' : ''}`}
+              >
+                <div>
+                  <div className="sandbox-dropdown-item-label">{role.label}</div>
+                  <div className="sandbox-dropdown-item-desc">{ROLE_DESCRIPTIONS[role.key] || ''}</div>
+                </div>
+                {activeRole === role.key && (
+                  <span style={{ marginLeft: 'auto', color: 'var(--fc-primary)' }}>✓</span>
+                )}
+              </button>
+            ))}
           </div>
         </>
       )}
@@ -124,4 +73,4 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
   );
 }
 
-export { ROLES, COLOR_CLASSES };
+export { SANDBOX_ROLES };

@@ -19617,3 +19617,90 @@ COMMIT;
 -- Both RPCs log to platform_role_audit_log
 -- advance_onboarding_step also updates tenant lifecycle_stage
 -- Applied via ForgeCircle MCP apply_migration
+
+-- ============================================================
+-- 2026-08-10: create_tenant_landing_pages_system
+-- ============================================================
+-- Phase 1 of the Landing Page System
+-- Created 4 tables: tenant_landing_pages, _versions, _upload_links, _audit_log
+-- Created 2 permissions: platform.landing_templates.assign, .manage
+-- Mapped 5 role-permission entries (impl_officer, platform_admin, platform_owner)
+-- Created 7 functions: verify_upload_link, submit_landing_page_upload,
+--   publish_landing_page, unpublish_landing_page,
+--   create_landing_page_version_snapshot, rollback_landing_page,
+--   update_tenant_landing_pages_updated_at
+-- Created 1 trigger: trg_tenant_landing_pages_updated_at
+-- Created 1 storage bucket: tenant-landing-pages (public)
+-- Created 4 storage RLS policies (public read, platform CRUD)
+-- All DB health checks PASS (for_all_missing_using=0, rls_enabled_no_policy=0,
+--   unindexed_fk=0, no_primary_key=0)
+-- Applied via ForgeCircle MCP apply_migration
+
+-- ============================================================
+-- 2026-08-10: fix_landing_pages_audit_issues
+-- ============================================================
+-- 4-step verification audit fixes for landing pages system:
+-- 1. Added partial unique index idx_tenant_landing_pages_draft_per_tenant
+--    (required for ON CONFLICT in submit_landing_page_upload)
+-- 2. Added has_platform_permission check to publish_landing_page
+-- 3. Added has_platform_permission check to create_landing_page_version_snapshot
+-- 4. Added has_platform_permission check to rollback_landing_page
+-- 5. Fixed search_path on all 6 SD functions: SET search_path TO 'public', 'pg_temp'
+-- 6. Revoked UPDATE, DELETE, TRUNCATE on audit_log from authenticated
+-- Health check: security_definer_unsafe_search_path: 0 PASS (was 6 FAIL)
+-- Applied via ForgeCircle MCP apply_migration
+
+-- ============================================================
+-- 2026-08-10: fix_landing_pages_race_condition
+-- ============================================================
+-- Race condition fix: publish_landing_page could allow two published pages
+-- per tenant if two users publish simultaneously.
+-- Fix: Replaced non-unique partial index idx_tenant_landing_pages_published
+-- with unique partial index idx_tenant_landing_pages_published_unique
+-- This enforces one published page per tenant at the DB level.
+-- Applied via ForgeCircle MCP apply_migration
+
+-- ============================================================
+-- Migration: create_get_sandbox_session_rpc
+-- Applied: 2026-08-06 via Supabase MCP apply_migration
+-- Purpose: Create get_sandbox_session(p_session_token) RPC for URL-based
+--          sandbox session loading. Enables /sandbox?session=TOKEN to load
+--          the real SandboxPage (not the placeholder). Returns session data
+--          + lead data as JSONB. Handles not-found, expired, and active states.
+--          SECURITY DEFINER, anon EXECUTE granted.
+-- Verification: Function exists in pg_proc, anon EXECUTE confirmed
+-- Context: Live Production UI/UX Inspection — fixed critical gap where
+--          /sandbox route served a placeholder with fake data instead of
+--          the real sandbox experience.
+
+-- Migration: fix_sandbox_seed_data_locale_te_to_bn
+-- Applied: 2026-08-06 via execute_sql
+-- Purpose: Update sandbox_seed_data locale from 'te' (Telugu) to 'bn' (Bengali)
+--          to match the SandboxLanguageSwitcher's unlocked languages (en, hi, ta, bn, ar).
+--          Telugu was locked in the UI but had seed data; Bengali was unlocked but had none.
+--          Seed data content is identical across locales (not localized), so this is a safe swap.
+-- Verification: 25 rows, 5 disciplines × 5 locales (en, hi, ta, bn, ar) confirmed
+
+-- 2026-08-06: fix_sandbox_lead_verification_rpc
+-- Fixed update_sandbox_lead_verification RPC that referenced non-existent updated_at column
+-- Impact: Sandbox verification flow was completely broken — email OTP succeeded via Supabase Auth
+--   but DB record was never updated, so start_sandbox_session always failed
+-- Verification: Full flow tested via curl (create_lead → update_verification → start_session → get_session) — all steps pass
+-- Applied via: ForgeCircle MCP apply_migration
+CREATE OR REPLACE FUNCTION public.update_sandbox_lead_verification(p_lead_id uuid, p_email_verified boolean DEFAULT false, p_phone_verified boolean DEFAULT false, p_whatsapp_verified boolean DEFAULT false)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'auth', 'extensions', 'pg_temp'
+AS $function$
+BEGIN
+  UPDATE public.sandbox_leads
+  SET
+    email_verified = p_email_verified,
+    phone_verified = p_phone_verified,
+    whatsapp_verified = p_whatsapp_verified,
+    verified_at = CASE WHEN p_email_verified OR p_phone_verified OR p_whatsapp_verified THEN now() ELSE verified_at END,
+    whatsapp_verified_at = CASE WHEN p_whatsapp_verified THEN now() ELSE whatsapp_verified_at END
+  WHERE id = p_lead_id;
+END;
+$function$;

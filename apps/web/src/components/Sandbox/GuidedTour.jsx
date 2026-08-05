@@ -1,21 +1,11 @@
 /**
- * GuidedTour — 10-step guided tour overlay for the sandbox.
- *
- * Each step highlights a feature and provides context.
- * Steps navigate the user through the key features:
- *   1. Welcome (dashboard)
- *   2. Alumni Directory
- *   3. Data Isolation proof
- *   4. Events
- *   5. Jobs
- *   6. Mentorship
- *   7. Language Switcher
- *   8. Role Switcher
- *   9. Data Export
- *  10. Security & Trust panel
+ * GuidedTour — V3-styled floating tour overlay.
+ * Uses sandbox-tour classes from sandbox-v3.css.
+ * Monochrome design matching the real V3 dashboard.
  */
 
 import React from 'react';
+import './sandbox-v3.css';
 
 const TOUR_STEPS = [
   {
@@ -26,13 +16,13 @@ const TOUR_STEPS = [
   },
   {
     title: 'Alumni Directory',
-    body: '50 alumni profiles are pre-loaded. Click any profile to see details. This is exactly what your alumni directory will look like after you import your data.',
+    body: 'Alumni profiles are pre-loaded with real data. Click any profile to see details. This is exactly what your alumni directory will look like after you import your data.',
     action: 'View directory',
     feature: 'directory',
   },
   {
     title: 'Your data is isolated',
-    body: 'See the green box below? That\'s proof that Row-Level Security (RLS) ensures no other institution can see your alumni data. This is built into every plan.',
+    body: 'See the callout below? That\'s proof that Row-Level Security (RLS) ensures no other institution can see your alumni data. This is built into every plan.',
     action: 'Got it',
     feature: 'directory',
   },
@@ -74,7 +64,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Security & Trust',
-    body: 'Click the lock icon in the top bar to see our security details: encryption, compliance, data retention, and sub-processors. Full DPA available on request.',
+    body: 'Click the shield icon in the top bar to see our security details: encryption, compliance, data retention, and sub-processors. Full DPA available on request.',
     action: 'Finish tour',
     feature: 'dashboard',
   },
@@ -96,12 +86,9 @@ export default function GuidedTour({
   const isFirstStep = step === 0;
 
   const handleNext = () => {
-    // Navigate to the feature for this step
     if (current.feature && onNavigateFeature) {
       onNavigateFeature(current.feature);
     }
-
-    // Special actions for specific steps
     if (step === 6 && onSwitchLanguage) onSwitchLanguage();
     if (step === 7 && onSwitchRole) onSwitchRole();
     if (step === 9 && onOpenSecurity) onOpenSecurity();
@@ -114,71 +101,49 @@ export default function GuidedTour({
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 max-w-sm">
-      <div className="rounded-2xl bg-white shadow-2xl border border-gray-200 overflow-hidden">
-        {/* Header */}
-        <div className="bg-blue-600 px-5 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-white text-sm font-semibold">
-              Tour Step {step + 1} of {totalSteps}
-            </span>
-          </div>
-          <button
-            onClick={onSkip}
-            className="text-white/80 hover:text-white text-xs font-medium"
-          >
-            Skip tour ✕
-          </button>
+    <div className="sandbox-tour">
+      {/* Header */}
+      <div className="sandbox-tour-header">
+        <span className="sandbox-tour-title">Tour Step {step + 1} of {totalSteps}</span>
+        <button onClick={onSkip} className="sandbox-tour-skip">Skip tour ✕</button>
+      </div>
+
+      {/* Progress bar */}
+      <div className="sandbox-tour-progress">
+        <div
+          className="sandbox-tour-progress-bar"
+          style={{ width: `${((step + 1) / totalSteps) * 100}%` }}
+        />
+      </div>
+
+      {/* Content */}
+      <div className="sandbox-tour-body">
+        <h3>{current.title}</h3>
+        <p>{current.body}</p>
+
+        {/* Step indicators */}
+        <div className="sandbox-tour-dots">
+          {Array.from({ length: totalSteps }).map((_, i) => (
+            <div
+              key={i}
+              className={`sandbox-tour-dot ${i === step ? 'active' : i < step ? 'done' : ''}`}
+              style={i !== step ? { width: '6px' } : {}}
+            />
+          ))}
         </div>
 
-        {/* Progress bar */}
-        <div className="h-1 bg-gray-100">
-          <div
-            className="h-full bg-blue-600 transition-all duration-300"
-            style={{ width: `${((step + 1) / totalSteps) * 100}%` }}
-          />
-        </div>
-
-        {/* Content */}
-        <div className="p-5">
-          <h3 className="text-lg font-bold text-gray-900 mb-2">{current.title}</h3>
-          <p className="text-sm text-gray-600 mb-4">{current.body}</p>
-
-          {/* Step indicators */}
-          <div className="flex gap-1 mb-4">
-            {Array.from({ length: totalSteps }).map((_, i) => (
-              <div
-                key={i}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === step
-                    ? 'w-6 bg-blue-600'
-                    : i < step
-                      ? 'w-1.5 bg-blue-300'
-                      : 'w-1.5 bg-gray-200'
-                }`}
-              />
-            ))}
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center justify-between">
-            {!isFirstStep ? (
-              <button
-                onClick={() => onNext(step - 1)}
-                className="text-sm text-gray-500 hover:text-gray-700"
-              >
-                ← Back
-              </button>
-            ) : (
-              <span />
-            )}
-            <button
-              onClick={handleNext}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors"
-            >
-              {isLastStep ? 'Finish & explore →' : `${current.action} →`}
+        {/* Actions */}
+        <div className="sandbox-tour-actions">
+          {!isFirstStep ? (
+            <button onClick={() => onNext(step - 1)} className="sandbox-tour-back">
+              ← Back
             </button>
-          </div>
+          ) : (
+            <span />
+          )}
+          <button onClick={handleNext} className="sandbox-btn sandbox-btn-primary">
+            {isLastStep ? 'Finish & explore →' : `${current.action} →`}
+          </button>
         </div>
       </div>
     </div>

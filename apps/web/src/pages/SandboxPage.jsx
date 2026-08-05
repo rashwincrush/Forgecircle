@@ -1,15 +1,15 @@
 /**
  * SandboxPage — The 15-minute sandbox experience shell.
  *
- * This is the main container for the sandbox exploration. It includes:
- *   - Top bar with role switcher, language switcher, countdown timer, security icon
- *   - Sidebar with active features + locked "Crown Jewels"
- *   - Main content area that switches between features
- *   - Guided tour overlay
- *   - Session end screen when timer hits 0
+ * NOW REPLICATES THE REAL V3 DASHBOARD DESIGN:
+ *   - Light monochrome theme (no dark navy header)
+ *   - Floating sidebar with 24px radius, #f8fafc background
+ *   - Pure black accent (#0f172a)
+ *   - Plus Jakarta Sans font
+ *   - V3 stat cards with monochrome icons
+ *   - Same layout grid as v3-dashboard-shell
  *
- * The sandbox uses seeded data from sandbox_seed_data table, displayed
- * in simple read-only views (not the full production components).
+ * This ensures prospects see exactly what the real product looks like.
  */
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -24,11 +24,12 @@ import SessionEndScreen from '../components/Sandbox/SessionEndScreen';
 import SecurityPanel from '../components/Sandbox/SecurityPanel';
 import RoleSwitcher from '../components/Sandbox/RoleSwitcher';
 import SandboxLanguageSwitcher from '../components/Sandbox/SandboxLanguageSwitcher';
+import '../components/Sandbox/sandbox-v3.css';
 
 export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const [activeFeature, setActiveFeature] = useState('dashboard');
-  const [activeRole, setActiveRole] = useState('institute_owner');
+  const [activeRole, setActiveRole] = useState('institute_owner'); // canonical role from roleLabels.js
   const [activeLocale, setActiveLocale] = useState('en');
   const [seedData, setSeedData] = useState(null);
   const [showSecurityPanel, setShowSecurityPanel] = useState(false);
@@ -42,19 +43,14 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
   // Fetch seed data for the selected discipline + locale
   const fetchSeedData = useCallback(async (disc, locale) => {
     try {
-      // Use the SECURITY DEFINER RPC — seed data is non-sensitive demo data
-      // and the table itself is admin-only via RLS.
       const { data, error } = await supabase.rpc('get_sandbox_seed_data', {
         p_discipline: disc,
         p_locale: locale,
       });
-
       if (error) throw error;
-
       if (data) {
         setSeedData(data);
       } else {
-        // No seed data at all — use empty arrays
         setSeedData({
           alumni_data: [],
           events_data: [],
@@ -75,12 +71,10 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
     }
   }, []);
 
-  // Load seed data on mount and when locale changes
   useEffect(() => {
     fetchSeedData(discipline, activeLocale);
   }, [discipline, activeLocale, fetchSeedData]);
 
-  // Track session activity in the database
   const trackSessionActivity = useCallback(
     async (field, value) => {
       try {
@@ -91,14 +85,12 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
         });
         if (error) logger.warn('Failed to track sandbox activity:', error);
       } catch (err) {
-        // Non-critical — don't block the UX
         logger.warn('Activity tracking error:', err);
       }
     },
     [session_token]
   );
 
-  // Handle language switch
   const handleLanguageSwitch = useCallback(
     (locale) => {
       if (locale === activeLocale) return;
@@ -111,7 +103,6 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
     [activeLocale, i18n, trackSessionActivity]
   );
 
-  // Handle role switch
   const handleRoleSwitch = useCallback(
     (role) => {
       if (role === activeRole) return;
@@ -122,12 +113,10 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
     [activeRole, trackSessionActivity]
   );
 
-  // Track page visits
   useEffect(() => {
     trackSessionActivity('pages_visited', activeFeature);
   }, [activeFeature, trackSessionActivity]);
 
-  // Handle session expiration
   const handleSessionExpire = useCallback(async () => {
     logger.info('Sandbox session expired', { session_token });
     setSessionExpired(true);
@@ -140,13 +129,11 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
     }
   }, [session_token]);
 
-  // Handle user-initiated session end
   const handleEndEarly = useCallback(() => {
     setShowEndScreen(true);
     setShowTour(false);
   }, []);
 
-  // Handle final exit (from end screen)
   const handleExit = useCallback(() => {
     if (!sessionExpired) {
       supabase
@@ -156,7 +143,6 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
     onSessionEnd();
   }, [sessionExpired, session_token, onSessionEnd]);
 
-  // Format timer from expires_at
   const expiresAtMs = useMemo(() => {
     return new Date(expires_at).getTime();
   }, [expires_at]);
@@ -174,59 +160,47 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Top Bar */}
-      <header className="bg-[#111b2e] text-white px-4 py-3 flex items-center justify-between gap-4 sticky top-0 z-40">
-        {/* Left: Logo + Badge */}
-        <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-sm">
-            FC
+    <div className="sandbox-shell" role="document">
+      {/* Floating Sidebar — mirrors v3-sidebar */}
+      <SandboxSidebar
+        activeFeature={activeFeature}
+        onSelectFeature={setActiveFeature}
+        activeRole={activeRole}
+      />
+
+      {/* Right Column: Header + Main — mirrors v3-dashboard-right */}
+      <div className="sandbox-right">
+        {/* Header — light, not dark (mirrors app-v2-header) */}
+        <header className="sandbox-header" role="banner">
+          <div className="sandbox-header-left">
+            <div>
+              <div className="sandbox-header-title">{t('sandbox.header.title')}</div>
+              <div className="sandbox-header-subtitle">{t('sandbox.header.subtitle')}</div>
+            </div>
           </div>
-          <div className="hidden sm:block">
-            <p className="text-sm font-semibold">ForgeCircle Sandbox</p>
-            <p className="text-xs text-gray-400">This is the real product, not a demo video</p>
+          <div className="sandbox-header-right">
+            <RoleSwitcher activeRole={activeRole} onRoleChange={handleRoleSwitch} />
+            <SandboxLanguageSwitcher activeLocale={activeLocale} onLocaleChange={handleLanguageSwitch} />
+            <SandboxTimer expiresAtMs={expiresAtMs} onExpire={handleSessionExpire} />
+            <button
+              onClick={() => setShowSecurityPanel(true)}
+              className="sandbox-control"
+              title={t('sandbox.header.security')}
+              aria-label={t('sandbox.header.security')}
+            >
+              🛡️
+            </button>
+            <button
+              onClick={handleEndEarly}
+              className="sandbox-control sandbox-control-end"
+            >
+              {t('sandbox.header.endSession')}
+            </button>
           </div>
-        </div>
+        </header>
 
-        {/* Center: Role Switcher + Language Switcher */}
-        <div className="flex items-center gap-2">
-          <RoleSwitcher activeRole={activeRole} onRoleChange={handleRoleSwitch} />
-          <SandboxLanguageSwitcher activeLocale={activeLocale} onLocaleChange={handleLanguageSwitch} />
-        </div>
-
-        {/* Right: Timer + Security + End */}
-        <div className="flex items-center gap-3">
-          <SandboxTimer expiresAtMs={expiresAtMs} onExpire={handleSessionExpire} />
-
-          <button
-            onClick={() => setShowSecurityPanel(true)}
-            className="rounded-lg bg-white/10 border border-white/20 p-1.5 text-white hover:bg-white/20 transition-colors"
-            title="Security & Trust"
-          >
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-          </button>
-
-          <button
-            onClick={handleEndEarly}
-            className="rounded-lg bg-red-600/80 hover:bg-red-600 px-3 py-1.5 text-sm font-medium text-white transition-colors"
-          >
-            End Session
-          </button>
-        </div>
-      </header>
-
-      {/* Main Layout: Sidebar + Content */}
-      <div className="flex flex-1 overflow-hidden">
-        <SandboxSidebar
-          activeFeature={activeFeature}
-          onSelectFeature={setActiveFeature}
-          activeRole={activeRole}
-        />
-
-        <main className="flex-1 overflow-y-auto">
+        {/* Main Content — mirrors v3-dashboard-main */}
+        <main className="sandbox-main" role="main" aria-label="Sandbox content">
           <SandboxContent
             activeFeature={activeFeature}
             seedData={seedData}
@@ -249,15 +223,13 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
           onNavigateFeature={setActiveFeature}
           onOpenSecurity={() => setShowSecurityPanel(true)}
           onSwitchLanguage={() => {
-            // Cycle to next unlocked language for demo
             const langs = ['en', 'hi', 'ta', 'bn', 'ar'];
             const idx = langs.indexOf(activeLocale);
             const next = langs[(idx + 1) % langs.length];
             handleLanguageSwitch(next);
           }}
           onSwitchRole={() => {
-            // Cycle to next role for demo
-            const roles = ['institute_owner', 'alumni_coordinator', 'faculty', 'alumni', 'student'];
+            const roles = ['institute_owner', 'admin', 'placement_officer', 'alumni', 'student', 'employer'];
             const idx = roles.indexOf(activeRole);
             const next = roles[(idx + 1) % roles.length];
             handleRoleSwitch(next);

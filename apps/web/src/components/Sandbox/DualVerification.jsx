@@ -1,27 +1,21 @@
 /**
  * DualVerification — Step 3 of the Explore ForgeCircle sandbox flow.
  *
- * Collects both email AND phone (both required for uniqueness/dedup),
- * but the user only needs to complete ONE verification method:
- *   - Email OTP (via Supabase Auth)
- *   - SMS OTP (via Supabase Auth)
- *   - WhatsApp OTP (via custom edge function + sandbox_otp_codes table)
+ * Email OTP verification via Supabase Auth.
  *
- * Once any one method is verified, start_sandbox_session is called.
+ * Flow:
+ *   1. User clicks "Send code" → Supabase sends a 6-digit OTP to their email
+ *   2. User enters the code → Supabase verifies it
+ *   3. On success, start_sandbox_session is called
+ *
+ * SMS and WhatsApp methods are disabled for now — email only.
  */
 
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 
-const METHODS = [
-  { key: 'email', label: 'Email', icon: '📧', description: 'Get a code via email' },
-  { key: 'sms', label: 'SMS', icon: '📱', description: 'Get a code via text message' },
-  { key: 'whatsapp', label: 'WhatsApp', icon: '💬', description: 'Get a code via WhatsApp' },
-];
-
 export default function DualVerification({ leadData, onVerified, onBack }) {
-  const [selectedMethod, setSelectedMethod] = useState('email');
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
   const [verified, setVerified] = useState(false);
@@ -30,7 +24,6 @@ export default function DualVerification({ leadData, onVerified, onBack }) {
   const [startingSession, setStartingSession] = useState(false);
   const [error, setError] = useState(null);
   const [resendCooldown, setResendCooldown] = useState(0);
-  const [whatsappStub, setWhatsappStub] = useState(false);
 
   // Resend cooldown timer
   useEffect(() => {
@@ -39,68 +32,32 @@ export default function DualVerification({ leadData, onVerified, onBack }) {
     return () => clearTimeout(timer);
   }, [resendCooldown]);
 
-  // Reset state when method changes
-  const handleMethodChange = (method) => {
-    if (verifying || sendingCode || startingSession) return;
-    setSelectedMethod(method);
-    setCode('');
-    setCodeSent(false);
-    setVerified(false);
-    setError(null);
-    setWhatsappStub(false);
-  };
-
-  // Send OTP code via the selected method
+  // Send OTP code via email
   const handleSendCode = async () => {
     setSendingCode(true);
     setError(null);
     try {
-      if (selectedMethod === 'email') {
-        const { error: otpError } = await supabase.auth.signInWithOtp({
-          email: leadData.email,
-          options: {
-            shouldCreateUser: true,
-            data: { sandbox_lead_id: leadData.leadId, sandbox_flow: true },
-          },
-        });
-        if (otpError) {
-          logger.warn('Email OTP send failed (continuing anyway):', otpError);
-        }
-      } else if (selectedMethod === 'sms') {
-        const { error: otpError } = await supabase.auth.signInWithOtp({
-          phone: leadData.phone,
-          options: {
-            shouldCreateUser: true,
-            data: { sandbox_lead_id: leadData.leadId, sandbox_flow: true },
-          },
-        });
-        if (otpError) {
-          logger.warn('SMS OTP send failed (continuing anyway):', otpError);
-        }
-      } else if (selectedMethod === 'whatsapp') {
-        // Call the edge function to send WhatsApp OTP
-        const { data: funcData, error: funcError } = await supabase.functions.invoke(
-          'sandbox-whatsapp-otp',
-          {
-            body: {
-              p_lead_id: leadData.leadId,
-              p_phone_normalized: leadData.phone.replace(/\D/g, ''),
-            },
-          }
-        );
-        if (funcError) {
-          logger.warn('WhatsApp OTP send failed (continuing anyway):', funcError);
-        }
-        if (funcData?.stub) {
-          setWhatsappStub(true);
-        }
+      const { error: otpError } = await supabase.auth.signInWithOtp({
+        email: leadData.email,
+        options: {
+          shouldCreateUser: true,
+          data: { sandbox_lead_id: leadData.leadId, sandbox_flow: true },
+        },
+      });
+      if (otpError) {
+        logger.warn('Email OTP send failed:', otpError);
+        throw otpError;
       }
       setCodeSent(true);
       setResendCooldown(30);
-      logger.info(`OTP sent via ${selectedMethod} for sandbox lead`, { leadId: leadData.leadId });
+      logger.info('OTP sent via email for sandbox lead', { leadId: leadData.leadId });
     } catch (err) {
-      logger.error(`Send ${selectedMethod} OTP failed:`, err);
-      setError(err.message || `Failed to send ${selectedMethod} code.`);
+      logger.error('Send email OTP failed:', err);
+      setError(
+        err.message?.includes('rate limit') || err.message?.includes('too many')
+          ? 'Too many code requests. Please wait a minute before trying again.'
+          : err.message || 'Failed to send verification code. Please try again.'
+      );
     } finally {
       setSendingCode(false);
     }
@@ -112,58 +69,33 @@ export default function DualVerification({ leadData, onVerified, onBack }) {
     setVerifying(true);
     setError(null);
     try {
-      if (selectedMethod === 'email') {
-        const { error: verifyError } = await supabase.auth.verifyOtp({
-          email: leadData.email,
-          token: code,
-          type: 'email',
-        });
-        if (verifyError) throw verifyError;
-      } else if (selectedMethod === 'sms') {
-        const { error: verifyError } = await supabase.auth.verifyOtp({
-          phone: leadData.phone,
-          token: code,
-          type: 'sms',
-        });
-        if (verifyError) throw verifyError;
-      } else if (selectedMethod === 'whatsapp') {
-        // Verify via the edge function
-        const { data: verifyData, error: verifyError } = await supabase.functions.invoke(
-          'sandbox-whatsapp-otp',
-          {
-            body: {
-              action: 'verify',
-              p_lead_id: leadData.leadId,
-              p_code: code,
-            },
-          }
-        );
-        if (verifyError) throw verifyError;
-        if (!verifyData?.verified) {
-          throw new Error(verifyData?.error || 'Invalid or expired WhatsApp code');
-        }
-      }
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        email: leadData.email,
+        token: code,
+        type: 'email',
+      });
+      if (verifyError) throw verifyError;
       setVerified(true);
-      logger.info(`${selectedMethod} verified for sandbox lead`, { leadId: leadData.leadId });
+      logger.info('Email verified for sandbox lead', { leadId: leadData.leadId });
     } catch (err) {
-      logger.error(`${selectedMethod} verification failed:`, err);
-      setError(err.message || `Invalid code. Please try again.`);
+      logger.error('Email verification failed:', err);
+      setError(err.message || 'Invalid code. Please try again.');
     } finally {
       setVerifying(false);
     }
   };
 
-  // Start the sandbox session after any one verification
+  // Start the sandbox session after verification
   const handleStartSession = async () => {
     setStartingSession(true);
     setError(null);
     try {
-      // Mark lead as verified in the database
+      // Mark lead as email-verified in the database
       const { error: updateError } = await supabase.rpc('update_sandbox_lead_verification', {
         p_lead_id: leadData.leadId,
-        p_email_verified: selectedMethod === 'email',
-        p_phone_verified: selectedMethod === 'sms',
-        p_whatsapp_verified: selectedMethod === 'whatsapp',
+        p_email_verified: true,
+        p_phone_verified: false,
+        p_whatsapp_verified: false,
       });
       if (updateError) {
         logger.warn('Failed to update lead verification status:', updateError);
@@ -189,10 +121,6 @@ export default function DualVerification({ leadData, onVerified, onBack }) {
     }
   };
 
-  const methodLabel = METHODS.find((m) => m.key === selectedMethod)?.label || '';
-  const destination =
-    selectedMethod === 'email' ? leadData.email : selectedMethod === 'sms' ? leadData.phone : leadData.phone;
-
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-lg">
       <button
@@ -202,41 +130,25 @@ export default function DualVerification({ leadData, onVerified, onBack }) {
         ← Back to form
       </button>
 
-      <h2 className="text-2xl font-bold text-gray-900 mb-2">Verify Your Identity</h2>
+      <h2 className="text-2xl font-bold text-gray-900 mb-2">Verify Your Email</h2>
       <p className="text-gray-600 mb-6">
-        Choose one method below to receive a 6-digit verification code.
-        We collect both your email and phone for uniqueness — but you only need to verify via one.
+        We'll send a 6-digit verification code to your institutional email.
+        This confirms you're from a real educational institution.
       </p>
 
-      {/* Method Selection */}
-      <div className="grid grid-cols-3 gap-3 mb-6">
-        {METHODS.map((method) => (
-          <button
-            key={method.key}
-            onClick={() => handleMethodChange(method.key)}
-            disabled={verifying || sendingCode || startingSession || verified}
-            className={`rounded-xl border-2 p-4 text-center transition-all ${
-              selectedMethod === method.key
-                ? 'border-blue-500 bg-blue-50'
-                : 'border-gray-200 bg-white hover:border-gray-300'
-            } disabled:opacity-50 disabled:cursor-not-allowed`}
-          >
-            <div className="text-2xl mb-1">{method.icon}</div>
-            <div className="text-sm font-semibold text-gray-900">{method.label}</div>
-            <div className="text-xs text-gray-500 mt-0.5">{method.description}</div>
-          </button>
-        ))}
-      </div>
-
-      {/* WhatsApp stub notice */}
-      {whatsappStub && (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 mb-4">
-          <p className="text-xs text-slate-800">
-            ⚠️ WhatsApp OTP is running in test mode. In production, the code will be sent via WhatsApp Business API.
-            Check the server logs for the code in development.
-          </p>
+      {/* Email being verified */}
+      <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 mb-6">
+        <div className="flex items-center gap-2">
+          <span className="text-lg">📧</span>
+          <div>
+            <p className="text-sm font-semibold text-blue-900">Verification email</p>
+            <p className="text-sm text-blue-700">
+              Code will be sent to{' '}
+              <code className="bg-blue-100 px-1.5 py-0.5 rounded text-sm">{leadData.email}</code>
+            </p>
+          </div>
         </div>
-      )}
+      </div>
 
       {/* Code Input Section */}
       {!verified ? (
@@ -244,26 +156,21 @@ export default function DualVerification({ leadData, onVerified, onBack }) {
           {/* Send code button (if not yet sent) */}
           {!codeSent ? (
             <div>
-              <p className="text-sm text-gray-600 mb-3">
-                We'll send a 6-digit code to{' '}
-                <code className="bg-gray-100 px-1.5 py-0.5 rounded text-sm">{destination}</code>{' '}
-                via {methodLabel}.
-              </p>
               <button
                 onClick={handleSendCode}
                 disabled={sendingCode}
                 className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {sendingCode ? 'Sending code…' : `Send code via ${methodLabel} →`}
+                {sendingCode ? 'Sending code…' : 'Send verification code →'}
               </button>
             </div>
           ) : (
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1">
-                Enter the 6-digit code sent to your {methodLabel.toLowerCase()}
+                Enter the 6-digit code sent to your email
               </label>
               <p className="text-xs text-gray-500 mb-2">
-                Sent to: <code className="bg-gray-100 px-1 rounded">{destination}</code>
+                Sent to: <code className="bg-gray-100 px-1 rounded">{leadData.email}</code>
               </p>
               <div className="flex gap-2">
                 <input
@@ -288,9 +195,7 @@ export default function DualVerification({ leadData, onVerified, onBack }) {
                 disabled={resendCooldown > 0 || sendingCode}
                 className="mt-2 text-xs text-blue-600 hover:text-blue-700 disabled:text-gray-400"
               >
-                {resendCooldown > 0
-                  ? `Resend in ${resendCooldown}s`
-                  : `Resend ${methodLabel.toLowerCase()} code`}
+                {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
               </button>
             </div>
           )}
@@ -299,7 +204,7 @@ export default function DualVerification({ leadData, onVerified, onBack }) {
         <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-4 text-center">
           <div className="text-3xl mb-2">✅</div>
           <p className="text-sm font-semibold text-green-800">
-            Verified via {methodLabel}!
+            Email verified!
           </p>
         </div>
       )}
@@ -320,7 +225,7 @@ export default function DualVerification({ leadData, onVerified, onBack }) {
           ? 'Starting your sandbox…'
           : verified
             ? 'Start 15-minute sandbox →'
-            : 'Verify your identity to continue'}
+            : 'Verify your email to continue'}
       </button>
 
       {verified && (

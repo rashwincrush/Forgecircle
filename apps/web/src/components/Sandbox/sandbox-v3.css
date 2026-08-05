@@ -1,0 +1,825 @@
+/* ==========================================================================
+   Sandbox V3 Shell — Replicates the real V3 dashboard design system
+   Uses the same brand tokens (brand-tokens.css) and V3 component patterns
+   ========================================================================== */
+
+/* Import the real V3 design system */
+@import '../../styles/brand-tokens.css';
+@import '../Layout/v3-unified-components.css';
+@import '../Layout/v3-dashboard-shell.css';
+
+/* ─── Sandbox Shell Layout (mirrors v3-dashboard-shell) ─── */
+.sandbox-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: 100vh;
+  height: 100vh;
+  background: var(--fc-bg);
+  font-family: var(--fc-font-family);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* ─── Sandbox Sidebar (mirrors v3-sidebar) ─── */
+.sandbox-sidebar {
+  width: 260px;
+  background: var(--fc-sidebar);
+  border-radius: 0 24px 24px 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  flex-shrink: 0;
+  box-shadow: var(--fc-shadow-sidebar);
+  border: 1px solid var(--fc-divider);
+  border-left: none;
+  overflow: hidden;
+  font-family: var(--fc-font-family);
+}
+
+.sandbox-sidebar-header {
+  padding: 20px 22px 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--fc-divider);
+}
+
+.sandbox-brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--fc-radius-button);
+  background: var(--fc-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fc-text-on-primary);
+  font-size: 16px;
+  font-weight: 800;
+  flex-shrink: 0;
+  letter-spacing: -0.5px;
+}
+
+.sandbox-brand-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--fc-sidebar-text-active);
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+
+.sandbox-brand-subtitle {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--fc-sidebar-text);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+
+/* ─── Sandbox Sidebar Navigation ─── */
+.sandbox-sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 12px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fc-border) transparent;
+  min-height: 0;
+}
+
+.sandbox-sidebar-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sandbox-sidebar-nav::-webkit-scrollbar-thumb {
+  background: var(--fc-border);
+  border-radius: var(--fc-radius-pill);
+}
+
+.sandbox-nav-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--fc-text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 12px 10px 6px;
+}
+
+.sandbox-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fc-sidebar-text);
+  border-radius: var(--fc-radius-button);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  margin-bottom: 2px;
+}
+
+.sandbox-nav-item:hover {
+  background: var(--fc-sidebar-hover);
+  color: var(--fc-sidebar-text-active);
+}
+
+.sandbox-nav-item.active {
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary);
+}
+
+.sandbox-nav-item-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.sandbox-nav-item-locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sandbox-nav-item-locked:hover {
+  background: transparent;
+  color: var(--fc-sidebar-text);
+}
+
+/* ─── Sandbox Nav Section Headers (expandable accordions) ─── */
+.sandbox-nav-section {
+  margin-bottom: 4px;
+}
+
+.sandbox-nav-section-header {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fc-sidebar-text);
+  border-radius: var(--fc-radius-button);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  user-select: none;
+  margin-bottom: 2px;
+  background: transparent;
+}
+
+.sandbox-nav-section-header:hover {
+  background: var(--fc-sidebar-hover);
+  color: var(--fc-sidebar-text-active);
+}
+
+.sandbox-section-title-text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.sandbox-chevron {
+  flex-shrink: 0;
+  color: var(--fc-text-light);
+}
+
+.sandbox-nav-children {
+  padding-left: 8px;
+}
+
+.sandbox-nav-child {
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 7px 10px 7px 28px;
+}
+
+/* Heroicons sizing inside nav items */
+.sandbox-nav-item-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  stroke-width: 1.5;
+}
+
+.sandbox-nav-child .sandbox-nav-item-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* ─── Sandbox Right Column (header + main) ─── */
+.sandbox-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+  overflow: hidden;
+  padding: 0 12px 12px 0;
+}
+
+/* ─── Sandbox Header (mirrors app-v2-header — light, not dark) ─── */
+.sandbox-header {
+  height: 56px;
+  background: var(--fc-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card) var(--fc-radius-card) 0 0;
+  margin: 12px 0 0 0;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.sandbox-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sandbox-header-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fc-text-heading);
+  letter-spacing: -0.2px;
+}
+
+.sandbox-header-subtitle {
+  font-size: 11px;
+  color: var(--fc-text-muted);
+  font-weight: 500;
+}
+
+.sandbox-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* ─── Sandbox Controls (role/language/timer/security) ─── */
+.sandbox-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fc-text-heading);
+  background: var(--fc-surface-soft);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-button);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: var(--fc-font-family);
+}
+
+.sandbox-control:hover {
+  background: var(--fc-sidebar-hover);
+  border-color: var(--fc-border-strong);
+}
+
+.sandbox-control-timer {
+  font-family: var(--fc-font-family);
+  font-variant-numeric: tabular-nums;
+}
+
+.sandbox-control-timer.urgent {
+  background: var(--fc-error-soft);
+  color: var(--fc-error-text);
+  border-color: var(--fc-error);
+  animation: sandbox-pulse 1s infinite;
+}
+
+.sandbox-control-timer.warning {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+
+@keyframes sandbox-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.sandbox-control-end {
+  background: var(--fc-primary);
+  color: var(--fc-text-on-primary);
+  border-color: var(--fc-primary);
+}
+
+.sandbox-control-end:hover {
+  background: var(--fc-primary-hover);
+}
+
+/* ─── Sandbox Main Content (mirrors v3-dashboard-main) ─── */
+.sandbox-main {
+  flex: 1;
+  background: var(--fc-surface);
+  border-radius: 0 20px 20px 20px;
+  box-shadow: var(--fc-shadow-container);
+  padding: 24px 32px;
+  overflow-y: auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ─── Sandbox Page Header (mirrors v3-dashboard-page-header) ─── */
+.sandbox-page-header {
+  margin-bottom: 24px;
+}
+
+.sandbox-page-header h1 {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--fc-text-heading);
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.sandbox-page-header p {
+  font-size: 14px;
+  color: var(--fc-text-muted);
+  margin-top: 4px;
+}
+
+/* ─── Sandbox Stat Grid (mirrors v3-stats-grid) ─── */
+.sandbox-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.sandbox-stat-card {
+  background: var(--fc-surface-soft);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card);
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: all 0.15s ease;
+}
+
+.sandbox-stat-card:hover {
+  box-shadow: var(--fc-shadow-hover);
+  border-color: var(--fc-border-strong);
+}
+
+.sandbox-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--fc-radius-input);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary);
+  font-size: 20px;
+}
+
+.sandbox-stat-label {
+  font-size: 12px;
+  color: var(--fc-text-muted);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.sandbox-stat-value {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--fc-text-heading);
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+
+/* ─── Sandbox Cards (mirrors v3-card) ─── */
+.sandbox-card {
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card);
+  box-shadow: var(--fc-shadow-card);
+  padding: var(--fc-space-6);
+  transition: all 0.2s ease;
+  margin-bottom: 16px;
+}
+
+.sandbox-card:hover {
+  border-color: var(--fc-border-strong);
+  box-shadow: var(--fc-shadow-hover);
+}
+
+.sandbox-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--fc-space-4);
+  padding-bottom: var(--fc-space-3);
+  border-bottom: 1px solid var(--fc-border-soft);
+}
+
+.sandbox-card-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--fc-text-heading);
+  line-height: 1.3;
+  margin: 0;
+}
+
+/* ─── Sandbox List Items (mirrors v3-job-row) ─── */
+.sandbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-3);
+}
+
+.sandbox-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--fc-space-4);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card);
+  background: var(--fc-surface);
+  transition: all 0.2s ease;
+}
+
+.sandbox-list-row:hover {
+  border-color: var(--fc-border-strong);
+  background: var(--fc-surface-soft);
+  transform: translateY(-1px);
+  box-shadow: var(--fc-shadow-hover);
+}
+
+.sandbox-list-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sandbox-list-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fc-text-heading);
+  line-height: 1.3;
+  margin-bottom: var(--fc-space-1);
+}
+
+.sandbox-list-meta {
+  font-size: 13px;
+  color: var(--fc-text-body);
+  line-height: 1.4;
+}
+
+/* ─── Sandbox Status Pills ─── */
+.sandbox-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--fc-space-1) var(--fc-space-3);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--fc-radius-pill);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary);
+}
+
+/* ─── Sandbox Empty State ─── */
+.sandbox-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--fc-space-10) var(--fc-space-6);
+  text-align: center;
+}
+
+.sandbox-empty-icon {
+  font-size: 48px;
+  margin-bottom: var(--fc-space-4);
+  opacity: 0.5;
+}
+
+.sandbox-empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--fc-text-heading);
+  margin-bottom: var(--fc-space-2);
+}
+
+.sandbox-empty-text {
+  font-size: 14px;
+  color: var(--fc-text-body);
+  max-width: 300px;
+}
+
+/* ─── Sandbox Callout (info boxes) ─── */
+.sandbox-callout {
+  background: var(--fc-surface-soft);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card);
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sandbox-callout-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.sandbox-callout-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fc-text-heading);
+  margin-bottom: 4px;
+}
+
+.sandbox-callout-text {
+  font-size: 13px;
+  color: var(--fc-text-body);
+  line-height: 1.4;
+}
+
+/* ─── Sandbox Buttons ─── */
+.sandbox-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fc-space-2);
+  padding: var(--fc-space-3) var(--fc-space-5);
+  border-radius: var(--fc-radius-button);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--fc-font-family);
+  line-height: 1.2;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.sandbox-btn-primary {
+  background: var(--fc-primary);
+  color: var(--fc-text-on-primary);
+  border-color: var(--fc-primary);
+}
+
+.sandbox-btn-primary:hover {
+  background: var(--fc-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--fc-shadow-button);
+}
+
+.sandbox-btn-secondary {
+  background: var(--fc-surface);
+  color: var(--fc-text-heading);
+  border-color: var(--fc-border);
+}
+
+.sandbox-btn-secondary:hover {
+  background: var(--fc-surface-soft);
+  border-color: var(--fc-border-strong);
+}
+
+/* ─── Sandbox Dropdown (role/language switcher) ─── */
+.sandbox-dropdown {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 8px;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card);
+  box-shadow: var(--fc-shadow-elevated);
+  min-width: 240px;
+  max-height: 80vh;
+  overflow-y: auto;
+  z-index: 50;
+}
+
+.sandbox-dropdown-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--fc-border-soft);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fc-text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.sandbox-dropdown-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  font-family: var(--fc-font-family);
+}
+
+.sandbox-dropdown-item:hover {
+  background: var(--fc-surface-soft);
+}
+
+.sandbox-dropdown-item.active {
+  background: var(--fc-primary-soft);
+}
+
+.sandbox-dropdown-item-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fc-text-heading);
+}
+
+.sandbox-dropdown-item-desc {
+  font-size: 11px;
+  color: var(--fc-text-muted);
+  margin-top: 2px;
+}
+
+/* ─── Sandbox Tour (floating, bottom-right) ─── */
+.sandbox-tour {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 50;
+  max-width: 360px;
+  background: var(--fc-surface);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-card);
+  box-shadow: var(--fc-shadow-elevated);
+  overflow: hidden;
+}
+
+.sandbox-tour-header {
+  background: var(--fc-primary);
+  color: var(--fc-text-on-primary);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sandbox-tour-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sandbox-tour-skip {
+  font-size: 11px;
+  font-weight: 500;
+  background: transparent;
+  border: none;
+  color: var(--fc-text-on-primary);
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.sandbox-tour-skip:hover {
+  opacity: 1;
+}
+
+.sandbox-tour-progress {
+  height: 3px;
+  background: var(--fc-border-soft);
+}
+
+.sandbox-tour-progress-bar {
+  height: 100%;
+  background: var(--fc-primary);
+  transition: width 0.3s ease;
+}
+
+.sandbox-tour-body {
+  padding: 20px;
+}
+
+.sandbox-tour-body h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fc-text-heading);
+  margin-bottom: 8px;
+}
+
+.sandbox-tour-body p {
+  font-size: 13px;
+  color: var(--fc-text-body);
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.sandbox-tour-dots {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.sandbox-tour-dot {
+  height: 6px;
+  border-radius: var(--fc-radius-pill);
+  background: var(--fc-border);
+  transition: all 0.2s ease;
+}
+
+.sandbox-tour-dot.active {
+  width: 24px;
+  background: var(--fc-primary);
+}
+
+.sandbox-tour-dot.done {
+  width: 6px;
+  background: var(--fc-border-strong);
+}
+
+.sandbox-tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sandbox-tour-back {
+  font-size: 13px;
+  color: var(--fc-text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.sandbox-tour-back:hover {
+  color: var(--fc-text-heading);
+}
+
+/* ─── Sandbox Security Panel (slide-out) ─── */
+.sandbox-panel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(15, 23, 42, 0.2);
+}
+
+.sandbox-panel {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: var(--fc-surface);
+  height: 100%;
+  overflow-y: auto;
+  box-shadow: var(--fc-shadow-elevated);
+  margin-left: auto;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 768px) {
+  .sandbox-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .sandbox-sidebar {
+    border-radius: 0;
+    height: auto;
+    width: 100%;
+  }
+
+  .sandbox-right {
+    padding: 0;
+    height: auto;
+    overflow: visible;
+  }
+
+  .sandbox-header {
+    border-radius: 0;
+    margin: 0;
+  }
+
+  .sandbox-main {
+    border-radius: 0;
+    padding: 16px;
+  }
+}

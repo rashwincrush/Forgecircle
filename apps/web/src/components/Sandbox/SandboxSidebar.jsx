@@ -1,83 +1,309 @@
 /**
- * SandboxSidebar — Left sidebar for the sandbox shell.
+ * SandboxSidebar — V3 floating sidebar for the sandbox shell.
  *
- * Shows active features (clickable) and locked "Crown Jewels" (greyed out).
- * The available features change based on the active role.
+ * REPLICATES the real V3 sidebar EXACTLY:
+ *   - Imports the real NAV_GROUPS from sidebarNav.js
+ *   - Uses the same Heroicons (not emojis)
+ *   - Uses the same role labels from roleLabels.js
+ *   - Filters groups per role using the same logic as useSidebarNavigation
+ *   - Same v3-sidebar.css classes and structure
  */
 
-import React from 'react';
+import React, { useState, useMemo } from 'react';
+import {
+  MagnifyingGlassIcon,
+  ChevronDownIcon,
+  LockClosedIcon,
+  ChartBarIcon,
+  EnvelopeIcon,
+  AdjustmentsHorizontalIcon,
+  KeyIcon,
+  BuildingOffice2Icon,
+} from '@heroicons/react/24/outline';
 import { useTranslation } from 'react-i18next';
+import { NAV_GROUPS } from '../../navigation/sidebarNav';
+import { ROLE_LABELS } from '../../utils/roleLabels';
+import { getRoleHomePath } from '../../utils/roleRouting';
+import {
+  isEmployer,
+  isStudent,
+  isAlumni,
+} from '../../utils/roleIdentity';
+import {
+  isAdminLevelUser,
+  canManagePlacement,
+  isPlatformLevelUser,
+  isPlatformSupportUser,
+} from '../../utils/capabilityAdapter';
+import './sandbox-v3.css';
 
-const ALL_FEATURES = [
-  { key: 'dashboard', labelKey: 'nav.dashboard', icon: '📊', roles: ['institute_owner', 'alumni_coordinator'] },
-  { key: 'directory', labelKey: 'nav.directory', icon: '🎓', roles: ['institute_owner', 'alumni_coordinator', 'alumni'] },
-  { key: 'events', labelKey: 'nav.events', icon: '📅', roles: ['institute_owner', 'alumni_coordinator', 'alumni', 'student'] },
-  { key: 'jobs', labelKey: 'nav.jobs', icon: '💼', roles: ['institute_owner', 'alumni_coordinator', 'faculty', 'alumni', 'student'] },
-  { key: 'mentorship', labelKey: 'nav.mentorship', icon: '🤝', roles: ['institute_owner', 'alumni_coordinator', 'faculty', 'alumni', 'student'] },
-  { key: 'news', labelKey: 'News', icon: '📰', roles: ['institute_owner', 'alumni_coordinator', 'alumni', 'student'] },
-  { key: 'export', labelKey: 'Data Export', icon: '📥', roles: ['institute_owner', 'alumni_coordinator'] },
-];
-
+// Crown Jewels — locked features shown to all roles (upsell to paid plans)
 const CROWN_JEWELS = [
-  { key: 'analytics', label: 'Advanced Analytics', icon: '📈' },
-  { key: 'bulk_email', label: 'Bulk Email Campaigns', icon: '📧' },
-  { key: 'branding', label: 'Custom Branding', icon: '🎨' },
-  { key: 'api_keys', label: 'API Keys & Webhooks', icon: '🔑' },
-  { key: 'multi_campus', label: 'Multi-campus Management', icon: '🏛️' },
+  { key: 'analytics', label: 'Advanced Analytics', icon: ChartBarIcon },
+  { key: 'bulk_email', label: 'Bulk Email Campaigns', icon: EnvelopeIcon },
+  { key: 'branding', label: 'Custom Branding', icon: AdjustmentsHorizontalIcon },
+  { key: 'api_keys', label: 'API Keys & Webhooks', icon: KeyIcon },
+  { key: 'multi_campus', label: 'Multi-campus Management', icon: BuildingOffice2Icon },
 ];
+
+/**
+ * Simplified nav filter for the sandbox.
+ * Mirrors the real filterNavItem/filterNavGroup logic from useSidebarNavigation
+ * but assumes all feature flags are enabled and all permissions are granted
+ * (since this is a sandbox showing the full product).
+ */
+function filterItemForSandbox(item, role) {
+  // Employer-only items: hidden for non-employers
+  if (item.employerOnly && !isEmployer(role)) return false;
+  // Employer-hidden items: hidden for employers
+  if (item.employerHidden && isEmployer(role)) return false;
+  // Directory hidden for employers
+  if (isEmployer(role) && item.path === '/directory') return false;
+  // Alumni Giving: only alumni/admin
+  if (item.path?.startsWith('/alumni-giving') && !(isAlumni(role) || isAdminLevelUser(role))) return false;
+  // Student Placement portal: only student/alumni
+  if (item.path?.startsWith('/placement/') && !(isStudent(role) || isAlumni(role))) return false;
+  // Admin-only items
+  if (item.adminOnly && !isAdminLevelUser(role)) return false;
+  // Placement-only items
+  if (item.placementOnly && !canManagePlacement(role)) return false;
+  // Platform-only items
+  if (item.platformOnly && !isPlatformLevelUser(role)) return false;
+  // Platform-support-only items
+  if (item.platformSupportOnly && !isPlatformSupportUser(role)) return false;
+  // Implementation-only
+  if (item.implementationOnly && role !== 'implementation_officer') return false;
+  // Customer success only
+  if (item.customerSuccessOnly && role !== 'customer_success_manager') return false;
+  // Account manager only
+  if (item.accountManagerOnly && role !== 'account_manager') return false;
+  return true;
+}
+
+function filterGroupForSandbox(group, role) {
+  // Employer-only group
+  if (group.employerOnly && !isEmployer(role)) return false;
+  // Employer-hidden group
+  if (group.employerHidden && isEmployer(role)) return false;
+  // Admin-only group
+  if (group.adminOnly && !isAdminLevelUser(role)) return false;
+  // Placement-only group
+  if (group.placementOnly && !canManagePlacement(role)) return false;
+  // Platform-only group
+  if (group.platformOnly && !isPlatformLevelUser(role)) return false;
+  // Platform-support-only group
+  if (group.platformSupportOnly && !isPlatformSupportUser(role)) return false;
+  // Implementation-only group
+  if (group.implementationOnly && role !== 'implementation_officer') return false;
+  // Customer success only group
+  if (group.customerSuccessOnly && role !== 'customer_success_manager') return false;
+  // Account manager only group
+  if (group.accountManagerOnly && role !== 'account_manager') return false;
+  // Tenant-scoped groups hidden from pure platform users (sandbox always has tenant)
+  // Skip this check for sandbox — all roles see tenant-scoped items
+  return true;
+}
+
+function getVisibleGroupsForRole(role) {
+  return NAV_GROUPS.map((group) => {
+    if (!filterGroupForSandbox(group, role)) return null;
+    const visibleItems = group.items.filter((item) => filterItemForSandbox(item, role));
+    if (visibleItems.length === 0) return null;
+    return { ...group, items: visibleItems };
+  }).filter(Boolean);
+}
 
 export default function SandboxSidebar({ activeFeature, onSelectFeature, activeRole }) {
   const { t } = useTranslation();
+  const [search, setSearch] = useState('');
+  const [collapsedGroups, setCollapsedGroups] = useState(() => new Set());
 
-  const visibleFeatures = ALL_FEATURES.filter((f) => f.roles.includes(activeRole));
+  const roleLabel = ROLE_LABELS[activeRole] || 'Alumni';
+  const roleHomePath = getRoleHomePath(activeRole);
+
+  const visibleGroups = useMemo(() => {
+    const groups = getVisibleGroupsForRole(activeRole);
+    if (!search.trim()) return groups;
+    const q = search.toLowerCase();
+    return groups
+      .map((group) => {
+        const groupMatches = (group.label || '').toLowerCase().includes(q);
+        if (groupMatches) return { ...group };
+        return {
+          ...group,
+          items: group.items.filter(
+            (item) =>
+              item.label.toLowerCase().includes(q) ||
+              (item.path || '').toLowerCase().includes(q)
+          ),
+        };
+      })
+      .filter((group) => group.items.length > 0);
+  }, [activeRole, search]);
+
+  const toggleGroup = (groupId) => {
+    setCollapsedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(groupId)) next.delete(groupId);
+      else next.add(groupId);
+      return next;
+    });
+  };
+
+  // Map real nav paths to sandbox feature keys
+  const pathToFeature = (path) => {
+    const cleanPath = path?.split('?')[0];
+    const map = {
+      '/dashboard': 'dashboard',
+      '/admin-dashboard': 'dashboard',
+      '/alumni-dashboard': 'dashboard',
+      '/student-dashboard': 'dashboard',
+      '/employer-dashboard': 'dashboard',
+      '/placement-dashboard': 'dashboard',
+      '/platform': 'dashboard',
+      '/directory': 'directory',
+      '/jobs': 'jobs',
+      '/mentorship': 'mentorship',
+      '/events': 'events',
+      '/groups': 'groups',
+      '/alumni-giving': 'contributions',
+      '/admin/news': 'news',
+      '/admin/csv': 'export',
+      '/admin/analytics': 'analytics',
+      '/admin/campaigns': 'campaigns',
+    };
+    return map[cleanPath] || cleanPath?.replace('/', '') || 'dashboard';
+  };
+
+  const isItemActive = (item) => {
+    const feature = pathToFeature(item.path);
+    return activeFeature === feature;
+  };
 
   return (
-    <aside className="w-56 bg-white border-r border-gray-200 flex flex-col flex-shrink-0 overflow-y-auto">
-      {/* Active Features */}
-      <div className="p-3">
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 px-2">
-          {t('common.explore') || 'Explore'}
-        </p>
-        <nav className="space-y-1">
-          {visibleFeatures.map((feature) => (
-            <button
-              key={feature.key}
-              onClick={() => onSelectFeature(feature.key)}
-              className={`w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                activeFeature === feature.key
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              <span className="text-lg">{feature.icon}</span>
-              <span>{t(feature.labelKey) || feature.labelKey}</span>
-            </button>
-          ))}
-        </nav>
+    <aside className="sandbox-sidebar" aria-label={`${roleLabel} navigation`}>
+      {/* 1. Branding — mirrors v3-sidebar-header */}
+      <div className="sandbox-sidebar-header">
+        <div className="sandbox-brand-mark" aria-label="ForgeCircle logo">
+          FC
+        </div>
+        <div className="sandbox-brand-text">
+          <div className="sandbox-brand-name">ForgeCircle</div>
+          <div className="sandbox-brand-subtitle">{roleLabel}</div>
+        </div>
       </div>
 
-      {/* Crown Jewels (Locked) */}
-      <div className="p-3 border-t border-gray-100">
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 px-2">
-          Crown Jewels
-        </p>
-        <nav className="space-y-1">
-          {CROWN_JEWELS.map((jewel) => (
+      {/* 2. Module Search — mirrors v3-sidebar-search */}
+      <div className="v3-sidebar-search" style={{
+        margin: '14px 16px 10px',
+        height: '40px',
+        background: 'var(--fc-surface-soft)',
+        border: '1px solid var(--fc-border)',
+        borderRadius: 'var(--fc-radius-input)',
+        display: 'flex',
+        alignItems: 'center',
+        padding: '0 12px',
+        gap: '10px',
+        flexShrink: 0,
+      }}>
+        <MagnifyingGlassIcon className="v3-search-icon" />
+        <input
+          type="text"
+          placeholder="Search modules…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="v3-search-input"
+          aria-label="Search sidebar modules"
+        />
+      </div>
+
+      {/* 3. Navigation scroll region — mirrors v3-sidebar-nav */}
+      <nav className="sandbox-sidebar-nav" aria-label="Main navigation">
+        {visibleGroups.map((group) => {
+          const isSingle = group.items.length === 1;
+          const isCollapsed = collapsedGroups.has(group.id);
+
+          if (isSingle) {
+            // Single-item groups render as direct links (no expand/collapse)
+            const item = group.items[0];
+            const Icon = item.icon || group.icon;
+            return (
+              <button
+                key={group.id}
+                onClick={() => onSelectFeature(pathToFeature(item.path))}
+                className={`sandbox-nav-item ${isItemActive(item) ? 'active' : ''}`}
+                data-testid={item.testId}
+              >
+                {Icon && <Icon className="sandbox-nav-item-icon" />}
+                <span>{item.label}</span>
+              </button>
+            );
+          }
+
+          // Multi-item groups render as expandable accordions
+          const GroupIcon = group.icon;
+          return (
+            <div key={group.id} className="sandbox-nav-section">
+              <button
+                onClick={() => toggleGroup(group.id)}
+                className="sandbox-nav-section-header"
+                aria-expanded={!isCollapsed}
+              >
+                {GroupIcon && <GroupIcon className="sandbox-nav-item-icon" />}
+                <span className="sandbox-section-title-text">{group.label}</span>
+                <ChevronDownIcon
+                  className="sandbox-chevron"
+                  style={{
+                    width: '16px',
+                    height: '16px',
+                    transition: 'transform 0.2s ease',
+                    transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+                  }}
+                />
+              </button>
+              {!isCollapsed && (
+                <div className="sandbox-nav-children">
+                  {group.items.map((item) => {
+                    const ItemIcon = item.icon;
+                    return (
+                      <button
+                        key={item.path}
+                        onClick={() => onSelectFeature(pathToFeature(item.path))}
+                        className={`sandbox-nav-item sandbox-nav-child ${isItemActive(item) ? 'active' : ''}`}
+                        data-testid={item.testId}
+                      >
+                        {ItemIcon && <ItemIcon className="sandbox-nav-item-icon" />}
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {/* Crown Jewels — locked features (upsell) */}
+        <div className="sandbox-nav-section-title" style={{ marginTop: '16px' }}>
+          {t('sandbox.nav.crownJewels')}
+        </div>
+        {CROWN_JEWELS.map((jewel) => {
+          const Icon = jewel.icon;
+          return (
             <div
               key={jewel.key}
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-400 cursor-not-allowed"
-              title="Available in paid plans"
+              className="sandbox-nav-item sandbox-nav-item-locked"
+              title={t('sandbox.nav.availableInPaid')}
             >
-              <span className="text-lg opacity-50">{jewel.icon}</span>
-              <span className="opacity-70">{jewel.label}</span>
-              <span className="ml-auto text-xs">🔒</span>
+              <Icon className="sandbox-nav-item-icon" />
+              <span>{jewel.label}</span>
+              <LockClosedIcon
+                style={{ marginLeft: 'auto', width: '14px', height: '14px', color: 'var(--fc-text-light)' }}
+              />
             </div>
-          ))}
-        </nav>
-        <p className="text-xs text-gray-400 mt-2 px-2">
-          Available in paid plans
-        </p>
-      </div>
+          );
+        })}
+      </nav>
     </aside>
   );
 }
