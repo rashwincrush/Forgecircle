@@ -90,7 +90,7 @@ export default function PlatformDashboard() {
   const userName = profile?.full_name || user?.email || 'Platform Admin';
   const roleLabel =
     ROLE_LABELS[platformRole] ||
-    (isAdmin ? 'Admin' : 'Platform User');
+    (isAdmin ? 'Program Admin' : 'Platform User');
   const hasAnyCta =
     hasPermission('platform.tenants.manage') ||
     hasPermission('platform.packages.manage') ||

@@ -127,7 +127,7 @@ export default function PlacementDashboardV3() {
   return (
     <div>
       <header className="v3-dashboard-page-header">
-        <h1>{`Welcome back, ${userName.split(' ')[0] || 'Placement'}`}</h1>
+        <h1>{`Welcome back, ${userName.split(' ')[0] || 'Placement Officer'}`}</h1>
         <p>Track drives, manage companies, and monitor placement progress.</p>
       </header>
       {error && !loading && (

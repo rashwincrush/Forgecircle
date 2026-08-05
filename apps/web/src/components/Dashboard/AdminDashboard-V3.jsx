@@ -23,7 +23,7 @@ import { Breadcrumbs } from '../common/Breadcrumbs';
 
 export default function AdminDashboardV3() {
   const { user, profile } = useAuth();
-  const userName = profile?.full_name || user?.email || 'Admin';
+  const userName = profile?.full_name || user?.email || 'Program Admin';
 
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -92,7 +92,7 @@ export default function AdminDashboardV3() {
     <div>
       <Breadcrumbs items={[{ label: 'Home', href: '/dashboard' }, { label: 'Admin Dashboard' }]} />
       <header className="v3-dashboard-page-header">
-        <h1>{`Welcome back, ${userName.split(' ')[0] || 'Admin'}`}</h1>
+        <h1>{`Welcome back, ${userName.split(' ')[0] || 'Program Admin'}`}</h1>
         <p>Administration overview and pending actions.</p>
       </header>
       <TenantOwnerSetupBanner />

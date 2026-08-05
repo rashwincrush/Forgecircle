@@ -72,7 +72,7 @@ export default function EmployerDashboardV3() {
           <div className="v3-stat-icon teal"><BuildingOffice2Icon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Company Profile</div>
-            <div className="v3-stat-value">{loading ? '—' : (hasCompanyProfile ? 'Live' : 'Not Set Up')}</div>
+            <div className="v3-stat-value">{loading ? '—' : (hasCompanyProfile ? 'Published' : 'Not Set Up')}</div>
             <div className={`v3-stat-change ${hasCompanyProfile ? 'up' : 'neutral'}`}>
               {hasCompanyProfile ? <><ArrowUpIcon /> Public</> : <><MinusIcon /> Set up needed</>}
             </div>
