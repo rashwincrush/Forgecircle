@@ -133,7 +133,7 @@ export default function InstitutionAdminPage() {
             {tenant.logo_url ? (
               <img
                 src={tenant.logo_url}
-                alt=""
+                alt={`${tenant.name || 'Institution'} logo`}
                 className="h-16 w-16 rounded-xl object-cover"
               />
             ) : (

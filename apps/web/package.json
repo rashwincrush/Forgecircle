@@ -138,6 +138,7 @@
     "dotenv": "^17.4.2",
     "eslint": "^8.57.0",
     "eslint-config-react-app": "^7.0.1",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-storybook": "^10.4.6",
     "fast-glob": "^3.3.3",
     "fs-extra": "^11.3.1",

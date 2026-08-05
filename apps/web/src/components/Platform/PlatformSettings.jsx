@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { supabase } from '../utils/supabase';
-import { usePermissions } from '../hooks/usePermissions';
-import logger from '../utils/logger';
+import { supabase } from '../../utils/supabase';
+import { usePermissions } from '../../hooks/usePermissions';
+import logger from '../../utils/logger';
 import toast from 'react-hot-toast';
 import {
   Cog6ToothIcon,

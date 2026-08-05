@@ -3,6 +3,8 @@
     "audit_name": "Dead Endpoints & Orphan Callers Report",
     "wave": "2.2",
     "audit_date": "2026-08-02",
+    "superseded_by_rca": "2026-08-05 — B2F Gap RCA verified all 9 orphan callers now exist in DB, both contract mismatches fixed (VULN-015), DB consolidated from 1176 to 640 functions. See B2F_GAP_RCA.md for full root cause analysis.",
+    "stale_warning": "This report was generated 2026-08-02. DB state has changed significantly since then (640 functions, not 1176). Do NOT use orphan_callers or contract_mismatches as current truth — verify against live DB.",
     "rules_enforced": [
       "b2f_rule__contract_versioning",
       "b2f_rule__dead_endpoint_handling",
@@ -11,11 +13,14 @@
     ],
     "summary": {
       "total_rpcs_called_from_frontend": 355,
-      "total_rpcs_in_database": 1176,
-      "total_dead_endpoints": 723,
-      "total_orphan_callers": 9,
-      "total_contract_mismatches": 2,
-      "dead_endpoints_by_severity": {
+      "total_rpcs_in_database_at_audit_time": 1176,
+      "total_rpcs_in_database_current": 640,
+      "total_dead_endpoints_at_audit_time": 723,
+      "total_orphan_callers_at_audit_time": 9,
+      "total_orphan_callers_current": 0,
+      "total_contract_mismatches_at_audit_time": 2,
+      "total_contract_mismatches_current": 0,
+      "dead_endpoints_by_severity_at_audit_time": {
         "HIGH": 116,
         "MEDIUM": 171,
         "LOW": 436

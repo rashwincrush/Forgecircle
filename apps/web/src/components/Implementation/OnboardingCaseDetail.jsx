@@ -463,7 +463,7 @@ export default function OnboardingCaseDetail() {
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   {owner.avatar_url ? (
-                    <img src={owner.avatar_url} alt="" className="w-10 h-10 rounded-full" />
+                    <img src={owner.avatar_url} alt={`${owner.first_name || ''} ${owner.last_name || ''} avatar`.trim()} className="w-10 h-10 rounded-full" />
                   ) : (
                     <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-medium text-sm">
                       {(owner.first_name?.[0] || '') + (owner.last_name?.[0] || '')}

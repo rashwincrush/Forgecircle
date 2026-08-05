@@ -544,7 +544,7 @@ export default function MentorshipHomePanel() {
               <div className="flex items-center justify-between mb-3">
                 <img
                   src={rel.other?.avatar_url || '/default-avatar.svg'}
-                  alt=""
+                  alt={`${rel.other?.full_name || 'Mentorship contact'} avatar`}
                   className="w-10 h-10 rounded-full object-cover"
                 />
                 <span

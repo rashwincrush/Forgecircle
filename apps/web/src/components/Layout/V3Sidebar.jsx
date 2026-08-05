@@ -234,7 +234,7 @@ export default function V3Sidebar() {
             {tenant?.logo_url && resolutionState === 'resolved' ? (
               <img
                 src={tenant.logo_url}
-                alt=""
+                alt={`${tenantDisplayName} logo`}
                 className="v3-brand-logo"
                 style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }}
               />
