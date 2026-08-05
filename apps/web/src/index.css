@@ -1000,3 +1000,31 @@ input[type="checkbox"], input[type="radio"], input[type="range"] {
   accent-color: #475569 !important;
   color: #475569 !important;
 }
+
+/* Responsive: prevent table overflow on mobile — wrap in scrollable container */
+@media (max-width: 768px) {
+  /* Allow horizontal scroll within main content area for wide tables */
+  .v3-dashboard-main {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Ensure overflow-x-auto containers properly constrain width */
+  .overflow-x-auto {
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* Tables: set max-width and allow internal scroll */
+  table {
+    max-width: 100%;
+  }
+
+  /* Prevent max-w-* containers from overflowing on mobile */
+  .max-w-4xl, .max-w-5xl, .max-w-6xl, .max-w-7xl {
+    max-width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
