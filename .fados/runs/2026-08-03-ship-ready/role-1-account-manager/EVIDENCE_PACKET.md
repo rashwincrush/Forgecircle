@@ -185,3 +185,43 @@ Re-verified: Cat 6 now passes with zero contrast warnings.
 **Readiness Score:** 100/100
 **P0 count:** 0
 **P1 count:** 0 (contrast issue fixed and re-verified)
+
+
+---
+
+## Session Update — 2026-08-05 (UX Quality Fixes)
+
+The following UX quality fixes were applied across the ForgeCircle web app in this session:
+
+### A1: Empty States with CTAs (Cat 3 — Visual Element)
+- **27 empty states** across 24 files got guidance text/CTAs
+- Commit: `724a242b`
+- Impact: All empty states now guide users to the next action instead of just showing "No data found"
+
+### A2: Swallowed Errors Fixed (Cat 2 — Error State)
+- **6 swallowed errors** across 6 files now log via `logger.warn`
+- Commit: `cf3d3ebf`
+- Files: GroupDetail.js, ChangeEmailForm.jsx, AdminWorklistPage.jsx, JobApplicationStatus.js, ManageJobApplications.js, JobDetails.js
+
+### B3: Semantic/Terminology Fixes (Cat 5 — Semantic)
+- **4 dashboard files** updated with canonical role labels
+- Commit: `3f9eadcb`
+- AdminDashboard: "Admin" -> "Program Admin"
+- PlacementDashboard: "Placement" -> "Placement Officer"
+- EmployerDashboard: "Live" -> "Published" (ambiguous status clarified)
+- PlatformDashboard: "Admin" fallback -> "Program Admin"
+
+### B4: Accessibility Fixes (Cat 6 — Accessibility)
+- **3 icon-only buttons** got aria-labels (UserDetailDrawer, FounderCockpit, GroupAnnouncementsTab)
+- **Focus management** added to V3DashboardShell (useEffect on route change)
+- **Keyboard nav audit** — 8/8 Playwright tests passing
+- Commit: `e83a8ab9` (fixes) + `0e1e0872` (audit spec)
+
+### Updated UX Category Status
+| Cat | Name | Prior Status | Updated Status |
+|-----|------|-------------|----------------|
+| 2 | Error State | PASS | PASS (strengthened — 6 swallowed errors now logged) |
+| 3 | Visual Element | PASS (1 warning) | PASS (27 empty states improved) |
+| 5 | Semantic | PASS | PASS (4 terminology fixes) |
+| 6 | Accessibility | PASS | PASS (3 ARIA labels + focus mgmt + keyboard audit 8/8) |
+

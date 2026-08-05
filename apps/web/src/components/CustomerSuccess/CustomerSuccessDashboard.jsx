@@ -5,7 +5,7 @@
  * Shows tenant health overview, upcoming renewals, and QBR schedule.
  *
  * Route: /customer-success
- * Permission: platform.tenants.manage
+ * Permission: platform.tenants.manage.csm
  *
  * FSRD Batch 3 — Built 2026-08-01.
  */

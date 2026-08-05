@@ -8,7 +8,7 @@
  *   - Quick actions (view queue, view tenant)
  *
  * Route: /implementation
- * Permission: platform.tenants.manage (IO has this)
+ * Permission: platform.tenants.manage.io
  *
  * FSRD Batch 2 — Built 2026-08-01.
  */

@@ -11,8 +11,8 @@ import { supabase } from '../utils/supabase';
 export const DEFAULT_PAGE_SIZE = 20;
 
 // Canonical permission keys for admin-level guards.
-const ADMIN_PERMISSIONS = ['admin.console.access', 'tenant.members.manage', 'platform.tenants.manage'];
-const SUPER_ADMIN_PERMISSIONS = ['platform.tenants.manage', 'platform.users.invite'];
+const ADMIN_PERMISSIONS = ['admin.console.access', 'tenant.members.manage', 'platform.tenants.manage', 'platform.tenants.manage.io', 'platform.tenants.manage.csm', 'platform.tenants.manage.am'];
+const SUPER_ADMIN_PERMISSIONS = ['platform.tenants.manage', 'platform.tenants.manage.io', 'platform.tenants.manage.csm', 'platform.tenants.manage.am', 'platform.users.invite'];
 
 /**
  * Client-side admin guard for api/*.js helpers.

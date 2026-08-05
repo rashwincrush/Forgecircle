@@ -1,0 +1,629 @@
+{
+  "roleId": "customer_success_manager",
+  "roleLabel": "Customer Success Manager",
+  "email": "csm@forgecircle.test",
+  "loginSuccess": true,
+  "loginUrl": "/customer-success",
+  "loginConsoleErrors": [
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    }
+  ],
+  "loginRpcErrors": [],
+  "loginNetworkErrors": [],
+  "routes": [
+    {
+      "path": "/customer-success",
+      "label": "CSM Dashboard",
+      "finalUrl": "/customer-success",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Customer Success Dashboard",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "CSM Dashboard"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/customer_success_manager-_customer-success.png",
+      "buttons": [
+        {
+          "text": "Customer Success",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "5",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test CSMCSM",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Dashboard",
+          "Institution Health",
+          "Renewals",
+          "QBRs",
+          "Engagement"
+        ],
+        "totalItems": 6,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/customer-success/health",
+      "label": "Institution Health",
+      "finalUrl": "/customer-success/health",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Institution Health",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Institution Health"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/customer_success_manager-_customer-success_health.png",
+      "buttons": [
+        {
+          "text": "Customer Success",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "5",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test CSMCSM",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Dashboard",
+          "Institution Health",
+          "Renewals",
+          "QBRs",
+          "Engagement"
+        ],
+        "totalItems": 6,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/customer-success/qbrs",
+      "label": "QBR Sessions",
+      "finalUrl": "/customer-success/qbrs",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "QBR Sessions",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "QBR Sessions"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/customer_success_manager-_customer-success_qbrs.png",
+      "buttons": [
+        {
+          "text": "Customer Success",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "5",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test CSMCSM",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Dashboard",
+          "Institution Health",
+          "Renewals",
+          "QBRs",
+          "Engagement"
+        ],
+        "totalItems": 6,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/customer-success/engagement",
+      "label": "Engagement Metrics",
+      "finalUrl": "/customer-success/engagement",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Engagement Metrics",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Engagement Metrics"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/customer_success_manager-_customer-success_engagement.png",
+      "buttons": [
+        {
+          "text": "Customer Success",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "5",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test CSMCSM",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Dashboard",
+          "Institution Health",
+          "Renewals",
+          "QBRs",
+          "Engagement"
+        ],
+        "totalItems": 6,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/account-management/renewals",
+      "label": "Renewals Pipeline (shared)",
+      "finalUrl": "/account-management/renewals",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Renewals Pipeline",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Renewals Pipeline (shared)"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/customer_success_manager-_account-management_renewals.png",
+      "buttons": [
+        {
+          "text": "Customer Success",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "5",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test CSMCSM",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Dashboard",
+          "Institution Health",
+          "Renewals",
+          "QBRs",
+          "Engagement"
+        ],
+        "totalItems": 6,
+        "unexpectedItems": []
+      }
+    }
+  ],
+  "totalConsoleErrors": 5,
+  "totalRpcErrors": 0,
+  "totalNetworkErrors": 0,
+  "totalRoutesAccessible": 5,
+  "totalRoutesBlocked": 0,
+  "timestamp": "2026-08-04T21:00:20.316Z"
+}

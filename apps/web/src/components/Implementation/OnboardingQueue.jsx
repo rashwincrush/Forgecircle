@@ -5,7 +5,7 @@
  * Shows all onboarding sessions with filters, search, and pagination.
  *
  * Route: /implementation/onboarding
- * Permission: platform.tenants.manage
+ * Permission: platform.tenants.manage.io
  *
  * FSRD Batch 2 — Built 2026-08-01.
  */

@@ -10,7 +10,7 @@
  *   - Direct links to tenant config, branding, invitations, package status, support
  *
  * Route: /implementation/onboarding/:sessionId
- * Permission: platform.tenants.manage
+ * Permission: platform.tenants.manage.io
  *
  * P1 fix (2026-08-02): Replaces the read-only queue with an actionable workspace.
  */

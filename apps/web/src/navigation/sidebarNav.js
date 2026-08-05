@@ -355,6 +355,7 @@ export const NAV_GROUPS = [
       { path: '/platform/template-studio', label: 'Template Studio', icon: Squares2X2Icon, permission: 'platform.tenants.manage', testId: 'nav-platform-template-studio', flag: 'admin_console_enabled', platformOnly: true },
       { path: '/platform/users', label: 'Platform Users', icon: UsersIcon, permission: 'platform.users.invite', testId: 'nav-platform-users', flag: 'admin_console_enabled', platformOnly: true },
       { path: '/platform/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-feature-coverage', flag: 'admin_console_enabled', platformOnly: true },
+      { path: '/platform/sandbox-analytics', label: 'Sandbox Analytics', icon: RocketLaunchIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-sandbox-analytics', flag: 'admin_console_enabled', platformOnly: true },
       { path: '/platform/access-control', label: 'Access Control', icon: KeyIcon, permission: 'platform.security.alert', testId: 'nav-platform-access-control', flag: 'admin_console_enabled', platformOnly: true, danger: true },
       { path: '/admin/support', label: 'Support Tickets', icon: TicketIcon, permission: 'platform.support.access', testId: 'nav-platform-support', flag: 'support_assistant_enabled', platformOnly: true },
     ],
@@ -385,8 +386,8 @@ export const NAV_GROUPS = [
     icon: ClipboardDocumentCheckIcon,
     implementationOnly: true,
     items: [
-      { path: '/implementation', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-implementation-dashboard' },
-      { path: '/implementation/onboarding', label: 'Onboarding Queue', icon: RocketLaunchIcon, permission: 'platform.tenants.manage', testId: 'nav-implementation-onboarding' },
+      { path: '/implementation', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage.io', testId: 'nav-implementation-dashboard' },
+      { path: '/implementation/onboarding', label: 'Onboarding Queue', icon: RocketLaunchIcon, permission: 'platform.tenants.manage.io', testId: 'nav-implementation-onboarding' },
     ],
   },
 
@@ -398,11 +399,11 @@ export const NAV_GROUPS = [
     icon: HeartIcon,
     customerSuccessOnly: true,
     items: [
-      { path: '/customer-success', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-dashboard' },
-      { path: '/customer-success/health', label: 'Institution Health', icon: HeartIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-health' },
-      { path: '/customer-success/renewals', label: 'Renewals', icon: DocumentCheckIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-renewals' },
-      { path: '/customer-success/qbrs', label: 'QBRs', icon: CalendarIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-qbrs' },
-      { path: '/customer-success/engagement', label: 'Engagement', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-csm-engagement' },
+      { path: '/customer-success', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage.csm', testId: 'nav-csm-dashboard' },
+      { path: '/customer-success/health', label: 'Institution Health', icon: HeartIcon, permission: 'platform.tenants.manage.csm', testId: 'nav-csm-health' },
+      { path: '/customer-success/renewals', label: 'Renewals', icon: DocumentCheckIcon, permission: 'platform.tenants.manage.csm', testId: 'nav-csm-renewals' },
+      { path: '/customer-success/qbrs', label: 'QBRs', icon: CalendarIcon, permission: 'platform.tenants.manage.csm', testId: 'nav-csm-qbrs' },
+      { path: '/customer-success/engagement', label: 'Engagement', icon: ChartBarIcon, permission: 'platform.tenants.manage.csm', testId: 'nav-csm-engagement' },
     ],
   },
 
@@ -414,11 +415,11 @@ export const NAV_GROUPS = [
     icon: CurrencyDollarIcon,
     accountManagerOnly: true,
     items: [
-      { path: '/account-management', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-am-dashboard' },
-      { path: '/account-management/renewals', label: 'Renewals Pipeline', icon: DocumentCheckIcon, permission: 'platform.tenants.manage', testId: 'nav-am-renewals' },
-      { path: '/account-management/expansion', label: 'Expansion', icon: RocketLaunchIcon, permission: 'platform.tenants.manage', testId: 'nav-am-expansion' },
-      { path: '/account-management/contracts', label: 'Contracts', icon: DocumentTextIcon, permission: 'platform.tenants.manage', testId: 'nav-am-contracts' },
-      { path: '/account-management/nrr', label: 'NRR Snapshots', icon: ChartBarIcon, permission: 'platform.tenants.manage', testId: 'nav-am-nrr' },
+      { path: '/account-management', label: 'Dashboard', icon: ChartBarIcon, permission: 'platform.tenants.manage.am', testId: 'nav-am-dashboard' },
+      { path: '/account-management/renewals', label: 'Renewals Pipeline', icon: DocumentCheckIcon, permission: 'platform.tenants.manage.am', testId: 'nav-am-renewals' },
+      { path: '/account-management/expansion', label: 'Expansion', icon: RocketLaunchIcon, permission: 'platform.tenants.manage.am', testId: 'nav-am-expansion' },
+      { path: '/account-management/contracts', label: 'Contracts', icon: DocumentTextIcon, permission: 'platform.tenants.manage.am', testId: 'nav-am-contracts' },
+      { path: '/account-management/nrr', label: 'NRR Snapshots', icon: ChartBarIcon, permission: 'platform.tenants.manage.am', testId: 'nav-am-nrr' },
     ],
   },
 ];

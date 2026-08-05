@@ -15,9 +15,9 @@
 const LEGACY_PERMISSION_MAP = {
   'access:dashboard': (perms) => perms.length > 0,
   'access:profile_settings': ['profile.settings.access'],
-  'access:all': ['admin.console.access', 'admin.console.manage_settings', 'platform.tenants.manage', 'tenant.settings.manage', 'tenant.members.manage', 'tenant.placement.manage'],
-  'manage_settings': ['admin.console.manage_settings', 'tenant.settings.manage', 'platform.tenants.manage'],
-  'view:feedback_reports': ['tenant.content.moderate', 'platform.tenants.manage'],
+  'access:all': ['admin.console.access', 'admin.console.manage_settings', 'platform.tenants.manage', 'platform.tenants.manage.io', 'platform.tenants.manage.csm', 'platform.tenants.manage.am', 'tenant.settings.manage', 'tenant.members.manage', 'tenant.placement.manage'],
+  'manage_settings': ['admin.console.manage_settings', 'tenant.settings.manage', 'platform.tenants.manage', 'platform.tenants.manage.io', 'platform.tenants.manage.csm', 'platform.tenants.manage.am'],
+  'view:feedback_reports': ['tenant.content.moderate', 'platform.tenants.manage', 'platform.tenants.manage.io', 'platform.tenants.manage.csm', 'platform.tenants.manage.am'],
   'request:mentorship': ['mentorship.request'],
   'view:alumni_directory': ['directory.alumni.view'],
   'access:events': ['events.access'],

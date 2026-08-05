@@ -1,0 +1,1321 @@
+{
+  "roleId": "platform_admin",
+  "roleLabel": "Platform Admin",
+  "email": "platform-admin-pure@forgecircle.test",
+  "loginSuccess": true,
+  "loginUrl": "/platform",
+  "loginConsoleErrors": [
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    }
+  ],
+  "loginRpcErrors": [],
+  "loginNetworkErrors": [],
+  "routes": [
+    {
+      "path": "/platform",
+      "label": "Platform Dashboard",
+      "finalUrl": "/platform",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Welcome back, platform-admin-pure@forgecircle.test",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Platform Dashboard"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/platform_admin-_platform.png",
+      "buttons": [
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Create Institution",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test Platform AdminPlatform Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Support Tickets"
+        ],
+        "totalItems": 2,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/platform/tenants",
+      "label": "Institutions",
+      "finalUrl": "/platform/tenants",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Institutions",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Institutions"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/platform_admin-_platform_tenants.png",
+      "buttons": [
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Create Institution",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test Platform AdminPlatform Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Support Tickets"
+        ],
+        "totalItems": 2,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/platform/packages",
+      "label": "Packages",
+      "finalUrl": "/platform/packages",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Packages",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Packages"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/platform_admin-_platform_packages.png",
+      "buttons": [
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Create Institution",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test Platform AdminPlatform Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Create Package",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "600",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Support Tickets"
+        ],
+        "totalItems": 2,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/platform/template-studio",
+      "label": "Template Studio",
+      "finalUrl": "/platform/template-studio",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Template Studio",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Template Studio"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/platform_admin-_platform_template-studio.png",
+      "buttons": [
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Create Institution",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test Platform AdminPlatform Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Disciplines",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Template Packs",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 14.63,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Module Templates",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 14.63,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Profile Fields",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 14.63,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "New Discipline",
+          "bg": "rgb(30, 41, 59)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 14.63,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Refresh",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 14.63,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Support Tickets"
+        ],
+        "totalItems": 2,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/platform/health",
+      "label": "Platform Health",
+      "finalUrl": "/platform/health",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Platform Health",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Platform Health"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/platform_admin-_platform_health.png",
+      "buttons": [
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Create Institution",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test Platform AdminPlatform Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Refresh",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 14.63,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Apply",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": true
+        },
+        {
+          "text": "Select all",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Support Tickets"
+        ],
+        "totalItems": 2,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/platform/users",
+      "label": "Platform Users",
+      "finalUrl": "/platform/users",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Platform Users & Roles",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Platform Users"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/platform_admin-_platform_users.png",
+      "buttons": [
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Create Institution",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test Platform AdminPlatform Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Find",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(226, 232, 240)",
+          "fontSize": "14px",
+          "fontWeight": "600",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Assign Role",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "600",
+          "visible": true,
+          "disabled": true
+        },
+        {
+          "text": "Add to Tenant",
+          "bg": "rgb(30, 41, 59)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 14.63,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "14px",
+          "fontWeight": "600",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Support Tickets"
+        ],
+        "totalItems": 2,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/platform/feature-coverage",
+      "label": "Feature Coverage",
+      "finalUrl": "/platform/feature-coverage",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Feature Coverage Console",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Feature Coverage"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/platform_admin-_platform_feature-coverage.png",
+      "buttons": [
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Create Institution",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test Platform AdminPlatform Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Refresh",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 14.63,
+          "contrastOk": true,
+          "borderColor": "rgb(203, 213, 225)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Coverage Registry",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Flag Toggles",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 14.63,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Permission Matrix",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 14.63,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Support Tickets"
+        ],
+        "totalItems": 2,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/platform/access-control",
+      "label": "Access Control",
+      "finalUrl": "/platform/access-control",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Super Admin Dashboard",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Access Control"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/platform_admin-_platform_access-control.png",
+      "buttons": [
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Create Institution",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test Platform AdminPlatform Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Manage Super Admins",
+          "bg": "rgba(15, 23, 42, 0.08)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 1,
+          "contrastOk": false,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Find User & Assign",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "14px",
+          "fontWeight": "600",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Make Super Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Support Tickets"
+        ],
+        "totalItems": 2,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/admin/support",
+      "label": "Support Tickets",
+      "finalUrl": "/admin/support",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Bugs & Issues Tracker",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Support Tickets"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/platform_admin-_admin_support.png",
+      "buttons": [
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Create Institution",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test Platform AdminPlatform Admin",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Refresh",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "← Previous",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": true
+        },
+        {
+          "text": "Next →",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": true
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Support Tickets"
+        ],
+        "totalItems": 2,
+        "unexpectedItems": []
+      }
+    }
+  ],
+  "totalConsoleErrors": 9,
+  "totalRpcErrors": 0,
+  "totalNetworkErrors": 0,
+  "totalRoutesAccessible": 9,
+  "totalRoutesBlocked": 0,
+  "timestamp": "2026-08-04T22:12:11.603Z"
+}

@@ -1114,6 +1114,9 @@ export const AuthProvider = ({ children }) => {
     () => [
       'admin.console.access',
       'platform.tenants.manage',
+      'platform.tenants.manage.io',
+      'platform.tenants.manage.csm',
+      'platform.tenants.manage.am',
       'tenant.members.assign_admin',
       'tenant.owner.assign',
       'tenant.content.moderate',

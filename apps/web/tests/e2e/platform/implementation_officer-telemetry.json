@@ -1,0 +1,317 @@
+{
+  "roleId": "implementation_officer",
+  "roleLabel": "Implementation Officer",
+  "email": "implementation-officer@forgecircle.test",
+  "loginSuccess": true,
+  "loginUrl": "/implementation",
+  "loginConsoleErrors": [
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    }
+  ],
+  "loginRpcErrors": [],
+  "loginNetworkErrors": [],
+  "routes": [
+    {
+      "path": "/implementation",
+      "label": "Implementation Dashboard",
+      "finalUrl": "/implementation",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Implementation Dashboard",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Implementation Dashboard"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/implementation_officer-_implementation.png",
+      "buttons": [
+        {
+          "text": "Implementation Console",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "2",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Create Institution",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Implementation OfficerImplementation",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Dashboard",
+          "Onboarding Queue"
+        ],
+        "totalItems": 3,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/implementation/onboarding",
+      "label": "Onboarding Queue",
+      "finalUrl": "/implementation/onboarding",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Onboarding Queue",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Onboarding Queue"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/implementation_officer-_implementation_onboarding.png",
+      "buttons": [
+        {
+          "text": "Implementation Console",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "2",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(30, 41, 59)",
+          "contrastRatio": 13.98,
+          "contrastOk": true,
+          "borderColor": "rgb(30, 41, 59)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Create Institution",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Implementation OfficerImplementation",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Refresh",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "← Previous",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": true
+        },
+        {
+          "text": "Next →",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": true
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(31, 41, 55)",
+          "contrastRatio": 14.68,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Dashboard",
+          "Onboarding Queue"
+        ],
+        "totalItems": 3,
+        "unexpectedItems": []
+      }
+    }
+  ],
+  "totalConsoleErrors": 2,
+  "totalRpcErrors": 0,
+  "totalNetworkErrors": 0,
+  "totalRoutesAccessible": 2,
+  "totalRoutesBlocked": 0,
+  "timestamp": "2026-08-04T21:21:35.133Z"
+}

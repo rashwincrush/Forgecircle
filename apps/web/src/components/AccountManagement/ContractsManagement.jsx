@@ -5,7 +5,7 @@
  * Shows active/expiring/expired/renewed contracts per tenant.
  *
  * Route: /account-management/contracts
- * Permission: platform.tenants.manage
+ * Permission: platform.tenants.manage.am
  *
  * FSRD Fix 1 (P1) — Built 2026-08-01.
  */

@@ -5,7 +5,7 @@
  * Shows NRR percentage per tenant per period with starting/ending ARR.
  *
  * Route: /account-management/nrr
- * Permission: platform.tenants.manage
+ * Permission: platform.tenants.manage.am
  *
  * FSRD Batch 4 — Built 2026-08-01.
  */

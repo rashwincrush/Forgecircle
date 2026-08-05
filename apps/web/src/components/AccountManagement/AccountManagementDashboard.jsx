@@ -5,7 +5,7 @@
  * Shows renewals pipeline, expansion opportunities, and contract status.
  *
  * Route: /account-management
- * Permission: platform.tenants.manage
+ * Permission: platform.tenants.manage.am
  *
  * FSRD Batch 4 — Built 2026-08-01.
  */

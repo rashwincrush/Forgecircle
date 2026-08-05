@@ -30,7 +30,10 @@ import { getEffectiveRole } from './roleRouting';
 // NOTE: platform.tenants.manage was removed from this list (RC-1 fix, 2026-08-02).
 // It is a PLATFORM-level permission, not a tenant admin console permission.
 // Platform roles (platform_owner, platform_admin, CSM, AM, IO) should NOT pass
-// the admin console gate. They have their own /platform/* routes.
+// the admin console gate. They have their own /platform/*, /implementation/*,
+// /customer-success/*, /account-management/* routes.
+// Permission split (2026-08-05): platform.tenants.manage is now split into:
+//   platform.tenants.manage (PO/PA), .io (IO), .csm (CSM), .am (AM)
 const ADMIN_CONSOLE_PERMISSIONS = [
   'admin.console.access',
   'tenant.members.manage',
@@ -157,7 +160,10 @@ export const canManageTenantMembers = (appContext) =>
  * @returns {boolean}
  */
 export const canManageTenants = (appContext) =>
-  hasPermission(appContext, 'platform.tenants.manage');
+  hasPermission(appContext, 'platform.tenants.manage') ||
+  hasPermission(appContext, 'platform.tenants.manage.io') ||
+  hasPermission(appContext, 'platform.tenants.manage.csm') ||
+  hasPermission(appContext, 'platform.tenants.manage.am');
 
 /**
  * UI capability: can the user invite platform users?
@@ -178,7 +184,14 @@ export const canInvitePlatformUsers = (appContext) =>
  * @returns {boolean}
  */
 export const isPlatformLevelUser = (appContext) =>
-  hasAnyPermission(appContext, ['platform.tenants.manage', 'platform.users.invite', 'platform.packages.manage']);
+  hasAnyPermission(appContext, [
+    'platform.tenants.manage',
+    'platform.tenants.manage.io',
+    'platform.tenants.manage.csm',
+    'platform.tenants.manage.am',
+    'platform.users.invite',
+    'platform.packages.manage',
+  ]);
 
 /**
  * UI capability: is the user a platform support agent?
@@ -220,7 +233,13 @@ export const isPlatformSupportUser = (appContextOrRole) => {
  * @returns {boolean}
  */
 export const canStartTenantViewAs = (appContext) =>
-  hasAnyPermission(appContext, ['platform.impersonation.start', 'platform.tenants.manage']);
+  hasAnyPermission(appContext, [
+    'platform.impersonation.start',
+    'platform.tenants.manage',
+    'platform.tenants.manage.io',
+    'platform.tenants.manage.csm',
+    'platform.tenants.manage.am',
+  ]);
 
 // ─── Data Action Capabilities ─────────────────────────────────────────────
 // These are blocked for platform_support AND during any view-as/preview mode.

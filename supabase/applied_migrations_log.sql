@@ -19576,3 +19576,30 @@ COMMIT;
 --       so PO is a pure platform user and doesn't see tenant-scoped sidebar items
 -- Applied via ForgeCircle MCP apply_migration
 -- Verified: RPC has platform.support.access check, 3 FK constraints exist, PO tenant_memberships=0
+
+-- 2026-08-05: fix_notify_tenant_deactivated_invalid_enum
+-- Fixed pre-existing bug: notify_tenant_deactivated() trigger checked for 'inactive' status
+-- which doesn't exist in tenant_status_enum. Changed to check 'suspended' and 'terminated'.
+-- Applied via ForgeCircle MCP apply_migration
+
+-- 2026-08-05: platform_role_gaps_batch4_enums
+-- Added enum values: tenant_status_enum+'onboarding', notification_module+'platform', notification_category+'platform_ops'
+-- Applied via ForgeCircle MCP apply_migration
+
+-- 2026-08-05: platform_role_gaps_batch4_main
+-- G6: Added lifecycle_stage column to tenants table with state machine values
+-- G8: Created platform_role_audit_log table with RLS (insert by authenticated, read by PO/PA)
+-- W8: Created trigger_onboarding_complete_to_csm() — auto-creates health score on onboarding completion
+-- G7: Added 5 platform notification types (renewal_due, health_drop, onboarding_complete, tenant_created, tenant_suspended)
+-- G6: Created trigger_health_score_lifecycle_update() — auto-marks tenant at_risk when health score < 50
+-- Applied via ForgeCircle MCP apply_migration
+-- Verified: tenants.lifecycle_stage populated, platform_role_audit_log table exists, triggers active, notification types inserted
+
+-- 2026-08-05: split_platform_tenants_manage_permission
+-- Eagle 7 Force Multiplier fix: Split platform.tenants.manage into role-specific permissions
+-- Added 3 new permissions: platform.tenants.manage.io, platform.tenants.manage.csm, platform.tenants.manage.am
+-- Removed platform.tenants.manage from IO, CSM, AM in role_permissions
+-- Added role-specific permissions to IO, CSM, AM
+-- PO and PA retain platform.tenants.manage
+-- Applied via ForgeCircle MCP apply_migration
+-- Verified: IO has .io, CSM has .csm, AM has .am, PO/PA have base permission

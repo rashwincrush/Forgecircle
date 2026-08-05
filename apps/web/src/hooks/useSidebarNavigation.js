@@ -276,8 +276,11 @@ export function useSidebarNavigation() {
   const isPlatformSupport = isPlatformSupportUser(role);
   // A platform-level user who also has a tenant role should still see tenant-scoped items.
   // Pure platform users (no tenant role) get the streamlined sidebar.
-  const hasTenantRole = !!(appContext?.tenant_role && appContext.tenant_role !== 'student')
-    || !!(tenantRole && tenantRole !== 'student' && !isPlatformLevel);
+  // Exception: platform_owner always gets a clean platform-only sidebar (they have View-As for tenant context).
+  const hasTenantRole = role === 'platform_owner'
+    ? false
+    : !!(appContext?.tenant_role && appContext.tenant_role !== 'student')
+      || !!(tenantRole && tenantRole !== 'student' && !isPlatformLevel);
   const plan = profile?.plan || 'alumni_connect';
 
   // Merge: entitlements win over global flags (Phase 3 resolution order)

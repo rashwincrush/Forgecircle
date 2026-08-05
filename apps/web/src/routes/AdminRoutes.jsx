@@ -56,6 +56,7 @@ const TenantSetupWizard = lazy(() => import('../components/Platform/TenantSetupW
 const TenantListPage = lazy(() => import('../components/Platform/TenantListPage'));
 const TenantDetailPage = lazy(() => import('../components/Platform/TenantDetailPage'));
 const TemplateStudio = lazy(() => import('../components/Platform/TemplateStudio'));
+const SandboxAnalyticsDashboard = lazy(() => import('../components/Platform/SandboxAnalyticsDashboard'));
 const PlatformHealthDashboard = lazy(() => import('../components/Platform/PlatformHealthDashboard'));
 
 // Implementation Officer, CSM, AM role dashboards (FSRD Batch 2-4, 2026-08-01)
@@ -254,30 +255,33 @@ export default function AdminRoutes() {
         </>
       )}
 
-      {/* Implementation Officer hub — gated by platform.tenants.manage.
+      {/* Implementation Officer hub — gated by platform.tenants.manage.io.
           IO manages tenant onboarding sessions. NOT wrapped in AdminGate.
-          FSRD Batch 2 (2026-08-01): Role-exclusive routes for implementation_officer. */}
-      <Route path="/implementation" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><ImplementationDashboard /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/implementation/onboarding" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><OnboardingQueue /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/implementation/onboarding/:sessionId" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><OnboardingCaseDetail /></ErrorBoundary></ProtectedRoute>} />
+          FSRD Batch 2 (2026-08-01): Role-exclusive routes for implementation_officer.
+          Permission split (2026-08-05): platform.tenants.manage → platform.tenants.manage.io */}
+      <Route path="/implementation" element={<ProtectedRoute requiredPermission="platform.tenants.manage.io" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><ImplementationDashboard /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/implementation/onboarding" element={<ProtectedRoute requiredPermission="platform.tenants.manage.io" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><OnboardingQueue /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/implementation/onboarding/:sessionId" element={<ProtectedRoute requiredPermission="platform.tenants.manage.io" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><OnboardingCaseDetail /></ErrorBoundary></ProtectedRoute>} />
 
-      {/* Customer Success Manager hub — gated by platform.tenants.manage.
+      {/* Customer Success Manager hub — gated by platform.tenants.manage.csm.
           CSM manages tenant health, renewals, QBRs. NOT wrapped in AdminGate.
-          FSRD Batch 3 (2026-08-01): Role-exclusive routes for customer_success_manager. */}
-      <Route path="/customer-success" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><CustomerSuccessDashboard /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/customer-success/health" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><TenantHealthPage /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/customer-success/renewals" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><RenewalsPipeline /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/customer-success/qbrs" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><QBRSessions /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/customer-success/engagement" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><EngagementMetrics /></ErrorBoundary></ProtectedRoute>} />
+          FSRD Batch 3 (2026-08-01): Role-exclusive routes for customer_success_manager.
+          Permission split (2026-08-05): platform.tenants.manage → platform.tenants.manage.csm */}
+      <Route path="/customer-success" element={<ProtectedRoute requiredPermission="platform.tenants.manage.csm" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><CustomerSuccessDashboard /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/customer-success/health" element={<ProtectedRoute requiredPermission="platform.tenants.manage.csm" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><TenantHealthPage /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/customer-success/renewals" element={<ProtectedRoute requiredPermission="platform.tenants.manage.csm" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><RenewalsPipeline /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/customer-success/qbrs" element={<ProtectedRoute requiredPermission="platform.tenants.manage.csm" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><QBRSessions /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/customer-success/engagement" element={<ProtectedRoute requiredPermission="platform.tenants.manage.csm" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><EngagementMetrics /></ErrorBoundary></ProtectedRoute>} />
 
-      {/* Account Manager hub — gated by platform.tenants.manage.
+      {/* Account Manager hub — gated by platform.tenants.manage.am.
           AM manages renewals pipeline, expansion, contracts. NOT wrapped in AdminGate.
-          FSRD Batch 4 (2026-08-01): Role-exclusive routes for account_manager. */}
-      <Route path="/account-management" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AccountManagementDashboard /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/account-management/renewals" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><RenewalsPipeline /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/account-management/expansion" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><ExpansionOpportunities /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/account-management/contracts" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><ContractsManagement /></ErrorBoundary></ProtectedRoute>} />
-      <Route path="/account-management/nrr" element={<ProtectedRoute requiredPermission="platform.tenants.manage" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><NRRSnapshots /></ErrorBoundary></ProtectedRoute>} />
+          FSRD Batch 4 (2026-08-01): Role-exclusive routes for account_manager.
+          Permission split (2026-08-05): platform.tenants.manage → platform.tenants.manage.am */}
+      <Route path="/account-management" element={<ProtectedRoute requiredPermission="platform.tenants.manage.am" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AccountManagementDashboard /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/account-management/renewals" element={<ProtectedRoute requiredPermission="platform.tenants.manage.am" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><RenewalsPipeline /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/account-management/expansion" element={<ProtectedRoute requiredPermission="platform.tenants.manage.am" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><ExpansionOpportunities /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/account-management/contracts" element={<ProtectedRoute requiredPermission="platform.tenants.manage.am" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><ContractsManagement /></ErrorBoundary></ProtectedRoute>} />
+      <Route path="/account-management/nrr" element={<ProtectedRoute requiredPermission="platform.tenants.manage.am" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><NRRSnapshots /></ErrorBoundary></ProtectedRoute>} />
 
       {/* Platform Operations hub — super-admin and platform staff */}
       <Route
@@ -391,6 +395,19 @@ export default function AdminRoutes() {
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading feature coverage...</div>}>
                   <FeatureCoverageConsole />
+                </Suspense>
+              </ErrorBoundary>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/platform/sandbox-analytics"
+        element={
+          <ProtectedRoute requiredPermission="platform.tenants.manage">
+              <ErrorBoundary>
+                <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading sandbox analytics...</div>}>
+                  <SandboxAnalyticsDashboard />
                 </Suspense>
               </ErrorBoundary>
           </ProtectedRoute>

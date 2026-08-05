@@ -1,0 +1,629 @@
+{
+  "roleId": "account_manager",
+  "roleLabel": "Account Manager",
+  "email": "am@forgecircle.test",
+  "loginSuccess": true,
+  "loginUrl": "/account-management",
+  "loginConsoleErrors": [
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    },
+    {
+      "type": "error",
+      "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+      "step": "login"
+    }
+  ],
+  "loginRpcErrors": [],
+  "loginNetworkErrors": [],
+  "routes": [
+    {
+      "path": "/account-management",
+      "label": "AM Dashboard",
+      "finalUrl": "/account-management",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Account Management Dashboard",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "AM Dashboard"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/account_manager-_account-management.png",
+      "buttons": [
+        {
+          "text": "Account Management",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "5",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(100, 116, 139)",
+          "contrastRatio": 4.55,
+          "contrastOk": true,
+          "borderColor": "rgb(100, 116, 139)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(100, 116, 139)",
+          "contrastRatio": 4.55,
+          "contrastOk": true,
+          "borderColor": "rgb(100, 116, 139)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test AMAccount Manager",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(55, 65, 81)",
+          "contrastRatio": 10.31,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Dashboard",
+          "Renewals Pipeline",
+          "Expansion",
+          "Contracts",
+          "NRR Snapshots"
+        ],
+        "totalItems": 6,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/account-management/renewals",
+      "label": "Renewals Pipeline",
+      "finalUrl": "/account-management/renewals",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Renewals Pipeline",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Renewals Pipeline"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/account_manager-_account-management_renewals.png",
+      "buttons": [
+        {
+          "text": "Account Management",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "5",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(100, 116, 139)",
+          "contrastRatio": 4.55,
+          "contrastOk": true,
+          "borderColor": "rgb(100, 116, 139)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(100, 116, 139)",
+          "contrastRatio": 4.55,
+          "contrastOk": true,
+          "borderColor": "rgb(100, 116, 139)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test AMAccount Manager",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(55, 65, 81)",
+          "contrastRatio": 10.31,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Dashboard",
+          "Renewals Pipeline",
+          "Expansion",
+          "Contracts",
+          "NRR Snapshots"
+        ],
+        "totalItems": 6,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/account-management/expansion",
+      "label": "Expansion Opportunities",
+      "finalUrl": "/account-management/expansion",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Expansion Opportunities",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Expansion Opportunities"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/account_manager-_account-management_expansion.png",
+      "buttons": [
+        {
+          "text": "Account Management",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "5",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(100, 116, 139)",
+          "contrastRatio": 4.55,
+          "contrastOk": true,
+          "borderColor": "rgb(100, 116, 139)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(100, 116, 139)",
+          "contrastRatio": 4.55,
+          "contrastOk": true,
+          "borderColor": "rgb(100, 116, 139)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test AMAccount Manager",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(55, 65, 81)",
+          "contrastRatio": 10.31,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Dashboard",
+          "Renewals Pipeline",
+          "Expansion",
+          "Contracts",
+          "NRR Snapshots"
+        ],
+        "totalItems": 6,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/account-management/contracts",
+      "label": "Contracts Management",
+      "finalUrl": "/account-management/contracts",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "Contracts",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "Contracts Management"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/account_manager-_account-management_contracts.png",
+      "buttons": [
+        {
+          "text": "Account Management",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "5",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(100, 116, 139)",
+          "contrastRatio": 4.55,
+          "contrastOk": true,
+          "borderColor": "rgb(100, 116, 139)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(100, 116, 139)",
+          "contrastRatio": 4.55,
+          "contrastOk": true,
+          "borderColor": "rgb(100, 116, 139)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test AMAccount Manager",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(55, 65, 81)",
+          "contrastRatio": 10.31,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Dashboard",
+          "Renewals Pipeline",
+          "Expansion",
+          "Contracts",
+          "NRR Snapshots"
+        ],
+        "totalItems": 6,
+        "unexpectedItems": []
+      }
+    },
+    {
+      "path": "/account-management/nrr",
+      "label": "NRR Snapshots",
+      "finalUrl": "/account-management/nrr",
+      "redirected": false,
+      "redirectedTo": "",
+      "headingFound": true,
+      "headingText": "NRR Snapshots",
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "step": "NRR Snapshots"
+        }
+      ],
+      "rpcErrors": [],
+      "networkErrors": [],
+      "screenshotPath": "tests/e2e/platform/screenshots/account_manager-_account-management_nrr.png",
+      "buttons": [
+        {
+          "text": "Account Management",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "5",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.06,
+          "contrastOk": true,
+          "borderColor": "rgb(15, 23, 42)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Collapse",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(100, 116, 139)",
+          "contrastRatio": 4.55,
+          "contrastOk": true,
+          "borderColor": "rgb(100, 116, 139)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Logout",
+          "bg": "rgb(248, 250, 252)",
+          "color": "rgb(100, 116, 139)",
+          "contrastRatio": 4.55,
+          "contrastOk": true,
+          "borderColor": "rgb(100, 116, 139)",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Test AMAccount Manager",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(15, 23, 42)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgb(229, 231, 235)",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Decline",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(55, 65, 81)",
+          "contrastRatio": 10.31,
+          "contrastOk": true,
+          "borderColor": "rgb(209, 213, 219)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "Accept All",
+          "bg": "rgb(15, 23, 42)",
+          "color": "rgb(255, 255, 255)",
+          "contrastRatio": 17.85,
+          "contrastOk": true,
+          "borderColor": "rgba(0, 0, 0, 0)",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "sidebar": {
+        "visibleGroups": [
+          "Dashboard",
+          "Dashboard",
+          "Renewals Pipeline",
+          "Expansion",
+          "Contracts",
+          "NRR Snapshots"
+        ],
+        "totalItems": 6,
+        "unexpectedItems": []
+      }
+    }
+  ],
+  "totalConsoleErrors": 5,
+  "totalRpcErrors": 0,
+  "totalNetworkErrors": 0,
+  "totalRoutesAccessible": 5,
+  "totalRoutesBlocked": 0,
+  "timestamp": "2026-08-04T20:25:31.651Z"
+}

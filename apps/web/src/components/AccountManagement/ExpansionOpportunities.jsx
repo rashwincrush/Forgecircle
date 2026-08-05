@@ -5,7 +5,7 @@
  * Shows upsell/cross-sell/addon/tier_upgrade opportunities per tenant.
  *
  * Route: /account-management/expansion
- * Permission: platform.tenants.manage
+ * Permission: platform.tenants.manage.am
  *
  * FSRD Fix 1 (P1) — Built 2026-08-01.
  */

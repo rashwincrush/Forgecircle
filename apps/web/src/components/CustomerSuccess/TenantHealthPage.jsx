@@ -5,7 +5,7 @@
  * Shows health indicators per tenant: active users, engagement, last activity.
  *
  * Route: /customer-success/health
- * Permission: platform.tenants.manage
+ * Permission: platform.tenants.manage.csm
  *
  * FSRD Batch 3 — Built 2026-08-01.
  */

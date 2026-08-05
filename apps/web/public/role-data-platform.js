@@ -159,20 +159,21 @@ window.ROLE_DATA_PLATFORM = [
         gate: false,
         tags: [
           { type: 'new', label: 'Expanded' },
-          { type: 'missing', label: 'No View-As' }
+          { type: 'new', label: 'View-As Available' }
         ],
         see: [
           'Support Tickets queue — PO has platform.support.access',
           'Access Control panel — PO has platform.security.alert (manage security alerts)',
           'Role Swap option to switch between assigned roles — PO has platform.roleplay.swap',
-          'CANNOT use View-As impersonation — PO lacks platform.impersonation.start (only platform_support has this)'
+          'View-As impersonation — PO receives ALL permissions from permission_catalog at runtime via get_my_permissions(), including platform.impersonation.start'
         ],
         do: [
           'Open Support Tickets queue → view and manage tenant support requests',
           'Open Access Control → manage security alerts',
-          'Use Role Swap to switch to another assigned role'
+          'Use Role Swap to switch to another assigned role',
+          'Use View-As impersonation to view the platform as another user (PO has all permissions including platform.impersonation.start)'
         ],
-        endAction: 'Support and security managed — role swapped as needed. No View-As impersonation.'
+        endAction: 'Support and security managed — role swapped or View-As used as needed.'
       },
       {
         num: 9,

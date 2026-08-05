@@ -5,7 +5,7 @@
  * Shows scheduled/completed/cancelled/rescheduled QBR sessions per tenant.
  *
  * Route: /customer-success/qbrs
- * Permission: platform.tenants.manage
+ * Permission: platform.tenants.manage.csm
  *
  * FSRD Batch 3 — Built 2026-08-01.
  */

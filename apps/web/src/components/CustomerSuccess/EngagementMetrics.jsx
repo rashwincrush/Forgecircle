@@ -5,7 +5,7 @@
  * Shows active_users, sessions, feature_usage, and api_calls per tenant.
  *
  * Route: /customer-success/engagement
- * Permission: platform.tenants.manage
+ * Permission: platform.tenants.manage.csm
  *
  * FSRD Batch 3 — Built 2026-08-01.
  */

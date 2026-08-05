@@ -5,7 +5,7 @@
  * Shows tenants with upcoming renewal dates and contract status.
  *
  * Route: /customer-success/renewals, /account-management/renewals
- * Permission: platform.tenants.manage
+ * Permission: platform.tenants.manage.am
  *
  * FSRD Batch 3-4 — Built 2026-08-01.
  */
