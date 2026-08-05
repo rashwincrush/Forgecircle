@@ -26,8 +26,8 @@ const SANDBOX_ROLE_KEYS = [
 export default function RoleSwitcher({ activeRole, onRoleChange }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [buttonRect, setButtonRect] = useState<DOMRect | null>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [buttonRect, setButtonRect] = useState(null);
+  const buttonRef = useRef(null);
   const current = SANDBOX_ROLE_KEYS.find((r) => r.key === activeRole) || SANDBOX_ROLE_KEYS[0];
 
   useEffect(() => {

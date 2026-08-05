@@ -59,8 +59,8 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
   };
 
   // Get button position for fixed dropdown positioning
-  const [buttonRect, setButtonRect] = useState<DOMRect | null>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [buttonRect, setButtonRect] = useState(null);
+  const buttonRef = useRef(null);
 
   useEffect(() => {
     if (open && buttonRef.current) {
