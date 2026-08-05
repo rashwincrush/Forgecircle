@@ -318,6 +318,12 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'access:all',
     'access:dashboard',
     'platform.tenants.manage.am',
+    'notifications.access',
+    'profile.settings.access',
+    'platform.email.send',
+    'platform.email.send_templated',
+    'platform.entitlements.manage',
+    'platform.packages.manage',
   ],
   platform_support: [
     'access:dashboard',

@@ -847,10 +847,10 @@ window.ROLE_DATA_PLATFORM = [
       p1Count: 0,
       p1Issues: [],
       inspectedOn: '2026-08-05',
-      inspector: 'Live Production UI/UX Inspection Playbook (9 phases + 6 UX categories)',
+      inspector: 'Live Production UI/UX Inspection Playbook (9 phases + 6 UX categories) + Eagle View Audit (AM Deep Audit 2026-08-05)',
       evidencePacket: '.fados/runs/2026-08-03-ship-ready/role-1-account-manager/EVIDENCE_PACKET.md',
-      functionalResult: '5/5 routes accessible, 0 RPC errors, 0 network errors, 0 sidebar leaks',
-      uxResult: 'Cat 1-6 ALL PASS — contrast issue fixed (text-gray-500 → text-gray-800) and re-verified'
+      functionalResult: '5/5 routes accessible, 0 RPC errors, 0 network errors, 0 sidebar leaks. G10 empty state verified (false positive).',
+      uxResult: 'Cat 1-6 ALL PASS — contrast issue fixed and re-verified. AM Deep Audit: 6 missing permissions added to frontend mock (notifications.access, profile.settings.access, platform.email.send, platform.email.send_templated, platform.entitlements.manage, platform.packages.manage). All AM components have empty states and error states.'
     },
     stages: [
       {
