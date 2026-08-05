@@ -77,6 +77,9 @@ export default function GlobalSearch() {
             <div className="p-4 text-sm text-gray-500 text-center" role="status">
               <MagnifyingGlassIcon className="h-8 w-8 mx-auto text-gray-300 mb-2" aria-hidden="true" />
               No results found
+              <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                Try different search terms or browse by category instead.
+              </div>
             </div>
           ) : (
             <div className="py-2">

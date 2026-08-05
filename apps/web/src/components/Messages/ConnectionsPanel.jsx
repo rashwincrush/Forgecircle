@@ -144,6 +144,12 @@ export default function ConnectionsPanel({ currentUserId = null, initialTab = 'r
     accepted: 'No connections yet',
   }), []);
 
+  const guidanceText = useMemo(() => ({
+    received: 'Incoming connection requests will appear here.',
+    sent: 'Connection requests you send will appear here.',
+    accepted: 'Search the directory to find and connect with alumni and peers.',
+  }), []);
+
   const onMessage = (id) => navigate(`/messages?peer=${id}`);
 
   const checkDisconnectImpact = async (peerId) => {
@@ -268,7 +274,10 @@ export default function ConnectionsPanel({ currentUserId = null, initialTab = 'r
           ))}
         </div>
       ) : (
-        <div className="text-sm text-gray-500">{emptyText[active]}</div>
+        <div>
+          <div className="text-sm text-gray-500">{emptyText[active]}</div>
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>{guidanceText[active]}</div>
+        </div>
       ))}
 
       {disconnectTarget && (

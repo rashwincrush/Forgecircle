@@ -95,6 +95,9 @@ export default function JobPostingFunnel({ jobId }) {
           <div style={{ fontSize: '14px', fontWeight: 500 }}>
             No application data yet
           </div>
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            Applications will appear here once candidates start applying to your job postings.
+          </div>
         </div>
       </div>
     );

@@ -64,6 +64,9 @@ export default function AlumniEngagementScore({ academicYear }) {
         </h3>
         <div style={{ textAlign: 'center', padding: '30px 20px', color: '#6b7280' }}>
           No alumni engagement data available yet.
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            Engagement metrics will populate as alumni interact with the platform.
+          </div>
         </div>
       </div>
     );

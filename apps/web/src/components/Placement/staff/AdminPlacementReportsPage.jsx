@@ -208,7 +208,12 @@ export default function AdminPlacementReportsPage({ embedded = false }) {
           <tbody className="bg-white divide-y divide-gray-200">
             {(!rows || rows.length === 0) && (
               <tr>
-                <td colSpan={columns.length} className="px-6 py-8 text-center text-gray-500">No data available.</td>
+                <td colSpan={columns.length} className="px-6 py-8 text-center text-gray-500">
+                  No data available.
+                  <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                    Reports will appear here once placement data is collected. Try adjusting filters or check back later.
+                  </div>
+                </td>
               </tr>
             )}
             {rows?.map((row, i) => (

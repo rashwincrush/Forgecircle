@@ -237,9 +237,23 @@ const MentorshipStatus = () => {
         <Box sx={{ p: 3 }}>
           {loading ? <CircularProgress /> : (
             tab === 0 ? (
-              receivedRequests.length > 0 ? receivedRequests.map(r => renderRequestCard(r, 'received')) : <Typography>No requests received.</Typography>
+              receivedRequests.length > 0 ? receivedRequests.map(r => renderRequestCard(r, 'received')) : (
+                <Box>
+                  <Typography>No requests received.</Typography>
+                  <Typography style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                    Mentorship requests from others will appear here.
+                  </Typography>
+                </Box>
+              )
             ) : (
-              sentRequests.length > 0 ? sentRequests.map(r => renderRequestCard(r, 'sent')) : <Typography>You haven't sent any requests.</Typography>
+              sentRequests.length > 0 ? sentRequests.map(r => renderRequestCard(r, 'sent')) : (
+                <Box>
+                  <Typography>You haven't sent any requests.</Typography>
+                  <Typography style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                    Browse mentors and send a request to get started.
+                  </Typography>
+                </Box>
+              )
             )
           )}
         </Box>

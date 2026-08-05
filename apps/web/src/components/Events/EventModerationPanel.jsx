@@ -151,7 +151,12 @@ export default function EventModerationPanel() {
       </div>
 
       {events.length === 0 ? (
-        <div className="p-8 bg-white rounded-xl shadow text-center text-gray-600">No pending events.</div>
+        <div className="p-8 bg-white rounded-xl shadow text-center text-gray-600">
+          No pending events.
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            Events awaiting moderation will appear here when submitted.
+          </div>
+        </div>
       ) : (
         <div className="space-y-4">
           {events.map((ev) => (

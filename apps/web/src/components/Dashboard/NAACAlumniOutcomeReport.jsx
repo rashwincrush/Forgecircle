@@ -76,6 +76,9 @@ export default function NAACAlumniOutcomeReport({ academicYear }) {
         </h3>
         <div style={{ textAlign: 'center', padding: '30px 20px', color: '#6b7280' }}>
           No NAAC data available for this period.
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            NAAC metrics will populate once alumni outcome data is recorded for this academic year.
+          </div>
         </div>
       </div>
     );

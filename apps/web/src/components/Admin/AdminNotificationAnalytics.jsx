@@ -142,7 +142,12 @@ export default function AdminNotificationAnalytics() {
             </tbody>
           </table>
           {stats.rows.length === 0 && (
-            <div className="p-8 text-center text-gray-500">No data for selected period.</div>
+            <div className="p-8 text-center text-gray-500">
+              No data for selected period.
+              <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                Try selecting a different date range or check back after notifications are sent.
+              </div>
+            </div>
           )}
         </div>
       )}

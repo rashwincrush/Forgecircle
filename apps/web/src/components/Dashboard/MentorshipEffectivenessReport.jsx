@@ -53,6 +53,9 @@ export default function MentorshipEffectivenessReport() {
         </h3>
         <div style={{ textAlign: 'center', padding: '30px 20px', color: '#6b7280' }}>
           No mentorship data available yet.
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            Effectiveness metrics will appear here once mentorship sessions are completed.
+          </div>
         </div>
       </div>
     );

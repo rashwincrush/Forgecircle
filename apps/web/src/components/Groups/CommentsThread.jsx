@@ -109,7 +109,12 @@ export default function CommentsThread({ postId, group, isMember }) {
   return (
     <div className="space-y-4">
       {!loading && comments.length === 0 && (
-        <div className="text-sm opacity-70">No comments yet.</div>
+        <div className="text-sm opacity-70">
+          No comments yet.
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            Be the first to share your thoughts.
+          </div>
+        </div>
       )}
 
       <ul className="space-y-3">

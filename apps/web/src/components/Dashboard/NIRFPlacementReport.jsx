@@ -76,6 +76,9 @@ export default function NIRFPlacementReport({ academicYear }) {
         </h3>
         <div style={{ textAlign: 'center', padding: '30px 20px', color: '#6b7280' }}>
           No NIRF data available for this period.
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            NIRF placement data will appear here once placement outcomes are recorded for this period.
+          </div>
         </div>
       </div>
     );

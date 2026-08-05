@@ -329,7 +329,12 @@ export default function SupportTicketDetail({ ticketId, onBack }) {
           </div>
         </div>
       ) : (
-        <div className="text-xs text-gray-400 text-center py-2">No messages yet.</div>
+        <div className="text-xs text-gray-400 text-center py-2">
+          No messages yet.
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            Start the conversation by sending a message below.
+          </div>
+        </div>
       )}
 
       {history.length > 0 && (

@@ -52,6 +52,9 @@ export default function CohortTrackingDashboard() {
         </h3>
         <div style={{ textAlign: 'center', padding: '30px 20px', color: '#6b7280' }}>
           No cohort data available yet.
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            Cohort tracking data will appear here once student batch data is recorded.
+          </div>
         </div>
       </div>
     );

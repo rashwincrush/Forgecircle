@@ -121,6 +121,9 @@ export default function StudentPlacementDrivesSection() {
       <div className="bg-white rounded-lg shadow p-6" data-testid="student-placement-drives">
         <h2 className="text-lg font-semibold mb-2">Placement Drives</h2>
         <p className="text-gray-500">No open placement drives right now.</p>
+        <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+          Check back soon or ask your placement officer about upcoming opportunities.
+        </div>
       </div>
     );
   }
@@ -213,7 +216,12 @@ export default function StudentPlacementDrivesSection() {
             </div>
 
             {driveJobs[drive.id]?.length === 0 ? (
-              <p className="text-sm text-gray-500">No jobs listed for this drive yet.</p>
+              <>
+                <p className="text-sm text-gray-500">No jobs listed for this drive yet.</p>
+                <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                  Check back later or contact your placement officer for updates on this drive.
+                </div>
+              </>
             ) : (
               <div className="space-y-2">
                 {driveJobs[drive.id].map((job) => (

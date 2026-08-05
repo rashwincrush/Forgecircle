@@ -629,7 +629,12 @@ const CSVImportExport = () => {
               <CircularProgress />
             </Box>
           ) : importHistory.length === 0 ? (
-            <Alert severity="info">No import history found</Alert>
+            <Alert severity="info">
+              No import history found
+              <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                Import history will appear here after you run your first CSV import.
+              </div>
+            </Alert>
           ) : (
             <TableContainer>
               <Table>

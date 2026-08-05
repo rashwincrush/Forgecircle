@@ -84,6 +84,9 @@ export default function DepartmentPlacementReport({ academicYear }) {
           <div style={{ fontSize: '14px', fontWeight: 500 }}>
             No department-wise data available yet
           </div>
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            Department placement statistics will appear here once placement data is recorded.
+          </div>
         </div>
       </div>
     );

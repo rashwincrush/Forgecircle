@@ -195,7 +195,12 @@ function StudentPlacementDriveDetailContent() {
       <div>
         <h3 className="text-md font-semibold text-gray-900 mb-3">Jobs in this drive</h3>
         {jobs.length === 0 ? (
-          <p className="text-sm text-gray-500">No jobs listed for this drive yet.</p>
+          <>
+            <p className="text-sm text-gray-500">No jobs listed for this drive yet.</p>
+            <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+              Check back later or contact your placement officer for updates on this drive.
+            </div>
+          </>
         ) : (
           <div className="space-y-3">
             {jobs.map((job) => (

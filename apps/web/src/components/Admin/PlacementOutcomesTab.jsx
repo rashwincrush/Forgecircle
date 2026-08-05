@@ -40,7 +40,14 @@ function SectionTitle({ children }) {
 }
 
 function SimpleTable({ headers, rows, testId }) {
-  if (!rows.length) return <p className="text-sm text-gray-500">No data for this view.</p>;
+  if (!rows.length) return (
+    <div>
+      <p className="text-sm text-gray-500">No data for this view.</p>
+      <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+        Placement outcome data will appear here once outcomes are recorded for the selected period.
+      </div>
+    </div>
+  );
   return (
     <div className="overflow-x-auto border border-gray-200 rounded-lg" data-testid={testId}>
       <table className="min-w-full text-sm text-left">
