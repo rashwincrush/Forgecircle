@@ -34,16 +34,19 @@ export default function DrivesMatchingProfile() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const fetchDrives = useCallback(async () => {
     if (!user?.id) return;
     setLoading(true);
+    setError(false);
     try {
       const result = await getDrivesMatchingProfile(user.id);
       setData(result);
     } catch (err) {
       logger.error('[DrivesMatchingProfile] Error:', err);
       setData(null);
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -64,6 +67,27 @@ export default function DrivesMatchingProfile() {
   }
 
   const drives = data?.items || [];
+
+  if (error) {
+    return (
+      <div className="v3-card" style={{ padding: '20px' }}>
+        <h3 className="v3-card-title" style={{ fontSize: '16px', marginBottom: '8px' }}>
+          Drives matching your profile
+        </h3>
+        <div style={{ textAlign: 'center', padding: '30px 20px', color: '#6b7280' }}>
+          <div style={{ fontSize: '14px', fontWeight: 500, marginBottom: '4px' }}>
+            Could not load placement drives
+          </div>
+          <div style={{ fontSize: '13px', marginBottom: '12px' }}>
+            We couldn't fetch drive data. Please try again.
+          </div>
+          <button onClick={fetchDrives} style={{ fontSize: '13px', fontWeight: 600, color: '#475569', textDecoration: 'underline' }}>
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (drives.length === 0) {
     return (

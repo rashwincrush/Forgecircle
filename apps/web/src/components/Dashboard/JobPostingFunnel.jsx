@@ -21,6 +21,7 @@ export default function JobPostingFunnel({ jobId }) {
   const [allJobs, setAllJobs] = useState([]);
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     setSelectedJobId(jobId || null);
@@ -30,6 +31,7 @@ export default function JobPostingFunnel({ jobId }) {
     let isMounted = true;
     async function fetchFunnel() {
       setLoading(true);
+      setError(false);
       try {
         const result = await getJobPostingFunnel(selectedJobId);
         if (!isMounted) return;
@@ -44,6 +46,7 @@ export default function JobPostingFunnel({ jobId }) {
         logger.error('[JobPostingFunnel] Error:', err);
         if (!selectedJobId) setAllJobs([]);
         setJob(null);
+        setError(true);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -57,6 +60,27 @@ export default function JobPostingFunnel({ jobId }) {
       <div className="v3-card" style={{ padding: '20px' }}>
         <div className="skeleton-line" style={{ width: '40%', height: '16px', marginBottom: '16px' }} />
         <div style={{ height: '280px', background: '#f9fafb', borderRadius: '8px' }} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="v3-card" style={{ padding: '20px' }}>
+        <h3 className="v3-card-title" style={{ fontSize: '16px', marginBottom: '8px' }}>
+          Application Funnel
+        </h3>
+        <div style={{ textAlign: 'center', padding: '30px 20px', color: '#6b7280' }}>
+          <div style={{ fontSize: '14px', fontWeight: 500, marginBottom: '4px' }}>
+            Could not load application data
+          </div>
+          <div style={{ fontSize: '13px', marginBottom: '12px' }}>
+            We couldn't fetch funnel data. Please try again.
+          </div>
+          <button onClick={() => setSelectedJobId(selectedJobId)} style={{ fontSize: '13px', fontWeight: 600, color: '#475569', textDecoration: 'underline' }}>
+            Retry
+          </button>
+        </div>
       </div>
     );
   }

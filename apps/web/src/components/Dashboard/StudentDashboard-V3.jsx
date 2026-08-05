@@ -133,7 +133,7 @@ export default function StudentDashboardV3() {
           <div className="v3-stat-icon"><UsersIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Alumni Network</div>
-            <div className="v3-stat-value">{loading ? '—' : (counts.total_alumni ?? 0).toLocaleString()}</div>
+            <div className="v3-stat-value">{loading ? '—' : error ? 'Unavailable' : (counts.total_alumni ?? 0).toLocaleString()}</div>
             <div className="v3-stat-change positive"><ArrowUpIcon /> Connect</div>
           </div>
         </div>
@@ -141,7 +141,7 @@ export default function StudentDashboardV3() {
           <div className="v3-stat-icon"><AcademicCapIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Mentors</div>
-            <div className="v3-stat-value">{loading ? '—' : (counts.active_mentors ?? 0)}</div>
+            <div className="v3-stat-value">{loading ? '—' : error ? 'Unavailable' : (counts.active_mentors ?? 0)}</div>
             <div className="v3-stat-change positive"><ArrowUpIcon /> Find a mentor</div>
           </div>
         </div>
@@ -149,7 +149,7 @@ export default function StudentDashboardV3() {
           <div className="v3-stat-icon"><BriefcaseIcon /></div>
           <div className="v3-stat-content">
             <div className="v3-stat-label">Open Jobs</div>
-            <div className="v3-stat-value">{loading ? '—' : (counts.active_jobs ?? 0)}</div>
+            <div className="v3-stat-value">{loading ? '—' : error ? 'Unavailable' : (counts.active_jobs ?? 0)}</div>
             <div className="v3-stat-change"><MinusIcon /> Active postings</div>
           </div>
         </div>

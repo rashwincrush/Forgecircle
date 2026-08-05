@@ -17,15 +17,18 @@ export default function NAACAlumniOutcomeReport({ academicYear }) {
   const { canExport, blockReason } = useDataActionGuard();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const fetchReport = useCallback(async () => {
     setLoading(true);
+    setError(false);
     try {
       const result = await getNAACAlumniOutcomeReport(academicYear);
       setData(result);
     } catch (err) {
       logger.error('[NAACAlumniOutcomeReport] Error:', err);
       setData(null);
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -46,6 +49,24 @@ export default function NAACAlumniOutcomeReport({ academicYear }) {
 
   const cohorts = data?.cohorts || [];
   const summary = data?.summary || {};
+
+  if (error) {
+    return (
+      <div className="v3-card" style={{ padding: '20px' }}>
+        <h3 className="v3-card-title" style={{ fontSize: '16px', marginBottom: '8px' }}>
+          NAAC Alumni Outcome Report
+        </h3>
+        <div style={{ textAlign: 'center', padding: '30px 20px', color: '#6b7280' }}>
+          <div style={{ fontSize: '14px', fontWeight: 500, marginBottom: '4px' }}>
+            Could not load NAAC data
+          </div>
+          <button onClick={fetchReport} style={{ fontSize: '13px', fontWeight: 600, color: '#475569', textDecoration: 'underline' }}>
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (cohorts.length === 0) {
     return (
