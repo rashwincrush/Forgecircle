@@ -276,8 +276,9 @@ export function useSidebarNavigation() {
   const isPlatformSupport = isPlatformSupportUser(role);
   // A platform-level user who also has a tenant role should still see tenant-scoped items.
   // Pure platform users (no tenant role) get the streamlined sidebar.
-  // Exception: platform_owner always gets a clean platform-only sidebar (they have View-As for tenant context).
-  const hasTenantRole = role === 'platform_owner'
+  // Exception: platform_owner and platform_admin always get a clean platform-only sidebar
+  // (PO has View-As for tenant context; PA manages from platform level, not tenant level).
+  const hasTenantRole = (role === 'platform_owner' || role === 'platform_admin')
     ? false
     : !!(appContext?.tenant_role && appContext.tenant_role !== 'student')
       || !!(tenantRole && tenantRole !== 'student' && !isPlatformLevel);

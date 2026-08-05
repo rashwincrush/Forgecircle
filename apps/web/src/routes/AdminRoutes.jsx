@@ -57,6 +57,7 @@ const TenantListPage = lazy(() => import('../components/Platform/TenantListPage'
 const TenantDetailPage = lazy(() => import('../components/Platform/TenantDetailPage'));
 const TemplateStudio = lazy(() => import('../components/Platform/TemplateStudio'));
 const SandboxAnalyticsDashboard = lazy(() => import('../components/Platform/SandboxAnalyticsDashboard'));
+const PlatformSettings = lazy(() => import('../components/Platform/PlatformSettings'));
 const PlatformHealthDashboard = lazy(() => import('../components/Platform/PlatformHealthDashboard'));
 
 // Implementation Officer, CSM, AM role dashboards (FSRD Batch 2-4, 2026-08-01)
@@ -408,6 +409,19 @@ export default function AdminRoutes() {
               <ErrorBoundary>
                 <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading sandbox analytics...</div>}>
                   <SandboxAnalyticsDashboard />
+                </Suspense>
+              </ErrorBoundary>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/platform/settings"
+        element={
+          <ProtectedRoute requiredPermission="platform.settings.manage">
+              <ErrorBoundary>
+                <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading platform settings...</div>}>
+                  <PlatformSettings />
                 </Suspense>
               </ErrorBoundary>
           </ProtectedRoute>

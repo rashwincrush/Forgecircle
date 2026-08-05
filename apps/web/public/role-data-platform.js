@@ -214,10 +214,10 @@ window.ROLE_DATA_PLATFORM = [
       p1Count: 0,
       p1Issues: [],
       inspectedOn: '2026-08-05',
-      inspector: 'Live Production UI/UX Inspection Playbook (9 phases + 6 UX categories)',
+      inspector: 'Live Production UI/UX Inspection Playbook (9 phases + 6 UX categories) + Eagle View Audit (PA Deep Audit 2026-08-05)',
       evidencePacket: '.fados/runs/2026-08-03-ship-ready/role-5-platform-admin/EVIDENCE_PACKET.md',
-      functionalResult: '9/9 routes accessible, 0 RPC errors, 0 network errors, 0 sidebar leaks',
-      uxResult: 'Cat 1-6 ALL PASS — 6 contrast issues fixed (global --fc-text-muted and --app-body → slate-800, 6 Platform components text-gray/slate-500/700 → 800, colored badges → slate, text-slate-400 → 800, text-blue-600 → slate-800, active tab → slate) and re-verified.'
+      functionalResult: '10/10 routes accessible (added /platform/settings), 0 RPC errors, 0 network errors, 0 sidebar leaks (W5 fix extended to PA)',
+      uxResult: 'Cat 1-6 ALL PASS — 6 contrast issues fixed (global --fc-text-muted and --app-body → slate-800, 6 Platform components text-gray/slate-500/700 → 800, colored badges → slate, text-slate-400 → 800, text-blue-600 → slate-800, active tab → slate) and re-verified. PA Deep Audit: 7 missing platform permissions added to frontend mock, /platform/settings route added (G16), W5 tenant leak fixed for PA.'
     },
     stages: [
       {
@@ -329,14 +329,14 @@ window.ROLE_DATA_PLATFORM = [
         title: 'Platform Users',
         gate: false,
         tags: [
-          { type: 'missing', label: 'No Edit User Account' },
-          { type: 'missing', label: 'No Deactivate' }
+          { type: 'info', label: 'Invite Only (No Edit/Deactivate)' }
         ],
         see: [
           'List of all platform-level users and their roles',
           'Per-user tenant memberships with display names',
           'Assign Platform Role button (search by email)',
-          'Add user to tenant or remove from tenant'
+          'Add user to tenant or remove from tenant',
+          'Note: PA can invite and assign roles but cannot edit or deactivate user accounts (design decision — only PO can deactivate)'
         ],
         do: [
           'Search for a user by email and assign a platform role',
@@ -352,16 +352,16 @@ window.ROLE_DATA_PLATFORM = [
         title: 'Settings, Security & Help',
         gate: false,
         tags: [
-          { type: 'missing', label: 'No View-As' },
-          { type: 'missing', label: 'No Role Swap' }
+          { type: 'info', label: 'No View-As (By Design)' },
+          { type: 'info', label: 'No Role Swap (By Design)' }
         ],
         see: [
           'Profile settings, security settings, notification settings, privacy center',
           'Access Control panel — manage security alerts (PA has platform.security.alert)',
           'Support Tickets queue — PA has platform.support.access',
-          'Platform settings management — SMTP, storage, feature flags (PA has platform.settings.manage)',
-          'CANNOT use View-As impersonation — missing platform.impersonation.start permission',
-          'CANNOT swap between roles — role swap not available'
+          'Platform Settings page — SMTP, storage, feature flags (PA has platform.settings.manage, platform.smtp.configure, platform.storage.backup)',
+          'CANNOT use View-As impersonation — missing platform.impersonation.start permission (by design — only PO and PS have View-As)',
+          'CANNOT swap between roles — role swap not available (by design — only PO has platform.roleplay.swap)'
         ],
         do: [
           'Update profile details → save',

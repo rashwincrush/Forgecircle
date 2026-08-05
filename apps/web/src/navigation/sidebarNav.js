@@ -357,6 +357,7 @@ export const NAV_GROUPS = [
       { path: '/platform/feature-coverage', label: 'Feature Coverage', icon: CheckBadgeIcon, permission: 'platform.packages.manage', testId: 'nav-platform-feature-coverage', flag: 'admin_console_enabled', platformOnly: true },
       { path: '/platform/sandbox-analytics', label: 'Sandbox Analytics', icon: RocketLaunchIcon, permission: 'platform.tenants.manage', testId: 'nav-platform-sandbox-analytics', flag: 'admin_console_enabled', platformOnly: true },
       { path: '/platform/access-control', label: 'Access Control', icon: KeyIcon, permission: 'platform.security.alert', testId: 'nav-platform-access-control', flag: 'admin_console_enabled', platformOnly: true, danger: true },
+      { path: '/platform/settings', label: 'Platform Settings', icon: AdjustmentsHorizontalIcon, permission: 'platform.settings.manage', testId: 'nav-platform-settings', flag: 'admin_console_enabled', platformOnly: true },
       { path: '/admin/support', label: 'Support Tickets', icon: TicketIcon, permission: 'platform.support.access', testId: 'nav-platform-support', flag: 'support_assistant_enabled', platformOnly: true },
     ],
   },

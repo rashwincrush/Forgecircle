@@ -19603,3 +19603,9 @@ COMMIT;
 -- PO and PA retain platform.tenants.manage
 -- Applied via ForgeCircle MCP apply_migration
 -- Verified: IO has .io, CSM has .csm, AM has .am, PO/PA have base permission
+
+-- 2026-08-05: create_platform_settings_table
+-- G16 fix: Created platform_settings table with RLS (read by PO/PA, write by PO/PA)
+-- Supports /platform/settings route for PA's platform.settings.manage permission
+-- Applied via ForgeCircle MCP apply_migration
+-- Verified: table exists with RLS enabled
