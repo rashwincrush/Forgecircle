@@ -290,6 +290,42 @@ class JobRepository {
       return 0;
     }
   }
+
+  /// Creates a new job posting in Supabase.
+  /// Returns the created job ID, or null on failure.
+  Future<String?> createJob({
+    required String title,
+    required String description,
+    String? companyName,
+    String? location,
+    String? jobType,
+    String? salaryRange,
+    String? requirements,
+    String? industry,
+    String? experienceLevel,
+  }) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) throw Exception('Not authenticated');
+    try {
+      final data = await supabase.from('jobs').insert({
+        'title': title,
+        'description': description,
+        'company_name': companyName,
+        'location': location,
+        'job_type': jobType,
+        'salary_range': salaryRange,
+        'requirements': requirements,
+        'industry': industry,
+        'experience_level': experienceLevel,
+        'posted_by': userId,
+        'is_active': true,
+        'is_published': true,
+      }).select('id').single();
+      return data['id'] as String?;
+    } on Exception {
+      return null;
+    }
+  }
 }
 
 /// Provides a singleton [JobRepository].

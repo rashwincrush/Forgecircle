@@ -53,6 +53,7 @@ const PWAMetaManager = lazy(() => import('./components/PWA/PWAMetaManager'));
 // Misc lazy imports for routes that stay inline in App.js (auth flow + public pages)
 const RejectionPage = lazy(() => import('./components/Auth/RejectionPage'));
 const ApprovalPendingScreen = lazy(() => import('./components/Auth/ApprovalPendingScreen'));
+const MFARequiredPage = lazy(() => import('./components/Auth/MFARequiredPage'));
 const OnboardingWizard = lazy(() => import('./components/Onboarding/OnboardingWizard'));
 const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
@@ -148,6 +149,7 @@ function AuthenticatedRoutesTree({ roleHomePath }) {
       <Route path="/pending-approval" element={<Navigate to="/approval-pending" replace />} />
       {/* Note: /complete-profile is the canonical route, defined in ProfileRoutes */}
       <Route path="/access-denied" element={<AccessDenied />} />
+      <Route path="/security/mfa-required" element={<MFARequiredPage />} />
       <Route path="*" element={<CatchAllRedirect />} />
     </Routes>
   );

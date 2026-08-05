@@ -529,11 +529,13 @@ class _QuickActionTile extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.accent,
+    this.onTap,
   });
 
   final IconData icon;
   final String label;
   final Color accent;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -541,8 +543,7 @@ class _QuickActionTile extends StatelessWidget {
     return Card(
       child: InkWell(
         borderRadius: AppRadius.lgAll,
-        onTap: () {
-          // Navigation wired in future stories.
+        onTap: onTap ?? () {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('$label — coming soon')),
           );

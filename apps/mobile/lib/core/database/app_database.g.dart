@@ -9288,6 +9288,2134 @@ class NotificationsCompanion extends UpdateCompanion<Notification> {
   }
 }
 
+class $CompaniesTable extends Companies
+    with TableInfo<$CompaniesTable, Company> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CompaniesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _industryMeta =
+      const VerificationMeta('industry');
+  @override
+  late final GeneratedColumn<String> industry = GeneratedColumn<String>(
+      'industry', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _locationMeta =
+      const VerificationMeta('location');
+  @override
+  late final GeneratedColumn<String> location = GeneratedColumn<String>(
+      'location', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _websiteMeta =
+      const VerificationMeta('website');
+  @override
+  late final GeneratedColumn<String> website = GeneratedColumn<String>(
+      'website', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _linkedinUrlMeta =
+      const VerificationMeta('linkedinUrl');
+  @override
+  late final GeneratedColumn<String> linkedinUrl = GeneratedColumn<String>(
+      'linkedin_url', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _logoUrlMeta =
+      const VerificationMeta('logoUrl');
+  @override
+  late final GeneratedColumn<String> logoUrl = GeneratedColumn<String>(
+      'logo_url', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _verificationStatusMeta =
+      const VerificationMeta('verificationStatus');
+  @override
+  late final GeneratedColumn<String> verificationStatus =
+      GeneratedColumn<String>('verification_status', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _relationshipStatusMeta =
+      const VerificationMeta('relationshipStatus');
+  @override
+  late final GeneratedColumn<String> relationshipStatus =
+      GeneratedColumn<String>('relationship_status', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdByMeta =
+      const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+      'created_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _isPublicMeta =
+      const VerificationMeta('isPublic');
+  @override
+  late final GeneratedColumn<bool> isPublic = GeneratedColumn<bool>(
+      'is_public', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_public" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
+        id,
+        name,
+        industry,
+        location,
+        website,
+        linkedinUrl,
+        logoUrl,
+        verificationStatus,
+        relationshipStatus,
+        createdBy,
+        isPublic,
+        tenantId,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'companies';
+  @override
+  VerificationContext validateIntegrity(Insertable<Company> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    }
+    if (data.containsKey('industry')) {
+      context.handle(_industryMeta,
+          industry.isAcceptableOrUnknown(data['industry']!, _industryMeta));
+    }
+    if (data.containsKey('location')) {
+      context.handle(_locationMeta,
+          location.isAcceptableOrUnknown(data['location']!, _locationMeta));
+    }
+    if (data.containsKey('website')) {
+      context.handle(_websiteMeta,
+          website.isAcceptableOrUnknown(data['website']!, _websiteMeta));
+    }
+    if (data.containsKey('linkedin_url')) {
+      context.handle(
+          _linkedinUrlMeta,
+          linkedinUrl.isAcceptableOrUnknown(
+              data['linkedin_url']!, _linkedinUrlMeta));
+    }
+    if (data.containsKey('logo_url')) {
+      context.handle(_logoUrlMeta,
+          logoUrl.isAcceptableOrUnknown(data['logo_url']!, _logoUrlMeta));
+    }
+    if (data.containsKey('verification_status')) {
+      context.handle(
+          _verificationStatusMeta,
+          verificationStatus.isAcceptableOrUnknown(
+              data['verification_status']!, _verificationStatusMeta));
+    }
+    if (data.containsKey('relationship_status')) {
+      context.handle(
+          _relationshipStatusMeta,
+          relationshipStatus.isAcceptableOrUnknown(
+              data['relationship_status']!, _relationshipStatusMeta));
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(_createdByMeta,
+          createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta));
+    }
+    if (data.containsKey('is_public')) {
+      context.handle(_isPublicMeta,
+          isPublic.isAcceptableOrUnknown(data['is_public']!, _isPublicMeta));
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Company map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Company(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name']),
+      industry: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}industry']),
+      location: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}location']),
+      website: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}website']),
+      linkedinUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}linkedin_url']),
+      logoUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}logo_url']),
+      verificationStatus: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}verification_status']),
+      relationshipStatus: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}relationship_status']),
+      createdBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}created_by']),
+      isPublic: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_public'])!,
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at']),
+    );
+  }
+
+  @override
+  $CompaniesTable createAlias(String alias) {
+    return $CompaniesTable(attachedDatabase, alias);
+  }
+}
+
+class Company extends DataClass implements Insertable<Company> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
+  final String id;
+  final String? name;
+  final String? industry;
+  final String? location;
+  final String? website;
+  final String? linkedinUrl;
+  final String? logoUrl;
+  final String? verificationStatus;
+  final String? relationshipStatus;
+  final String? createdBy;
+  final bool isPublic;
+  final String? tenantId;
+  final DateTime? createdAt;
+  const Company(
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
+      this.name,
+      this.industry,
+      this.location,
+      this.website,
+      this.linkedinUrl,
+      this.logoUrl,
+      this.verificationStatus,
+      this.relationshipStatus,
+      this.createdBy,
+      required this.isPublic,
+      this.tenantId,
+      this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
+    if (!nullToAbsent || industry != null) {
+      map['industry'] = Variable<String>(industry);
+    }
+    if (!nullToAbsent || location != null) {
+      map['location'] = Variable<String>(location);
+    }
+    if (!nullToAbsent || website != null) {
+      map['website'] = Variable<String>(website);
+    }
+    if (!nullToAbsent || linkedinUrl != null) {
+      map['linkedin_url'] = Variable<String>(linkedinUrl);
+    }
+    if (!nullToAbsent || logoUrl != null) {
+      map['logo_url'] = Variable<String>(logoUrl);
+    }
+    if (!nullToAbsent || verificationStatus != null) {
+      map['verification_status'] = Variable<String>(verificationStatus);
+    }
+    if (!nullToAbsent || relationshipStatus != null) {
+      map['relationship_status'] = Variable<String>(relationshipStatus);
+    }
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    map['is_public'] = Variable<bool>(isPublic);
+    if (!nullToAbsent || tenantId != null) {
+      map['tenant_id'] = Variable<String>(tenantId);
+    }
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    return map;
+  }
+
+  CompaniesCompanion toCompanion(bool nullToAbsent) {
+    return CompaniesCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      id: Value(id),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
+      industry: industry == null && nullToAbsent
+          ? const Value.absent()
+          : Value(industry),
+      location: location == null && nullToAbsent
+          ? const Value.absent()
+          : Value(location),
+      website: website == null && nullToAbsent
+          ? const Value.absent()
+          : Value(website),
+      linkedinUrl: linkedinUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(linkedinUrl),
+      logoUrl: logoUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(logoUrl),
+      verificationStatus: verificationStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verificationStatus),
+      relationshipStatus: relationshipStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(relationshipStatus),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      isPublic: Value(isPublic),
+      tenantId: tenantId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tenantId),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+    );
+  }
+
+  factory Company.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Company(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String?>(json['name']),
+      industry: serializer.fromJson<String?>(json['industry']),
+      location: serializer.fromJson<String?>(json['location']),
+      website: serializer.fromJson<String?>(json['website']),
+      linkedinUrl: serializer.fromJson<String?>(json['linkedinUrl']),
+      logoUrl: serializer.fromJson<String?>(json['logoUrl']),
+      verificationStatus:
+          serializer.fromJson<String?>(json['verificationStatus']),
+      relationshipStatus:
+          serializer.fromJson<String?>(json['relationshipStatus']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      isPublic: serializer.fromJson<bool>(json['isPublic']),
+      tenantId: serializer.fromJson<String?>(json['tenantId']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String?>(name),
+      'industry': serializer.toJson<String?>(industry),
+      'location': serializer.toJson<String?>(location),
+      'website': serializer.toJson<String?>(website),
+      'linkedinUrl': serializer.toJson<String?>(linkedinUrl),
+      'logoUrl': serializer.toJson<String?>(logoUrl),
+      'verificationStatus': serializer.toJson<String?>(verificationStatus),
+      'relationshipStatus': serializer.toJson<String?>(relationshipStatus),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'isPublic': serializer.toJson<bool>(isPublic),
+      'tenantId': serializer.toJson<String?>(tenantId),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+    };
+  }
+
+  Company copyWith(
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
+          Value<String?> name = const Value.absent(),
+          Value<String?> industry = const Value.absent(),
+          Value<String?> location = const Value.absent(),
+          Value<String?> website = const Value.absent(),
+          Value<String?> linkedinUrl = const Value.absent(),
+          Value<String?> logoUrl = const Value.absent(),
+          Value<String?> verificationStatus = const Value.absent(),
+          Value<String?> relationshipStatus = const Value.absent(),
+          Value<String?> createdBy = const Value.absent(),
+          bool? isPublic,
+          Value<String?> tenantId = const Value.absent(),
+          Value<DateTime?> createdAt = const Value.absent()}) =>
+      Company(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        id: id ?? this.id,
+        name: name.present ? name.value : this.name,
+        industry: industry.present ? industry.value : this.industry,
+        location: location.present ? location.value : this.location,
+        website: website.present ? website.value : this.website,
+        linkedinUrl: linkedinUrl.present ? linkedinUrl.value : this.linkedinUrl,
+        logoUrl: logoUrl.present ? logoUrl.value : this.logoUrl,
+        verificationStatus: verificationStatus.present
+            ? verificationStatus.value
+            : this.verificationStatus,
+        relationshipStatus: relationshipStatus.present
+            ? relationshipStatus.value
+            : this.relationshipStatus,
+        createdBy: createdBy.present ? createdBy.value : this.createdBy,
+        isPublic: isPublic ?? this.isPublic,
+        tenantId: tenantId.present ? tenantId.value : this.tenantId,
+        createdAt: createdAt.present ? createdAt.value : this.createdAt,
+      );
+  Company copyWithCompanion(CompaniesCompanion data) {
+    return Company(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      industry: data.industry.present ? data.industry.value : this.industry,
+      location: data.location.present ? data.location.value : this.location,
+      website: data.website.present ? data.website.value : this.website,
+      linkedinUrl:
+          data.linkedinUrl.present ? data.linkedinUrl.value : this.linkedinUrl,
+      logoUrl: data.logoUrl.present ? data.logoUrl.value : this.logoUrl,
+      verificationStatus: data.verificationStatus.present
+          ? data.verificationStatus.value
+          : this.verificationStatus,
+      relationshipStatus: data.relationshipStatus.present
+          ? data.relationshipStatus.value
+          : this.relationshipStatus,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      isPublic: data.isPublic.present ? data.isPublic.value : this.isPublic,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Company(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('industry: $industry, ')
+          ..write('location: $location, ')
+          ..write('website: $website, ')
+          ..write('linkedinUrl: $linkedinUrl, ')
+          ..write('logoUrl: $logoUrl, ')
+          ..write('verificationStatus: $verificationStatus, ')
+          ..write('relationshipStatus: $relationshipStatus, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('isPublic: $isPublic, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      version,
+      syncStatus,
+      deletedAt,
+      id,
+      name,
+      industry,
+      location,
+      website,
+      linkedinUrl,
+      logoUrl,
+      verificationStatus,
+      relationshipStatus,
+      createdBy,
+      isPublic,
+      tenantId,
+      createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Company &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.industry == this.industry &&
+          other.location == this.location &&
+          other.website == this.website &&
+          other.linkedinUrl == this.linkedinUrl &&
+          other.logoUrl == this.logoUrl &&
+          other.verificationStatus == this.verificationStatus &&
+          other.relationshipStatus == this.relationshipStatus &&
+          other.createdBy == this.createdBy &&
+          other.isPublic == this.isPublic &&
+          other.tenantId == this.tenantId &&
+          other.createdAt == this.createdAt);
+}
+
+class CompaniesCompanion extends UpdateCompanion<Company> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
+  final Value<String> id;
+  final Value<String?> name;
+  final Value<String?> industry;
+  final Value<String?> location;
+  final Value<String?> website;
+  final Value<String?> linkedinUrl;
+  final Value<String?> logoUrl;
+  final Value<String?> verificationStatus;
+  final Value<String?> relationshipStatus;
+  final Value<String?> createdBy;
+  final Value<bool> isPublic;
+  final Value<String?> tenantId;
+  final Value<DateTime?> createdAt;
+  final Value<int> rowid;
+  const CompaniesCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.industry = const Value.absent(),
+    this.location = const Value.absent(),
+    this.website = const Value.absent(),
+    this.linkedinUrl = const Value.absent(),
+    this.logoUrl = const Value.absent(),
+    this.verificationStatus = const Value.absent(),
+    this.relationshipStatus = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.isPublic = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CompaniesCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String id,
+    this.name = const Value.absent(),
+    this.industry = const Value.absent(),
+    this.location = const Value.absent(),
+    this.website = const Value.absent(),
+    this.linkedinUrl = const Value.absent(),
+    this.logoUrl = const Value.absent(),
+    this.verificationStatus = const Value.absent(),
+    this.relationshipStatus = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.isPublic = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id);
+  static Insertable<Company> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? industry,
+    Expression<String>? location,
+    Expression<String>? website,
+    Expression<String>? linkedinUrl,
+    Expression<String>? logoUrl,
+    Expression<String>? verificationStatus,
+    Expression<String>? relationshipStatus,
+    Expression<String>? createdBy,
+    Expression<bool>? isPublic,
+    Expression<String>? tenantId,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (industry != null) 'industry': industry,
+      if (location != null) 'location': location,
+      if (website != null) 'website': website,
+      if (linkedinUrl != null) 'linkedin_url': linkedinUrl,
+      if (logoUrl != null) 'logo_url': logoUrl,
+      if (verificationStatus != null) 'verification_status': verificationStatus,
+      if (relationshipStatus != null) 'relationship_status': relationshipStatus,
+      if (createdBy != null) 'created_by': createdBy,
+      if (isPublic != null) 'is_public': isPublic,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CompaniesCompanion copyWith(
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
+      Value<String?>? name,
+      Value<String?>? industry,
+      Value<String?>? location,
+      Value<String?>? website,
+      Value<String?>? linkedinUrl,
+      Value<String?>? logoUrl,
+      Value<String?>? verificationStatus,
+      Value<String?>? relationshipStatus,
+      Value<String?>? createdBy,
+      Value<bool>? isPublic,
+      Value<String?>? tenantId,
+      Value<DateTime?>? createdAt,
+      Value<int>? rowid}) {
+    return CompaniesCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      industry: industry ?? this.industry,
+      location: location ?? this.location,
+      website: website ?? this.website,
+      linkedinUrl: linkedinUrl ?? this.linkedinUrl,
+      logoUrl: logoUrl ?? this.logoUrl,
+      verificationStatus: verificationStatus ?? this.verificationStatus,
+      relationshipStatus: relationshipStatus ?? this.relationshipStatus,
+      createdBy: createdBy ?? this.createdBy,
+      isPublic: isPublic ?? this.isPublic,
+      tenantId: tenantId ?? this.tenantId,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (industry.present) {
+      map['industry'] = Variable<String>(industry.value);
+    }
+    if (location.present) {
+      map['location'] = Variable<String>(location.value);
+    }
+    if (website.present) {
+      map['website'] = Variable<String>(website.value);
+    }
+    if (linkedinUrl.present) {
+      map['linkedin_url'] = Variable<String>(linkedinUrl.value);
+    }
+    if (logoUrl.present) {
+      map['logo_url'] = Variable<String>(logoUrl.value);
+    }
+    if (verificationStatus.present) {
+      map['verification_status'] = Variable<String>(verificationStatus.value);
+    }
+    if (relationshipStatus.present) {
+      map['relationship_status'] = Variable<String>(relationshipStatus.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (isPublic.present) {
+      map['is_public'] = Variable<bool>(isPublic.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CompaniesCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('industry: $industry, ')
+          ..write('location: $location, ')
+          ..write('website: $website, ')
+          ..write('linkedinUrl: $linkedinUrl, ')
+          ..write('logoUrl: $logoUrl, ')
+          ..write('verificationStatus: $verificationStatus, ')
+          ..write('relationshipStatus: $relationshipStatus, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('isPublic: $isPublic, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PlacementDrivesTable extends PlacementDrives
+    with TableInfo<$PlacementDrivesTable, PlacementDrive> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlacementDrivesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _companyIdMeta =
+      const VerificationMeta('companyId');
+  @override
+  late final GeneratedColumn<String> companyId = GeneratedColumn<String>(
+      'company_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _descriptionMeta =
+      const VerificationMeta('description');
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+      'description', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('scheduled'));
+  static const VerificationMeta _driveDateMeta =
+      const VerificationMeta('driveDate');
+  @override
+  late final GeneratedColumn<DateTime> driveDate = GeneratedColumn<DateTime>(
+      'drive_date', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _locationMeta =
+      const VerificationMeta('location');
+  @override
+  late final GeneratedColumn<String> location = GeneratedColumn<String>(
+      'location', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _eligibleCountMeta =
+      const VerificationMeta('eligibleCount');
+  @override
+  late final GeneratedColumn<int> eligibleCount = GeneratedColumn<int>(
+      'eligible_count', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _placedCountMeta =
+      const VerificationMeta('placedCount');
+  @override
+  late final GeneratedColumn<int> placedCount = GeneratedColumn<int>(
+      'placed_count', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
+        id,
+        companyId,
+        title,
+        description,
+        status,
+        driveDate,
+        location,
+        eligibleCount,
+        placedCount,
+        tenantId,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'placement_drives';
+  @override
+  VerificationContext validateIntegrity(Insertable<PlacementDrive> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('company_id')) {
+      context.handle(_companyIdMeta,
+          companyId.isAcceptableOrUnknown(data['company_id']!, _companyIdMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+          _descriptionMeta,
+          description.isAcceptableOrUnknown(
+              data['description']!, _descriptionMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    if (data.containsKey('drive_date')) {
+      context.handle(_driveDateMeta,
+          driveDate.isAcceptableOrUnknown(data['drive_date']!, _driveDateMeta));
+    }
+    if (data.containsKey('location')) {
+      context.handle(_locationMeta,
+          location.isAcceptableOrUnknown(data['location']!, _locationMeta));
+    }
+    if (data.containsKey('eligible_count')) {
+      context.handle(
+          _eligibleCountMeta,
+          eligibleCount.isAcceptableOrUnknown(
+              data['eligible_count']!, _eligibleCountMeta));
+    }
+    if (data.containsKey('placed_count')) {
+      context.handle(
+          _placedCountMeta,
+          placedCount.isAcceptableOrUnknown(
+              data['placed_count']!, _placedCountMeta));
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PlacementDrive map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlacementDrive(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      companyId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}company_id']),
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title']),
+      description: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}description']),
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      driveDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}drive_date']),
+      location: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}location']),
+      eligibleCount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}eligible_count'])!,
+      placedCount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}placed_count'])!,
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at']),
+    );
+  }
+
+  @override
+  $PlacementDrivesTable createAlias(String alias) {
+    return $PlacementDrivesTable(attachedDatabase, alias);
+  }
+}
+
+class PlacementDrive extends DataClass implements Insertable<PlacementDrive> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
+  final String id;
+  final String? companyId;
+  final String? title;
+  final String? description;
+  final String status;
+  final DateTime? driveDate;
+  final String? location;
+  final int eligibleCount;
+  final int placedCount;
+  final String? tenantId;
+  final DateTime? createdAt;
+  const PlacementDrive(
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
+      this.companyId,
+      this.title,
+      this.description,
+      required this.status,
+      this.driveDate,
+      this.location,
+      required this.eligibleCount,
+      required this.placedCount,
+      this.tenantId,
+      this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || companyId != null) {
+      map['company_id'] = Variable<String>(companyId);
+    }
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || driveDate != null) {
+      map['drive_date'] = Variable<DateTime>(driveDate);
+    }
+    if (!nullToAbsent || location != null) {
+      map['location'] = Variable<String>(location);
+    }
+    map['eligible_count'] = Variable<int>(eligibleCount);
+    map['placed_count'] = Variable<int>(placedCount);
+    if (!nullToAbsent || tenantId != null) {
+      map['tenant_id'] = Variable<String>(tenantId);
+    }
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    return map;
+  }
+
+  PlacementDrivesCompanion toCompanion(bool nullToAbsent) {
+    return PlacementDrivesCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      id: Value(id),
+      companyId: companyId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(companyId),
+      title:
+          title == null && nullToAbsent ? const Value.absent() : Value(title),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      status: Value(status),
+      driveDate: driveDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(driveDate),
+      location: location == null && nullToAbsent
+          ? const Value.absent()
+          : Value(location),
+      eligibleCount: Value(eligibleCount),
+      placedCount: Value(placedCount),
+      tenantId: tenantId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tenantId),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+    );
+  }
+
+  factory PlacementDrive.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlacementDrive(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      id: serializer.fromJson<String>(json['id']),
+      companyId: serializer.fromJson<String?>(json['companyId']),
+      title: serializer.fromJson<String?>(json['title']),
+      description: serializer.fromJson<String?>(json['description']),
+      status: serializer.fromJson<String>(json['status']),
+      driveDate: serializer.fromJson<DateTime?>(json['driveDate']),
+      location: serializer.fromJson<String?>(json['location']),
+      eligibleCount: serializer.fromJson<int>(json['eligibleCount']),
+      placedCount: serializer.fromJson<int>(json['placedCount']),
+      tenantId: serializer.fromJson<String?>(json['tenantId']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'id': serializer.toJson<String>(id),
+      'companyId': serializer.toJson<String?>(companyId),
+      'title': serializer.toJson<String?>(title),
+      'description': serializer.toJson<String?>(description),
+      'status': serializer.toJson<String>(status),
+      'driveDate': serializer.toJson<DateTime?>(driveDate),
+      'location': serializer.toJson<String?>(location),
+      'eligibleCount': serializer.toJson<int>(eligibleCount),
+      'placedCount': serializer.toJson<int>(placedCount),
+      'tenantId': serializer.toJson<String?>(tenantId),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+    };
+  }
+
+  PlacementDrive copyWith(
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
+          Value<String?> companyId = const Value.absent(),
+          Value<String?> title = const Value.absent(),
+          Value<String?> description = const Value.absent(),
+          String? status,
+          Value<DateTime?> driveDate = const Value.absent(),
+          Value<String?> location = const Value.absent(),
+          int? eligibleCount,
+          int? placedCount,
+          Value<String?> tenantId = const Value.absent(),
+          Value<DateTime?> createdAt = const Value.absent()}) =>
+      PlacementDrive(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        id: id ?? this.id,
+        companyId: companyId.present ? companyId.value : this.companyId,
+        title: title.present ? title.value : this.title,
+        description: description.present ? description.value : this.description,
+        status: status ?? this.status,
+        driveDate: driveDate.present ? driveDate.value : this.driveDate,
+        location: location.present ? location.value : this.location,
+        eligibleCount: eligibleCount ?? this.eligibleCount,
+        placedCount: placedCount ?? this.placedCount,
+        tenantId: tenantId.present ? tenantId.value : this.tenantId,
+        createdAt: createdAt.present ? createdAt.value : this.createdAt,
+      );
+  PlacementDrive copyWithCompanion(PlacementDrivesCompanion data) {
+    return PlacementDrive(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      id: data.id.present ? data.id.value : this.id,
+      companyId: data.companyId.present ? data.companyId.value : this.companyId,
+      title: data.title.present ? data.title.value : this.title,
+      description:
+          data.description.present ? data.description.value : this.description,
+      status: data.status.present ? data.status.value : this.status,
+      driveDate: data.driveDate.present ? data.driveDate.value : this.driveDate,
+      location: data.location.present ? data.location.value : this.location,
+      eligibleCount: data.eligibleCount.present
+          ? data.eligibleCount.value
+          : this.eligibleCount,
+      placedCount:
+          data.placedCount.present ? data.placedCount.value : this.placedCount,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlacementDrive(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('companyId: $companyId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('status: $status, ')
+          ..write('driveDate: $driveDate, ')
+          ..write('location: $location, ')
+          ..write('eligibleCount: $eligibleCount, ')
+          ..write('placedCount: $placedCount, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      version,
+      syncStatus,
+      deletedAt,
+      id,
+      companyId,
+      title,
+      description,
+      status,
+      driveDate,
+      location,
+      eligibleCount,
+      placedCount,
+      tenantId,
+      createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlacementDrive &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
+          other.id == this.id &&
+          other.companyId == this.companyId &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.status == this.status &&
+          other.driveDate == this.driveDate &&
+          other.location == this.location &&
+          other.eligibleCount == this.eligibleCount &&
+          other.placedCount == this.placedCount &&
+          other.tenantId == this.tenantId &&
+          other.createdAt == this.createdAt);
+}
+
+class PlacementDrivesCompanion extends UpdateCompanion<PlacementDrive> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
+  final Value<String> id;
+  final Value<String?> companyId;
+  final Value<String?> title;
+  final Value<String?> description;
+  final Value<String> status;
+  final Value<DateTime?> driveDate;
+  final Value<String?> location;
+  final Value<int> eligibleCount;
+  final Value<int> placedCount;
+  final Value<String?> tenantId;
+  final Value<DateTime?> createdAt;
+  final Value<int> rowid;
+  const PlacementDrivesCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.id = const Value.absent(),
+    this.companyId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.status = const Value.absent(),
+    this.driveDate = const Value.absent(),
+    this.location = const Value.absent(),
+    this.eligibleCount = const Value.absent(),
+    this.placedCount = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PlacementDrivesCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String id,
+    this.companyId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.status = const Value.absent(),
+    this.driveDate = const Value.absent(),
+    this.location = const Value.absent(),
+    this.eligibleCount = const Value.absent(),
+    this.placedCount = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id);
+  static Insertable<PlacementDrive> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? id,
+    Expression<String>? companyId,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<String>? status,
+    Expression<DateTime>? driveDate,
+    Expression<String>? location,
+    Expression<int>? eligibleCount,
+    Expression<int>? placedCount,
+    Expression<String>? tenantId,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (id != null) 'id': id,
+      if (companyId != null) 'company_id': companyId,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (status != null) 'status': status,
+      if (driveDate != null) 'drive_date': driveDate,
+      if (location != null) 'location': location,
+      if (eligibleCount != null) 'eligible_count': eligibleCount,
+      if (placedCount != null) 'placed_count': placedCount,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PlacementDrivesCompanion copyWith(
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
+      Value<String?>? companyId,
+      Value<String?>? title,
+      Value<String?>? description,
+      Value<String>? status,
+      Value<DateTime?>? driveDate,
+      Value<String?>? location,
+      Value<int>? eligibleCount,
+      Value<int>? placedCount,
+      Value<String?>? tenantId,
+      Value<DateTime?>? createdAt,
+      Value<int>? rowid}) {
+    return PlacementDrivesCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
+      id: id ?? this.id,
+      companyId: companyId ?? this.companyId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      status: status ?? this.status,
+      driveDate: driveDate ?? this.driveDate,
+      location: location ?? this.location,
+      eligibleCount: eligibleCount ?? this.eligibleCount,
+      placedCount: placedCount ?? this.placedCount,
+      tenantId: tenantId ?? this.tenantId,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (companyId.present) {
+      map['company_id'] = Variable<String>(companyId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (driveDate.present) {
+      map['drive_date'] = Variable<DateTime>(driveDate.value);
+    }
+    if (location.present) {
+      map['location'] = Variable<String>(location.value);
+    }
+    if (eligibleCount.present) {
+      map['eligible_count'] = Variable<int>(eligibleCount.value);
+    }
+    if (placedCount.present) {
+      map['placed_count'] = Variable<int>(placedCount.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlacementDrivesCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('companyId: $companyId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('status: $status, ')
+          ..write('driveDate: $driveDate, ')
+          ..write('location: $location, ')
+          ..write('eligibleCount: $eligibleCount, ')
+          ..write('placedCount: $placedCount, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AlumniGivingContributionsTable extends AlumniGivingContributions
+    with TableInfo<$AlumniGivingContributionsTable, AlumniGivingContribution> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AlumniGivingContributionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('synced'));
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+      'user_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _campaignIdMeta =
+      const VerificationMeta('campaignId');
+  @override
+  late final GeneratedColumn<String> campaignId = GeneratedColumn<String>(
+      'campaign_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<String> amount = GeneratedColumn<String>(
+      'amount', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _currencyMeta =
+      const VerificationMeta('currency');
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+      'currency', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('INR'));
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('pending'));
+  static const VerificationMeta _paymentMethodMeta =
+      const VerificationMeta('paymentMethod');
+  @override
+  late final GeneratedColumn<String> paymentMethod = GeneratedColumn<String>(
+      'payment_method', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _contributedAtMeta =
+      const VerificationMeta('contributedAt');
+  @override
+  late final GeneratedColumn<DateTime> contributedAt =
+      GeneratedColumn<DateTime>('contributed_at', aliasedName, true,
+          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _tenantIdMeta =
+      const VerificationMeta('tenantId');
+  @override
+  late final GeneratedColumn<String> tenantId = GeneratedColumn<String>(
+      'tenant_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        version,
+        syncStatus,
+        deletedAt,
+        id,
+        userId,
+        campaignId,
+        amount,
+        currency,
+        status,
+        paymentMethod,
+        contributedAt,
+        tenantId,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'alumni_giving_contributions';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<AlumniGivingContribution> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta,
+          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    }
+    if (data.containsKey('campaign_id')) {
+      context.handle(
+          _campaignIdMeta,
+          campaignId.isAcceptableOrUnknown(
+              data['campaign_id']!, _campaignIdMeta));
+    }
+    if (data.containsKey('amount')) {
+      context.handle(_amountMeta,
+          amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
+    }
+    if (data.containsKey('currency')) {
+      context.handle(_currencyMeta,
+          currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    if (data.containsKey('payment_method')) {
+      context.handle(
+          _paymentMethodMeta,
+          paymentMethod.isAcceptableOrUnknown(
+              data['payment_method']!, _paymentMethodMeta));
+    }
+    if (data.containsKey('contributed_at')) {
+      context.handle(
+          _contributedAtMeta,
+          contributedAt.isAcceptableOrUnknown(
+              data['contributed_at']!, _contributedAtMeta));
+    }
+    if (data.containsKey('tenant_id')) {
+      context.handle(_tenantIdMeta,
+          tenantId.isAcceptableOrUnknown(data['tenant_id']!, _tenantIdMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AlumniGivingContribution map(Map<String, dynamic> data,
+      {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AlumniGivingContribution(
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      userId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_id']),
+      campaignId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}campaign_id']),
+      amount: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}amount']),
+      currency: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}currency'])!,
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      paymentMethod: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}payment_method']),
+      contributedAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}contributed_at']),
+      tenantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tenant_id']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at']),
+    );
+  }
+
+  @override
+  $AlumniGivingContributionsTable createAlias(String alias) {
+    return $AlumniGivingContributionsTable(attachedDatabase, alias);
+  }
+}
+
+class AlumniGivingContribution extends DataClass
+    implements Insertable<AlumniGivingContribution> {
+  /// Optimistic-concurrency version counter. Defaults to 1.
+  final int version;
+
+  /// Current sync state of the row. Defaults to [SyncStatus.synced]
+  /// (stored as the literal string 'synced').
+  final String syncStatus;
+
+  /// Soft-delete timestamp. `null` means the row is active.
+  final DateTime? deletedAt;
+  final String id;
+  final String? userId;
+  final String? campaignId;
+  final String? amount;
+  final String currency;
+  final String status;
+  final String? paymentMethod;
+  final DateTime? contributedAt;
+  final String? tenantId;
+  final DateTime? createdAt;
+  const AlumniGivingContribution(
+      {required this.version,
+      required this.syncStatus,
+      this.deletedAt,
+      required this.id,
+      this.userId,
+      this.campaignId,
+      this.amount,
+      required this.currency,
+      required this.status,
+      this.paymentMethod,
+      this.contributedAt,
+      this.tenantId,
+      this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    if (!nullToAbsent || campaignId != null) {
+      map['campaign_id'] = Variable<String>(campaignId);
+    }
+    if (!nullToAbsent || amount != null) {
+      map['amount'] = Variable<String>(amount);
+    }
+    map['currency'] = Variable<String>(currency);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || paymentMethod != null) {
+      map['payment_method'] = Variable<String>(paymentMethod);
+    }
+    if (!nullToAbsent || contributedAt != null) {
+      map['contributed_at'] = Variable<DateTime>(contributedAt);
+    }
+    if (!nullToAbsent || tenantId != null) {
+      map['tenant_id'] = Variable<String>(tenantId);
+    }
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    return map;
+  }
+
+  AlumniGivingContributionsCompanion toCompanion(bool nullToAbsent) {
+    return AlumniGivingContributionsCompanion(
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      id: Value(id),
+      userId:
+          userId == null && nullToAbsent ? const Value.absent() : Value(userId),
+      campaignId: campaignId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(campaignId),
+      amount:
+          amount == null && nullToAbsent ? const Value.absent() : Value(amount),
+      currency: Value(currency),
+      status: Value(status),
+      paymentMethod: paymentMethod == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paymentMethod),
+      contributedAt: contributedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contributedAt),
+      tenantId: tenantId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tenantId),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+    );
+  }
+
+  factory AlumniGivingContribution.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AlumniGivingContribution(
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      campaignId: serializer.fromJson<String?>(json['campaignId']),
+      amount: serializer.fromJson<String?>(json['amount']),
+      currency: serializer.fromJson<String>(json['currency']),
+      status: serializer.fromJson<String>(json['status']),
+      paymentMethod: serializer.fromJson<String?>(json['paymentMethod']),
+      contributedAt: serializer.fromJson<DateTime?>(json['contributedAt']),
+      tenantId: serializer.fromJson<String?>(json['tenantId']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String?>(userId),
+      'campaignId': serializer.toJson<String?>(campaignId),
+      'amount': serializer.toJson<String?>(amount),
+      'currency': serializer.toJson<String>(currency),
+      'status': serializer.toJson<String>(status),
+      'paymentMethod': serializer.toJson<String?>(paymentMethod),
+      'contributedAt': serializer.toJson<DateTime?>(contributedAt),
+      'tenantId': serializer.toJson<String?>(tenantId),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+    };
+  }
+
+  AlumniGivingContribution copyWith(
+          {int? version,
+          String? syncStatus,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? id,
+          Value<String?> userId = const Value.absent(),
+          Value<String?> campaignId = const Value.absent(),
+          Value<String?> amount = const Value.absent(),
+          String? currency,
+          String? status,
+          Value<String?> paymentMethod = const Value.absent(),
+          Value<DateTime?> contributedAt = const Value.absent(),
+          Value<String?> tenantId = const Value.absent(),
+          Value<DateTime?> createdAt = const Value.absent()}) =>
+      AlumniGivingContribution(
+        version: version ?? this.version,
+        syncStatus: syncStatus ?? this.syncStatus,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        id: id ?? this.id,
+        userId: userId.present ? userId.value : this.userId,
+        campaignId: campaignId.present ? campaignId.value : this.campaignId,
+        amount: amount.present ? amount.value : this.amount,
+        currency: currency ?? this.currency,
+        status: status ?? this.status,
+        paymentMethod:
+            paymentMethod.present ? paymentMethod.value : this.paymentMethod,
+        contributedAt:
+            contributedAt.present ? contributedAt.value : this.contributedAt,
+        tenantId: tenantId.present ? tenantId.value : this.tenantId,
+        createdAt: createdAt.present ? createdAt.value : this.createdAt,
+      );
+  AlumniGivingContribution copyWithCompanion(
+      AlumniGivingContributionsCompanion data) {
+    return AlumniGivingContribution(
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      campaignId:
+          data.campaignId.present ? data.campaignId.value : this.campaignId,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      status: data.status.present ? data.status.value : this.status,
+      paymentMethod: data.paymentMethod.present
+          ? data.paymentMethod.value
+          : this.paymentMethod,
+      contributedAt: data.contributedAt.present
+          ? data.contributedAt.value
+          : this.contributedAt,
+      tenantId: data.tenantId.present ? data.tenantId.value : this.tenantId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlumniGivingContribution(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('amount: $amount, ')
+          ..write('currency: $currency, ')
+          ..write('status: $status, ')
+          ..write('paymentMethod: $paymentMethod, ')
+          ..write('contributedAt: $contributedAt, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      version,
+      syncStatus,
+      deletedAt,
+      id,
+      userId,
+      campaignId,
+      amount,
+      currency,
+      status,
+      paymentMethod,
+      contributedAt,
+      tenantId,
+      createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AlumniGivingContribution &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.deletedAt == this.deletedAt &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.campaignId == this.campaignId &&
+          other.amount == this.amount &&
+          other.currency == this.currency &&
+          other.status == this.status &&
+          other.paymentMethod == this.paymentMethod &&
+          other.contributedAt == this.contributedAt &&
+          other.tenantId == this.tenantId &&
+          other.createdAt == this.createdAt);
+}
+
+class AlumniGivingContributionsCompanion
+    extends UpdateCompanion<AlumniGivingContribution> {
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime?> deletedAt;
+  final Value<String> id;
+  final Value<String?> userId;
+  final Value<String?> campaignId;
+  final Value<String?> amount;
+  final Value<String> currency;
+  final Value<String> status;
+  final Value<String?> paymentMethod;
+  final Value<DateTime?> contributedAt;
+  final Value<String?> tenantId;
+  final Value<DateTime?> createdAt;
+  final Value<int> rowid;
+  const AlumniGivingContributionsCompanion({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.campaignId = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.status = const Value.absent(),
+    this.paymentMethod = const Value.absent(),
+    this.contributedAt = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AlumniGivingContributionsCompanion.insert({
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String id,
+    this.userId = const Value.absent(),
+    this.campaignId = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.status = const Value.absent(),
+    this.paymentMethod = const Value.absent(),
+    this.contributedAt = const Value.absent(),
+    this.tenantId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id);
+  static Insertable<AlumniGivingContribution> custom({
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? id,
+    Expression<String>? userId,
+    Expression<String>? campaignId,
+    Expression<String>? amount,
+    Expression<String>? currency,
+    Expression<String>? status,
+    Expression<String>? paymentMethod,
+    Expression<DateTime>? contributedAt,
+    Expression<String>? tenantId,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (campaignId != null) 'campaign_id': campaignId,
+      if (amount != null) 'amount': amount,
+      if (currency != null) 'currency': currency,
+      if (status != null) 'status': status,
+      if (paymentMethod != null) 'payment_method': paymentMethod,
+      if (contributedAt != null) 'contributed_at': contributedAt,
+      if (tenantId != null) 'tenant_id': tenantId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AlumniGivingContributionsCompanion copyWith(
+      {Value<int>? version,
+      Value<String>? syncStatus,
+      Value<DateTime?>? deletedAt,
+      Value<String>? id,
+      Value<String?>? userId,
+      Value<String?>? campaignId,
+      Value<String?>? amount,
+      Value<String>? currency,
+      Value<String>? status,
+      Value<String?>? paymentMethod,
+      Value<DateTime?>? contributedAt,
+      Value<String?>? tenantId,
+      Value<DateTime?>? createdAt,
+      Value<int>? rowid}) {
+    return AlumniGivingContributionsCompanion(
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      deletedAt: deletedAt ?? this.deletedAt,
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      campaignId: campaignId ?? this.campaignId,
+      amount: amount ?? this.amount,
+      currency: currency ?? this.currency,
+      status: status ?? this.status,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      contributedAt: contributedAt ?? this.contributedAt,
+      tenantId: tenantId ?? this.tenantId,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (campaignId.present) {
+      map['campaign_id'] = Variable<String>(campaignId.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<String>(amount.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (paymentMethod.present) {
+      map['payment_method'] = Variable<String>(paymentMethod.value);
+    }
+    if (contributedAt.present) {
+      map['contributed_at'] = Variable<DateTime>(contributedAt.value);
+    }
+    if (tenantId.present) {
+      map['tenant_id'] = Variable<String>(tenantId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlumniGivingContributionsCompanion(')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('amount: $amount, ')
+          ..write('currency: $currency, ')
+          ..write('status: $status, ')
+          ..write('paymentMethod: $paymentMethod, ')
+          ..write('contributedAt: $contributedAt, ')
+          ..write('tenantId: $tenantId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncMetadataTable extends SyncMetadata
     with TableInfo<$SyncMetadataTable, SyncMetadataData> {
   @override
@@ -10811,6 +12939,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MentorshipRelationshipsTable mentorshipRelationships =
       $MentorshipRelationshipsTable(this);
   late final $NotificationsTable notifications = $NotificationsTable(this);
+  late final $CompaniesTable companies = $CompaniesTable(this);
+  late final $PlacementDrivesTable placementDrives =
+      $PlacementDrivesTable(this);
+  late final $AlumniGivingContributionsTable alumniGivingContributions =
+      $AlumniGivingContributionsTable(this);
   late final $SyncMetadataTable syncMetadata = $SyncMetadataTable(this);
   late final $SyncQueueTable syncQueue = $SyncQueueTable(this);
   late final $SyncConflictsTable syncConflicts = $SyncConflictsTable(this);
@@ -10831,6 +12964,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         mentors,
         mentorshipRelationships,
         notifications,
+        companies,
+        placementDrives,
+        alumniGivingContributions,
         syncMetadata,
         syncQueue,
         syncConflicts
@@ -14870,6 +17006,952 @@ typedef $$NotificationsTableProcessedTableManager = ProcessedTableManager<
     ),
     Notification,
     PrefetchHooks Function()>;
+typedef $$CompaniesTableCreateCompanionBuilder = CompaniesCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
+  required String id,
+  Value<String?> name,
+  Value<String?> industry,
+  Value<String?> location,
+  Value<String?> website,
+  Value<String?> linkedinUrl,
+  Value<String?> logoUrl,
+  Value<String?> verificationStatus,
+  Value<String?> relationshipStatus,
+  Value<String?> createdBy,
+  Value<bool> isPublic,
+  Value<String?> tenantId,
+  Value<DateTime?> createdAt,
+  Value<int> rowid,
+});
+typedef $$CompaniesTableUpdateCompanionBuilder = CompaniesCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
+  Value<String> id,
+  Value<String?> name,
+  Value<String?> industry,
+  Value<String?> location,
+  Value<String?> website,
+  Value<String?> linkedinUrl,
+  Value<String?> logoUrl,
+  Value<String?> verificationStatus,
+  Value<String?> relationshipStatus,
+  Value<String?> createdBy,
+  Value<bool> isPublic,
+  Value<String?> tenantId,
+  Value<DateTime?> createdAt,
+  Value<int> rowid,
+});
+
+class $$CompaniesTableFilterComposer
+    extends Composer<_$AppDatabase, $CompaniesTable> {
+  $$CompaniesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get industry => $composableBuilder(
+      column: $table.industry, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get location => $composableBuilder(
+      column: $table.location, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get website => $composableBuilder(
+      column: $table.website, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get linkedinUrl => $composableBuilder(
+      column: $table.linkedinUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get logoUrl => $composableBuilder(
+      column: $table.logoUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get verificationStatus => $composableBuilder(
+      column: $table.verificationStatus,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get relationshipStatus => $composableBuilder(
+      column: $table.relationshipStatus,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+      column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isPublic => $composableBuilder(
+      column: $table.isPublic, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$CompaniesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CompaniesTable> {
+  $$CompaniesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get industry => $composableBuilder(
+      column: $table.industry, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get location => $composableBuilder(
+      column: $table.location, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get website => $composableBuilder(
+      column: $table.website, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get linkedinUrl => $composableBuilder(
+      column: $table.linkedinUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get logoUrl => $composableBuilder(
+      column: $table.logoUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get verificationStatus => $composableBuilder(
+      column: $table.verificationStatus,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get relationshipStatus => $composableBuilder(
+      column: $table.relationshipStatus,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+      column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isPublic => $composableBuilder(
+      column: $table.isPublic, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$CompaniesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CompaniesTable> {
+  $$CompaniesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get industry =>
+      $composableBuilder(column: $table.industry, builder: (column) => column);
+
+  GeneratedColumn<String> get location =>
+      $composableBuilder(column: $table.location, builder: (column) => column);
+
+  GeneratedColumn<String> get website =>
+      $composableBuilder(column: $table.website, builder: (column) => column);
+
+  GeneratedColumn<String> get linkedinUrl => $composableBuilder(
+      column: $table.linkedinUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get logoUrl =>
+      $composableBuilder(column: $table.logoUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get verificationStatus => $composableBuilder(
+      column: $table.verificationStatus, builder: (column) => column);
+
+  GeneratedColumn<String> get relationshipStatus => $composableBuilder(
+      column: $table.relationshipStatus, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPublic =>
+      $composableBuilder(column: $table.isPublic, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$CompaniesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $CompaniesTable,
+    Company,
+    $$CompaniesTableFilterComposer,
+    $$CompaniesTableOrderingComposer,
+    $$CompaniesTableAnnotationComposer,
+    $$CompaniesTableCreateCompanionBuilder,
+    $$CompaniesTableUpdateCompanionBuilder,
+    (Company, BaseReferences<_$AppDatabase, $CompaniesTable, Company>),
+    Company,
+    PrefetchHooks Function()> {
+  $$CompaniesTableTableManager(_$AppDatabase db, $CompaniesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CompaniesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CompaniesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CompaniesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> id = const Value.absent(),
+            Value<String?> name = const Value.absent(),
+            Value<String?> industry = const Value.absent(),
+            Value<String?> location = const Value.absent(),
+            Value<String?> website = const Value.absent(),
+            Value<String?> linkedinUrl = const Value.absent(),
+            Value<String?> logoUrl = const Value.absent(),
+            Value<String?> verificationStatus = const Value.absent(),
+            Value<String?> relationshipStatus = const Value.absent(),
+            Value<String?> createdBy = const Value.absent(),
+            Value<bool> isPublic = const Value.absent(),
+            Value<String?> tenantId = const Value.absent(),
+            Value<DateTime?> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CompaniesCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
+            id: id,
+            name: name,
+            industry: industry,
+            location: location,
+            website: website,
+            linkedinUrl: linkedinUrl,
+            logoUrl: logoUrl,
+            verificationStatus: verificationStatus,
+            relationshipStatus: relationshipStatus,
+            createdBy: createdBy,
+            isPublic: isPublic,
+            tenantId: tenantId,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            required String id,
+            Value<String?> name = const Value.absent(),
+            Value<String?> industry = const Value.absent(),
+            Value<String?> location = const Value.absent(),
+            Value<String?> website = const Value.absent(),
+            Value<String?> linkedinUrl = const Value.absent(),
+            Value<String?> logoUrl = const Value.absent(),
+            Value<String?> verificationStatus = const Value.absent(),
+            Value<String?> relationshipStatus = const Value.absent(),
+            Value<String?> createdBy = const Value.absent(),
+            Value<bool> isPublic = const Value.absent(),
+            Value<String?> tenantId = const Value.absent(),
+            Value<DateTime?> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CompaniesCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
+            id: id,
+            name: name,
+            industry: industry,
+            location: location,
+            website: website,
+            linkedinUrl: linkedinUrl,
+            logoUrl: logoUrl,
+            verificationStatus: verificationStatus,
+            relationshipStatus: relationshipStatus,
+            createdBy: createdBy,
+            isPublic: isPublic,
+            tenantId: tenantId,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$CompaniesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $CompaniesTable,
+    Company,
+    $$CompaniesTableFilterComposer,
+    $$CompaniesTableOrderingComposer,
+    $$CompaniesTableAnnotationComposer,
+    $$CompaniesTableCreateCompanionBuilder,
+    $$CompaniesTableUpdateCompanionBuilder,
+    (Company, BaseReferences<_$AppDatabase, $CompaniesTable, Company>),
+    Company,
+    PrefetchHooks Function()>;
+typedef $$PlacementDrivesTableCreateCompanionBuilder = PlacementDrivesCompanion
+    Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
+  required String id,
+  Value<String?> companyId,
+  Value<String?> title,
+  Value<String?> description,
+  Value<String> status,
+  Value<DateTime?> driveDate,
+  Value<String?> location,
+  Value<int> eligibleCount,
+  Value<int> placedCount,
+  Value<String?> tenantId,
+  Value<DateTime?> createdAt,
+  Value<int> rowid,
+});
+typedef $$PlacementDrivesTableUpdateCompanionBuilder = PlacementDrivesCompanion
+    Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
+  Value<String> id,
+  Value<String?> companyId,
+  Value<String?> title,
+  Value<String?> description,
+  Value<String> status,
+  Value<DateTime?> driveDate,
+  Value<String?> location,
+  Value<int> eligibleCount,
+  Value<int> placedCount,
+  Value<String?> tenantId,
+  Value<DateTime?> createdAt,
+  Value<int> rowid,
+});
+
+class $$PlacementDrivesTableFilterComposer
+    extends Composer<_$AppDatabase, $PlacementDrivesTable> {
+  $$PlacementDrivesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get companyId => $composableBuilder(
+      column: $table.companyId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get driveDate => $composableBuilder(
+      column: $table.driveDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get location => $composableBuilder(
+      column: $table.location, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get eligibleCount => $composableBuilder(
+      column: $table.eligibleCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get placedCount => $composableBuilder(
+      column: $table.placedCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$PlacementDrivesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlacementDrivesTable> {
+  $$PlacementDrivesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get companyId => $composableBuilder(
+      column: $table.companyId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get driveDate => $composableBuilder(
+      column: $table.driveDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get location => $composableBuilder(
+      column: $table.location, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get eligibleCount => $composableBuilder(
+      column: $table.eligibleCount,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get placedCount => $composableBuilder(
+      column: $table.placedCount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$PlacementDrivesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlacementDrivesTable> {
+  $$PlacementDrivesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get companyId =>
+      $composableBuilder(column: $table.companyId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get driveDate =>
+      $composableBuilder(column: $table.driveDate, builder: (column) => column);
+
+  GeneratedColumn<String> get location =>
+      $composableBuilder(column: $table.location, builder: (column) => column);
+
+  GeneratedColumn<int> get eligibleCount => $composableBuilder(
+      column: $table.eligibleCount, builder: (column) => column);
+
+  GeneratedColumn<int> get placedCount => $composableBuilder(
+      column: $table.placedCount, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$PlacementDrivesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $PlacementDrivesTable,
+    PlacementDrive,
+    $$PlacementDrivesTableFilterComposer,
+    $$PlacementDrivesTableOrderingComposer,
+    $$PlacementDrivesTableAnnotationComposer,
+    $$PlacementDrivesTableCreateCompanionBuilder,
+    $$PlacementDrivesTableUpdateCompanionBuilder,
+    (
+      PlacementDrive,
+      BaseReferences<_$AppDatabase, $PlacementDrivesTable, PlacementDrive>
+    ),
+    PlacementDrive,
+    PrefetchHooks Function()> {
+  $$PlacementDrivesTableTableManager(
+      _$AppDatabase db, $PlacementDrivesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlacementDrivesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlacementDrivesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlacementDrivesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> id = const Value.absent(),
+            Value<String?> companyId = const Value.absent(),
+            Value<String?> title = const Value.absent(),
+            Value<String?> description = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<DateTime?> driveDate = const Value.absent(),
+            Value<String?> location = const Value.absent(),
+            Value<int> eligibleCount = const Value.absent(),
+            Value<int> placedCount = const Value.absent(),
+            Value<String?> tenantId = const Value.absent(),
+            Value<DateTime?> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PlacementDrivesCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
+            id: id,
+            companyId: companyId,
+            title: title,
+            description: description,
+            status: status,
+            driveDate: driveDate,
+            location: location,
+            eligibleCount: eligibleCount,
+            placedCount: placedCount,
+            tenantId: tenantId,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            required String id,
+            Value<String?> companyId = const Value.absent(),
+            Value<String?> title = const Value.absent(),
+            Value<String?> description = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<DateTime?> driveDate = const Value.absent(),
+            Value<String?> location = const Value.absent(),
+            Value<int> eligibleCount = const Value.absent(),
+            Value<int> placedCount = const Value.absent(),
+            Value<String?> tenantId = const Value.absent(),
+            Value<DateTime?> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PlacementDrivesCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
+            id: id,
+            companyId: companyId,
+            title: title,
+            description: description,
+            status: status,
+            driveDate: driveDate,
+            location: location,
+            eligibleCount: eligibleCount,
+            placedCount: placedCount,
+            tenantId: tenantId,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$PlacementDrivesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $PlacementDrivesTable,
+    PlacementDrive,
+    $$PlacementDrivesTableFilterComposer,
+    $$PlacementDrivesTableOrderingComposer,
+    $$PlacementDrivesTableAnnotationComposer,
+    $$PlacementDrivesTableCreateCompanionBuilder,
+    $$PlacementDrivesTableUpdateCompanionBuilder,
+    (
+      PlacementDrive,
+      BaseReferences<_$AppDatabase, $PlacementDrivesTable, PlacementDrive>
+    ),
+    PlacementDrive,
+    PrefetchHooks Function()>;
+typedef $$AlumniGivingContributionsTableCreateCompanionBuilder
+    = AlumniGivingContributionsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
+  required String id,
+  Value<String?> userId,
+  Value<String?> campaignId,
+  Value<String?> amount,
+  Value<String> currency,
+  Value<String> status,
+  Value<String?> paymentMethod,
+  Value<DateTime?> contributedAt,
+  Value<String?> tenantId,
+  Value<DateTime?> createdAt,
+  Value<int> rowid,
+});
+typedef $$AlumniGivingContributionsTableUpdateCompanionBuilder
+    = AlumniGivingContributionsCompanion Function({
+  Value<int> version,
+  Value<String> syncStatus,
+  Value<DateTime?> deletedAt,
+  Value<String> id,
+  Value<String?> userId,
+  Value<String?> campaignId,
+  Value<String?> amount,
+  Value<String> currency,
+  Value<String> status,
+  Value<String?> paymentMethod,
+  Value<DateTime?> contributedAt,
+  Value<String?> tenantId,
+  Value<DateTime?> createdAt,
+  Value<int> rowid,
+});
+
+class $$AlumniGivingContributionsTableFilterComposer
+    extends Composer<_$AppDatabase, $AlumniGivingContributionsTable> {
+  $$AlumniGivingContributionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get campaignId => $composableBuilder(
+      column: $table.campaignId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get amount => $composableBuilder(
+      column: $table.amount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get currency => $composableBuilder(
+      column: $table.currency, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get paymentMethod => $composableBuilder(
+      column: $table.paymentMethod, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get contributedAt => $composableBuilder(
+      column: $table.contributedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$AlumniGivingContributionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AlumniGivingContributionsTable> {
+  $$AlumniGivingContributionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get campaignId => $composableBuilder(
+      column: $table.campaignId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get amount => $composableBuilder(
+      column: $table.amount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+      column: $table.currency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get paymentMethod => $composableBuilder(
+      column: $table.paymentMethod,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get contributedAt => $composableBuilder(
+      column: $table.contributedAt,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tenantId => $composableBuilder(
+      column: $table.tenantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$AlumniGivingContributionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AlumniGivingContributionsTable> {
+  $$AlumniGivingContributionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get campaignId => $composableBuilder(
+      column: $table.campaignId, builder: (column) => column);
+
+  GeneratedColumn<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get paymentMethod => $composableBuilder(
+      column: $table.paymentMethod, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get contributedAt => $composableBuilder(
+      column: $table.contributedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantId =>
+      $composableBuilder(column: $table.tenantId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$AlumniGivingContributionsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $AlumniGivingContributionsTable,
+    AlumniGivingContribution,
+    $$AlumniGivingContributionsTableFilterComposer,
+    $$AlumniGivingContributionsTableOrderingComposer,
+    $$AlumniGivingContributionsTableAnnotationComposer,
+    $$AlumniGivingContributionsTableCreateCompanionBuilder,
+    $$AlumniGivingContributionsTableUpdateCompanionBuilder,
+    (
+      AlumniGivingContribution,
+      BaseReferences<_$AppDatabase, $AlumniGivingContributionsTable,
+          AlumniGivingContribution>
+    ),
+    AlumniGivingContribution,
+    PrefetchHooks Function()> {
+  $$AlumniGivingContributionsTableTableManager(
+      _$AppDatabase db, $AlumniGivingContributionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AlumniGivingContributionsTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AlumniGivingContributionsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AlumniGivingContributionsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> id = const Value.absent(),
+            Value<String?> userId = const Value.absent(),
+            Value<String?> campaignId = const Value.absent(),
+            Value<String?> amount = const Value.absent(),
+            Value<String> currency = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String?> paymentMethod = const Value.absent(),
+            Value<DateTime?> contributedAt = const Value.absent(),
+            Value<String?> tenantId = const Value.absent(),
+            Value<DateTime?> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AlumniGivingContributionsCompanion(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
+            id: id,
+            userId: userId,
+            campaignId: campaignId,
+            amount: amount,
+            currency: currency,
+            status: status,
+            paymentMethod: paymentMethod,
+            contributedAt: contributedAt,
+            tenantId: tenantId,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            Value<int> version = const Value.absent(),
+            Value<String> syncStatus = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            required String id,
+            Value<String?> userId = const Value.absent(),
+            Value<String?> campaignId = const Value.absent(),
+            Value<String?> amount = const Value.absent(),
+            Value<String> currency = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String?> paymentMethod = const Value.absent(),
+            Value<DateTime?> contributedAt = const Value.absent(),
+            Value<String?> tenantId = const Value.absent(),
+            Value<DateTime?> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AlumniGivingContributionsCompanion.insert(
+            version: version,
+            syncStatus: syncStatus,
+            deletedAt: deletedAt,
+            id: id,
+            userId: userId,
+            campaignId: campaignId,
+            amount: amount,
+            currency: currency,
+            status: status,
+            paymentMethod: paymentMethod,
+            contributedAt: contributedAt,
+            tenantId: tenantId,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$AlumniGivingContributionsTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $AlumniGivingContributionsTable,
+        AlumniGivingContribution,
+        $$AlumniGivingContributionsTableFilterComposer,
+        $$AlumniGivingContributionsTableOrderingComposer,
+        $$AlumniGivingContributionsTableAnnotationComposer,
+        $$AlumniGivingContributionsTableCreateCompanionBuilder,
+        $$AlumniGivingContributionsTableUpdateCompanionBuilder,
+        (
+          AlumniGivingContribution,
+          BaseReferences<_$AppDatabase, $AlumniGivingContributionsTable,
+              AlumniGivingContribution>
+        ),
+        AlumniGivingContribution,
+        PrefetchHooks Function()>;
 typedef $$SyncMetadataTableCreateCompanionBuilder = SyncMetadataCompanion
     Function({
   required String entity,
@@ -15622,6 +18704,13 @@ class $AppDatabaseManager {
           _db, _db.mentorshipRelationships);
   $$NotificationsTableTableManager get notifications =>
       $$NotificationsTableTableManager(_db, _db.notifications);
+  $$CompaniesTableTableManager get companies =>
+      $$CompaniesTableTableManager(_db, _db.companies);
+  $$PlacementDrivesTableTableManager get placementDrives =>
+      $$PlacementDrivesTableTableManager(_db, _db.placementDrives);
+  $$AlumniGivingContributionsTableTableManager get alumniGivingContributions =>
+      $$AlumniGivingContributionsTableTableManager(
+          _db, _db.alumniGivingContributions);
   $$SyncMetadataTableTableManager get syncMetadata =>
       $$SyncMetadataTableTableManager(_db, _db.syncMetadata);
   $$SyncQueueTableTableManager get syncQueue =>

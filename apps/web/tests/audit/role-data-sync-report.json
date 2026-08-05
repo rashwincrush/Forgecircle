@@ -1,0 +1,11 @@
+{
+  "routes_count": 58,
+  "roles_count": 16,
+  "verdicts_count": 0,
+  "drift": {
+    "routes_without_permission": [],
+    "roles_without_messaging": [],
+    "platform_roles_without_mfa_enforcement": [],
+    "stale_verdicts": []
+  }
+}

@@ -7,9 +7,8 @@ import { Menu, X } from 'lucide-react'
 const navLinks = [
   { label: 'Problem', href: '#problem' },
   { label: 'Solution', href: '#solution' },
-  { label: 'Case Study', href: '#case-study' },
   { label: 'How It Works', href: '#how-it-works' },
-  { label: 'Technology', href: '#technology' },
+  { label: 'Pricing', href: '#pricing' },
   { label: 'FAQ', href: '#faq' },
 ]
 
@@ -63,23 +62,13 @@ export default function StickyNav() {
         <div className="flex items-center justify-between h-16 lg:h-20">
           {/* Logo */}
           <a href="#" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center">
-            {scrolled ? (
-              <Image
-                src="/Forgecirclenobg.png"
-                alt="Forgecircle"
-                width={140}
-                height={40}
-                className="h-8 w-auto"
-              />
-            ) : (
-              <Image
-                src="/Forgecircle Whitelogo.png"
-                alt="Forgecircle"
-                width={140}
-                height={40}
-                className="h-8 w-auto brightness-0 invert"
-              />
-            )}
+            <Image
+              src="/Forgecirclenobg.png"
+              alt="Forgecircle"
+              width={140}
+              height={40}
+              className="h-8 w-auto"
+            />
           </a>
 
           {/* Desktop Nav */}
@@ -90,12 +79,8 @@ export default function StickyNav() {
                 onClick={() => scrollTo(link.href)}
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
                   activeSection === link.href.replace('#', '')
-                    ? scrolled
-                      ? 'text-teal-700 bg-teal-50'
-                      : 'text-white bg-white/20'
-                    : scrolled
-                      ? 'text-gray-600 hover:text-teal-700 hover:bg-gray-50'
-                      : 'text-teal-100 hover:text-white hover:bg-white/10'
+                    ? 'text-gray-900 bg-gray-100'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
                 {link.label}
@@ -107,32 +92,22 @@ export default function StickyNav() {
           <div className="hidden lg:flex items-center gap-3">
             <a
               href="/login"
-              className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 ${
-                scrolled
-                  ? 'text-gray-700 hover:text-teal-700'
-                  : 'text-white/90 hover:text-white'
-              }`}
+              className="px-4 py-2 rounded-lg text-sm font-semibold text-gray-700 hover:text-gray-900 transition-all"
             >
               Sign In
             </a>
-            <button
-              onClick={() => scrollTo('#cta')}
-              className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 ${
-                scrolled
-                  ? 'bg-teal-700 text-white hover:bg-teal-800 shadow-md hover:shadow-lg'
-                  : 'bg-white text-teal-900 hover:bg-teal-50 shadow-lg'
-              }`}
+            <a
+              href="/explore"
+              className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-gray-900 text-white hover:bg-gray-800 shadow-sm transition-all"
             >
-              Schedule Demo
-            </button>
+              Explore Free
+            </a>
           </div>
 
           {/* Mobile menu button */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className={`lg:hidden p-2 rounded-lg transition-colors ${
-              scrolled ? 'text-gray-700 hover:bg-gray-100' : 'text-white hover:bg-white/10'
-            }`}
+            className="lg:hidden p-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -149,7 +124,7 @@ export default function StickyNav() {
                 onClick={() => scrollTo(link.href)}
                 className={`block w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                   activeSection === link.href.replace('#', '')
-                    ? 'text-teal-700 bg-teal-50'
+                    ? 'text-gray-900 bg-gray-100'
                     : 'text-gray-700 hover:bg-gray-50'
                 }`}
               >
@@ -160,12 +135,12 @@ export default function StickyNav() {
               <a href="/login" className="px-4 py-3 text-sm font-semibold text-gray-700">
                 Sign In
               </a>
-              <button
-                onClick={() => scrollTo('#cta')}
-                className="px-4 py-3 bg-teal-700 text-white rounded-lg text-sm font-semibold"
+              <a
+                href="/explore"
+                className="px-4 py-3 bg-gray-900 text-white rounded-lg text-sm font-semibold text-center"
               >
-                Schedule Demo
-              </button>
+                Explore Free
+              </a>
             </div>
           </div>
         </div>

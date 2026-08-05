@@ -28,7 +28,10 @@ import {
   ClockIcon,
   ArrowRightIcon,
   BuildingOffice2Icon,
+  HeartIcon,
+  CurrencyDollarIcon,
 } from '@heroicons/react/24/outline';
+import StatCard from '../shared/StatCard';
 
 dayjs.extend(relativeTime);
 
@@ -49,35 +52,19 @@ const STEP_LABELS = {
   complete: 'Complete',
 };
 
-function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
-  const toneBg = {
-    blue: 'bg-slate-800',
-    emerald: 'bg-slate-800',
-    red: 'bg-slate-800',
-    teal: 'bg-slate-800',
-    amber: 'bg-slate-800',
-  };
-  return (
-    <div className="flex items-start gap-4 p-5 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
-      <div className={`p-3 rounded-lg text-white shrink-0 ${toneBg[tone] || 'bg-slate-600'}`}>
-        <Icon className="w-6 h-6" />
-      </div>
-      <div className="min-w-0">
-        <div className="text-sm text-slate-800 font-medium">{label}</div>
-        <div className="text-2xl font-semibold text-slate-900 truncate">{value}</div>
-        {subtext && <div className="text-xs text-slate-800 mt-1">{subtext}</div>}
-      </div>
-    </div>
-  );
-}
-
 export default function ImplementationDashboard() {
-  const { profile } = useAuth();
+  const { profile, hasPermission, hasAnyPermission } = useAuth();
   const [sessions, setSessions] = useState([]);
   const [tenants, setTenants] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [statusFilter, setStatusFilter] = useState('');
+
+  // Reverse-audit fix G15: Only show cross-role nav links the user can actually access.
+  // IO has .io but not .csm or .am — showing those links would cause access-denied redirects.
+  // PO/PA with platform.tenants.manage (parent) can access all three.
+  const canAccessCSM = hasAnyPermission(['platform.tenants.manage.csm', 'platform.tenants.manage', 'access:all']);
+  const canAccessAM = hasAnyPermission(['platform.tenants.manage.am', 'platform.tenants.manage', 'access:all']);
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
@@ -153,11 +140,27 @@ export default function ImplementationDashboard() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={RocketLaunchIcon} label="Active Onboardings" value={stats.active} subtext="In progress now" tone="blue" />
-        <StatCard icon={CheckCircleIcon} label="Completed (30d)" value={stats.completedThisMonth} subtext="Last 30 days" tone="emerald" />
-        <StatCard icon={ExclamationTriangleIcon} label="Failed / Abandoned" value={stats.failed} subtext="Needs attention" tone="red" />
-        <StatCard icon={ClipboardDocumentCheckIcon} label="Total Sessions" value={stats.total} subtext="All time" tone="teal" />
+        <StatCard icon={RocketLaunchIcon} label="Active Onboardings" value={stats.active} subtext="In progress now" tone="blue" monochrome emptyGuidance="No tenants currently onboarding" />
+        <StatCard icon={CheckCircleIcon} label="Completed (30d)" value={stats.completedThisMonth} subtext="Last 30 days" tone="emerald" monochrome emptyGuidance="No completions in the last 30 days" />
+        <StatCard icon={ExclamationTriangleIcon} label="Failed / Abandoned" value={stats.failed} subtext="Needs attention" tone="red" monochrome emptyGuidance="No failed or abandoned sessions" />
+        <StatCard icon={ClipboardDocumentCheckIcon} label="Total Sessions" value={stats.total} subtext="All time" tone="teal" monochrome emptyGuidance="No onboarding sessions yet" />
       </div>
+
+      {/* Cross-role navigation (G15 fix — permission-gated to prevent access-denied redirects) */}
+      {(canAccessCSM || canAccessAM) && (
+        <div className="flex flex-wrap gap-2 text-xs">
+          {canAccessCSM && (
+            <Link to="/customer-success" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200">
+              <HeartIcon className="w-3.5 h-3.5" /> Customer Success
+            </Link>
+          )}
+          {canAccessAM && (
+            <Link to="/account-management" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200">
+              <CurrencyDollarIcon className="w-3.5 h-3.5" /> Account Management
+            </Link>
+          )}
+        </div>
+      )}
 
       {/* Onboarding Queue Preview */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">

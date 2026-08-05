@@ -8,9 +8,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../database/app_database.dart';
 import '../database/database_provider.dart';
+import '../network/supabase_provider.dart';
 
 /// The 10 notification types supported by the app.
 enum NotificationType {
@@ -261,13 +263,23 @@ class PushNotificationService {
 
     // 5. Get FCM token.
     _fcmToken = await FirebaseMessaging.instance.getToken();
+
+    // 5a. Register FCM token with backend (push_tokens table).
+    if (_fcmToken != null) {
+      await _registerTokenWithBackend(_fcmToken!, 'android');
+    }
     FirebaseMessaging.instance.onTokenRefresh.listen((token) {
       _fcmToken = token;
+      // Re-register on token refresh
+      _registerTokenWithBackend(token, 'android');
     });
 
     // 6. Get APNs token (iOS only).
     if (Platform.isIOS) {
       _apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+      if (_apnsToken != null) {
+        await _registerTokenWithBackend(_apnsToken!, 'ios');
+      }
     }
 
     // 7. Set up message listeners.
@@ -282,6 +294,28 @@ class PushNotificationService {
     }
 
     _isInitialized = true;
+  }
+
+  /// Registers (or updates) the push token in the backend push_tokens table.
+  /// Called automatically on app launch and on token refresh.
+  Future<void> _registerTokenWithBackend(String token, String platform) async {
+    try {
+      final client = Supabase.instance.client;
+      final userId = client.auth.currentUser?.id;
+      if (userId == null) return;
+
+      // Upsert: insert or update if exists (same user_id + token)
+      await client.from('push_tokens').upsert({
+        'user_id': userId,
+        'token': token,
+        'platform': platform,
+        'is_active': true,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }, onConflict: 'user_id,token');
+    } catch (e) {
+      // Don't block initialization if token registration fails
+      print('push_notification_service: Failed to register token: $e');
+    }
   }
 
   /// Requests notification permissions from the user.

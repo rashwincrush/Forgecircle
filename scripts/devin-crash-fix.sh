@@ -25,7 +25,7 @@ usage() {
   echo "  --end-epoch    Unix timestamp; override the end of the time window"
   echo ""
   echo "Modes:"
-  echo "  20M|50M         Default: archive files larger than threshold"
+  echo "  20M|50M|1M     Default: archive files larger than threshold"
   echo "  small           Archive files smaller than 20 MB from the last 30 days"
   echo ""
   echo "Defaults:"
@@ -45,7 +45,7 @@ parse_args() {
       --help|-h) usage ;;
       --small) SMALL_MODE=1; THRESHOLD_ARG="20M" ;;
       small) SMALL_MODE=1; THRESHOLD_ARG="20M" ;;
-      50M|50MB|50mb|20M|20MB|20mb) THRESHOLD_ARG="$1" ;;
+      50M|50MB|50mb|20M|20MB|20mb|1M|1MB|1mb) THRESHOLD_ARG="$1" ;;
       *) echo "Unknown option: $1"; usage ;;
     esac
     shift
@@ -57,6 +57,7 @@ parse_args "$@"
 case "$THRESHOLD_ARG" in
   50M|50MB|50mb) SIZE_THRESHOLD_BYTES=52428800 ;;
   20M|20MB|20mb) SIZE_THRESHOLD_BYTES=20971520 ;;
+  1M|1MB|1mb) SIZE_THRESHOLD_BYTES=1048576 ;;
   *) usage ;;
 esac
 

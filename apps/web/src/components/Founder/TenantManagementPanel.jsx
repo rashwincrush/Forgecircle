@@ -31,7 +31,361 @@ import { useRoleplay, ACTIVITY_TYPES } from '../../contexts/RoleplayContext';
 import { TENANT_ROLE_OPTIONS, ROLE_LABELS } from '../../utils/roleLabels';
 import { isAdmin } from '../../utils/roleIdentity';
 import logger from '../../utils/logger';
+import { supabase } from '../../utils/supabase';
 import LanguageAdminPanel from './LanguageAdminPanel';
+
+// ─── Landing Page Panel (per-tenant) ───────────────────────────────────
+const LandingPagePanel = ({ tenant }) => {
+  const [landingPage, setLandingPage] = useState(null);
+  const [uploadLinks, setUploadLinks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(null);
+  const [creatingLink, setCreatingLink] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [showDraftDetail, setShowDraftDetail] = useState(false);
+
+  const fetchLandingPageData = useCallback(async () => {
+    setLoading(true);
+    setFetchError(null);
+    try {
+      const [lpRes, ulRes] = await Promise.all([
+        supabase
+          .from('tenant_landing_pages')
+          .select('id, template_variant, base_story, industry, visual_style, config, section_config, status, version, published_version, published_at')
+          .eq('tenant_id', tenant.id)
+          .order('version', { ascending: false })
+          .limit(5),
+        supabase
+          .from('tenant_landing_page_upload_links')
+          .select('upload_token, upload_format, status, expires_at, created_at')
+          .eq('tenant_id', tenant.id)
+          .order('created_at', { ascending: false })
+          .limit(5),
+      ]);
+
+      if (lpRes.error) throw lpRes.error;
+      if (ulRes.error) throw ulRes.error;
+
+      // R3 FIX: Show draft (for review) if exists, otherwise show published.
+      // Also track published version separately so admin can preview live page while reviewing draft.
+      if (lpRes.data && lpRes.data.length > 0) {
+        const draft = lpRes.data.find((p) => p.status === 'draft');
+        const published = lpRes.data.find((p) => p.status === 'published');
+        // Prefer showing draft (admin needs to review it), fall back to published
+        setLandingPage(draft || published || lpRes.data[0]);
+      } else {
+        setLandingPage(null);
+      }
+
+      if (ulRes.data) {
+        setUploadLinks(ulRes.data);
+      }
+    } catch (err) {
+      logger.error('[LandingPagePanel] Failed to fetch:', err);
+      setFetchError(err.message || 'Failed to load landing page data');
+    } finally {
+      setLoading(false);
+    }
+  }, [tenant.id]);
+
+  useEffect(() => {
+    fetchLandingPageData();
+  }, [fetchLandingPageData]);
+
+  const handleCreateUploadLink = async () => {
+    setCreatingLink(true);
+    try {
+      // Get current user for created_by (NOT NULL column)
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        logger.error('[LandingPagePanel] No authenticated user for upload link creation');
+        return;
+      }
+
+      // Use crypto.getRandomValues for secure token generation (256 bits = 32 bytes)
+      const randomBytes = new Uint8Array(32);
+      crypto.getRandomValues(randomBytes);
+      const tokenHex = Array.from(randomBytes).map(b => b.toString(16).padStart(2, '0')).join('');
+      const token = `design_upload_${tenant.slug}_${tokenHex}`;
+
+      const { error } = await supabase
+        .from('tenant_landing_page_upload_links')
+        .insert({
+          tenant_id: tenant.id,
+          upload_token: token,
+          upload_format: 'zip',
+          status: 'active',
+          created_by: user.id,
+          expires_at: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
+        });
+      if (error) throw error;
+      await fetchLandingPageData();
+    } catch (err) {
+      logger.error('[LandingPagePanel] Failed to create upload link:', err);
+    } finally {
+      setCreatingLink(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="fc-tenant-section">
+        <strong>Landing Page</strong>
+        <div className="fc-empty-inline">Loading landing page config...</div>
+      </div>
+    );
+  }
+
+  // U3 FIX: Show error state with retry when fetch fails
+  if (fetchError) {
+    return (
+      <div className="fc-tenant-section">
+        <strong>Landing Page</strong>
+        <div className="fc-error-note" style={{ marginTop: '4px' }}>
+          Failed to load: {fetchError}
+        </div>
+        <button type="button" onClick={fetchLandingPageData} className="fc-tenant-btn fc-tenant-btn-sm" style={{ marginTop: '4px' }}>
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  const statusColors = {
+    published: 'var(--fc-success)',
+    draft: 'var(--fc-warning)',
+    archived: 'var(--fc-text-muted)',
+    active: 'var(--fc-success)',
+    used: 'var(--fc-text-muted)',
+    revoked: 'var(--fc-error)',
+    expired: 'var(--fc-text-muted)',
+  };
+
+  // U4 FIX: Human-readable label for template_variant
+  const variantLabels = {
+    alumni_connect_university: 'Alumni Connect · University',
+    alumni_connect_engineering: 'Alumni Connect · Engineering',
+    alumni_connect_medical: 'Alumni Connect · Medical',
+    alumni_connect_management: 'Alumni Connect · Management',
+    alumni_connect_law: 'Alumni Connect · Law',
+    alumni_connect_design: 'Alumni Connect · Design',
+    alumni_connect_maritime: 'Alumni Connect · Maritime',
+    placements_university: 'Placements · University',
+    placements_engineering: 'Placements · Engineering',
+    placements_medical: 'Placements · Medical',
+    placements_management: 'Placements · Management',
+    placements_law: 'Placements · Law',
+    placements_design: 'Placements · Design',
+    placements_maritime: 'Placements · Maritime',
+    complete_campus_university: 'Complete Campus · University',
+    complete_campus_engineering: 'Complete Campus · Engineering',
+    complete_campus_medical: 'Complete Campus · Medical',
+    complete_campus_management: 'Complete Campus · Management',
+    complete_campus_law: 'Complete Campus · Law',
+    complete_campus_design: 'Complete Campus · Design',
+    complete_campus_maritime: 'Complete Campus · Maritime',
+    corporate_trust: 'Corporate Trust',
+    storytelling: 'Emotional Storytelling',
+    modern_saas: 'Modern SaaS',
+    immersive: 'Bold Immersive',
+    placement_pro: 'Placement Pro',
+    custom: 'Custom Design',
+  };
+
+  const variantLabel = variantLabels[landingPage?.template_variant] || landingPage?.template_variant || '—';
+
+  const handleCopyToken = (token) => {
+    // W1 FIX: Copy the full designer upload URL, not just the token
+    const uploadUrl = `${window.location.origin}/designer-upload/${token}`;
+    navigator.clipboard?.writeText(uploadUrl).then(() => {
+      // Brief visual feedback could be added here
+    }).catch(() => {
+      // Clipboard API may not be available
+    });
+  };
+
+  const handleRevokeLink = async (token) => {
+    if (!window.confirm('Revoke this upload link? The designer will no longer be able to submit.')) return;
+    try {
+      const { error } = await supabase
+        .from('tenant_landing_page_upload_links')
+        .update({ status: 'revoked', revoked_at: new Date().toISOString() })
+        .eq('upload_token', token);
+      if (error) throw error;
+      await fetchLandingPageData();
+    } catch (err) {
+      logger.error('[LandingPagePanel] Failed to revoke link:', err);
+    }
+  };
+
+  // W2 FIX: Publish a draft landing page
+  const handlePublish = async () => {
+    if (!landingPage || landingPage.status !== 'draft') return;
+    if (!window.confirm('Publish this landing page? It will replace the current published version and go live immediately.')) return;
+    setPublishing(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      const { data, error } = await supabase.rpc('publish_landing_page', {
+        p_page_id: landingPage.id,
+        p_published_by: user?.id || null,
+        p_published_by_name: user?.email || null,
+      });
+      if (error) throw error;
+      if (data && data.length > 0 && !data[0].success) {
+        throw new Error(data[0].message);
+      }
+      await fetchLandingPageData();
+    } catch (err) {
+      logger.error('[LandingPagePanel] Failed to publish:', err);
+      alert(`Failed to publish: ${err.message}`);
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  return (
+    <div className="fc-tenant-section">
+      <div className="fc-tenant-section-header">
+        <strong>Landing Page</strong>
+        <button
+          type="button"
+          onClick={handleCreateUploadLink}
+          disabled={creatingLink}
+          className="fc-tenant-btn fc-tenant-btn-sm"
+        >
+          {creatingLink ? '...' : '+ Designer Link'}
+        </button>
+      </div>
+
+      {landingPage ? (
+        <div className="fc-tenant-landing-page">
+          <div className="fc-tenant-entitlement-row">
+            <span className="fc-tenant-entitlement-pkg" style={{ fontWeight: 600 }}>{variantLabel}</span>
+            <span className="fc-tenant-entitlement-status" style={{ color: statusColors[landingPage.status] || 'var(--fc-text-muted)' }}>
+              {landingPage.status}
+            </span>
+            <span className="fc-tenant-entitlement-cycle">v{landingPage.published_version || landingPage.version}</span>
+          </div>
+          <div style={{ fontSize: '13px', marginTop: '6px', color: 'var(--fc-text-muted)' }}>
+            Story: {landingPage.base_story || '—'} · Industry: {landingPage.industry || '—'} · Style: {landingPage.visual_style || '—'}
+          </div>
+          {landingPage.config?.hero_message && (
+            <div style={{ fontSize: '13px', marginTop: '4px', color: 'var(--fc-text-muted)' }}>
+              Hero: &ldquo;{landingPage.config.hero_message}&rdquo;
+            </div>
+          )}
+          {landingPage.section_config && (
+            <div style={{ fontSize: '12px', marginTop: '4px', color: 'var(--fc-text-muted)' }}>
+              Sections: {Object.keys(landingPage.section_config).filter((k) => landingPage.section_config[k]).length} active
+            </div>
+          )}
+
+          {/* W2+W3 FIX: Draft review and publish actions */}
+          {landingPage.status === 'draft' && (
+            <div style={{ marginTop: '8px', padding: '8px', borderRadius: '6px', background: 'var(--fc-warning-bg, #fef3c7)', border: '1px solid var(--fc-warning, #f59e0b)' }}>
+              <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>⚠ Draft awaiting review</div>
+              <div style={{ fontSize: '12px', color: '#92400e', marginBottom: '6px' }}>
+                A designer has submitted this draft. Review the config below and publish to make it live.
+              </div>
+              {/* W3: Draft config detail */}
+              <button
+                type="button"
+                onClick={() => setShowDraftDetail(!showDraftDetail)}
+                className="fc-tenant-btn fc-tenant-btn-sm"
+              >
+                {showDraftDetail ? 'Hide' : 'View'} Draft Config
+              </button>
+              {showDraftDetail && (
+                <pre style={{ fontSize: '11px', marginTop: '6px', maxHeight: '200px', overflow: 'auto', background: '#fff', padding: '8px', borderRadius: '4px', border: '1px solid #e5e7eb' }}>
+                  {JSON.stringify({ config: landingPage.config, section_config: landingPage.section_config, template_variant: landingPage.template_variant }, null, 2)}
+                </pre>
+              )}
+              <div style={{ marginTop: '6px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={handlePublish}
+                  disabled={publishing}
+                  className="fc-tenant-btn fc-tenant-btn-sm fc-tenant-btn-primary"
+                >
+                  {publishing ? 'Publishing...' : 'Publish Draft →'}
+                </button>
+                {/* R3 FIX: Also show preview of currently live page while reviewing draft */}
+                <a
+                  href={`/institute/${tenant.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="fc-tenant-btn fc-tenant-btn-sm"
+                  style={{ textDecoration: 'none' }}
+                >
+                  Preview Live Page →
+                </a>
+              </div>
+            </div>
+          )}
+
+          {/* U6 FIX: Preview public page link (only for published) */}
+          {landingPage.status === 'published' && (
+            <a
+              href={`/institute/${tenant.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="fc-tenant-btn fc-tenant-btn-sm"
+              style={{ marginTop: '6px', display: 'inline-block', textDecoration: 'none' }}
+            >
+              Preview Public Page →
+            </a>
+          )}
+        </div>
+      ) : (
+        <div className="fc-empty-inline">
+          <div>No landing page assigned</div>
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            No published template found. Use a Designer Link to let an external designer submit a custom design.
+          </div>
+        </div>
+      )}
+
+      {/* Upload Links */}
+      {uploadLinks.length > 0 && (
+        <div style={{ marginTop: '8px' }}>
+          <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>Designer Upload Links</div>
+          {uploadLinks.map((ul, i) => (
+            <div key={i} className="fc-tenant-entitlement-row" style={{ flexWrap: 'wrap', gap: '4px' }}>
+              <span className="fc-tenant-entitlement-pkg" style={{ fontSize: '12px', fontFamily: 'monospace' }}>
+                {ul.upload_token.substring(0, 30)}...
+              </span>
+              <span className="fc-tenant-entitlement-status" style={{ color: statusColors[ul.status] || 'var(--fc-text-muted)' }}>
+                {ul.status}
+              </span>
+              <span className="fc-tenant-entitlement-cycle">{ul.upload_format}</span>
+              {/* U5 FIX: Copy and Revoke buttons */}
+              {ul.status === 'active' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyToken(ul.upload_token)}
+                    className="fc-tenant-btn fc-tenant-btn-sm"
+                    title="Copy full token"
+                  >
+                    Copy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRevokeLink(ul.upload_token)}
+                    className="fc-tenant-btn fc-tenant-btn-sm fc-tenant-btn-danger"
+                    title="Revoke this link"
+                  >
+                    Revoke
+                  </button>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 // ─── Tenant Card ───────────────────────────────────────────────────────
 const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, onRemoveMember, expanded, onToggleExpand }) => {
@@ -117,6 +471,9 @@ const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, on
 
           {/* Language Add-on */}
           <LanguageAdminPanel tenant={tenant} />
+
+          {/* Landing Page Config */}
+          <LandingPagePanel tenant={tenant} />
 
           {/* Tenant ID */}
           <div className="fc-tenant-id-row">

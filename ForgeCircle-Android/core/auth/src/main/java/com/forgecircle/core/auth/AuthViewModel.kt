@@ -58,4 +58,14 @@ class AuthViewModel @Inject constructor(
     fun signOut() = viewModelScope.launch {
         sessionManager.signOut()
     }
+
+    /** Sends a password reset email. */
+    fun resetPassword(email: String) = viewModelScope.launch {
+        sessionManager.resetPasswordForEmail(email)
+    }
+
+    /** Updates the current user's password (requires recovery session). */
+    fun updatePassword(newPassword: String) = viewModelScope.launch {
+        sessionManager.updatePassword(newPassword)
+    }
 }

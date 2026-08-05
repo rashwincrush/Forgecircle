@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ForgeCircle — 21 Landing Page Variations (3 Stories × 7 Industries)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; color: #1a1a2e; background: #f8fafc; }
+
+  .header { background: #0f172a; color: #fff; padding: 40px 24px; text-align: center; }
+  .header h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+  .header p { font-size: 16px; color: #94a3b8; max-width: 700px; margin: 0 auto; }
+
+  .matrix { max-width: 1300px; margin: 0 auto; padding: 40px 24px; }
+  .matrix-table { width: 100%; border-collapse: collapse; }
+  .matrix-table th { padding: 16px 12px; text-align: left; font-size: 14px; font-weight: 700; color: #475569; border-bottom: 2px solid #e2e8f0; }
+  .matrix-table th.story-header { font-size: 15px; }
+  .matrix-table td { padding: 16px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  .matrix-table td.industry-label { font-weight: 700; font-size: 14px; color: #1a1a2e; white-space: nowrap; }
+
+  .card-link { display: block; text-decoration: none; color: inherit; }
+  .preview-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; transition: all 0.2s; cursor: pointer; }
+  .preview-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.12); transform: translateY(-2px); border-color: #0D9488; }
+  .preview-thumb { height: 120px; display: flex; align-items: center; justify-content: center; font-size: 36px; position: relative; overflow: hidden; }
+  .preview-thumb::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 40px; background: linear-gradient(to top, rgba(0,0,0,0.3), transparent); }
+  .preview-body { padding: 12px 14px; }
+  .preview-title { font-size: 13px; font-weight: 700; color: #1a1a2e; line-height: 1.3; }
+  .preview-meta { font-size: 11px; color: #64748b; margin-top: 4px; }
+  .preview-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; margin-top: 6px; }
+
+  .story-alumni { background: linear-gradient(135deg, #f0fdfa, #ccfbf1); }
+  .story-alumni .preview-badge { background: #ccfbf1; color: #0f766e; }
+  .story-placements { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+  .story-placements .preview-badge { background: #fde68a; color: #92400e; }
+  .story-complete { background: linear-gradient(135deg, #e0e7ef, #c7d2fe); }
+  .story-complete .preview-badge { background: #c7d2fe; color: #3730a3; }
+
+  .legend { display: flex; gap: 24px; justify-content: center; margin: 24px 0; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #475569; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 4px; }
+
+  .stats-bar { display: flex; gap: 32px; justify-content: center; margin: 24px 0 0; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; color: #0D9488; }
+  .stat-label { font-size: 12px; color: #64748b; }
+
+  .footer { text-align: center; padding: 32px 24px; font-size: 13px; color: #64748b; }
+  .footer a { color: #0D9488; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>ForgeCircle Landing Page Templates</h1>
+  <p>3 Stories × 7 Industries = 21 Variations — built from 3 code bases + 1 configuration layer</p>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Base Stories</div></div>
+    <div class="stat"><div class="stat-num">7</div><div class="stat-label">Industries</div></div>
+    <div class="stat"><div class="stat-num">21</div><div class="stat-label">Variations</div></div>
+    <div class="stat"><div class="stat-num">1</div><div class="stat-label">Config File</div></div>
+  </div>
+</div>
+
+<div class="matrix">
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#ccfbf1"></div>Alumni Connect (Free)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fde68a"></div>Placements (₹49/mo)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#c7d2fe"></div>Complete Campus (Custom)</div>
+  </div>
+
+  <table class="matrix-table">
+    <thead>
+      <tr>
+        <th>Industry</th>
+        <th class="story-header" style="color:#0f766e">Alumni Connect<br><span style="font-weight:400;font-size:12px;color:#64748b">Free — Legacy & Community</span></th>
+        <th class="story-header" style="color:#92400e">Placements<br><span style="font-weight:400;font-size:12px;color:#64748b">₹49/mo — Career Outcomes</span></th>
+        <th class="story-header" style="color:#3730a3">Complete Campus<br><span style="font-weight:400;font-size:12px;color:#64748b">Custom — Legacy + Opportunity</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="industry-label">🏥 Medical<br><span style="font-weight:400;font-size:11px;color:#64748b">AIIMS, CMC, JIPMER</span></td>
+        <td><a class="card-link" href="alumni_connect__medical.html"><div class="preview-card"><div class="preview-thumb story-alumni">🏥<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Healing Hands, Global Impact</div></div><div class="preview-body"><div class="preview-title">Alumni Connect — Medical</div><div class="preview-meta">11 sections · Light theme · Teal</div><span class="preview-badge">FREE</span></div></div></a></td>
+        <td><a class="card-link" href="placements__medical.html"><div class="preview-card"><div class="preview-thumb story-placements">🏥<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Career-Ready Healthcare</div></div><div class="preview-body"><div class="preview-title">Placements — Medical</div><div class="preview-meta">12 sections · Light theme · Teal</div><span class="preview-badge">₹49/mo</span></div></div></a></td>
+        <td><a class="card-link" href="complete_campus__medical.html"><div class="preview-card"><div class="preview-thumb story-complete">🏥<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Where Healing Meets Opportunity</div></div><div class="preview-body"><div class="preview-title">Complete Campus — Medical</div><div class="preview-meta">14 sections · Light theme · Teal</div><span class="preview-badge">CUSTOM</span></div></div></a></td>
+      </tr>
+      <tr>
+        <td class="industry-label">⚙️ Engineering<br><span style="font-weight:400;font-size:11px;color:#64748b">IITs, NITs, BITS, VIT</span></td>
+        <td><a class="card-link" href="alumni_connect__engineering.html"><div class="preview-card"><div class="preview-thumb story-alumni">⚙️<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Engineering Excellence</div></div><div class="preview-body"><div class="preview-title">Alumni Connect — Engineering</div><div class="preview-meta">11 sections · Dark theme · Teal</div><span class="preview-badge">FREE</span></div></div></a></td>
+        <td><a class="card-link" href="placements__engineering.html"><div class="preview-card"><div class="preview-thumb story-placements">⚙️<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Career Outcomes in Tech</div></div><div class="preview-body"><div class="preview-title">Placements — Engineering</div><div class="preview-meta">12 sections · Dark theme · Teal</div><span class="preview-badge">₹49/mo</span></div></div></a></td>
+        <td><a class="card-link" href="complete_campus__engineering.html"><div class="preview-card"><div class="preview-thumb story-complete">⚙️<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Where Innovation Meets Opportunity</div></div><div class="preview-body"><div class="preview-title">Complete Campus — Engineering</div><div class="preview-meta">14 sections · Dark theme · Teal</div><span class="preview-badge">CUSTOM</span></div></div></a></td>
+      </tr>
+      <tr>
+        <td class="industry-label">📊 Management<br><span style="font-weight:400;font-size:11px;color:#64748b">IIMs, ISB, FMS, XLRI</span></td>
+        <td><a class="card-link" href="alumni_connect__management.html"><div class="preview-card"><div class="preview-thumb story-alumni">📊<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Leaders Shaping Business</div></div><div class="preview-body"><div class="preview-title">Alumni Connect — Management</div><div class="preview-meta">11 sections · Light theme · Navy</div><span class="preview-badge">FREE</span></div></div></a></td>
+        <td><a class="card-link" href="placements__management.html"><div class="preview-card"><div class="preview-thumb story-placements">📊<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Career Outcomes in Business</div></div><div class="preview-body"><div class="preview-title">Placements — Management</div><div class="preview-meta">12 sections · Light theme · Navy</div><span class="preview-badge">₹49/mo</span></div></div></a></td>
+        <td><a class="card-link" href="complete_campus__management.html"><div class="preview-card"><div class="preview-thumb story-complete">📊<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Where Leadership Meets Opportunity</div></div><div class="preview-body"><div class="preview-title">Complete Campus — Management</div><div class="preview-meta">14 sections · Light theme · Navy</div><span class="preview-badge">CUSTOM</span></div></div></a></td>
+      </tr>
+      <tr>
+        <td class="industry-label">⚖️ Law<br><span style="font-weight:400;font-size:11px;color:#64748b">NLS, NLU, NALSAR, NUJS</span></td>
+        <td><a class="card-link" href="alumni_connect__law.html"><div class="preview-card"><div class="preview-thumb story-alumni">⚖️<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Justice, Integrity, Excellence</div></div><div class="preview-body"><div class="preview-title">Alumni Connect — Law</div><div class="preview-meta">11 sections · Light theme · Burgundy</div><span class="preview-badge">FREE</span></div></div></a></td>
+        <td><a class="card-link" href="placements__law.html"><div class="preview-card"><div class="preview-thumb story-placements">⚖️<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Career Outcomes in Law</div></div><div class="preview-body"><div class="preview-title">Placements — Law</div><div class="preview-meta">12 sections · Light theme · Burgundy</div><span class="preview-badge">₹49/mo</span></div></div></a></td>
+        <td><a class="card-link" href="complete_campus__law.html"><div class="preview-card"><div class="preview-thumb story-complete">⚖️<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Where Justice Meets Opportunity</div></div><div class="preview-body"><div class="preview-title">Complete Campus — Law</div><div class="preview-meta">14 sections · Light theme · Burgundy</div><span class="preview-badge">CUSTOM</span></div></div></a></td>
+      </tr>
+      <tr>
+        <td class="industry-label">🎨 Design & Arts<br><span style="font-weight:400;font-size:11px;color:#64748b">NID, NIFT, Srishti</span></td>
+        <td><a class="card-link" href="alumni_connect__design.html"><div class="preview-card"><div class="preview-thumb story-alumni">🎨<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Creativity That Shapes the World</div></div><div class="preview-body"><div class="preview-title">Alumni Connect — Design</div><div class="preview-meta">11 sections · Dark theme · Purple</div><span class="preview-badge">FREE</span></div></div></a></td>
+        <td><a class="card-link" href="placements__design.html"><div class="preview-card"><div class="preview-thumb story-placements">🎨<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Career Outcomes in Design</div></div><div class="preview-body"><div class="preview-title">Placements — Design</div><div class="preview-meta">12 sections · Dark theme · Purple</div><span class="preview-badge">₹49/mo</span></div></div></a></td>
+        <td><a class="card-link" href="complete_campus__design.html"><div class="preview-card"><div class="preview-thumb story-complete">🎨<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Where Creativity Meets Opportunity</div></div><div class="preview-body"><div class="preview-title">Complete Campus — Design</div><div class="preview-meta">14 sections · Dark theme · Purple</div><span class="preview-badge">CUSTOM</span></div></div></a></td>
+      </tr>
+      <tr>
+        <td class="industry-label">⚓ Maritime<br><span style="font-weight:400;font-size:11px;color:#64748b">IMU, MANET, TS Chanakya</span></td>
+        <td><a class="card-link" href="alumni_connect__maritime.html"><div class="preview-card"><div class="preview-thumb story-alumni">⚓<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Sailing Global Seas</div></div><div class="preview-body"><div class="preview-title">Alumni Connect — Maritime</div><div class="preview-meta">11 sections · Dark theme · Ocean Blue</div><span class="preview-badge">FREE</span></div></div></a></td>
+        <td><a class="card-link" href="placements__maritime.html"><div class="preview-card"><div class="preview-thumb story-placements">⚓<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Career Outcomes at Sea</div></div><div class="preview-body"><div class="preview-title">Placements — Maritime</div><div class="preview-meta">12 sections · Dark theme · Ocean Blue</div><span class="preview-badge">₹49/mo</span></div></div></a></td>
+        <td><a class="card-link" href="complete_campus__maritime.html"><div class="preview-card"><div class="preview-thumb story-complete">⚓<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Where Maritime Meets Opportunity</div></div><div class="preview-body"><div class="preview-title">Complete Campus — Maritime</div><div class="preview-meta">14 sections · Dark theme · Ocean Blue</div><span class="preview-badge">CUSTOM</span></div></div></a></td>
+      </tr>
+      <tr>
+        <td class="industry-label">🎓 University<br><span style="font-weight:400;font-size:11px;color:#64748b">Multi-discipline</span></td>
+        <td><a class="card-link" href="alumni_connect__university.html"><div class="preview-card"><div class="preview-thumb story-alumni">🎓<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">A Legacy of Learning</div></div><div class="preview-body"><div class="preview-title">Alumni Connect — University</div><div class="preview-meta">11 sections · Light theme · Amber</div><span class="preview-badge">FREE</span></div></div></a></td>
+        <td><a class="card-link" href="placements__university.html"><div class="preview-card"><div class="preview-thumb story-placements">🎓<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Career Outcomes Across Disciplines</div></div><div class="preview-body"><div class="preview-title">Placements — University</div><div class="preview-meta">12 sections · Light theme · Amber</div><span class="preview-badge">₹49/mo</span></div></div></a></td>
+        <td><a class="card-link" href="complete_campus__university.html"><div class="preview-card"><div class="preview-thumb story-complete">🎓<div class="preview-body" style="position:absolute;bottom:8px;left:14px;color:#fff;font-size:12px;font-weight:600">Where Legacy Meets Opportunity</div></div><div class="preview-body"><div class="preview-title">Complete Campus — University</div><div class="preview-meta">14 sections · Light theme · Amber</div><span class="preview-badge">CUSTOM</span></div></div></a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footer">
+  <p>Generated by <code>generate_templates.py</code> from <code>template-config.json</code> — 3 code bases + 1 config = 21 variations</p>
+  <p style="margin-top:8px"><a href="template-config.json">View Config</a> · <a href="generate_templates.py">View Generator</a></p>
+</div>
+
+</body>
+</html>

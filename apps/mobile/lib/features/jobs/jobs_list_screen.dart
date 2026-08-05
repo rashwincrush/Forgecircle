@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/database/app_database.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/error_state.dart';
 import 'job_repository.dart';
 
 /// Jobs list screen with search and filter capabilities.
@@ -312,23 +314,10 @@ class _JobsListScreenState extends ConsumerState<JobsListScreen> {
     }
 
     if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, size: 48),
-            const SizedBox(height: AppSpacing.md),
-            Text('Failed to load jobs', style: theme.textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              _error!,
-              style: theme.textTheme.bodySmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            FilledButton(onPressed: _loadInitial, child: const Text('Retry')),
-          ],
-        ),
+      return ErrorState(
+        title: 'Failed to load jobs',
+        message: _error!,
+        onRetry: _loadInitial,
       );
     }
 
@@ -367,37 +356,22 @@ class _JobsListScreenState extends ConsumerState<JobsListScreen> {
         _isBookmarkedOnly ||
         _searchController.text.isNotEmpty;
 
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            hasFilters ? Icons.search_off : Icons.work_off,
-            size: 64,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            hasFilters ? 'No jobs found' : 'No jobs yet',
-            style: theme.textTheme.titleMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            hasFilters
-                ? 'Try adjusting your search or filters'
-                : 'Pull down to refresh and sync from server',
-            style: AppTypography.caption
-                .copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          if (hasFilters) ...[
-            const SizedBox(height: AppSpacing.md),
-            TextButton(
-              onPressed: _clearFilters,
-              child: const Text('Clear filters'),
-            ),
-          ],
-        ],
-      ),
+    if (hasFilters) {
+      return EmptyState(
+        icon: Icons.search_off,
+        title: 'No jobs found',
+        subtitle: 'Try adjusting your search or filters',
+        actionLabel: 'Clear filters',
+        onAction: _clearFilters,
+      );
+    }
+
+    return EmptyState(
+      icon: Icons.work_off_outlined,
+      title: 'No Jobs Found',
+      subtitle: 'Check back later for new opportunities from your institution',
+      actionLabel: 'Refresh',
+      onAction: _onRefresh,
     );
   }
 }

@@ -309,6 +309,83 @@ class EventRepository {
       return 0;
     }
   }
+
+  /// Checks if the current user has RSVP'd to an event.
+  Future<bool> hasRsvped(String eventId) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) return false;
+    try {
+      final data = await supabase
+          .from('event_rsvps')
+          .select('id')
+          .eq('event_id', eventId)
+          .eq('user_id', userId)
+          .maybeSingle();
+      return data != null;
+    } on Exception {
+      return false;
+    }
+  }
+
+  /// RSVPs the current user to an event. Upserts into event_rsvps.
+  Future<void> rsvp(String eventId, {String attendanceStatus = 'going'}) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) throw Exception('Not authenticated');
+    await supabase.from('event_rsvps').upsert({
+      'event_id': eventId,
+      'user_id': userId,
+      'attendance_status': attendanceStatus,
+      'wants_to_volunteer': false,
+    }, onConflict: 'event_id,user_id');
+  }
+
+  /// Cancels the current user's RSVP to an event.
+  Future<void> cancelRsvp(String eventId) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) throw Exception('Not authenticated');
+    await supabase
+        .from('event_rsvps')
+        .delete()
+        .eq('event_id', eventId)
+        .eq('user_id', userId);
+  }
+
+  /// Creates a new event in Supabase.
+  /// Returns the created event ID, or null on failure.
+  Future<String?> createEvent({
+    required String title,
+    required String description,
+    required DateTime startDate,
+    required DateTime endDate,
+    String? venue,
+    String? virtualLink,
+    String? category,
+    String? eventType,
+    int? maxAttendees,
+    String? imageUrl,
+  }) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) throw Exception('Not authenticated');
+    try {
+      final data = await supabase.from('events').insert({
+        'title': title,
+        'description': description,
+        'start_date': startDate.toUtc().toIso8601String(),
+        'end_date': endDate.toUtc().toIso8601String(),
+        'venue': venue,
+        'virtual_link': virtualLink,
+        'category': category,
+        'event_type': eventType,
+        'max_attendees': maxAttendees,
+        'image_url': imageUrl,
+        'organizer_id': userId,
+        'is_published': true,
+      }).select('id').single();
+      return data['id'] as String?;
+    } on Exception {
+      return null;
+    }
+  }
 }
 
 /// Provides a singleton [EventRepository].

@@ -1,81 +1,68 @@
+'use client'
+
+import { Puzzle, FileSpreadsheet, Unplug, ClipboardList, CalendarX, Gift } from 'lucide-react'
 import FadeIn from '@/components/FadeIn'
+import { problems } from '@/lib/gtm-landing-data'
+
+const iconMap: Record<string, React.ElementType> = {
+  Scatter: Puzzle,
+  Spreadsheet: FileSpreadsheet,
+  Disconnect: Unplug,
+  Clipboard: ClipboardList,
+  Calendar: CalendarX,
+  Gift: Gift,
+}
 
 export default function Problem() {
   return (
-    <section className="py-24 bg-white relative overflow-hidden">
-      {/* Subtle mesh */}
-      <div className="absolute inset-0 mesh-gradient opacity-40" />
+    <section className="py-20 lg:py-28 bg-white relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gray-100/50 rounded-full blur-3xl" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <FadeIn>
-          <div className="text-center mb-16">
-            <span className="inline-block px-4 py-1.5 rounded-full bg-red-50 text-red-700 text-sm font-semibold mb-4 border border-red-100">
-              The Challenge
-            </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-              Why Alumni Engagement Matters for Indian Universities
+        <FadeIn animation="fadeUp">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 text-sm font-medium mb-6 border border-gray-200">
+              The reality today
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6 font-serif">
+              Your alumni are everywhere.
+              <br />
+              <span className="text-gray-400">Your data is nowhere.</span>
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              With 15,000+ Indian institutions, fragmented alumni networks are costing universities opportunities in placements, mentorship, and donations.
+            <p className="text-lg text-gray-600 leading-relaxed">
+              Indian universities lose millions in alumni value every year — not because alumni do not want to help,
+              but because there is no platform to connect them. Here is what that looks like:
             </p>
           </div>
         </FadeIn>
 
-        <div className="grid md:grid-cols-2 gap-12">
-          <FadeIn animation="fadeRight" delay={200}>
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
-                  <svg className="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
+        {/* Problem grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {problems.map((problem, i) => {
+            const Icon = iconMap[problem.icon] || Puzzle;
+            return (
+            <FadeIn key={problem.title} animation="fadeUp" delay={i * 80}>
+              <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md hover:border-gray-300 transition-all">
+                <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center mb-4">
+                  <Icon className="w-6 h-6 text-gray-700" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900">The Challenge</h3>
+                <h3 className="font-bold text-lg mb-2 text-gray-900">{problem.title}</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">{problem.description}</p>
               </div>
-              <div className="space-y-4">
-                {[
-                  'Alumni scattered across different cities, platforms, and time zones',
-                  'No unified platform to connect students with alumni mentors',
-                  'Missed job opportunities from alumni employers',
-                  'Fragmented event management across regional chapters',
-                  'Lost donation potential due to lack of engagement',
-                ].map((item, i) => (
-                  <div key={i} className="flex items-start group">
-                    <div className="w-2 h-2 bg-red-400 rounded-full mt-2.5 mr-4 flex-shrink-0 group-hover:scale-150 transition-transform" />
-                    <p className="text-gray-700 leading-relaxed group-hover:text-gray-900 transition-colors">{item}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </FadeIn>
-
-          <FadeIn animation="fadeLeft" delay={300}>
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
-                  <svg className="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900">The Impact</h3>
-              </div>
-              <div className="space-y-4">
-                {[
-                  'Students miss out on mentorship from successful alumni',
-                  'Placement rates suffer without alumni referrals',
-                  'Regional chapters operate in silos, reducing impact',
-                  'Institution loses connection with its most valuable asset',
-                  'Research collaborations and networking opportunities are lost',
-                ].map((item, i) => (
-                  <div key={i} className="flex items-start group">
-                    <div className="w-2 h-2 bg-emerald-400 rounded-full mt-2.5 mr-4 flex-shrink-0 group-hover:scale-150 transition-transform" />
-                    <p className="text-gray-700 leading-relaxed group-hover:text-gray-900 transition-colors">{item}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </FadeIn>
+            </FadeIn>
+            );
+          })}
         </div>
+
+        {/* Transition line */}
+        <FadeIn animation="fadeUp" delay={300}>
+          <div className="text-center mt-16">
+            <p className="text-xl text-gray-600 font-light">
+              There is a better way.{' '}
+              <span className="text-gray-900 font-semibold">One platform. One community. One login.</span>
+            </p>
+          </div>
+        </FadeIn>
       </div>
     </section>
   )

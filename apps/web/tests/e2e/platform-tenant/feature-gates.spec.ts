@@ -50,11 +50,11 @@ test.describe('Feature Gate Matrix — Platform→Tenant', () => {
   // The alumni account (forgeash320@gmail.com) has entitlements: ['core', 'directory',
   // 'events', 'groups'] — it does NOT have 'placement' or 'alumni_giving'.
   // Placement routes are gated by flag="placements_enabled" (PlacementRoutes.jsx:77-101).
-  test('Scenario 1: Tenant without placement entitlement → FeatureUnavailable on /admin/companies', async ({ page }) => {
+  test('Scenario 1: Tenant without placement entitlement → FeatureUnavailable on /placement-staff/companies', async ({ page }) => {
     await loginAs(page, 'alumni');
     // Alumni does not have placement entitlement; route also requires manage:company_crm
     // permission, so it should redirect or show access denied / feature unavailable.
-    await page.goto(`${BASE_URL}/admin/companies`);
+    await page.goto(`${BASE_URL}/placement-staff/companies`);
     await page.waitForLoadState('domcontentloaded');
 
     // The FeatureGate should show FeatureUnavailable OR the ProtectedRoute should block.
@@ -62,7 +62,7 @@ test.describe('Feature Gate Matrix — Platform→Tenant', () => {
     const bodyText = await page.locator('body').textContent() || '';
     const isBlocked =
       /feature unavailable|not available|access denied|unauthorized|restricted/i.test(bodyText) ||
-      !page.url().includes('/admin/companies');
+      !page.url().includes('/placement-staff/companies');
     expect(isBlocked, 'Alumni without placement entitlement should NOT see placement page content').toBe(true);
   });
 
@@ -92,7 +92,7 @@ test.describe('Feature Gate Matrix — Platform→Tenant', () => {
   test('Scenario 2: Admin with placement entitlement → placement page renders', async ({ page }) => {
     await loginAs(page, 'alumniAdmin');
     // alumniAdmin has placement entitlement and manage:company_crm permission.
-    await page.goto(`${BASE_URL}/admin/companies`);
+    await page.goto(`${BASE_URL}/placement-staff/companies`);
     await page.waitForLoadState('domcontentloaded');
 
     // Should NOT show FeatureUnavailable — should render the companies page.
@@ -271,14 +271,14 @@ test.describe('Route-level FeatureGate coverage', () => {
   // Placement routes gated by flag="placements_enabled" (PlacementRoutes.jsx:77-101)
   // 16 routes total, all using <FeatureGate flag="placements_enabled">
   const placementRoutes = [
-    '/admin/companies',
-    '/admin/companies/new',
-    '/admin/placement-drives',
-    '/admin/placement-drives/new',
-    '/admin/placement-referrals',
-    '/admin/placement-audit-trail',
-    '/admin/placement-funnel',
-    '/admin/accreditation-reports',
+    '/placement-staff/companies',
+    '/placement-staff/companies/new',
+    '/placement-staff/drives',
+    '/placement-staff/drives/new',
+    '/placement-staff/referrals',
+    '/placement-staff/audit-trail',
+    '/placement-staff/funnel',
+    '/placement-staff/accreditation-reports',
   ];
 
   for (const route of placementRoutes) {
@@ -300,7 +300,7 @@ test.describe('Route-level FeatureGate coverage', () => {
   // (PlacementRoutes.jsx:104) with tierBypassRoles=['admin', 'platform_owner', 'placement_officer']
   test('Outcome Evidence route is feature-gated with tier bypass', async ({ page }) => {
     await loginAs(page, 'alumniAdmin');
-    await page.goto(`${BASE_URL}/admin/outcomes`);
+    await page.goto(`${BASE_URL}/placement-staff/outcomes`);
     await page.waitForLoadState('domcontentloaded');
 
     // Admin should have access via tier bypass (tierBypassRoles includes 'admin').
@@ -356,7 +356,7 @@ test.describe('Sidebar navigation flag coverage', () => {
     //   groups_enabled → /groups (sidebarNav.js:214)
     //
     // Items WITHOUT entitlement should be hidden:
-    //   placements_enabled → /admin/companies etc. (sidebarNav.js:175-179)
+    //   placements_enabled → /placement-staff/companies etc. (sidebarNav.js:175-179)
     //   mentorship_enabled → /mentorship (sidebarNav.js:196)
     //   alumni_giving_enabled → /alumni-giving (sidebarNav.js:216)
 
@@ -402,7 +402,7 @@ test.describe('Fail-closed behavior', () => {
     await page.locator('button[type="submit"]').first().click();
 
     // Immediately navigate to a gated route.
-    await page.goto(`${BASE_URL}/admin/companies`);
+    await page.goto(`${BASE_URL}/placement-staff/companies`);
     await page.waitForLoadState('domcontentloaded');
 
     // During loading, FeatureGate should show a loading spinner or
@@ -421,7 +421,7 @@ test.describe('Fail-closed behavior', () => {
     });
 
     await loginAs(page, 'alumniAdmin');
-    await page.goto(`${BASE_URL}/admin/companies`);
+    await page.goto(`${BASE_URL}/placement-staff/companies`);
     await page.waitForLoadState('domcontentloaded');
 
     // On RPC error, FeatureGate.jsx:45-54 shows FeatureUnavailable (fail-closed).

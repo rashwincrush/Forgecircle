@@ -64,9 +64,128 @@ export interface LLMCallParams {
   feature: string;
   messages: LLMMessage[];
   userId: string | null;
+  tenantId?: string | null;
   jsonMode?: boolean;
   maxTokens?: number;
   temperature?: number;
+}
+
+// P0 fix: Per-tenant AI quota tracking + global rate limiting
+// Prevents one tenant from exhausting the AI budget for all tenants.
+// P0-9 reverse audit fix: Quota is now persisted in the ai_tenant_quota table
+// so it survives isolate restarts and is shared across all isolates.
+const DEFAULT_TENANT_DAILY_LIMIT = 500; // AI calls per tenant per day
+const DEFAULT_GLOBAL_PER_MINUTE_LIMIT = 60; // Global AI calls per minute across all tenants
+const GLOBAL_RATE_WINDOW_MS = 60_000; // 1 minute rolling window
+
+// In-memory global rate limiter (per Deno isolate) — fast path for burst protection.
+// Per-isolate is sufficient for burst limiting since requests are distributed across isolates.
+const globalCallTimestamps: number[] = [];
+
+// In-memory cache for tenant quota — used as a fast-path before hitting the DB.
+// The DB is the source of truth; this cache just avoids a round-trip on every call.
+const tenantCallCache: Map<string, { count: number; date: string }> = new Map();
+
+function checkGlobalRateLimit(): boolean {
+  const now = Date.now();
+  // Prune timestamps outside the window
+  while (globalCallTimestamps.length > 0 && globalCallTimestamps[0] < now - GLOBAL_RATE_WINDOW_MS) {
+    globalCallTimestamps.shift();
+  }
+  const globalLimit = parseInt(Deno.env.get('AI_GLOBAL_RATE_LIMIT_PER_MINUTE') || String(DEFAULT_GLOBAL_PER_MINUTE_LIMIT), 10);
+  if (globalCallTimestamps.length >= globalLimit) {
+    return false;
+  }
+  globalCallTimestamps.push(now);
+  return true;
+}
+
+/**
+ * P0-9 reverse audit fix: Persistent per-tenant quota check using the DB.
+ * Uses the ai_tenant_quota table as the source of truth.
+ * Atomically increments the count via UPSERT to handle concurrent isolates.
+ */
+async function checkTenantQuotaPersistent(tenantId: string | null | undefined): Promise<{ allowed: boolean; remaining: number; limit: number }> {
+  if (!tenantId) {
+    // Anonymous calls (no tenant) — allow but don't track quota
+    return { allowed: true, remaining: Infinity, limit: 0 };
+  }
+
+  const tenantLimit = parseInt(Deno.env.get('AI_TENANT_DAILY_LIMIT') || String(DEFAULT_TENANT_DAILY_LIMIT), 10);
+  const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+  // Check in-memory cache first (fast path)
+  const cached = tenantCallCache.get(tenantId);
+  if (cached && cached.date === today && cached.count >= tenantLimit) {
+    return { allowed: false, remaining: 0, limit: tenantLimit };
+  }
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!supabaseUrl || !serviceKey) {
+    // If DB not configured, fall back to in-memory only
+    return checkTenantQuotaInMemory(tenantId, tenantLimit, today);
+  }
+
+  try {
+    // Atomic UPSERT: increment count for today, starting at 0 if new row.
+    // Uses PostgREST's Prefer header for upsert behavior.
+    const resp = await fetch(`${supabaseUrl}/rest/v1/rpc/increment_ai_tenant_quota`, {
+      method: 'POST',
+      headers: {
+        'apikey': serviceKey,
+        'Authorization': `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ p_tenant_id: tenantId, p_daily_limit: tenantLimit }),
+    });
+
+    if (!resp.ok) {
+      // DB error — fall back to in-memory
+      console.warn(`[llmProxy] Quota DB check failed (${resp.status}), using in-memory fallback`);
+      return checkTenantQuotaInMemory(tenantId, tenantLimit, today);
+    }
+
+    const result = await resp.json();
+    const newCount = result?.new_count ?? 0;
+    const allowed = result?.allowed ?? true;
+
+    // Update cache
+    tenantCallCache.set(tenantId, { count: newCount, date: today });
+
+    return {
+      allowed,
+      remaining: Math.max(0, tenantLimit - newCount),
+      limit: tenantLimit,
+    };
+  } catch (err) {
+    console.warn(`[llmProxy] Quota DB check error, using in-memory fallback:`, err);
+    return checkTenantQuotaInMemory(tenantId, tenantLimit, today);
+  }
+}
+
+/**
+ * In-memory fallback for quota checking when DB is unavailable.
+ * Less reliable but provides defense-in-depth within a single isolate.
+ */
+function checkTenantQuotaInMemory(tenantId: string, tenantLimit: number, today: string): { allowed: boolean; remaining: number; limit: number } {
+  let entry = tenantCallCache.get(tenantId);
+  if (!entry || entry.date !== today) {
+    entry = { count: 0, date: today };
+    tenantCallCache.set(tenantId, entry);
+  }
+
+  if (entry.count >= tenantLimit) {
+    return { allowed: false, remaining: 0, limit: tenantLimit };
+  }
+
+  entry.count++;
+  return { allowed: true, remaining: tenantLimit - entry.count, limit: tenantLimit };
+}
+
+// Synchronous wrapper for backward compatibility (now async — callers must await)
+async function checkTenantQuota(tenantId: string | null | undefined): Promise<{ allowed: boolean; remaining: number; limit: number }> {
+  return checkTenantQuotaPersistent(tenantId);
 }
 
 export interface LLMCallResult {
@@ -89,6 +208,8 @@ interface ProviderConfig {
 
 const CIRCUIT_BREAKER_THRESHOLD = 3;
 const CIRCUIT_BREAKER_RESET_MS = 60_000; // 1 min cooldown
+const MAX_RETRIES_PER_PROVIDER = 2; // P0 fix: retry transient failures before moving to next provider
+const RETRY_BACKOFF_MS = 500; // Initial backoff, doubles each retry
 
 // P1-SEC: SSRF protection — allowlist of valid LLM provider domains
 const ALLOWED_LLM_DOMAINS = new Set([
@@ -227,10 +348,57 @@ export async function callLLM(params: LLMCallParams): Promise<LLMCallResult> {
     feature,
     messages,
     userId,
+    tenantId = null,
     jsonMode = true,
     maxTokens = DEFAULT_MAX_TOKENS,
     temperature = DEFAULT_TEMPERATURE,
   } = params;
+
+  // P0 fix: Global rate limit — prevents coordinated attacks from exhausting AI budget
+  if (!checkGlobalRateLimit()) {
+    console.warn(`[llmProxy] Global rate limit exceeded for feature=${feature} userId=${userId}`);
+    await logAIUsage({
+      userId,
+      feature,
+      provider: 'none',
+      model: 'none',
+      status: 'error',
+      fallbackUsed: true,
+      error: 'global_rate_limit_exceeded',
+      extraMetadata: { tenantId },
+    });
+    return {
+      content: '',
+      provider: 'none',
+      model: 'none',
+      fallbackUsed: true,
+      error: 'AI service is busy. Please try again in a moment.',
+    };
+  }
+
+  // P0 fix: Per-tenant quota — prevents one tenant from exhausting budget for all
+  // P0-9 reverse audit fix: now async (DB-backed persistent quota)
+  const quota = await checkTenantQuota(tenantId);
+  if (!quota.allowed) {
+    console.warn(`[llmProxy] Tenant quota exceeded for tenant=${tenantId} feature=${feature} userId=${userId}`);
+    await logAIUsage({
+      userId,
+      feature,
+      provider: 'none',
+      model: 'none',
+      status: 'error',
+      fallbackUsed: true,
+      error: 'tenant_quota_exceeded',
+      extraMetadata: { tenantId, limit: quota.limit },
+    });
+    return {
+      content: '',
+      provider: 'none',
+      model: 'none',
+      fallbackUsed: true,
+      error: 'Your tenant has reached its daily AI usage limit. Please contact your administrator.',
+    };
+  }
 
   // P0-SEC: Validate messages before sending to LLM
   const validationError = validateMessages(messages);
@@ -272,79 +440,109 @@ export async function callLLM(params: LLMCallParams): Promise<LLMCallResult> {
 
     const providerBody = { ...body, model: provider.model };
 
-    try {
-      // P1-SEC: Validate endpoint before fetching (SSRF defense-in-depth)
-      if (!validateLlmEndpoint(provider.endpoint)) {
-        console.error(`[llmProxy] Blocked invalid endpoint for ${provider.name}: ${provider.endpoint}`);
-        continue;
-      }
-      const response = await fetch(provider.endpoint, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-          ...(provider.name === "openrouter" && {
-            "HTTP-Referer": Deno.env.get("SUPABASE_URL") || "https://forgecircle.app",
-            "X-Title": "ForgeCircle",
-          }),
-        },
-        body: JSON.stringify(providerBody),
-        signal: AbortSignal.timeout(30_000), // 30s timeout
-      });
-
-      if (!response.ok) {
-        const errorBody = await response.json().catch(() => ({}));
-        const err = new Error(
-          `${provider.name} API error ${response.status}: ${errorBody?.error?.message || response.statusText}`
-        );
-        recordFailure(provider);
-        console.warn(`[llmProxy] ${provider.name} failed: ${err.message}`);
-        lastError = err;
-        continue;
-      }
-
-      const data = await response.json();
-      const content = data.choices?.[0]?.message?.content ?? "";
-
-      recordSuccess(provider);
-
-      // Attempt JSON parse — strip markdown fences if present
-      const cleaned = content
-        .replace(/^```json\s*/i, "")
-        .replace(/^```\s*/i, "")
-        .replace(/\s*```$/i, "")
-        .trim();
-
-      let parsedJson: any = null;
+    // P0 fix: Retry transient failures before recording a circuit breaker failure.
+    // Only retry on 5xx and network errors — 4xx are permanent (bad request, auth).
+    let providerSucceeded = false;
+    for (let attempt = 0; attempt <= MAX_RETRIES_PER_PROVIDER && !providerSucceeded; attempt++) {
       try {
-        parsedJson = JSON.parse(cleaned);
-      } catch {
-        console.warn(`[llmProxy] JSON parse failed for feature=${feature}, returning raw content`);
+        // P1-SEC: Validate endpoint before fetching (SSRF defense-in-depth)
+        if (!validateLlmEndpoint(provider.endpoint)) {
+          console.error(`[llmProxy] Blocked invalid endpoint for ${provider.name}: ${provider.endpoint}`);
+          break; // Skip to next provider — don't retry invalid endpoint
+        }
+        const response = await fetch(provider.endpoint, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+            ...(provider.name === "openrouter" && {
+              "HTTP-Referer": Deno.env.get("SUPABASE_URL") || "https://forgecircle.app",
+              "X-Title": "ForgeCircle",
+            }),
+          },
+          body: JSON.stringify(providerBody),
+          signal: AbortSignal.timeout(30_000), // 30s timeout
+        });
+
+        if (!response.ok) {
+          const errorBody = await response.json().catch(() => ({}));
+          const err = new Error(
+            `${provider.name} API error ${response.status}: ${errorBody?.error?.message || response.statusText}`
+          );
+          // 4xx errors are permanent — don't retry, move to next provider
+          if (response.status >= 400 && response.status < 500) {
+            recordFailure(provider);
+            console.warn(`[llmProxy] ${provider.name} permanent failure (${response.status}): ${err.message}`);
+            lastError = err;
+            break; // Don't retry 4xx — move to next provider
+          }
+          // 5xx errors are transient — retry with backoff
+          if (attempt < MAX_RETRIES_PER_PROVIDER) {
+            const backoff = RETRY_BACKOFF_MS * Math.pow(2, attempt);
+            console.warn(`[llmProxy] ${provider.name} transient failure (${response.status}), retrying in ${backoff}ms (attempt ${attempt + 1}/${MAX_RETRIES_PER_PROVIDER})`);
+            await new Promise(resolve => setTimeout(resolve, backoff));
+            continue;
+          }
+          // Exhausted retries — record failure and move to next provider
+          recordFailure(provider);
+          console.warn(`[llmProxy] ${provider.name} failed after ${MAX_RETRIES_PER_PROVIDER + 1} attempts: ${err.message}`);
+          lastError = err;
+          break;
+        }
+
+        const data = await response.json();
+        const content = data.choices?.[0]?.message?.content ?? "";
+
+        recordSuccess(provider);
+
+        // Attempt JSON parse — strip markdown fences if present
+        const cleaned = content
+          .replace(/^```json\s*/i, "")
+          .replace(/^```\s*/i, "")
+          .replace(/\s*```$/i, "")
+          .trim();
+
+        let parsedJson: any = null;
+        try {
+          parsedJson = JSON.parse(cleaned);
+        } catch {
+          console.warn(`[llmProxy] JSON parse failed for feature=${feature}, returning raw content`);
+        }
+
+        // P0-SEC: Log AI usage for audit trail
+        const result = {
+          parsedJson,
+          raw: content,
+          fallbackUsed: provider.name !== "groq",
+          provider: provider.name,
+          model: provider.model,
+        };
+        await logAIUsage({
+          userId,
+          feature,
+          provider: provider.name,
+          model: provider.model,
+          status: 'success',
+          fallbackUsed: result.fallbackUsed,
+          extraMetadata: { tenantId },
+        });
+
+        providerSucceeded = true;
+        return result;
+      } catch (err) {
+        // Network error, timeout, or abort — transient, retry with backoff
+        if (attempt < MAX_RETRIES_PER_PROVIDER) {
+          const backoff = RETRY_BACKOFF_MS * Math.pow(2, attempt);
+          console.warn(`[llmProxy] ${provider.name} network error, retrying in ${backoff}ms (attempt ${attempt + 1}/${MAX_RETRIES_PER_PROVIDER}): ${(err as Error).message}`);
+          await new Promise(resolve => setTimeout(resolve, backoff));
+          continue;
+        }
+        // Exhausted retries — record failure and move to next provider
+        recordFailure(provider);
+        console.warn(`[llmProxy] ${provider.name} error after ${MAX_RETRIES_PER_PROVIDER + 1} attempts: ${(err as Error).message}`);
+        lastError = err as Error;
+        break;
       }
-
-      // P0-SEC: Log AI usage for audit trail
-      const result = {
-        parsedJson,
-        raw: content,
-        fallbackUsed: provider.name !== "groq",
-        provider: provider.name,
-        model: provider.model,
-      };
-      await logAIUsage({
-        userId,
-        feature,
-        provider: provider.name,
-        model: provider.model,
-        status: 'success',
-        fallbackUsed: result.fallbackUsed,
-      });
-
-      return result;
-    } catch (err) {
-      recordFailure(provider);
-      console.warn(`[llmProxy] ${provider.name} error: ${(err as Error).message}`);
-      lastError = err as Error;
-      continue;
     }
   }
 

@@ -15,11 +15,11 @@
  */
 
 import React, { useState, useEffect, lazy, Suspense } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 // Lazy-load form and verification (Step 2 & 3) to keep initial bundle small
 const LeadForm = lazy(() => import('../components/Sandbox/LeadForm'));
 const DualVerification = lazy(() => import('../components/Sandbox/DualVerification'));
-const SandboxPage = lazy(() => import('./SandboxPage'));
 
 const DISCIPLINES = [
   {
@@ -65,7 +65,7 @@ const WHAT_YOU_GET = [
   {
     icon: '🎓',
     title: 'Alumni Directory',
-    description: '50 pre-loaded alumni profiles with real data',
+    description: 'Pre-loaded alumni profiles with real data',
   },
   {
     icon: '📅',
@@ -95,6 +95,7 @@ const WHAT_YOU_GET = [
 ];
 
 export default function ExplorePage() {
+  const navigate = useNavigate();
   const [selectedDiscipline, setSelectedDiscipline] = useState(null);
   const [flowStep, setFlowStep] = useState('landing'); // landing → form → verification → sandbox
   const [leadData, setLeadData] = useState(null);
@@ -128,8 +129,9 @@ export default function ExplorePage() {
   };
 
   const handleVerified = (session) => {
-    setSessionData(session);
-    setFlowStep('sandbox');
+    // Navigate to /sandbox?session=TOKEN so the URL is shareable and refreshable.
+    // The SandboxRoute loads the session via get_sandbox_session RPC.
+    navigate(`/sandbox?session=${session.session_token}`);
   };
 
   const handleSessionEnd = () => {
@@ -139,29 +141,13 @@ export default function ExplorePage() {
     setFlowStep('landing');
   };
 
-  // If sandbox session is active, render the SandboxPage full-screen
-  if (flowStep === 'sandbox' && sessionData) {
-    return (
-      <Suspense
-        fallback={
-          <div className="flex items-center justify-center min-h-screen">
-            <div className="spinner spinner-lg" aria-hidden="true" />
-          </div>
-        }
-      >
-        <SandboxPage
-          sessionData={sessionData}
-          leadData={leadData}
-          onSessionEnd={handleSessionEnd}
-        />
-      </Suspense>
-    );
-  }
+  // Sandbox is now rendered via /sandbox route (navigated to in handleVerified).
+  // This page only handles landing → form → verification steps.
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white" role="document">
       {/* Header */}
-      <header className="border-b border-gray-200 bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+      <header className="border-b border-gray-200 bg-white/80 backdrop-blur-sm sticky top-0 z-50" role="banner">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-sm">
@@ -329,7 +315,7 @@ export default function ExplorePage() {
           <p className="text-sm text-gray-500">
             ForgeCircle — Alumni Engagement Platform for Educational Institutions
           </p>
-          <p className="text-xs text-gray-400 mt-2">
+          <p className="text-xs text-gray-500 mt-2">
             DPDP Act 2023 (India) · PDPA (Singapore, Malaysia) · PDPL (UAE)
           </p>
         </div>

@@ -1,11 +1,20 @@
 package com.forgecircle.feature.dashboard
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.forgecircle.core.auth.AppRole
+import com.forgecircle.core.domain.repository.AdminRepository
+import com.forgecircle.core.domain.repository.EventRepository
+import com.forgecircle.core.domain.repository.JobRepository
+import com.forgecircle.core.domain.repository.MentorshipRepository
+import com.forgecircle.core.domain.repository.NotificationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 /**
@@ -47,12 +56,18 @@ data class DashboardUiState(
 /**
  * ViewModel for the dashboard feature.
  *
- * Phase 1: serves mock data so the dashboard is functional without a
- * Supabase backend session. Future iterations will fetch real counts
- * from core repositories.
+ * Fetches real counts from core repositories via Supabase. Falls back
+ * to placeholder values ("—") if a repository call fails, so the
+ * dashboard always renders even if the backend is unreachable.
  */
 @HiltViewModel
-class DashboardViewModel @Inject constructor() : ViewModel() {
+class DashboardViewModel @Inject constructor(
+    private val jobRepository: JobRepository,
+    private val eventRepository: EventRepository,
+    private val notificationRepository: NotificationRepository,
+    private val mentorshipRepository: MentorshipRepository,
+    private val adminRepository: AdminRepository,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
@@ -64,52 +79,131 @@ class DashboardViewModel @Inject constructor() : ViewModel() {
     fun loadForRole(role: AppRole, displayName: String) {
         _uiState.value = DashboardUiState(
             welcomeMessage = "Welcome back, $displayName",
-            stats = mockStatsForRole(role),
-            quickActions = mockQuickActionsForRole(role),
-            isLoading = false,
+            stats = placeholderStatsForRole(role),
+            quickActions = quickActionsForRole(role),
+            isLoading = true,
         )
-    }
 
-    // ── Mock data (role-aware) ────────────────────────────────────
-
-    private fun mockStatsForRole(role: AppRole): List<DashboardStat> {
-        return when (role) {
-            AppRole.STUDENT -> listOf(
-                DashboardStat("Open Jobs", "128", "work", "primary", "jobs"),
-                DashboardStat("Upcoming Events", "7", "event", "info", "events"),
-                DashboardStat("Placement Drives", "5", "school", "success", "placement/drives"),
-                DashboardStat("Unread Messages", "3", "message", "warning", "messages"),
-            )
-            AppRole.ALUMNI -> listOf(
-                DashboardStat("Open Jobs", "128", "work", "primary", "jobs"),
-                DashboardStat("Upcoming Events", "7", "event", "info", "events"),
-                DashboardStat("Mentorship Requests", "2", "handshake", "success", "mentorship"),
-                DashboardStat("Unread Messages", "5", "message", "warning", "messages"),
-            )
-            AppRole.EMPLOYER -> listOf(
-                DashboardStat("Active Postings", "12", "work", "primary", "jobs"),
-                DashboardStat("Total Applicants", "87", "people", "info", "jobs"),
-                DashboardStat("Upcoming Events", "3", "event", "success", "events"),
-                DashboardStat("Unread Messages", "8", "message", "warning", "messages"),
-            )
-            AppRole.PLACEMENT_OFFICER -> listOf(
-                DashboardStat("Active Drives", "5", "school", "primary", "placement/drives"),
-                DashboardStat("Companies", "23", "business", "info", "admin/companies"),
-                DashboardStat("Placed Students", "142", "people", "success", "admin/outcomes"),
-                DashboardStat("Pending Approvals", "4", "notification", "warning", "admin/worklist"),
-            )
-            AppRole.ADMIN, AppRole.SUPER_ADMIN -> listOf(
-                DashboardStat("Total Users", "1,247", "people", "primary", "admin/users"),
-                DashboardStat("Pending Approvals", "12", "apps", "warning", "admin/worklist"),
-                DashboardStat("Active Jobs", "128", "work", "info", "jobs"),
-                DashboardStat("Upcoming Events", "7", "event", "success", "events"),
-                DashboardStat("Reported Issues", "3", "shield", "danger", "admin/support"),
-                DashboardStat("Unread Messages", "15", "message", "warning", "messages"),
+        viewModelScope.launch {
+            val stats = fetchRealStatsForRole(role)
+            _uiState.value = DashboardUiState(
+                welcomeMessage = "Welcome back, $displayName",
+                stats = stats,
+                quickActions = quickActionsForRole(role),
+                isLoading = false,
             )
         }
     }
 
-    private fun mockQuickActionsForRole(role: AppRole): List<DashboardQuickAction> {
+    // ── Real data fetching ────────────────────────────────────────
+
+    private suspend fun fetchRealStatsForRole(role: AppRole): List<DashboardStat> {
+        return when (role) {
+            AppRole.STUDENT -> listOf(
+                DashboardStat("Open Jobs", fetchJobCount(), "work", "primary", "jobs"),
+                DashboardStat("Upcoming Events", fetchEventCount(), "event", "info", "events"),
+                DashboardStat("Placement Drives", "—", "school", "success", "placement/drives"),
+                DashboardStat("Unread Messages", fetchUnreadCount(), "message", "warning", "messages"),
+            )
+            AppRole.ALUMNI -> listOf(
+                DashboardStat("Open Jobs", fetchJobCount(), "work", "primary", "jobs"),
+                DashboardStat("Upcoming Events", fetchEventCount(), "event", "info", "events"),
+                DashboardStat("Mentorship Requests", "—", "handshake", "success", "mentorship"),
+                DashboardStat("Unread Messages", fetchUnreadCount(), "message", "warning", "messages"),
+            )
+            AppRole.EMPLOYER -> listOf(
+                DashboardStat("Active Postings", fetchJobCount(), "work", "primary", "jobs"),
+                DashboardStat("Total Applicants", "—", "people", "info", "jobs"),
+                DashboardStat("Upcoming Events", fetchEventCount(), "event", "success", "events"),
+                DashboardStat("Unread Messages", fetchUnreadCount(), "message", "warning", "messages"),
+            )
+            AppRole.PLACEMENT_OFFICER -> listOf(
+                DashboardStat("Active Drives", "—", "school", "primary", "placement/drives"),
+                DashboardStat("Companies", "—", "business", "info", "admin/companies"),
+                DashboardStat("Placed Students", "—", "people", "success", "admin/outcomes"),
+                DashboardStat("Pending Approvals", "—", "notification", "warning", "admin/worklist"),
+            )
+            AppRole.ADMIN, AppRole.SUPER_ADMIN -> listOf(
+                DashboardStat("Total Users", "—", "people", "primary", "admin/users"),
+                DashboardStat("Pending Approvals", "—", "apps", "warning", "admin/worklist"),
+                DashboardStat("Active Jobs", fetchJobCount(), "work", "info", "jobs"),
+                DashboardStat("Upcoming Events", fetchEventCount(), "event", "success", "events"),
+                DashboardStat("Reported Issues", "—", "shield", "danger", "admin/support"),
+                DashboardStat("Unread Messages", fetchUnreadCount(), "message", "warning", "messages"),
+            )
+        }
+    }
+
+    private suspend fun fetchJobCount(): String {
+        return try {
+            val result = jobRepository.getJobs(limit = 1)
+            result.totalCount.toString()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch job count")
+            "—"
+        }
+    }
+
+    private suspend fun fetchEventCount(): String {
+        return try {
+            val events = eventRepository.getEvents(limit = 1)
+            events.totalCount.toString()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch event count")
+            "—"
+        }
+    }
+
+    private suspend fun fetchUnreadCount(): String {
+        return try {
+            val count = notificationRepository.getUnreadCount().first()
+            count.toString()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch unread count")
+            "—"
+        }
+    }
+
+    // ── Placeholder stats (shown while loading) ───────────────────
+
+    private fun placeholderStatsForRole(role: AppRole): List<DashboardStat> {
+        return when (role) {
+            AppRole.STUDENT -> listOf(
+                DashboardStat("Open Jobs", "…", "work", "primary", "jobs"),
+                DashboardStat("Upcoming Events", "…", "event", "info", "events"),
+                DashboardStat("Placement Drives", "…", "school", "success", "placement/drives"),
+                DashboardStat("Unread Messages", "…", "message", "warning", "messages"),
+            )
+            AppRole.ALUMNI -> listOf(
+                DashboardStat("Open Jobs", "…", "work", "primary", "jobs"),
+                DashboardStat("Upcoming Events", "…", "event", "info", "events"),
+                DashboardStat("Mentorship Requests", "…", "handshake", "success", "mentorship"),
+                DashboardStat("Unread Messages", "…", "message", "warning", "messages"),
+            )
+            AppRole.EMPLOYER -> listOf(
+                DashboardStat("Active Postings", "…", "work", "primary", "jobs"),
+                DashboardStat("Total Applicants", "…", "people", "info", "jobs"),
+                DashboardStat("Upcoming Events", "…", "event", "success", "events"),
+                DashboardStat("Unread Messages", "…", "message", "warning", "messages"),
+            )
+            AppRole.PLACEMENT_OFFICER -> listOf(
+                DashboardStat("Active Drives", "…", "school", "primary", "placement/drives"),
+                DashboardStat("Companies", "…", "business", "info", "admin/companies"),
+                DashboardStat("Placed Students", "…", "people", "success", "admin/outcomes"),
+                DashboardStat("Pending Approvals", "…", "notification", "warning", "admin/worklist"),
+            )
+            AppRole.ADMIN, AppRole.SUPER_ADMIN -> listOf(
+                DashboardStat("Total Users", "…", "people", "primary", "admin/users"),
+                DashboardStat("Pending Approvals", "…", "apps", "warning", "admin/worklist"),
+                DashboardStat("Active Jobs", "…", "work", "info", "jobs"),
+                DashboardStat("Upcoming Events", "…", "event", "success", "events"),
+                DashboardStat("Reported Issues", "…", "shield", "danger", "admin/support"),
+                DashboardStat("Unread Messages", "…", "message", "warning", "messages"),
+            )
+        }
+    }
+
+    private fun quickActionsForRole(role: AppRole): List<DashboardQuickAction> {
         return when (role) {
             AppRole.STUDENT -> listOf(
                 DashboardQuickAction("Browse Jobs", "work", "jobs"),

@@ -383,6 +383,102 @@ export const trustBadges = [
   { icon: Heart, label: 'Direct founder support' },
 ] as const
 
+// ─── Pricing Packages ─────────────────────────────────────────────────────
+export interface PricingPackage {
+  key: string
+  name: string
+  tagline: string
+  features: string[]
+  excluded: string[]
+  ctaLabel: string
+  ctaHref: string
+  highlighted: boolean
+  badge?: string
+}
+
+export const pricingPackages: PricingPackage[] = [
+  {
+    key: 'alumni_connect',
+    name: 'Alumni Connect',
+    tagline: 'For institutions focused on alumni engagement',
+    features: [
+      'Alumni Directory with smart search',
+      'Events & Chapter management',
+      'Groups & Community forums',
+      'Mentorship program (1:1 matching)',
+      'Real-time messaging',
+      'Basic analytics dashboard',
+      'Multi-language support (English + 1 regional)',
+      'Mobile app (iOS + Android)',
+    ],
+    excluded: [
+      'Campus placements module',
+      'AI Career Fit analysis',
+      'Alumni Giving & donations',
+      'Accreditation reports (NAAC/NBA)',
+    ],
+    ctaLabel: 'Contact Us',
+    ctaHref: '#cta-contact',
+    highlighted: false,
+  },
+  {
+    key: 'placements',
+    name: 'Placements',
+    tagline: 'For institutions focused on campus placements',
+    features: [
+      'Jobs Board with education-matched recommendations',
+      'Campus placement drives',
+      'Company recruiter portal',
+      'Application tracking & shortlisting',
+      'Alumni referral tracking',
+      'Placement analytics & reports',
+      'Resume builder for students',
+      'Mobile app (iOS + Android)',
+    ],
+    excluded: [
+      'Alumni directory & mentorship',
+      'Events & chapter management',
+      'Alumni Giving & donations',
+      'AI Career Fit analysis',
+    ],
+    ctaLabel: 'Contact Us',
+    ctaHref: '#cta-contact',
+    highlighted: false,
+  },
+  {
+    key: 'complete_campus',
+    name: 'Complete Campus',
+    tagline: 'Everything — alumni + placements + AI + giving',
+    features: [
+      'Everything in Alumni Connect',
+      'Everything in Placements',
+      'AI Career Fit analysis',
+      'AI Mentor matching',
+      'AI Job assistant',
+      'Alumni Giving & fundraising',
+      'Accreditation reports (NAAC/NBA)',
+      'Privacy Center Pro (GDPR/DPDP)',
+      'Unlimited languages',
+      'Priority support + dedicated CSM',
+      'Custom branding & domain',
+    ],
+    excluded: [],
+    ctaLabel: 'Talk to Sales',
+    ctaHref: '#cta-contact',
+    highlighted: true,
+    badge: 'Most Popular',
+  },
+]
+
+// ─── Add-on Packages ───────────────────────────────────────────────────────
+export const addOns = [
+  { name: 'AI Features', desc: 'AI Career Fit, mentor match, job assistant' },
+  { name: 'Languages', desc: 'Multi-language support for platform UI' },
+  { name: 'Alumni Giving', desc: 'Donation campaigns, fundraising, giver recognition' },
+  { name: 'Accreditation', desc: 'NAAC/NBA compliance reports & evidence collection' },
+  { name: 'Privacy Center Pro', desc: 'GDPR/DPDP breach workflow & advanced privacy controls' },
+]
+
 // ─── Contact Info ─────────────────────────────────────────────────────────
 export const contactInfo = {
   email: 'connect@forgecircle.in',

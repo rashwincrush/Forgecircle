@@ -43,9 +43,11 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
     try {
       final repo = ref.read(eventRepositoryProvider);
       final event = await repo.fetchById(widget.eventId);
+      final hasRsvped = await repo.hasRsvped(widget.eventId);
 
       setState(() {
         _event = event;
+        _hasRsvped = hasRsvped;
         _isLoading = false;
         if (event == null) {
           _error = 'Event not found';
@@ -60,15 +62,32 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
   }
 
   Future<void> _rsvp() async {
-    setState(() => _hasRsvped = !_hasRsvped);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _hasRsvped ? 'RSVP confirmed!' : 'RSVP cancelled',
-        ),
-        duration: const Duration(seconds: 1),
-      ),
-    );
+    final repo = ref.read(eventRepositoryProvider);
+    try {
+      if (_hasRsvped) {
+        await repo.cancelRsvp(widget.eventId);
+        setState(() => _hasRsvped = false);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('RSVP cancelled'), duration: Duration(seconds: 1)),
+          );
+        }
+      } else {
+        await repo.rsvp(widget.eventId);
+        setState(() => _hasRsvped = true);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('RSVP confirmed!'), duration: Duration(seconds: 1)),
+          );
+        }
+      }
+    } on Exception catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to update RSVP: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _joinVirtual() async {

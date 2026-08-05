@@ -27,6 +27,16 @@ import RoleSwitcher from '../components/Sandbox/RoleSwitcher';
 import SandboxLanguageSwitcher from '../components/Sandbox/SandboxLanguageSwitcher';
 import '../components/Sandbox/sandbox-v3.css';
 
+// Map canonical roles to i18n subtitle keys
+const ROLE_SUBTITLE_MAP = {
+  institute_owner: 'adminSubtitle',
+  admin: 'adminSubtitle',
+  placement_officer: 'placementSubtitle',
+  alumni: 'alumniSubtitle',
+  student: 'studentSubtitle',
+  employer: 'employerSubtitle',
+};
+
 export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
   const { i18n, t } = useTranslation();
   const [activeFeature, setActiveFeature] = useState('dashboard');
@@ -164,6 +174,7 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
     <div className="sandbox-shell" role="document">
       {/* Floating Sidebar — mirrors v3-sidebar */}
       <SandboxSidebar
+        key={activeRole}
         activeFeature={activeFeature}
         onSelectFeature={setActiveFeature}
         activeRole={activeRole}
@@ -176,7 +187,9 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
           <div className="sandbox-header-left">
             <div>
               <div className="sandbox-header-title">{t('sandbox.header.title')}</div>
-              <div className="sandbox-header-subtitle">{t('sandbox.header.subtitle')}</div>
+              <div className="sandbox-header-subtitle">
+                {t(`sandbox.dashboard.${ROLE_SUBTITLE_MAP[activeRole] || 'adminSubtitle'}`)}
+              </div>
             </div>
           </div>
           <div className="sandbox-header-right">

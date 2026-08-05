@@ -9,6 +9,9 @@ import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/directory/directory_list_screen.dart';
 import '../../features/directory/profile_detail_screen.dart';
 import '../../features/error/error_screen.dart';
+import '../../features/admin/admin_worklist_screen.dart';
+import '../../features/company/company_list_screen.dart';
+import '../../features/contributions/contributions_list_screen.dart';
 import '../../features/events/event_detail_screen.dart';
 import '../../features/events/events_calendar_screen.dart';
 import '../../features/events/events_list_screen.dart';
@@ -16,6 +19,11 @@ import '../../features/groups/group_detail_screen.dart';
 import '../../features/groups/groups_list_screen.dart';
 import '../../features/jobs/job_detail_screen.dart';
 import '../../features/jobs/jobs_list_screen.dart';
+import '../../features/messaging/messaging_list_screen.dart';
+import '../../features/mentorship/mentorship_list_screen.dart';
+import '../../features/news/news_list_screen.dart';
+import '../../features/notifications/notifications_list_screen.dart';
+import '../../features/placement/placement_list_screen.dart';
 import '../../features/profile/edit_profile_screen.dart';
 import '../../features/profile/own_profile_screen.dart';
 import '../../features/settings/biometric_settings_screen.dart';
@@ -183,6 +191,46 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile/edit',
         builder: (context, state) => const EditProfileScreen(),
+      ),
+      // ── Notifications module ─────────────────────────────────────────
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsListScreen(),
+      ),
+      // ── Mentorship module ────────────────────────────────────────────
+      GoRoute(
+        path: '/mentorship',
+        builder: (context, state) => const MentorshipListScreen(),
+      ),
+      // ── Messaging module ─────────────────────────────────────────────
+      GoRoute(
+        path: '/messaging',
+        builder: (context, state) => const MessagingListScreen(),
+      ),
+      // ── News module ──────────────────────────────────────────────────
+      GoRoute(
+        path: '/news',
+        builder: (context, state) => const NewsListScreen(),
+      ),
+      // ── Company module ───────────────────────────────────────────────
+      GoRoute(
+        path: '/companies',
+        builder: (context, state) => const CompanyListScreen(),
+      ),
+      // ── Placement module ─────────────────────────────────────────────
+      GoRoute(
+        path: '/placement',
+        builder: (context, state) => const PlacementListScreen(),
+      ),
+      // ── Contributions module ─────────────────────────────────────────
+      GoRoute(
+        path: '/contributions',
+        builder: (context, state) => const ContributionsListScreen(),
+      ),
+      // ── Admin module ─────────────────────────────────────────────────
+      GoRoute(
+        path: '/admin/worklist',
+        builder: (context, state) => const AdminWorklistScreen(),
       ),
     ],
     errorBuilder: (context, state) => const ErrorScreen(),

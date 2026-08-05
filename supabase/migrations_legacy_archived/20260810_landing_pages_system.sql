@@ -1,0 +1,23 @@
+-- ============================================================
+-- Migration: create_tenant_landing_pages_system
+-- Applied: 2026-08-10 via Supabase MCP apply_migration
+-- Status: VERIFIED (all health checks pass)
+-- ============================================================
+-- Creates the landing page system database foundation:
+--   4 tables: tenant_landing_pages, _versions, _upload_links, _audit_log
+--   2 permissions: platform.landing_templates.assign, .manage
+--   5 role-permission mappings (impl_officer, platform_admin, platform_owner)
+--   7 functions: verify_upload_link, submit_landing_page_upload,
+--     publish_landing_page, unpublish_landing_page,
+--     create_landing_page_version_snapshot, rollback_landing_page,
+--     update_tenant_landing_pages_updated_at
+--   1 trigger: trg_tenant_landing_pages_updated_at
+--   1 storage bucket: tenant-landing-pages (public)
+--   4 storage RLS policies (public read, platform upload/update/delete)
+-- 
+-- Verification:
+--   for_all_missing_using: 0 PASS
+--   rls_enabled_no_policy: 0 PASS
+--   unindexed_fk: 0 PASS
+--   no_primary_key: 0 PASS
+-- ============================================================

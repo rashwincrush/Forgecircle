@@ -171,7 +171,7 @@ export default function TemplatesShowcase() {
             <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
               Can&apos;t decide? Schedule a demo.
             </h2>
-            <p className="text-xl text-slate-300 mb-8">
+            <p className="text-xl text-gray-300 mb-8">
               We&apos;ll walk you through all four templates and help you pick the one that fits your
               institution.
             </p>

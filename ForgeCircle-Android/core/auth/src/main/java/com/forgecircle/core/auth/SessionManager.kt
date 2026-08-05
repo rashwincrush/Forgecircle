@@ -106,6 +106,29 @@ class SessionManager @Inject constructor(
     }
 
     /**
+     * Sends a password reset email to the given [email] address.
+     * Uses Supabase Auth's resetPasswordForEmail API.
+     * The redirect URL points to the app's deep-link scheme.
+     */
+    suspend fun resetPasswordForEmail(email: String): NetworkResult<Unit> = safeApiCall {
+        auth.resetPasswordForEmail(
+            email = email,
+            redirectUrl = "forgecircle://reset-password",
+        )
+    }
+
+    /**
+     * Updates the current user's password. Requires an active session
+     * (user must have clicked the reset link and be authenticated via
+     * the recovery token).
+     */
+    suspend fun updatePassword(newPassword: String): NetworkResult<Unit> = safeApiCall {
+        auth.updateUser {
+            password = newPassword
+        }
+    }
+
+    /**
      * Refreshes the Supabase session. The [authState] flow will
      * automatically re-emit if the session status changes.
      */

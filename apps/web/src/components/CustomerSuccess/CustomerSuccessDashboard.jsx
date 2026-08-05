@@ -12,6 +12,7 @@
 
 import React, { useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import dayjs from 'dayjs';
@@ -25,34 +26,15 @@ import {
   CalendarIcon,
   DocumentCheckIcon,
   ClipboardDocumentListIcon,
+  RocketLaunchIcon,
+  CurrencyDollarIcon,
 } from '@heroicons/react/24/outline';
+import StatCard from '../shared/StatCard';
 
 dayjs.extend(relativeTime);
 
-function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
-  const toneBg = {
-    blue: 'bg-slate-800',
-    emerald: 'bg-slate-800',
-    red: 'bg-slate-800',
-    teal: 'bg-slate-800',
-    amber: 'bg-slate-800',
-    rose: 'bg-slate-800',
-  };
-  return (
-    <div className="flex items-start gap-4 p-5 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
-      <div className={`p-3 rounded-lg text-white shrink-0 ${toneBg[tone] || 'bg-slate-600'}`}>
-        <Icon className="w-6 h-6" />
-      </div>
-      <div className="min-w-0">
-        <div className="text-sm text-slate-800 font-medium">{label}</div>
-        <div className="text-2xl font-semibold text-slate-900 truncate">{value}</div>
-        {subtext && <div className="text-xs text-slate-800 mt-1">{subtext}</div>}
-      </div>
-    </div>
-  );
-}
-
 export default function CustomerSuccessDashboard() {
+  const { hasAnyPermission } = useAuth();
   const [tenants, setTenants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tenantSearch, setTenantSearch] = useState('');
@@ -62,6 +44,10 @@ export default function CustomerSuccessDashboard() {
   const [healthScores, setHealthScores] = useState([]);
   const [renewals, setRenewals] = useState([]);
   const [qbrSessions, setQbrSessions] = useState([]);
+
+  // Reverse-audit fix G15: Only show cross-role nav links the user can actually access.
+  const canAccessIO = hasAnyPermission(['platform.tenants.manage.io', 'platform.tenants.manage', 'access:all']);
+  const canAccessAM = hasAnyPermission(['platform.tenants.manage.am', 'platform.tenants.manage', 'access:all']);
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
@@ -131,12 +117,28 @@ export default function CustomerSuccessDashboard() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard icon={BuildingOffice2Icon} label="Active Institutions" value={stats.active} subtext={`${stats.total} total`} tone="blue" />
-        <StatCard icon={HeartIcon} label="Healthy Institutions" value={stats.healthy} subtext="Score ≥ 70" tone="emerald" />
-        <StatCard icon={ExclamationTriangleIcon} label="At-Risk Institutions" value={stats.atRisk} subtext="Score < 50" tone="red" />
-        <StatCard icon={CalendarIcon} label="Upcoming Renewals" value={stats.upcomingRenewals} subtext="Next 30 days" tone="amber" />
-        <StatCard icon={ClipboardDocumentListIcon} label="Scheduled QBRs" value={stats.upcomingQbrs} subtext="Upcoming sessions" tone="violet" />
+        <StatCard icon={BuildingOffice2Icon} label="Active Institutions" value={stats.active} subtext={`${stats.total} total`} tone="blue" monochrome emptyGuidance="No active institutions yet" />
+        <StatCard icon={HeartIcon} label="Healthy Institutions" value={stats.healthy} subtext="Score ≥ 70" tone="emerald" monochrome emptyGuidance="No health scores calculated yet" />
+        <StatCard icon={ExclamationTriangleIcon} label="At-Risk Institutions" value={stats.atRisk} subtext="Score < 50" tone="red" monochrome emptyGuidance="No at-risk institutions" />
+        <StatCard icon={CalendarIcon} label="Upcoming Renewals" value={stats.upcomingRenewals} subtext="Next 30 days" tone="amber" monochrome emptyGuidance="No renewals due in the next 30 days" />
+        <StatCard icon={ClipboardDocumentListIcon} label="Scheduled QBRs" value={stats.upcomingQbrs} subtext="Upcoming sessions" tone="violet" monochrome emptyGuidance="No QBRs scheduled" />
       </div>
+
+      {/* Cross-role navigation (G15 fix — permission-gated to prevent access-denied redirects) */}
+      {(canAccessIO || canAccessAM) && (
+        <div className="flex flex-wrap gap-2 text-xs">
+          {canAccessIO && (
+            <Link to="/implementation" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200">
+              <RocketLaunchIcon className="w-3.5 h-3.5" /> Implementation
+            </Link>
+          )}
+          {canAccessAM && (
+            <Link to="/account-management" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200">
+              <CurrencyDollarIcon className="w-3.5 h-3.5" /> Account Management
+            </Link>
+          )}
+        </div>
+      )}
 
       {/* Quick Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

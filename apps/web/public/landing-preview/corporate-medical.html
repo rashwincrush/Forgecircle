@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIIMS Alumni Association — Corporate Trust Variant</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; color: #1a1a2e; background: #fff; }
+
+  /* ── Header ── */
+  .header { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .header-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo { width: 44px; height: 44px; border-radius: 8px; background: #0D9488; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; }
+  .brand-name { font-weight: 700; font-size: 15px; }
+  .brand-sub { font-size: 11px; color: #64748b; }
+  .nav { display: flex; gap: 24px; }
+  .nav a { font-size: 14px; color: #475569; text-decoration: none; font-weight: 500; }
+  .nav a:hover { color: #0D9488; }
+  .header-cta { display: flex; gap: 12px; }
+  .btn { padding: 8px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; }
+  .btn-ghost { background: transparent; color: #475569; border: 1px solid #e2e8f0; }
+  .btn-ghost:hover { border-color: #0D9488; color: #0D9488; }
+  .btn-primary { background: #0D9488; color: #fff; }
+  .btn-primary:hover { background: #0f766e; }
+
+  /* ── Hero ── */
+  .hero { background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 50%, #f0fdfa 100%); padding: 64px 24px 48px; text-align: center; }
+  .hero-badge { display: inline-block; padding: 6px 16px; background: #ccfbf1; color: #0f766e; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 20px; }
+  .hero h1 { font-size: 40px; font-weight: 800; margin-bottom: 12px; }
+  .hero h1 .hl { color: #0D9488; }
+  .hero p { font-size: 18px; color: #475569; max-width: 650px; margin: 0 auto 28px; line-height: 1.6; }
+  .hero-ctas { display: flex; gap: 12px; justify-content: center; }
+  .btn-lg { padding: 12px 28px; font-size: 15px; }
+
+  /* ── Accreditation bar ── */
+  .accred { background: #1a1a2e; padding: 16px 24px; }
+  .accred-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: center; gap: 36px; flex-wrap: wrap; }
+  .accred-item { color: #94a3b8; font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+  .accred-item::before { content: '✓ '; color: #0D9488; }
+
+  /* ── Stats ── */
+  .stats { max-width: 1200px; margin: 0 auto; padding: 48px 24px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .stat-card { text-align: center; padding: 24px 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; }
+  .stat-value { font-size: 36px; font-weight: 800; color: #0D9488; }
+  .stat-label { font-size: 13px; color: #64748b; margin-top: 6px; }
+
+  /* ── Section common ── */
+  .section { max-width: 1200px; margin: 0 auto; padding: 48px 24px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+  .section-title { font-size: 28px; font-weight: 800; }
+  .section-link { font-size: 14px; color: #0D9488; font-weight: 600; text-decoration: none; }
+  .section-link:hover { text-decoration: underline; }
+
+  /* ── News ── */
+  .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .news-card { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; transition: all 0.2s; }
+  .news-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .news-img { height: 140px; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  .news-body { padding: 16px; }
+  .news-date { font-size: 12px; color: #0D9488; font-weight: 600; margin-bottom: 6px; }
+  .news-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; line-height: 1.4; }
+  .news-excerpt { font-size: 13px; color: #64748b; line-height: 1.5; }
+
+  /* ── Events ── */
+  .events-bg { background: #f8fafc; }
+  .events-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .event-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; gap: 16px; }
+  .event-date { flex-shrink: 0; width: 56px; text-align: center; }
+  .event-day { font-size: 28px; font-weight: 800; color: #0D9488; }
+  .event-month { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600; }
+  .event-info h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .event-loc { font-size: 13px; color: #64748b; }
+  .event-tag { display: inline-block; margin-top: 8px; padding: 3px 8px; background: #f0fdfa; color: #0D9488; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+  /* ── Dean's message ── */
+  .dean { display: flex; gap: 32px; align-items: flex-start; background: #f8fafc; border-radius: 16px; padding: 32px; border: 1px solid #e2e8f0; }
+  .dean-avatar { flex-shrink: 0; width: 100px; height: 100px; border-radius: 50%; background: #0D9488; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 32px; }
+  .dean-content h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .dean-role { font-size: 13px; color: #0D9488; font-weight: 600; margin-bottom: 12px; }
+  .dean-msg { font-size: 15px; color: #475569; line-height: 1.7; }
+  .dean-sign { margin-top: 12px; font-size: 14px; font-weight: 600; color: #1a1a2e; }
+
+  /* ── Notable alumni ── */
+  .alumni-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .alumni-card { text-align: center; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; transition: all 0.2s; }
+  .alumni-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .alumni-avatar { width: 72px; height: 72px; border-radius: 50%; background: #f0fdfa; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 28px; }
+  .alumni-name { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .alumni-role { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+  .alumni-badge { display: inline-block; padding: 3px 8px; background: #fef3c7; color: #92400e; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+  /* ── Gallery ── */
+  .gallery-bg { background: #f8fafc; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .gallery-item { height: 120px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+  .g1 { background: linear-gradient(135deg, #ccfbf1, #f0fdfa); }
+  .g2 { background: linear-gradient(135deg, #fef3c7, #fefce8); }
+  .g3 { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); }
+  .g4 { background: linear-gradient(135deg, #fce7f3, #fbcfe8); }
+  .g5 { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+  .g6 { background: linear-gradient(135deg, #fed7aa, #ffedd5); }
+  .g7 { background: linear-gradient(135deg, #bfdbfe, #dbeafe); }
+  .g8 { background: linear-gradient(135deg, #ddd6fe, #ede9fe); }
+
+  /* ── Chapters ── */
+  .chapters-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .chapter-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center; }
+  .chapter-city { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .chapter-count { font-size: 13px; color: #0D9488; font-weight: 600; }
+
+  /* ── Give back ── */
+  .give-bg { background: linear-gradient(135deg, #0D9488, #0f766e); border-radius: 16px; padding: 40px; text-align: center; color: #fff; }
+  .give-bg h2 { font-size: 28px; font-weight: 800; margin-bottom: 12px; }
+  .give-bg p { font-size: 16px; opacity: 0.9; margin-bottom: 24px; }
+  .give-options { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .give-opt { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; padding: 16px 24px; }
+  .give-opt h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .give-opt p { font-size: 13px; opacity: 0.8; margin: 0; }
+
+  /* ── Jobs ── */
+  .jobs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .job-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; }
+  .job-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .job-company { font-size: 13px; color: #0D9488; font-weight: 600; margin-bottom: 8px; }
+  .job-meta { font-size: 13px; color: #64748b; display: flex; gap: 12px; }
+  .job-apply { margin-top: 12px; }
+
+  /* ── Footer ── */
+  .footer { background: #1a1a2e; padding: 40px 24px 24px; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; }
+  .footer-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 32px; margin-bottom: 32px; }
+  .footer-col h4 { color: #f1f5f9; font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  .footer-col a { display: block; color: #94a3b8; font-size: 13px; text-decoration: none; padding: 4px 0; }
+  .footer-col a:hover { color: #0D9488; }
+  .footer-bottom { border-top: 1px solid #334155; padding-top: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-powered { color: #64748b; font-size: 12px; }
+
+  @media (max-width: 768px) {
+    .stats-grid, .news-grid, .events-grid, .alumni-grid, .chapters-grid, .jobs-grid, .gallery-grid { grid-template-columns: 1fr 1fr; }
+    .dean { flex-direction: column; }
+    .nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">AI</div>
+      <div>
+        <div class="brand-name">AIIMS Alumni Association</div>
+        <div class="brand-sub">The AIIMSONIANS</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#">Directory</a>
+      <a href="#">Events</a>
+      <a href="#">News</a>
+      <a href="#">Gallery</a>
+      <a href="#">Jobs</a>
+      <a href="#">Give Back</a>
+    </nav>
+    <div class="header-cta">
+      <a href="#" class="btn btn-ghost">Login</a>
+      <a href="#" class="btn btn-primary">Register</a>
+    </div>
+  </div>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge">🏥 Established 1956 · Institution of National Importance</div>
+  <h1>Welcome back to <span class="hl">AIIMS</span></h1>
+  <p>Reconnect with your batchmates, discover alumni across specializations and continents, and stay engaged with the AIIMS community.</p>
+  <div class="hero-ctas">
+    <a href="#" class="btn btn-primary btn-lg">Register Now</a>
+    <a href="#" class="btn btn-ghost btn-lg">Login</a>
+  </div>
+</section>
+
+<!-- Accreditation -->
+<div class="accred">
+  <div class="accred-inner">
+    <div class="accred-item">NMC ACCREDITED</div>
+    <div class="accred-item">NAAC A++</div>
+    <div class="accred-item">NIRF RANKED #1</div>
+    <div class="accred-item">ISO 27001 CERTIFIED</div>
+  </div>
+</div>
+
+<!-- Stats -->
+<section class="stats">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-value">5K+</div><div class="stat-label">Medical Alumni</div></div>
+    <div class="stat-card"><div class="stat-value">200+</div><div class="stat-label">Hospital Partners</div></div>
+    <div class="stat-card"><div class="stat-value">15+</div><div class="stat-label">Specializations</div></div>
+    <div class="stat-card"><div class="stat-value">68</div><div class="stat-label">Years of Legacy</div></div>
+  </div>
+</section>
+
+<!-- News -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">News & Announcements</h2>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="news-grid">
+    <div class="news-card">
+      <div class="news-img">🏆</div>
+      <div class="news-body">
+        <div class="news-date">Jul 16, 2026</div>
+        <div class="news-title">Dr. Rajesh Kumar appointed Director of AIIMS Delhi</div>
+        <div class="news-excerpt">Congratulations to Dr. Kumar (MBBS '94) on his appointment as Director of AIIMS New Delhi.</div>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-img">🔬</div>
+      <div class="news-body">
+        <div class="news-date">Jul 07, 2026</div>
+        <div class="news-title">Alumni research team publishes in The Lancet</div>
+        <div class="news-excerpt">Dr. Anjali Mehta's team publishes groundbreaking study on cardiac surgery outcomes.</div>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-img">🎓</div>
+      <div class="news-body">
+        <div class="news-date">Jun 25, 2026</div>
+        <div class="news-title">AIIMS Research Day 2026 — Call for Submissions</div>
+        <div class="news-excerpt">The 5th AIIMS Research Day is scheduled for January 2026. Submit your research abstracts by December 15.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Events -->
+<section class="section events-bg">
+  <div class="section-header">
+    <h2 class="section-title">Upcoming Events</h2>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="events-grid">
+    <div class="event-card">
+      <div class="event-date"><div class="event-day">16</div><div class="event-month">MAR</div></div>
+      <div class="event-info">
+        <h4>Campus Walkathon — Organ Donation</h4>
+        <div class="event-loc">AIIMS Campus, New Delhi</div>
+        <span class="event-tag">Community</span>
+      </div>
+    </div>
+    <div class="event-card">
+      <div class="event-date"><div class="event-day">22</div><div class="event-month">MAR</div></div>
+      <div class="event-info">
+        <h4>Annual AIIMSONIAN Picnic</h4>
+        <div class="event-loc">Nehru Park, New Delhi</div>
+        <span class="event-tag">Reunion</span>
+      </div>
+    </div>
+    <div class="event-card">
+      <div class="event-date"><div class="event-day">30</div><div class="event-month">JAN</div></div>
+      <div class="event-info">
+        <h4>5th AIIMS Research Day</h4>
+        <div class="event-loc">JL Auditorium, AIIMS</div>
+        <span class="event-tag">Academic</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Dean's Message -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Message from the Dean</h2>
+  </div>
+  <div class="dean">
+    <div class="dean-avatar">AM</div>
+    <div class="dean-content">
+      <h3>Dr. Anjali Mehta</h3>
+      <div class="dean-role">Dean of Alumni Affairs, AIIMS New Delhi</div>
+      <p class="dean-msg">Dear AIIMSONIANS, our alumni are spread across the globe — from leading hospitals in Boston to research labs in London to rural clinics in India. ForgeCircle helps us maintain that connection — from residency matching to research collaborations. The credential verification for mentors was a game-changer for us. I invite each of you to explore the portal, reconnect with your batchmates, and contribute to the next generation of medical professionals.</p>
+      <div class="dean-sign">— Dr. Anjali Mehta</div>
+    </div>
+  </div>
+</section>
+
+<!-- Notable Alumni -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Distinguished Alumni</h2>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="alumni-grid">
+    <div class="alumni-card">
+      <div class="alumni-avatar">🩺</div>
+      <div class="alumni-name">Dr. Rajesh Kumar</div>
+      <div class="alumni-role">Director, AIIMS Delhi</div>
+      <span class="alumni-badge">DAA 2026</span>
+    </div>
+    <div class="alumni-card">
+      <div class="alumni-avatar">🔬</div>
+      <div class="alumni-name">Dr. Anjali Mehta</div>
+      <div class="alumni-role">Cardiac Surgeon, Lancet Author</div>
+      <span class="alumni-badge">Research Excellence</span>
+    </div>
+    <div class="alumni-card">
+      <div class="alumni-avatar">🏥</div>
+      <div class="alumni-name">Dr. Vikram Patel</div>
+      <div class="alumni-role">Harvard Medical School</div>
+      <span class="alumni-badge">Global Health</span>
+    </div>
+    <div class="alumni-card">
+      <div class="alumni-avatar">💉</div>
+      <div class="alumni-name">Dr. Naveen Rao</div>
+      <div class="alumni-role">WHO Advisor, Geneva</div>
+      <span class="alumni-badge">Public Health</span>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section class="section gallery-bg">
+  <div class="section-header">
+    <h2 class="section-title">Gallery</h2>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item g1">🏥</div>
+    <div class="gallery-item g2">🎓</div>
+    <div class="gallery-item g3">🩺</div>
+    <div class="gallery-item g4">🏆</div>
+    <div class="gallery-item g5">📸</div>
+    <div class="gallery-item g6">🎉</div>
+    <div class="gallery-item g7">🔬</div>
+    <div class="gallery-item g8">⚕️</div>
+  </div>
+</section>
+
+<!-- Chapters -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Regional Chapters</h2>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="chapters-grid">
+    <div class="chapter-card"><div class="chapter-city">🇮🇳 New Delhi</div><div class="chapter-count">2,100+ alumni</div></div>
+    <div class="chapter-card"><div class="chapter-city">🇺🇸 Boston</div><div class="chapter-count">850+ alumni</div></div>
+    <div class="chapter-card"><div class="chapter-city">🇬🇧 London</div><div class="chapter-count">620+ alumni</div></div>
+    <div class="chapter-card"><div class="chapter-city">🇦🇺 Sydney</div><div class="chapter-count">340+ alumni</div></div>
+  </div>
+</section>
+
+<!-- Give Back -->
+<section class="section">
+  <div class="give-bg">
+    <h2>Give Back to AIIMS</h2>
+    <p>Support the next generation of medical professionals</p>
+    <div class="give-options">
+      <div class="give-opt"><h4>🎓 Scholarships</h4><p>Sponsor underprivileged medical students</p></div>
+      <div class="give-opt"><h4>🔬 Research Grants</h4><p>Fund medical research and clinical trials</p></div>
+      <div class="give-opt"><h4>🏥 Medical Outreach</h4><p>Support free health camps and telemedicine</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Jobs -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Jobs & Opportunities</h2>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="jobs-grid">
+    <div class="job-card">
+      <div class="job-title">Senior Cardiac Surgeon</div>
+      <div class="job-company">Apollo Hospitals</div>
+      <div class="job-meta"><span>📍 Chennai</span><span>💰 ₹40L+</span></div>
+      <a href="#" class="btn btn-primary job-apply">Apply</a>
+    </div>
+    <div class="job-card">
+      <div class="job-title">Research Fellow — Oncology</div>
+      <div class="job-company">AIIMS Research Wing</div>
+      <div class="job-meta"><span>📍 New Delhi</span><span>💰 ₹12L</span></div>
+      <a href="#" class="btn btn-primary job-apply">Apply</a>
+    </div>
+    <div class="job-card">
+      <div class="job-title">Consultant Neurologist</div>
+      <div class="job-company">Fortis Healthcare</div>
+      <div class="job-meta"><span>📍 Mumbai</span><span>💰 ₹35L</span></div>
+      <a href="#" class="btn btn-primary job-apply">Apply</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<div class="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-col">
+        <h4>AIIMS Alumni</h4>
+        <a href="#">About Us</a>
+        <a href="#">Executive Committee</a>
+        <a href="#">Constitution</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Community</h4>
+        <a href="#">Alumni Directory</a>
+        <a href="#">Events</a>
+        <a href="#">Gallery</a>
+        <a href="#">Chapters</a>
+      </div>
+      <div class="footer-col">
+        <h4>Opportunities</h4>
+        <a href="#">Jobs Board</a>
+        <a href="#">Mentorship</a>
+        <a href="#">Research Collab</a>
+      </div>
+      <div class="footer-col">
+        <h4>Give Back</h4>
+        <a href="#">Scholarships</a>
+        <a href="#">Research Grants</a>
+        <a href="#">Medical Outreach</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-powered">© 2026 AIIMS Alumni Association. All rights reserved.</div>
+      <div class="footer-powered">Powered by ForgeCircle</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

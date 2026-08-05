@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'tables/company_tables.dart';
 import 'tables/job_tables.dart';
 import 'tables/mentorship_tables.dart';
 import 'tables/notification_tables.dart';
@@ -35,6 +36,9 @@ part 'app_database.g.dart';
     Mentors,
     MentorshipRelationships,
     Notifications,
+    Companies,
+    PlacementDrives,
+    AlumniGivingContributions,
     SyncMetadata,
     SyncQueue,
     SyncConflicts,

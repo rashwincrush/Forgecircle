@@ -291,11 +291,11 @@
       "accessibleRoutes": [
         { "path": "/placement-dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:38", "component": "PlacementDashboardV3" },
         { "path": "/dashboard", "permission": "access:dashboard", "source": "DashboardRoutes.jsx:29-31", "component": "DashboardRedirect → /placement-dashboard" },
-        { "path": "/admin/companies", "permission": "manage:company_crm", "source": "PlacementRoutes.jsx:77", "component": "AdminCompaniesPage" },
-        { "path": "/admin/placement-drives", "permission": "manage:placement_drives", "source": "PlacementRoutes.jsx:81", "component": "AdminPlacementDrivesPage" },
-        { "path": "/admin/outcomes", "permission": "view:placement_reports", "source": "PlacementRoutes.jsx:104", "component": "OutcomeEvidenceCenterPage" },
-        { "path": "/admin/placement-referrals", "permission": "manage:placement_drives", "source": "PlacementRoutes.jsx:98", "component": "AdminReferralImpactPage" },
-        { "path": "/admin/placement-audit-trail", "permission": "view:placement_reports", "source": "PlacementRoutes.jsx:99", "component": "AdminPlacementAuditTrailPage" },
+        { "path": "/placement-staff/companies", "permission": "manage:company_crm", "source": "PlacementRoutes.jsx:77", "component": "AdminCompaniesPage" },
+        { "path": "/placement-staff/drives", "permission": "manage:placement_drives", "source": "PlacementRoutes.jsx:81", "component": "AdminPlacementDrivesPage" },
+        { "path": "/placement-staff/outcomes", "permission": "view:placement_reports", "source": "PlacementRoutes.jsx:104", "component": "OutcomeEvidenceCenterPage" },
+        { "path": "/placement-staff/referrals", "permission": "manage:placement_drives", "source": "PlacementRoutes.jsx:98", "component": "AdminReferralImpactPage" },
+        { "path": "/placement-staff/audit-trail", "permission": "view:placement_reports", "source": "PlacementRoutes.jsx:99", "component": "AdminPlacementAuditTrailPage" },
         { "path": "/events", "permission": "access:events", "source": "EventsRoutes.jsx:49", "component": "EventsPage" },
         { "path": "/groups", "permission": "access:groups", "source": "GroupsRoutes.jsx:24-31", "component": "GroupsPage" },
         { "path": "/profile", "permission": "access:profile_settings", "source": "ProfileRoutes.jsx:29", "component": "Profile" }

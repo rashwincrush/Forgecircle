@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/database/app_database.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/empty_state.dart';
 import 'group_repository.dart';
 
 /// Groups list screen with search and filter.
@@ -292,37 +293,20 @@ class _GroupsListScreenState extends ConsumerState<GroupsListScreen> {
     final hasFilters =
         _isPublicOnly || _isPrivateOnly || _searchController.text.isNotEmpty;
 
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            hasFilters ? Icons.search_off : Icons.group_off,
-            size: 64,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            hasFilters ? 'No groups found' : 'No groups yet',
-            style: theme.textTheme.titleMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            hasFilters
-                ? 'Try adjusting your search or filters'
-                : 'Pull down to refresh and sync from server',
-            style: AppTypography.caption
-                .copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          if (hasFilters) ...[
-            const SizedBox(height: AppSpacing.md),
-            TextButton(
-              onPressed: _clearFilters,
-              child: const Text('Clear filters'),
-            ),
-          ],
-        ],
-      ),
+    if (hasFilters) {
+      return EmptyState(
+        icon: Icons.search_off,
+        title: 'No groups found',
+        subtitle: 'Try adjusting your search or filters',
+        actionLabel: 'Clear filters',
+        onAction: _clearFilters,
+      );
+    }
+
+    return const EmptyState(
+      icon: Icons.group_off_outlined,
+      title: 'No Groups Yet',
+      subtitle: 'Join or create a group to connect with your community',
     );
   }
 }

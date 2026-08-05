@@ -55,7 +55,7 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
   };
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div style={{ position: 'relative', zIndex: 100 }}>
       <button
         onClick={() => setOpen(!open)}
         className="sandbox-control"
@@ -68,8 +68,8 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
 
       {open && (
         <>
-          <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setOpen(false)} />
-          <div className="sandbox-dropdown" style={{ maxWidth: '320px' }}>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} onClick={() => setOpen(false)} />
+          <div className="sandbox-dropdown" style={{ maxWidth: '320px', zIndex: 101 }}>
             <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <GlobeAltIcon className="w-4 h-4" /> Language Switcher · 22 Indian languages · NEP 2020
             </div>

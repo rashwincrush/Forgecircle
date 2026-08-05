@@ -719,11 +719,11 @@ test.describe('Role Journey: placement_officer', () => {
     await authenticateAs(page, 'placement_officer');
     await expectRouteAccessible(page, '/placement-dashboard');
     await expectRouteAccessible(page, '/dashboard');
-    await expectRouteAccessible(page, '/admin/companies');
-    await expectRouteAccessible(page, '/admin/placement-drives');
-    await expectRouteAccessible(page, '/admin/outcomes');
-    await expectRouteAccessible(page, '/admin/placement-referrals');
-    await expectRouteAccessible(page, '/admin/placement-audit-trail');
+    await expectRouteAccessible(page, '/placement-staff/companies');
+    await expectRouteAccessible(page, '/placement-staff/drives');
+    await expectRouteAccessible(page, '/placement-staff/outcomes');
+    await expectRouteAccessible(page, '/placement-staff/referrals');
+    await expectRouteAccessible(page, '/placement-staff/audit-trail');
     await expectRouteAccessible(page, '/events');
     await expectRouteAccessible(page, '/groups');
     await expectRouteAccessible(page, '/profile');

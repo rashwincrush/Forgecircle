@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Placements — Medical | ForgeCircle</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; color: #1a1a2e; background: #ffffff; }
+
+  /* Header */
+  .header { position: sticky; top: 0; z-index: 100; background: #ffffff; border-bottom: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .header-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo { width: 44px; height: 44px; border-radius: 10px; background: #0D9488; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; }
+  .brand-name { font-weight: 700; font-size: 15px; ; }
+  .brand-sub { font-size: 11px; color: #64748b; }
+  .nav { display: flex; gap: 22px; }
+  .nav a { font-size: 14px; color: #64748b; text-decoration: none; font-weight: 500; }
+  .nav a:hover { color: #0D9488; }
+  .header-cta { display: flex; gap: 12px; }
+  .btn { padding: 8px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; }
+  .btn-ghost { background: transparent; color: #64748b; border: 1px solid #e2e8f0; }
+  .btn-ghost:hover { border-color: #0D9488; color: #0D9488; }
+  .btn-primary { background: #0D9488; color: #fff; }
+  .btn-primary:hover { background: #0f766e; }
+  .btn-accent { background: #0D9488; color: #fff; }
+  .btn-accent:hover { opacity: 0.9; }
+
+  /* Hero */
+  .hero { padding: 64px 24px 48px; background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 50%, #f0fdfa 100%); text-align: center; }
+  .hero-badge { display: inline-block; padding: 6px 16px; background: #ccfbf1; color: #0D9488; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 20px; ; }
+  .hero h1 { font-size: 42px; font-weight: 800; margin-bottom: 14px; font-family: 'Georgia', serif; ; }
+  .hero h1 .hl { color: #0D9488; }
+  .hero p { font-size: 18px; color: #64748b; max-width: 650px; margin: 0 auto 28px; line-height: 1.6; }
+  .hero-ctas { display: flex; gap: 12px; justify-content: center; }
+  .btn-lg { padding: 12px 28px; font-size: 15px; }
+
+  /* Accreditation */
+  .accred { background: #1a1a2e; padding: 16px 24px; }
+  .accred-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: center; gap: 36px; flex-wrap: wrap; }
+  .accred-item { color: #94a3b8; font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+  .accred-item::before { content: '✓ '; color: #0D9488; }
+
+  /* Stats */
+  .stats { max-width: 1200px; margin: 0 auto; padding: 48px 24px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .stat-card { text-align: center; padding: 24px 16px; background: #f0fdfa; border-radius: 12px; border: 1px solid #e2e8f0; }
+  .stat-value { font-size: 36px; font-weight: 800; color: #0D9488; }
+  .stat-label { font-size: 13px; color: #64748b; margin-top: 6px; }
+
+  /* Section common */
+  .section { max-width: 1200px; margin: 0 auto; padding: 48px 24px; }
+  .section-bg { background: #f0fdfa; }
+  .section-bg .section { padding: 48px 24px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+  .section-title { font-size: 28px; font-weight: 800; font-family: 'Georgia', serif; ; }
+  .section-link { font-size: 14px; color: #0D9488; font-weight: 600; text-decoration: none; }
+  .section-link:hover { text-decoration: underline; }
+
+  /* Cards grid */
+  .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; transition: all 0.2s; }
+  .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .card-img { height: 140px; display: flex; align-items: center; justify-content: center; font-size: 40px; background: #f0fdfa; }
+  .card-body { padding: 18px; }
+  .card-meta { font-size: 12px; color: #0D9488; font-weight: 600; margin-bottom: 6px; }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; line-height: 1.4; ; }
+  .card-excerpt { font-size: 13px; color: #64748b; line-height: 1.5; }
+
+  /* Alumni cards */
+  .alumni-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .alumni-card { background: #f0fdfa; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; text-align: center; }
+  .alumni-avatar { width: 72px; height: 72px; border-radius: 50%; background: #0D9488; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 14px; }
+  .alumni-name { font-size: 16px; font-weight: 700; ; }
+  .alumni-title { font-size: 13px; color: #0D9488; margin-top: 4px; }
+  .alumni-quote { font-size: 13px; color: #64748b; margin-top: 12px; font-style: italic; line-height: 1.5; }
+
+  /* Events */
+  .events-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .event-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; gap: 16px; }
+  .event-date { flex-shrink: 0; width: 56px; text-align: center; }
+  .event-day { font-size: 28px; font-weight: 800; color: #0D9488; }
+  .event-month { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600; }
+  .event-info h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; ; }
+  .event-loc { font-size: 13px; color: #64748b; }
+  .event-tag { display: inline-block; margin-top: 8px; padding: 3px 8px; background: #ccfbf1; color: #0D9488; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+  /* Recruiters */
+  .recruiters-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+  .recruiter-badge { padding: 12px 24px; background: #f0fdfa; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-weight: 600; ; }
+
+  /* Process steps */
+  .process-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .process-step { text-align: center; }
+  .process-num { width: 40px; height: 40px; border-radius: 50%; background: #0D9488; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; margin: 0 auto 10px; }
+  .process-label { font-size: 13px; font-weight: 600; ; }
+
+  /* Sector breakdown */
+  .sector-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .sector-card { padding: 20px; background: #f0fdfa; border: 1px solid #e2e8f0; border-radius: 12px; text-align: center; }
+  .sector-pct { font-size: 28px; font-weight: 800; color: #0D9488; }
+  .sector-name { font-size: 13px; color: #64748b; margin-top: 4px; }
+
+  /* Mentorship */
+  .mentor-banner { display: flex; gap: 32px; align-items: center; background: #f0fdfa; border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px; }
+  .mentor-icon { flex-shrink: 0; font-size: 48px; }
+  .mentor-text h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; ; }
+  .mentor-text p { font-size: 15px; color: #64748b; line-height: 1.6; }
+
+  /* Chapters */
+  .chapters-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .chapter-card { padding: 20px; background: #f0fdfa; border: 1px solid #e2e8f0; border-radius: 12px; text-align: center; }
+  .chapter-emoji { font-size: 28px; margin-bottom: 8px; }
+  .chapter-name { font-size: 14px; font-weight: 700; ; }
+  .chapter-count { font-size: 12px; color: #64748b; margin-top: 4px; }
+
+  /* Give back */
+  .giveback-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .giveback-card { display: flex; gap: 16px; align-items: center; padding: 20px; background: #f0fdfa; border: 1px solid #e2e8f0; border-radius: 12px; }
+  .giveback-icon { font-size: 28px; flex-shrink: 0; }
+  .giveback-text { font-size: 14px; font-weight: 600; ; }
+
+  /* Placement stats dashboard */
+  .placement-dashboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .pd-card { padding: 28px 20px; background: #f0fdfa; border: 1px solid #e2e8f0; border-radius: 12px; text-align: center; }
+  .pd-value { font-size: 42px; font-weight: 800; color: #0D9488; }
+  .pd-label { font-size: 13px; color: #64748b; margin-top: 6px; }
+
+  /* Dual CTA */
+  .dual-cta { display: flex; gap: 16px; justify-content: center; }
+
+  /* Footer */
+  .footer { background: #1a1a2e; color: #94a3b8; padding: 48px 24px 24px; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }
+  .footer-brand { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .footer-desc { font-size: 13px; line-height: 1.6; }
+  .footer h4 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .footer a { display: block; font-size: 13px; color: #94a3b8; text-decoration: none; margin-bottom: 8px; }
+  .footer a:hover { color: #0D9488; }
+  .footer-bottom { max-width: 1200px; margin: 32px auto 0; padding-top: 20px; border-top: 1px solid #334155; font-size: 12px; text-align: center; }
+
+  /* Badge tag */
+  .story-badge { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; margin-bottom: 12px; background: #ccfbf1; color: #0D9488; }
+
+  @media (max-width: 768px) {
+    .nav { display: none; }
+    .stats-grid, .cards-grid, .alumni-grid, .events-grid, .sector-grid, .chapters-grid { grid-template-columns: 1fr; }
+    .process-steps { grid-template-columns: repeat(2, 1fr); }
+    .placement-dashboard { grid-template-columns: repeat(2, 1fr); }
+    .footer-inner { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 30px; }
+  }
+  </style>
+</head>
+<body>
+<div class="hero">
+  <span class="hero-badge">Placements — Career Outcomes</span>
+  <h1>Healing Hands, Global Impact</h1>
+  <p>₹19 LPA Average | 742 Companies | 10,000+ Offers — A legacy of medical excellence, research, and compassionate care across the globe</p>
+  <div class="hero-ctas"><a class="btn btn-primary btn-lg" href="#">Register for Placements</a><a class="btn btn-ghost btn-lg" href="#">For Recruiters</a></div>
+</div>
+<div class="accred"><div class="accred-inner"><span class="accred-item">NMC Recognized</span><span class="accred-item">NAAC A++</span><span class="accred-item">NIRF Rank #1</span><span class="accred-item">MCI Approved</span></div></div>
+<div class="section"><div class="section-header"><h2 class="section-title">Placement Statistics</h2><a class="section-link" href="#">Download Report →</a></div><div class="placement-dashboard"><div class="pd-card"><div class="pd-value">₹1.2 Cr</div><div class="pd-label">Highest Package</div></div><div class="pd-card"><div class="pd-value">₹19 LPA</div><div class="pd-label">Average Package</div></div><div class="pd-card"><div class="pd-value">742</div><div class="pd-label">Companies Visited</div></div><div class="pd-card"><div class="pd-value">10,071</div><div class="pd-label">Offers Made</div></div></div></div>
+<div class="section"><div class="section-header"><h2 class="section-title">Research & Publications</h2><a class="section-link" href="#">View All →</a></div><div class="cards-grid"><div class="card"><div class="card-img">📄</div><div class="card-body"><div class="card-meta">Published in The Lancet, 2025</div><div class="card-title">Novel Surgical Techniques in Cardiac Care</div></div></div><div class="card"><div class="card-img">🔬</div><div class="card-body"><div class="card-meta">Research Grant: ₹2.5 Cr</div><div class="card-title">AI-Assisted Diagnosis in Radiology</div></div></div><div class="card"><div class="card-img">🌍</div><div class="card-body"><div class="card-meta">WHO Collaborative Project</div><div class="card-title">Community Health Impact Study</div></div></div></div></div>
+<div class="section-bg"><div class="section"><div class="section-header"><h2 class="section-title">Hospital Partnerships</h2></div><div class="chapters-grid"><div class="chapter-card"><div class="chapter-emoji">🏥</div><div class="chapter-name">AIIMS Network</div><div class="chapter-count">8 hospitals</div></div><div class="chapter-card"><div class="chapter-emoji">🏥</div><div class="chapter-name">Apollo Group</div><div class="chapter-count">12 hospitals</div></div><div class="chapter-card"><div class="chapter-emoji">🏥</div><div class="chapter-name">Fortis Healthcare</div><div class="chapter-count">28 hospitals</div></div><div class="chapter-card"><div class="chapter-emoji">🏥</div><div class="chapter-name">Max Healthcare</div><div class="chapter-count">14 hospitals</div></div></div></div></div>
+<div class="section-bg"><div class="section"><div class="section-header"><h2 class="section-title">Top Recruiters</h2></div><div class="recruiters-grid"><div class="recruiter-badge">AIIMS</div><div class="recruiter-badge">Apollo</div><div class="recruiter-badge">Fortis</div><div class="recruiter-badge">Manipal Health</div><div class="recruiter-badge">Max Healthcare</div><div class="recruiter-badge">NHS UK</div><div class="recruiter-badge">Govt Hospitals</div><div class="recruiter-badge">Medanta</div></div></div></div>
+<div class="section"><div class="section-header"><h2 class="section-title">Placement Process</h2></div><div class="process-steps"><div class="process-step"><div class="process-num">1</div><div class="process-label">Registration</div></div><div class="process-step"><div class="process-num">2</div><div class="process-label">Pre-Placement Talk</div></div><div class="process-step"><div class="process-num">3</div><div class="process-label">Aptitude Test</div></div><div class="process-step"><div class="process-num">4</div><div class="process-label">Interviews</div></div><div class="process-step"><div class="process-num">5</div><div class="process-label">Offer</div></div></div></div>
+<div class="section-bg"><div class="section"><div class="section-header"><h2 class="section-title">Success Stories</h2><a class="section-link" href="#">Read All →</a></div><div class="cards-grid"><div class="card"><div class="card-img">🏥</div><div class="card-body"><div class="card-meta">₹45 LPA — Google</div><div class="card-title">From Classroom to Google HQ</div><div class="card-excerpt">Placed at Google as SDE-2. The placement cell made it possible.</div></div></div><div class="card"><div class="card-img">🏥</div><div class="card-body"><div class="card-meta">₹38 LPA — Microsoft</div><div class="card-title">Dream Offer at Microsoft</div><div class="card-excerpt">Three rounds, one offer, a lifetime opportunity. Here's the story.</div></div></div><div class="card"><div class="card-img">🏥</div><div class="card-body"><div class="card-meta">₹1.2 Cr — Atlassian</div><div class="card-title">International Placement at Atlassian</div><div class="card-excerpt">From a tier-2 city to Sydney, Australia. The placement cell's global reach.</div></div></div></div></div></div>
+<div class="section"><div class="section-header"><h2 class="section-title">Sector-wise Breakdown</h2></div><div class="sector-grid"><div class="sector-card"><div class="sector-pct">50%</div><div class="sector-name">IT / Software</div></div><div class="sector-card"><div class="sector-pct">16%</div><div class="sector-name">Analytics</div></div><div class="sector-card"><div class="sector-pct">7%</div><div class="sector-name">Banking & Finance</div></div><div class="sector-card"><div class="sector-pct">6%</div><div class="sector-name">Core Engineering</div></div></div></div>
+<div class="section-bg"><div class="section"><div class="section-header"><h2 class="section-title">Active Job Openings</h2><a class="section-link" href="#">View All Jobs →</a></div><div class="cards-grid"><div class="card"><div class="card-body"><div class="card-meta">Deadline: Aug 20</div><div class="card-title">Software Engineer — Google</div><div class="card-excerpt">Package: ₹45 LPA</div></div></div><div class="card"><div class="card-body"><div class="card-meta">Deadline: Aug 22</div><div class="card-title">Data Analyst — Amazon</div><div class="card-excerpt">Package: ₹28 LPA</div></div></div><div class="card"><div class="card-body"><div class="card-meta">Deadline: Aug 25</div><div class="card-title">Product Manager — Microsoft</div><div class="card-excerpt">Package: ₹38 LPA</div></div></div><div class="card"><div class="card-body"><div class="card-meta">Deadline: Sep 01</div><div class="card-title">Consultant — Deloitte</div><div class="card-excerpt">Package: ₹22 LPA</div></div></div><div class="card"><div class="card-body"><div class="card-meta">Deadline: Sep 05</div><div class="card-title">SDE — Adobe</div><div class="card-excerpt">Package: ₹32 LPA</div></div></div><div class="card"><div class="card-body"><div class="card-meta">Deadline: Sep 10</div><div class="card-title">Analyst — Goldman Sachs</div><div class="card-excerpt">Package: ₹35 LPA</div></div></div></div></div></div>
+<div class="section"><div class="mentor-banner"><div class="mentor-icon">🏢</div><div class="mentor-text"><h3>For Recruiters</h3><p>Hire from our talent pool of 10,000+ students. Access resumes, schedule interviews, and manage the entire placement process online.</p></div><a class="btn btn-primary" href="#">Register as Recruiter</a></div></div>
+<div class="section-bg"><div class="section"><div class="mentor-banner"><div class="mentor-icon">🎓</div><div class="mentor-text"><h3>For Students</h3><p>Register for placements, build your resume, track upcoming drives, and access preparation resources all in one place.</p></div><a class="btn btn-primary" href="#">Student Portal</a></div></div></div>
+<div class="section"><div class="section-header"><h2 class="section-title">Placement Reports</h2></div><div class="cards-grid"><div class="card"><div class="card-img">📊</div><div class="card-body"><div class="card-meta">2025-26</div><div class="card-title">Annual Placement Report</div><div class="card-excerpt">Complete placement statistics, recruiter data, and sector analysis.</div></div></div><div class="card"><div class="card-img">📊</div><div class="card-body"><div class="card-meta">2024-25</div><div class="card-title">Previous Year Report</div><div class="card-excerpt">Historical placement data for trend analysis and comparison.</div></div></div><div class="card"><div class="card-img">📊</div><div class="card-body"><div class="card-meta">Sector Report</div><div class="card-title">Industry-wise Breakdown</div><div class="card-excerpt">Detailed analysis of placement trends across sectors.</div></div></div></div></div>
+<div class="footer"><div class="footer-inner">
+  <div><div class="footer-brand">ForgeCircle</div><div class="footer-desc">The alumni and placement platform for medical institutions. Connecting past, present, and future.</div></div>
+  <div><h4>Alumni</h4><a href="#">Directory</a><a href="#">Events</a><a href="#">Chapters</a><a href="#">Mentorship</a></div>
+  <div><h4>Students</h4><a href="#">Placements</a><a href="#">Jobs</a><a href="#">Resume Builder</a><a href="#">Calendar</a></div>
+  <div><h4>Recruiters</h4><a href="#">Register</a><a href="#">Talent Pool</a><a href="#">Schedule Drive</a><a href="#">Reports</a></div>
+  </div><div class="footer-bottom">© 2026 ForgeCircle. Placements template — Medical adaptation. Powered by ForgeCircle.</div></div>
+</body>
+</html>

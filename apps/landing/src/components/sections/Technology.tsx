@@ -1,4 +1,4 @@
-import { Shield, Zap, Database, Lock, Server, Globe } from 'lucide-react'
+import { Shield, Zap, Database, Lock, Server, Globe, Rocket, BarChart3 } from 'lucide-react'
 import FadeIn from '@/components/FadeIn'
 
 const features = [
@@ -6,37 +6,31 @@ const features = [
     icon: Shield,
     title: 'Row-Level Security',
     description: '100+ row-level security policies ensure data is protected at every level. Role-based access control for all users.',
-    gradient: 'from-teal-500 to-teal-600',
   },
   {
     icon: Zap,
     title: 'Automated Backups',
     description: 'Daily automated backups with point-in-time recovery via Supabase infrastructure. Your data is safe and recoverable.',
-    gradient: 'from-teal-400 to-teal-600',
   },
   {
     icon: Database,
     title: 'Privacy Framework',
     description: 'GDPR/DPDP compliance framework with data export, deletion, consent management, and privacy center. Full certification in progress.',
-    gradient: 'from-emerald-500 to-teal-600',
   },
   {
     icon: Lock,
     title: 'Automatic Backups',
     description: 'Daily automated backups with point-in-time recovery. Your data is safe and always recoverable.',
-    gradient: 'from-violet-500 to-purple-600',
   },
   {
     icon: Server,
     title: 'Real-Time Sync',
     description: 'Instant synchronization across regions and devices. Changes reflect immediately for all users.',
-    gradient: 'from-amber-500 to-orange-600',
   },
   {
     icon: Globe,
     title: 'Scalable Infrastructure',
     description: 'Built on Supabase and Vercel Edge Network. Designed to scale with your institution as you grow.',
-    gradient: 'from-rose-500 to-pink-600',
   },
 ]
 
@@ -52,19 +46,19 @@ const techStack = [
 export default function Technology() {
   return (
     <section className="py-24 bg-gray-50 relative overflow-hidden">
-      <div className="absolute inset-0 mesh-gradient opacity-30" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gray-100/40 rounded-full blur-3xl" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn>
           <div className="text-center mb-16">
-            <span className="inline-block px-4 py-1.5 rounded-full bg-slate-100 text-slate-700 text-sm font-semibold mb-4 border border-slate-200">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-gray-100 text-gray-700 text-sm font-semibold mb-4 border border-gray-200">
               Technology
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 font-serif">
               Modern Technology Built for Indian Universities
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Forgecircle is built on modern, scalable technology that ensures security, performance, and reliability.
+              ForgeCircle is built on modern, scalable technology that ensures security, performance, and reliability.
             </p>
           </div>
         </FadeIn>
@@ -73,9 +67,9 @@ export default function Technology() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           {features.map((feature, index) => (
             <FadeIn key={index} delay={index * 100} animation="fadeUp">
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover-lift group">
-                <div className={`w-12 h-12 bg-gradient-to-br ${feature.gradient} rounded-xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform`}>
-                  <feature.icon className="w-6 h-6 text-white" />
+              <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-gray-300 transition-all group">
+                <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <feature.icon className="w-6 h-6 text-gray-900" />
                 </div>
                 <h3 className="text-lg font-bold text-gray-900 mb-2">{feature.title}</h3>
                 <p className="text-gray-600 text-sm leading-relaxed">{feature.description}</p>
@@ -86,13 +80,13 @@ export default function Technology() {
 
         {/* Tech Stack */}
         <FadeIn delay={200}>
-          <div className="bg-white rounded-2xl shadow-lg p-8 mb-16 border border-gray-100">
-            <h3 className="text-2xl font-bold text-gray-900 mb-8 text-center">Technology Stack</h3>
+          <div className="bg-white rounded-2xl shadow-sm p-8 mb-16 border border-gray-100">
+            <h3 className="text-2xl font-bold text-gray-900 mb-8 text-center font-serif">Technology Stack</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
               {techStack.map((tech, index) => (
-                <div key={index} className="bg-gray-50 p-4 rounded-xl border border-gray-100 hover:bg-teal-50 hover:border-teal-100 transition-colors group">
-                  <p className="text-sm text-gray-500 mb-1 group-hover:text-teal-600 transition-colors">{tech.name}</p>
-                  <p className="font-semibold text-gray-900 group-hover:text-teal-700 transition-colors">{tech.value}</p>
+                <div key={index} className="bg-gray-50 p-4 rounded-xl border border-gray-100 hover:bg-gray-100 hover:border-gray-300 transition-colors group">
+                  <p className="text-sm text-gray-500 mb-1 group-hover:text-gray-900 transition-colors">{tech.name}</p>
+                  <p className="font-semibold text-gray-900 group-hover:text-gray-900 transition-colors">{tech.value}</p>
                 </div>
               ))}
             </div>
@@ -101,25 +95,29 @@ export default function Technology() {
 
         {/* Trust Badges */}
         <FadeIn delay={300}>
-          <div className="bg-theme-dark-to-slate rounded-2xl p-8 text-white relative overflow-hidden">
-            <div className="absolute inset-0 mesh-gradient-dark opacity-40" />
-            <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(13, 148, 136, 0.1)' }} />
-            <div className="absolute -bottom-20 -left-20 w-64 h-64 rounded-full blur-3xl" style={{ backgroundColor: 'rgba(20, 184, 166, 0.1)' }} />
+          <div className="bg-gray-900 rounded-2xl p-8 text-white relative overflow-hidden">
+            <div className="absolute -top-20 -right-20 w-64 h-64 bg-gray-900/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-gray-900/10 rounded-full blur-3xl" />
 
-            <h3 className="text-2xl font-bold mb-10 text-center relative z-10">Why Trust Forgecircle?</h3>
+            <h3 className="text-2xl font-bold mb-10 text-center relative z-10 font-serif">Why Trust ForgeCircle?</h3>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-6 relative z-10">
               {[
-                { emoji: '🔒', label: 'Row-Level Security' },
-                { emoji: '⚡', label: 'Automated Backups' },
-                { emoji: '📊', label: 'Privacy Framework' },
-                { emoji: '🚀', label: 'Built to Scale' },
-                { emoji: '🌍', label: 'India-Based Support' },
-              ].map((badge, i) => (
+                { icon: Lock, label: 'Row-Level Security' },
+                { icon: Zap, label: 'Automated Backups' },
+                { icon: BarChart3, label: 'Privacy Framework' },
+                { icon: Rocket, label: 'Built to Scale' },
+                { icon: Globe, label: 'India-Based Support' },
+              ].map((badge, i) => {
+                const Icon = badge.icon;
+                return (
                 <div key={i} className="text-center group cursor-default">
-                  <div className="text-4xl mb-3 group-hover:scale-110 transition-transform inline-block">{badge.emoji}</div>
+                  <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <Icon className="w-6 h-6 text-white" />
+                  </div>
                   <p className="font-semibold text-sm">{badge.label}</p>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </FadeIn>

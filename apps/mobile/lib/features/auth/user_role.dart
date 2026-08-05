@@ -27,10 +27,10 @@ enum UserRole {
   employer('employer', 'Employer'),
 
   /// A platform administrator.
-  admin('admin', 'Admin'),
+  admin('admin', 'Program Admin'),
 
   /// A super administrator with full access.
-  superAdmin('super_admin', 'Super Admin');
+  superAdmin('super_admin', 'Platform Owner');
 
   const UserRole(this.value, this.label);
 

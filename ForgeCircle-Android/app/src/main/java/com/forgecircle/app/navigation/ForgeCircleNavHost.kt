@@ -20,8 +20,12 @@ import com.forgecircle.feature.alumnigiving.AlumniGivingScreen
 import com.forgecircle.feature.company.CompanyScreen
 import com.forgecircle.feature.dashboard.DashboardScreen
 import com.forgecircle.feature.directory.DirectoryScreen
+import com.forgecircle.feature.directory.ProfileDetailScreen
+import com.forgecircle.feature.events.EventDetailScreen
 import com.forgecircle.feature.events.EventsScreen
+import com.forgecircle.feature.groups.GroupDetailScreen
 import com.forgecircle.feature.groups.GroupsScreen
+import com.forgecircle.feature.jobs.JobDetailScreen
 import com.forgecircle.feature.jobs.JobsScreen
 import com.forgecircle.feature.mentorship.MentorshipScreen
 import com.forgecircle.feature.messages.MessagesScreen
@@ -157,6 +161,11 @@ fun ForgeCircleNavHost(
                         onNavigateToLogin = { navController.navigateUp() },
                     )
                 }
+                composable(Routes.UPDATE_PASSWORD) {
+                    UpdatePasswordScreen(
+                        onComplete = { navController.navigate(Routes.LOGIN) { popUpTo(0) } },
+                    )
+                }
                 composable(Routes.VERIFY_EMAIL) {
                     VerifyEmailScreen(
                         onNavigateToLogin = { navController.navigateUp() },
@@ -232,7 +241,12 @@ fun ForgeCircleNavHost(
                 composable(Routes.ONBOARDING) {
                     OnboardingScreen(
                         userId = authState.userId,
-                        onComplete = onLogout,
+                        onComplete = {
+                            // Trigger session refresh — the authState flow will
+                            // re-emit as Authenticated once the profile row exists.
+                            // Don't log out; the user stays authenticated.
+                            // The SessionManager.authState flow auto-refreshes.
+                        },
                     )
                 }
             }
@@ -291,9 +305,8 @@ fun ForgeCircleNavHost(
                         arguments = listOf(navArgument("userId") { type = NavType.StringType }),
                     ) {
                         val userId = it.arguments?.getString("userId").orEmpty()
-                        ComingSoonScreen(
-                            title = "Profile Detail",
-                            description = "View $userId's full profile, career history, and contact details.",
+                        ProfileDetailScreen(
+                            userId = userId,
                             onBack = { navController.navigateUp() },
                         )
                     }
@@ -307,9 +320,8 @@ fun ForgeCircleNavHost(
                         arguments = listOf(navArgument("jobId") { type = NavType.StringType }),
                     ) {
                         val jobId = it.arguments?.getString("jobId").orEmpty()
-                        ComingSoonScreen(
-                            title = "Job Detail",
-                            description = "View full job description, requirements, and apply for job $jobId.",
+                        JobDetailScreen(
+                            jobId = jobId,
                             onBack = { navController.navigateUp() },
                         )
                     }
@@ -349,9 +361,8 @@ fun ForgeCircleNavHost(
                         arguments = listOf(navArgument("eventId") { type = NavType.StringType }),
                     ) {
                         val eventId = it.arguments?.getString("eventId").orEmpty()
-                        ComingSoonScreen(
-                            title = "Event Detail",
-                            description = "View event $eventId details, RSVP, attendees, and location.",
+                        EventDetailScreen(
+                            eventId = eventId,
                             onBack = { navController.navigateUp() },
                         )
                     }
@@ -365,9 +376,8 @@ fun ForgeCircleNavHost(
                         arguments = listOf(navArgument("groupId") { type = NavType.StringType }),
                     ) {
                         val groupId = it.arguments?.getString("groupId").orEmpty()
-                        ComingSoonScreen(
-                            title = "Group Detail",
-                            description = "View group $groupId posts, members, and discussions.",
+                        GroupDetailScreen(
+                            groupId = groupId,
                             onBack = { navController.navigateUp() },
                         )
                     }

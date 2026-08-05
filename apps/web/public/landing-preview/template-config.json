@@ -1,0 +1,455 @@
+{
+  "stories": {
+    "alumni_connect": {
+      "name": "Alumni Connect",
+      "tagline": "Legacy and Community",
+      "package": "Free",
+      "narrative": "We have a proud legacy of producing leaders who stay connected for life. Our alumni network is a thriving community.",
+      "emotional_tone": "Nostalgia, pride, community, legacy, belonging",
+      "visitor_path": "Emotional connection → Join Community → engagement",
+      "primary_cta": "Join Community",
+      "secondary_cta": "Login",
+      "sections": [
+        "hero", "accreditation", "stats", "distinguished_alumni", "events",
+        "alumni_stories", "mentorship", "chapters", "giving_back", "news", "footer"
+      ],
+      "hidden_sections": ["job_board", "recruiters", "placement_stats", "placement_process", "salary_packages"]
+    },
+    "placements": {
+      "name": "Placements",
+      "tagline": "Career Outcomes",
+      "package": "₹49/mo",
+      "narrative": "We produce job-ready graduates who get hired by top companies. Our placement ecosystem connects students directly to industry.",
+      "emotional_tone": "Ambition, achievement, career-focused, data-driven, professional",
+      "visitor_path": "Data-driven proof → Register for Placements → job application",
+      "primary_cta": "Register for Placements",
+      "secondary_cta": "For Recruiters",
+      "sections": [
+        "hero", "accreditation", "placement_stats", "top_recruiters", "placement_process",
+        "success_stories", "sector_breakdown", "active_jobs", "for_recruiters",
+        "for_students", "placement_reports", "footer"
+      ],
+      "hidden_sections": ["alumni_directory", "alumni_events", "chapters", "mentorship", "donations", "heritage"]
+    },
+    "complete_campus": {
+      "name": "Complete Campus",
+      "tagline": "Where Legacy Meets Opportunity",
+      "package": "Custom",
+      "narrative": "We are a comprehensive ecosystem connecting past, present, and future. Our alumni and placement strength together create a virtuous cycle of success.",
+      "emotional_tone": "Excellence, comprehensive, institutional pride, holistic, impactful",
+      "visitor_path": "Split → choose your path (alumni vs student vs recruiter) → engagement",
+      "primary_cta": "Join as Alumni",
+      "secondary_cta": "Register for Placements",
+      "sections": [
+        "hero", "accreditation", "stats", "institution_overview", "distinguished_alumni",
+        "placement_highlights", "alumni_student_mentorship", "events", "industry_partnerships",
+        "success_stories", "giving_back", "for_recruiters", "chapters", "dual_registration", "footer"
+      ],
+      "hidden_sections": []
+    }
+  },
+
+  "industries": {
+    "medical": {
+      "name": "Medical",
+      "examples": "AIIMS, CMC, JIPMER, Manipal",
+      "hero_message": "Healing Hands, Global Impact",
+      "hero_subtext": "A legacy of medical excellence, research, and compassionate care across the globe",
+      "stats": [
+        {"label": "Alumni Doctors", "value": "12,000+"},
+        {"label": "Specialties", "value": "45"},
+        {"label": "Hospitals Founded", "value": "180"},
+        {"label": "Countries", "value": "35"}
+      ],
+      "accreditation": ["NMC Recognized", "NAAC A++", "NIRF Rank #1", "MCI Approved"],
+      "notable_alumni": [
+        {"name": "Dr. Rajesh Kumar", "title": "Chief Surgeon, AIIMS Delhi", "quote": "The training I received here shaped my entire career in surgery.", "emoji": "👨‍⚕️"},
+        {"name": "Dr. Priya Sharma", "title": "Director, Apollo Hospitals", "quote": "Our alumni network spans every major hospital in India and abroad.", "emoji": "👩‍⚕️"},
+        {"name": "Dr. Arjun Mehta", "title": "WHO Advisor, Geneva", "quote": "From classrooms to global health policy — this institution gave me the foundation.", "emoji": "👨‍⚕️"}
+      ],
+      "recruiters": ["AIIMS", "Apollo", "Fortis", "Manipal Health", "Max Healthcare", "NHS UK", "Govt Hospitals", "Medanta"],
+      "give_back": ["Scholarship funds for medical students", "Rural health programs", "Free clinic initiatives", "Medical research grants"],
+      "unique_sections": {
+        "research_publications": {
+          "title": "Research & Publications",
+          "items": [
+            {"title": "Novel Surgical Techniques in Cardiac Care", "meta": "Published in The Lancet, 2025", "emoji": "📄"},
+            {"title": "AI-Assisted Diagnosis in Radiology", "meta": "Research Grant: ₹2.5 Cr", "emoji": "🔬"},
+            {"title": "Community Health Impact Study", "meta": "WHO Collaborative Project", "emoji": "🌍"}
+          ]
+        },
+        "hospital_partnerships": {
+          "title": "Hospital Partnerships",
+          "items": [
+            {"name": "AIIMS Network", "count": "8 hospitals"},
+            {"name": "Apollo Group", "count": "12 hospitals"},
+            {"name": "Fortis Healthcare", "count": "28 hospitals"},
+            {"name": "Max Healthcare", "count": "14 hospitals"}
+          ]
+        }
+      },
+      "visual": {
+        "theme": "light",
+        "primary": "#0D9488",
+        "primary_dark": "#0f766e",
+        "primary_light": "#ccfbf1",
+        "bg": "#ffffff",
+        "bg_alt": "#f0fdfa",
+        "text": "#1a1a2e",
+        "text_muted": "#64748b",
+        "border": "#e2e8f0",
+        "hero_bg": "linear-gradient(135deg, #f0fdfa 0%, #ffffff 50%, #f0fdfa 100%)",
+        "font_heading": "'Georgia', serif",
+        "font_body": "'Inter', -apple-system, sans-serif",
+        "imagery_emoji": "🏥",
+        "card_radius": "12px"
+      },
+      "tone": "Professional, compassionate, authoritative, legacy-driven"
+    },
+
+    "engineering": {
+      "name": "Engineering",
+      "examples": "IITs, NITs, BITS, VIT, SRM",
+      "hero_message": "Engineering Excellence, Global Innovation",
+      "hero_subtext": "Producing technologists, founders, and innovators who shape the world",
+      "stats": [
+        {"label": "Alumni", "value": "85,000+"},
+        {"label": "Startups Founded", "value": "1,200+"},
+        {"label": "Patents Filed", "value": "3,400"},
+        {"label": "Avg CTC", "value": "₹19 LPA"}
+      ],
+      "accreditation": ["NBA Accredited", "NAAC A++", "NIRF Top 10", "AICTE Approved"],
+      "notable_alumni": [
+        {"name": "Vikram Patel", "title": "VP Engineering, Google", "quote": "The rigorous foundation I got here is why I lead tech at Google today.", "emoji": "👨‍💻"},
+        {"name": "Anita Reddy", "title": "Founder & CEO, TechNova", "quote": "From campus incubation to a ₹500Cr company — this place believed in me.", "emoji": "👩‍💼"},
+        {"name": "Raj Malhotra", "title": "CTO, Flipkart", "quote": "The network here is unmatched. Every major tech company has our alumni.", "emoji": "👨‍💻"}
+      ],
+      "recruiters": ["Microsoft", "Amazon", "Google", "TCS", "Infosys", "Goldman Sachs", "Qualcomm", "Intel", "Adobe", "Deloitte"],
+      "give_back": ["Tech labs sponsorship", "Hackathon funding", "Startup incubator support", "Scholarship for underprivileged students"],
+      "unique_sections": {
+        "startups_patents": {
+          "title": "Startups & Patents",
+          "items": [
+            {"title": "TechNova — AI Platform", "meta": "Founded 2021, ₹500Cr valuation", "emoji": "🚀"},
+            {"title": "CloudScale — Cloud Infrastructure", "meta": "Founded 2019, Acquired by AWS", "emoji": "☁️"},
+            {"title": "Patent: Edge Computing Optimization", "meta": "Filed 2025, USPTO", "emoji": "📋"}
+          ]
+        },
+        "innovation_lab": {
+          "title": "Innovation Lab",
+          "items": [
+            {"name": "AI & ML Lab", "count": "12 active projects"},
+            {"name": "Robotics Lab", "count": "8 active projects"},
+            {"name": "IoT Lab", "count": "6 active projects"},
+            {"name": "Blockchain Lab", "count": "4 active projects"}
+          ]
+        }
+      },
+      "visual": {
+        "theme": "dark",
+        "primary": "#14B8A6",
+        "primary_dark": "#0D9488",
+        "primary_light": "rgba(20, 184, 166, 0.1)",
+        "bg": "#0f172a",
+        "bg_alt": "#1e293b",
+        "text": "#e2e8f0",
+        "text_muted": "#94a3b8",
+        "border": "#334155",
+        "hero_bg": "radial-gradient(ellipse at 50% 0%, #1e293b 0%, #0f172a 70%)",
+        "font_heading": "'Inter', -apple-system, sans-serif",
+        "font_body": "'Inter', -apple-system, sans-serif",
+        "imagery_emoji": "⚙️",
+        "card_radius": "12px"
+      },
+      "tone": "Innovation-driven, data-heavy, future-focused, ambitious"
+    },
+
+    "management": {
+      "name": "Management",
+      "examples": "IIMs, ISB, FMS, XLRI",
+      "hero_message": "Leaders Shaping Business",
+      "hero_subtext": "Producing CXOs, entrepreneurs, and visionaries who lead global enterprises",
+      "stats": [
+        {"label": "Alumni", "value": "41,000+"},
+        {"label": "CXO-Level", "value": "2,800"},
+        {"label": "Companies Led", "value": "1,500+"},
+        {"label": "Avg Package", "value": "₹28 LPA"}
+      ],
+      "accreditation": ["AACSB", "EQUIS", "AMBA (Triple Crown)", "NAAC A++", "NIRF Top 5"],
+      "notable_alumni": [
+        {"name": "Aditya Bhatia", "title": "CEO, Tata Consumer Products", "quote": "The leadership mindset I developed here drives every decision I make.", "emoji": "👨‍💼"},
+        {"name": "Meera Krishnan", "title": "Partner, McKinsey & Company", "quote": "Our alumni network is the most powerful business network in India.", "emoji": "👩‍💼"},
+        {"name": "Sanjay Gupta", "title": "Founder, FinEdge Capital", "quote": "From case studies to building a ₹2,000Cr fund — the foundation was here.", "emoji": "👨‍💼"}
+      ],
+      "recruiters": ["McKinsey", "BCG", "Bain", "Goldman Sachs", "Morgan Stanley", "Amazon", "Deloitte", "Tata", "Reliance", "Adani"],
+      "give_back": ["Case study sponsorship", "Guest lecture series", "Scholarship funds", "Entrepreneurship grants"],
+      "unique_sections": {
+        "leadership_council": {
+          "title": "Leadership Council",
+          "items": [
+            {"title": "CXO Roundtable 2025", "meta": "40+ CXOs gathered for annual summit", "emoji": "🎯"},
+            {"title": "Mentorship Circle", "meta": "300+ senior leaders mentoring students", "emoji": "🤝"},
+            {"title": "Board Readiness Program", "meta": "12 alumni placed on corporate boards", "emoji": "📊"}
+          ]
+        },
+        "entrepreneurship_network": {
+          "title": "Entrepreneurship Network",
+          "items": [
+            {"name": "FinEdge Capital", "count": "₹2,000Cr fund"},
+            {"name": "D2C Brands Collective", "count": "45 brands"},
+            {"name": "SaaS Founders Group", "count": "28 companies"},
+            {"name": "Social Ventures", "count": "18 impact startups"}
+          ]
+        }
+      },
+      "visual": {
+        "theme": "light",
+        "primary": "#1e3a5f",
+        "primary_dark": "#172a4a",
+        "primary_light": "#e0e7ef",
+        "accent": "#c9a227",
+        "bg": "#ffffff",
+        "bg_alt": "#f8f9fb",
+        "text": "#1a1a2e",
+        "text_muted": "#64748b",
+        "border": "#e2e8f0",
+        "hero_bg": "linear-gradient(135deg, #f8f9fb 0%, #ffffff 50%, #e0e7ef 100%)",
+        "font_heading": "'Georgia', serif",
+        "font_body": "'Inter', -apple-system, sans-serif",
+        "imagery_emoji": "📊",
+        "card_radius": "8px"
+      },
+      "tone": "Authoritative, ambitious, leadership-focused, premium"
+    },
+
+    "law": {
+      "name": "Law",
+      "examples": "NLS, NLU, NALSAR, NUJS",
+      "hero_message": "Justice, Integrity, Excellence",
+      "hero_subtext": "Producing advocates, judges, and legal scholars who uphold the rule of law",
+      "stats": [
+        {"label": "Alumni", "value": "18,000+"},
+        {"label": "Partners at Firms", "value": "450"},
+        {"label": "Judges Appointed", "value": "120"},
+        {"label": "Public Service", "value": "800+"}
+      ],
+      "accreditation": ["Bar Council of India", "NAAC A++", "NIRF Law #1", "UGC Recognized"],
+      "notable_alumni": [
+        {"name": "Adv. Harish Salve", "title": "Senior Advocate, Supreme Court", "quote": "The legal rigor I learned here is the bedrock of my practice.", "emoji": "⚖️"},
+        {"name": "Justice Meera Desai", "title": "Judge, High Court of Bombay", "quote": "From moot courts to the real bench — this institution shaped my judicial philosophy.", "emoji": "⚖️"},
+        {"name": "Adv. Karan Bhatia", "title": "Partner, Cyril Amarchand", "quote": "Our alumni are in every major law firm, every courtroom, every policy chamber.", "emoji": "⚖️"}
+      ],
+      "recruiters": ["Khaitan & Co", "Cyril Amarchand", "AZB & Partners", "Trilegal", "Shardul Amarchand", "CAM", "SAM", "Govt Judicial Services"],
+      "give_back": ["Legal aid clinics", "Pro bono initiatives", "Scholarship for first-generation lawyers", "Moot court sponsorship"],
+      "unique_sections": {
+        "pro_bono_legal_aid": {
+          "title": "Pro Bono & Legal Aid",
+          "items": [
+            {"title": "Rural Legal Aid Clinic", "meta": "500+ cases handled pro bono annually", "emoji": "🤝"},
+            {"title": "Death Penalty Defense Project", "meta": "12 cases appealed successfully", "emoji": "⚖️"},
+            {"title": "Women's Rights Legal Support", "meta": "300+ women assisted", "emoji": "💪"}
+          ]
+        },
+        "judicial_appointments": {
+          "title": "Judicial Appointments",
+          "items": [
+            {"name": "Supreme Court", "count": "3 judges"},
+            {"name": "High Courts", "count": "18 judges"},
+            {"name": "District Courts", "count": "65 judges"},
+            {"name": "Tribunals", "count": "34 members"}
+          ]
+        }
+      },
+      "visual": {
+        "theme": "light",
+        "primary": "#7c2d12",
+        "primary_dark": "#642810",
+        "primary_light": "#fef3e8",
+        "accent": "#c9a227",
+        "bg": "#fdfcfa",
+        "bg_alt": "#faf7f3",
+        "text": "#1a1a2e",
+        "text_muted": "#64748b",
+        "border": "#e7e2db",
+        "hero_bg": "linear-gradient(135deg, #faf7f3 0%, #fdfcfa 50%, #fef3e8 100%)",
+        "font_heading": "'Georgia', serif",
+        "font_body": "'Inter', -apple-system, sans-serif",
+        "imagery_emoji": "⚖️",
+        "card_radius": "8px"
+      },
+      "tone": "Authoritative, principled, tradition-driven, intellectually rigorous"
+    },
+
+    "design": {
+      "name": "Design & Arts",
+      "examples": "NID, NIFT, Srishti, MIT Institute of Design",
+      "hero_message": "Creativity That Shapes the World",
+      "hero_subtext": "Producing designers, artists, and creative directors who define visual culture",
+      "stats": [
+        {"label": "Alumni", "value": "22,000+"},
+        {"label": "Design Awards", "value": "850"},
+        {"label": "Agencies Founded", "value": "320"},
+        {"label": "Intl Placements", "value": "45 countries"}
+      ],
+      "accreditation": ["NAAC A++", "UGC Recognized", "AICTE Approved", "Institute of National Importance"],
+      "notable_alumni": [
+        {"name": "Ritu Kumar", "title": "Fashion Designer, Ritu Kumar Label", "quote": "This institution taught me that design is not decoration — it's communication.", "emoji": "🎨"},
+        {"name": "Aditya Pande", "title": "Creative Director, Ogilvy India", "quote": "Every brand I touch carries the design thinking I learned here.", "emoji": "🎨"},
+        {"name": "Sneha Iyer", "title": "Product Designer, Apple", "quote": "From campus studios to Apple Park — the creative foundation was built here.", "emoji": "🎨"}
+      ],
+      "recruiters": ["Apple", "Google", "Adobe", "Titan", "Raymond", "Arvind Fashions", "Pentagram", "IDEO", "Ogilvy", "WGSN"],
+      "give_back": ["Design workshops", "Scholarship for rural artists", "Studio sponsorship", "Portfolio review mentorship"],
+      "unique_sections": {
+        "portfolio_showcase": {
+          "title": "Portfolio Showcase",
+          "items": [
+            {"title": "Sustainable Fashion Collection", "meta": "Showcased at Milan Fashion Week 2025", "emoji": "👗"},
+            {"title": "Interactive Installation — 'Echoes'", "meta": "Venice Biennale 2025", "emoji": "🎭"},
+            {"title": "Brand Identity System — 'Verde'", "meta": "Cannes Lions Gold Winner", "emoji": "🏆"}
+          ]
+        },
+        "design_awards": {
+          "title": "Design Awards",
+          "items": [
+            {"name": "Red Dot Awards", "count": "45 wins"},
+            {"name": "Cannes Lions", "count": "12 wins"},
+            {"name": "Adobe Design Achievement", "count": "18 wins"},
+            {"name": "National Design Awards", "count": "30 wins"}
+          ]
+        }
+      },
+      "visual": {
+        "theme": "dark",
+        "primary": "#818cf8",
+        "primary_dark": "#6366f1",
+        "primary_light": "rgba(129, 140, 248, 0.1)",
+        "accent": "#f472b6",
+        "bg": "#0f0a1e",
+        "bg_alt": "#1e1b4b",
+        "text": "#e2e8f0",
+        "text_muted": "#94a3b8",
+        "border": "#312e81",
+        "hero_bg": "linear-gradient(135deg, #0f0a1e 0%, #1e1b4b 50%, #0f0a1e 100%)",
+        "font_heading": "'Inter', -apple-system, sans-serif",
+        "font_body": "'Inter', -apple-system, sans-serif",
+        "imagery_emoji": "🎨",
+        "card_radius": "16px"
+      },
+      "tone": "Creative, bold, expressive, visionary"
+    },
+
+    "maritime": {
+      "name": "Maritime",
+      "examples": "IMU, MANET, TS Chanakya, AMET",
+      "hero_message": "Sailing Global Seas",
+      "hero_subtext": "Producing maritime officers, shipping leaders, and port managers who navigate the world",
+      "stats": [
+        {"label": "Alumni", "value": "15,000+"},
+        {"label": "Ships Commanded", "value": "2,800"},
+        {"label": "Global Ports", "value": "150+"},
+        {"label": "Placement Rate", "value": "92%"}
+      ],
+      "accreditation": ["DG Shipping Approved", "IMO Recognized", "NAAC A++", "AICTE Approved"],
+      "notable_alumni": [
+        {"name": "Capt. Rajesh Nair", "title": "Fleet Manager, Maersk Line", "quote": "From cadet to commanding the world's largest container ships.", "emoji": "⚓"},
+        {"name": "Chief Eng. Anita Rao", "title": "Technical Director, SCI", "quote": "The maritime foundation here is globally respected.", "emoji": "⚓"},
+        {"name": "Capt. Vikram Singh", "title": "Port Director, JNPT", "quote": "From navigating seas to managing India's largest container port.", "emoji": "⚓"}
+      ],
+      "recruiters": ["Maersk", "MSC", "CMA CGM", "NYK Line", "Mitsui OSK", "Shipping Corp of India", "Essar Shipping", "Great Eastern"],
+      "give_back": ["Cadet scholarships", "Maritime safety training funds", "Ocean conservation initiatives", "Alumni mentorship at sea"],
+      "unique_sections": {
+        "global_fleet_map": {
+          "title": "Global Fleet Map",
+          "items": [
+            {"title": "Atlantic Route — Maersk Fleet", "meta": "45 alumni currently sailing", "emoji": "🚢"},
+            {"title": "Pacific Route — MSC Fleet", "meta": "32 alumni currently sailing", "emoji": "🚢"},
+            {"title": "Indian Ocean — SCI Fleet", "meta": "28 alumni currently sailing", "emoji": "🚢"}
+          ]
+        },
+        "maritime_partnerships": {
+          "title": "Maritime Partnerships",
+          "items": [
+            {"name": "Maersk Line", "count": "120 alumni"},
+            {"name": "MSC", "count": "85 alumni"},
+            {"name": "CMA CGM", "count": "65 alumni"},
+            {"name": "Shipping Corp of India", "count": "180 alumni"}
+          ]
+        }
+      },
+      "visual": {
+        "theme": "dark",
+        "primary": "#0ea5e9",
+        "primary_dark": "#0284c7",
+        "primary_light": "rgba(14, 165, 233, 0.1)",
+        "bg": "#0c1e35",
+        "bg_alt": "#13294a",
+        "text": "#e2e8f0",
+        "text_muted": "#94a3b8",
+        "border": "#1e3a5f",
+        "hero_bg": "linear-gradient(135deg, #0c1e35 0%, #13294a 50%, #0c1e35 100%)",
+        "font_heading": "'Inter', -apple-system, sans-serif",
+        "font_body": "'Inter', -apple-system, sans-serif",
+        "imagery_emoji": "⚓",
+        "card_radius": "12px"
+      },
+      "tone": "Adventurous, global, professional, nautical"
+    },
+
+    "university": {
+      "name": "University",
+      "examples": "Multi-discipline institutions",
+      "hero_message": "A Legacy of Learning",
+      "hero_subtext": "A multi-disciplinary institution producing leaders across every field",
+      "stats": [
+        {"label": "Alumni", "value": "120,000+"},
+        {"label": "Years of Legacy", "value": "75"},
+        {"label": "Departments", "value": "42"},
+        {"label": "Programs", "value": "180+"}
+      ],
+      "accreditation": ["NAAC A++", "NIRF Top 20", "UGC Recognized", "AIU Member"],
+      "notable_alumni": [
+        {"name": "Dr. Suresh Menon", "title": "Vice Chancellor, Central University", "quote": "This university gave me the breadth to lead across disciplines.", "emoji": "🎓"},
+        {"name": "Priya Nair", "title": "IAS, Government of India", "quote": "From campus debates to shaping public policy — the foundation was here.", "emoji": "🎓"},
+        {"name": "Arjun Kapoor", "title": "Founder, EduTech Startup", "quote": "The multi-disciplinary exposure here is what made me a builder.", "emoji": "🎓"}
+      ],
+      "recruiters": ["TCS", "Infosys", "Wipro", "HDFC Bank", "Deloitte", "Google", "Government", "Research Institutions"],
+      "give_back": ["General scholarship fund", "Campus infrastructure", "Library endowment", "Research grants", "Cultural event sponsorship"],
+      "unique_sections": {
+        "department_spotlight": {
+          "title": "Department Spotlight",
+          "items": [
+            {"title": "Department of Computer Science", "meta": "₹24 LPA average, 95% placement", "emoji": "💻"},
+            {"title": "Department of Economics", "meta": "8 alumni in RBI, 12 in World Bank", "emoji": "📈"},
+            {"title": "Department of Fine Arts", "meta": "15 national awards, 3 international", "emoji": "🎨"}
+          ]
+        },
+        "campus_heritage": {
+          "title": "Campus Heritage",
+          "items": [
+            {"name": "Heritage Building (1951)", "count": "Architectural landmark"},
+            {"name": "Central Library", "count": "500,000+ volumes"},
+            {"name": "Sports Complex", "count": "Olympic-size pool"},
+            {"name": "Auditorium", "count": "1,200 seats"}
+          ]
+        }
+      },
+      "visual": {
+        "theme": "light",
+        "primary": "#d97706",
+        "primary_dark": "#b45309",
+        "primary_light": "#fef3c7",
+        "bg": "#fdfcfa",
+        "bg_alt": "#fef9f0",
+        "text": "#1a1a2e",
+        "text_muted": "#64748b",
+        "border": "#e7e2db",
+        "hero_bg": "linear-gradient(135deg, #fef9f0 0%, #fdfcfa 50%, #fef3c7 100%)",
+        "font_heading": "'Georgia', serif",
+        "font_body": "'Inter', -apple-system, sans-serif",
+        "imagery_emoji": "🎓",
+        "card_radius": "12px"
+      },
+      "tone": "Warm, proud, inclusive, legacy-driven, community-focused"
+    }
+  }
+}

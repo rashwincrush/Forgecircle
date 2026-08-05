@@ -92,3 +92,6 @@ export { default as FeatureGate } from './FeatureGate';
 
 // Error Boundary
 export { ErrorBoundary } from './ErrorBoundary';
+
+// StatCard — shared KPI card for dashboards (R5 extraction)
+export { default as StatCard } from './StatCard';

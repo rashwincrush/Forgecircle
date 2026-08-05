@@ -13,9 +13,9 @@ test.describe('CIRCLE-25 Placement module smoke', () => {
 
   const placementStaffRoutes = [
     { path: '/placement-dashboard', label: 'Placement dashboard' },
-    { path: '/admin/placement-drives', label: 'Admin placement drives' },
-    { path: '/admin/placement-referrals', label: 'Admin placement referrals' },
-    { path: '/admin/placement-audit-trail', label: 'Admin placement audit trail' },
+    { path: '/placement-staff/drives', label: 'Admin placement drives' },
+    { path: '/placement-staff/referrals', label: 'Admin placement referrals' },
+    { path: '/placement-staff/audit-trail', label: 'Admin placement audit trail' },
   ];
 
   for (const { path, label } of studentRoutes) {

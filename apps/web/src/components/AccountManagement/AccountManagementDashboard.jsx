@@ -12,6 +12,7 @@
 
 import React, { useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
 import dayjs from 'dayjs';
@@ -25,34 +26,15 @@ import {
   BuildingOffice2Icon,
   DocumentTextIcon,
   CheckCircleIcon,
+  HeartIcon,
+  ClipboardDocumentCheckIcon,
 } from '@heroicons/react/24/outline';
+import StatCard from '../shared/StatCard';
 
 dayjs.extend(relativeTime);
 
-function StatCard({ icon: Icon, label, value, subtext, tone = 'teal' }) {
-  const toneBg = {
-    blue: 'bg-blue-600',
-    emerald: 'bg-emerald-600',
-    red: 'bg-red-600',
-    teal: 'bg-teal-600',
-    amber: 'bg-slate-600',
-    violet: 'bg-violet-600',
-  };
-  return (
-    <div className="flex items-start gap-4 p-5 rounded-xl bg-white shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
-      <div className={`p-3 rounded-lg text-white shrink-0 ${toneBg[tone] || 'bg-slate-600'}`}>
-        <Icon className="w-6 h-6" />
-      </div>
-      <div className="min-w-0">
-        <div className="text-sm text-slate-800 font-medium">{label}</div>
-        <div className="text-2xl font-semibold text-slate-900 truncate">{value}</div>
-        {subtext && <div className="text-xs text-slate-800 mt-1">{subtext}</div>}
-      </div>
-    </div>
-  );
-}
-
 export default function AccountManagementDashboard() {
+  const { hasAnyPermission } = useAuth();
   const [tenants, setTenants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tenantSearch, setTenantSearch] = useState('');
@@ -62,6 +44,10 @@ export default function AccountManagementDashboard() {
   const [contracts, setContracts] = useState([]);
   const [expansion, setExpansion] = useState([]);
   const [renewals, setRenewals] = useState([]);
+
+  // Reverse-audit fix G15: Only show cross-role nav links the user can actually access.
+  const canAccessIO = hasAnyPermission(['platform.tenants.manage.io', 'platform.tenants.manage', 'access:all']);
+  const canAccessCSM = hasAnyPermission(['platform.tenants.manage.csm', 'platform.tenants.manage', 'access:all']);
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
@@ -129,11 +115,27 @@ export default function AccountManagementDashboard() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={CurrencyDollarIcon} label="Total Accounts" value={stats.total} subtext={`$${stats.totalArr?.toLocaleString() || 0} ARR`} tone="teal" />
-        <StatCard icon={CheckCircleIcon} label="Active Accounts" value={stats.active} subtext="In good standing" tone="emerald" />
-        <StatCard icon={DocumentCheckIcon} label="Renewals (30d)" value={stats.renewals} subtext="Expiring soon" tone="amber" />
-        <StatCard icon={RocketLaunchIcon} label="Expansion Ops" value={stats.expansion} subtext="Identified + qualified" tone="violet" />
+        <StatCard icon={CurrencyDollarIcon} label="Total Accounts" value={stats.total} subtext={`$${stats.totalArr?.toLocaleString() || 0} ARR`} tone="teal" emptyGuidance="No accounts provisioned yet" />
+        <StatCard icon={CheckCircleIcon} label="Active Accounts" value={stats.active} subtext="In good standing" tone="emerald" emptyGuidance="No active accounts" />
+        <StatCard icon={DocumentCheckIcon} label="Renewals (30d)" value={stats.renewals} subtext="Expiring soon" tone="amber" emptyGuidance="No renewals due in the next 30 days" />
+        <StatCard icon={RocketLaunchIcon} label="Expansion Ops" value={stats.expansion} subtext="Identified + qualified" tone="violet" emptyGuidance="No expansion opportunities identified" />
       </div>
+
+      {/* Cross-role navigation (G15 fix — permission-gated to prevent access-denied redirects) */}
+      {(canAccessIO || canAccessCSM) && (
+        <div className="flex flex-wrap gap-2 text-xs">
+          {canAccessIO && (
+            <Link to="/implementation" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200">
+              <ClipboardDocumentCheckIcon className="w-3.5 h-3.5" /> Implementation
+            </Link>
+          )}
+          {canAccessCSM && (
+            <Link to="/customer-success" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200">
+              <HeartIcon className="w-3.5 h-3.5" /> Customer Success
+            </Link>
+          )}
+        </div>
+      )}
 
       {/* Quick Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

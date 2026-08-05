@@ -187,7 +187,7 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
 
     // 3.17 Company creation
     { id: '3.17', name: 'Jobs / placement — company creation', actor: 'acmeAdmin', run: async ({ page, actors }) => {
-      await page.goto(`${BASE_URL}/admin/companies`);
+      await page.goto(`${BASE_URL}/placement-staff/companies`);
       await page.waitForLoadState('networkidle');
       await page.locator('[data-testid="company-create-button"], a:has-text("Create Company"), button:has-text("Create Company")').first().click();
       await page.locator('input[name="name"], #company-name, [placeholder*="name" i]').first().fill(makeUnique('Acme Company'));
@@ -290,7 +290,7 @@ test.describe('V2 Pilot Matrix (38 rows)', () => {
         status: 'new',
         applied_at: new Date().toISOString(),
       });
-      await page.goto(`${BASE_URL}/admin/jobs/applications/${application.id}`);
+      await page.goto(`${BASE_URL}/placement-staff/jobs/applications/${application.id}`);
       await page.waitForLoadState('networkidle');
       await page.locator('select[name="status"], #status').first().selectOption('shortlisted');
       await page.locator('button[type="submit"]').first().click();

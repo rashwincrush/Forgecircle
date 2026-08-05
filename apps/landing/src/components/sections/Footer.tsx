@@ -28,7 +28,7 @@ const SocialFacebook = (props: SVGProps<SVGSVGElement>) => (
 
 export default function Footer() {
   return (
-    <footer className="bg-theme-dark text-white py-16 border-t border-white/5">
+    <footer className="bg-gray-900 text-white py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn>
           <div className="grid md:grid-cols-4 gap-12 mb-12">
@@ -43,50 +43,50 @@ export default function Footer() {
                   className="h-12 w-auto brightness-0 invert"
                 />
               </div>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="text-gray-500 leading-relaxed">
                 The alumni engagement platform built for Indian universities. Proven with a launch partner. Ready for yours.
               </p>
-              <p className="text-slate-500 text-sm">
+              <p className="text-gray-600 text-sm">
                 Made for Indian universities, by people who understand Indian higher education.
               </p>
             </div>
 
             {/* Quick Links */}
             <div>
-              <h4 className="font-bold mb-4 text-slate-200">Quick Links</h4>
+              <h4 className="font-bold mb-4 text-gray-300">Quick Links</h4>
               <ul className="space-y-2">
-                <li><a href="#features" className="text-slate-400 hover:text-white transition-colors text-sm">Features</a></li>
-                <li><a href="#case-study" className="text-slate-400 hover:text-white transition-colors text-sm">Case Studies</a></li>
-                <li><a href="#about" className="text-slate-400 hover:text-white transition-colors text-sm">About</a></li>
-                <li><a href="#contact" className="text-slate-400 hover:text-white transition-colors text-sm">Contact</a></li>
+                <li><a href="#features" className="text-gray-500 hover:text-white transition-colors text-sm">Features</a></li>
+                <li><a href="#case-study" className="text-gray-500 hover:text-white transition-colors text-sm">Case Studies</a></li>
+                <li><a href="#about" className="text-gray-500 hover:text-white transition-colors text-sm">About</a></li>
+                <li><a href="#contact" className="text-gray-500 hover:text-white transition-colors text-sm">Contact</a></li>
               </ul>
             </div>
 
             {/* Legal */}
             <div>
-              <h4 className="font-bold mb-4 text-slate-200">Legal</h4>
+              <h4 className="font-bold mb-4 text-gray-300">Legal</h4>
               <ul className="space-y-2">
-                <li><a href="/privacy" className="text-slate-400 hover:text-white transition-colors text-sm">Privacy Policy</a></li>
-                <li><a href="/terms" className="text-slate-400 hover:text-white transition-colors text-sm">Terms of Service</a></li>
-                <li><a href="/cookies" className="text-slate-400 hover:text-white transition-colors text-sm">Cookie Policy</a></li>
+                <li><a href="/privacy" className="text-gray-500 hover:text-white transition-colors text-sm">Privacy Policy</a></li>
+                <li><a href="/terms" className="text-gray-500 hover:text-white transition-colors text-sm">Terms of Service</a></li>
+                <li><a href="/cookies" className="text-gray-500 hover:text-white transition-colors text-sm">Cookie Policy</a></li>
               </ul>
             </div>
 
             {/* Newsletter */}
             <div>
-              <h4 className="font-bold mb-4 text-slate-200">Stay Updated</h4>
-              <p className="text-slate-400 text-sm mb-4 leading-relaxed">
+              <h4 className="font-bold mb-4 text-gray-300">Stay Updated</h4>
+              <p className="text-gray-500 text-sm mb-4 leading-relaxed">
                 Get alumni engagement best practices for Indian institutions.
               </p>
               <form className="space-y-2" onSubmit={(e) => e.preventDefault()}>
                 <input
                   type="email"
                   placeholder="Your email"
-                  className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none text-sm"
+                  className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:ring-2 focus:ring-white focus:border-transparent transition-all outline-none text-sm"
                 />
                 <button
                   type="submit"
-                  className="w-full px-4 py-2.5 bg-teal-700 text-white rounded-xl hover:bg-teal-600 transition-colors font-semibold text-sm"
+                  className="w-full px-4 py-2.5 bg-gray-800 text-white rounded-xl hover:bg-gray-700 transition-colors font-semibold text-sm"
                 >
                   Subscribe
                 </button>
@@ -98,27 +98,27 @@ export default function Footer() {
         {/* Social Links & CTA */}
         <div className="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex space-x-4">
-            <a href="https://linkedin.com/company/forgecircle" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+            <a href="https://linkedin.com/company/forgecircle" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-500 hover:text-white hover:bg-white/10 transition-all">
               <SocialLinkedin className="w-5 h-5" />
             </a>
-            <a href="https://twitter.com/forgecircle" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+            <a href="https://twitter.com/forgecircle" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-500 hover:text-white hover:bg-white/10 transition-all">
               <SocialTwitter className="w-5 h-5" />
             </a>
-            <a href="https://facebook.com/forgecircle" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+            <a href="https://facebook.com/forgecircle" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-500 hover:text-white hover:bg-white/10 transition-all">
               <SocialFacebook className="w-5 h-5" />
             </a>
-            <a href="mailto:connect@forgecircle.in" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+            <a href="mailto:connect@forgecircle.in" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-500 hover:text-white hover:bg-white/10 transition-all">
               <Mail className="w-5 h-5" />
             </a>
           </div>
 
-          <button className="inline-flex items-center justify-center px-6 py-3 bg-teal-700 text-white font-semibold rounded-xl hover:bg-teal-600 transition-all shadow-lg hover:shadow-xl text-sm">
+          <button className="inline-flex items-center justify-center px-6 py-3 bg-gray-800 text-white font-semibold rounded-xl hover:bg-gray-700 transition-all shadow-lg hover:shadow-xl text-sm">
             Schedule Demo
           </button>
         </div>
 
         {/* Copyright */}
-        <div className="mt-8 text-center text-slate-600 text-sm">
+        <div className="mt-8 text-center text-gray-700 text-sm">
           <p>© {new Date().getFullYear()} Forgecircle. All rights reserved.</p>
           <p className="mt-2">Built for Indian universities. Made with care in India.</p>
         </div>

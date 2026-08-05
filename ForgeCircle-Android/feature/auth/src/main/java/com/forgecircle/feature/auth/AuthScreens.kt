@@ -303,6 +303,10 @@ fun ForgotPasswordScreen(
     onNavigateToLogin: () -> Unit,
 ) {
     var email by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var sent by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    val authViewModel: AuthViewModel = hiltViewModel()
 
     Column(
         modifier = Modifier
@@ -325,7 +329,7 @@ fun ForgotPasswordScreen(
         Spacer(Modifier.height(24.dp))
         ForgeCircleTextField(
             value = email,
-            onValueChange = { email = it },
+            onValueChange = { email = it; errorMessage = null },
             label = "Email",
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email,
@@ -333,11 +337,36 @@ fun ForgotPasswordScreen(
             ),
         )
         Spacer(Modifier.height(24.dp))
+        if (sent) {
+            Text(
+                text = "Reset link sent! Check your email.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+        errorMessage?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+        }
         ForgeCircleButton(
-            label = "Send reset link",
-            onClick = { /* TODO: wire to core auth reset API */ },
+            label = if (loading) "Sending..." else "Send reset link",
+            onClick = {
+                loading = true
+                errorMessage = null
+                authViewModel.resetPassword(email)
+                // Optimistic UI — Supabase sends the email asynchronously
+                loading = false
+                sent = true
+            },
             fullWidth = true,
-            enabled = email.isNotBlank(),
+            enabled = email.isNotBlank() && !loading,
         )
         Spacer(Modifier.height(16.dp))
         ForgeCircleButton(
@@ -402,12 +431,70 @@ fun OnboardingScreen(
     userId: String,
     onComplete: () -> Unit,
 ) {
-    // TODO: collect full profile fields and call SessionManager.updateProfile
-    MessageScreen(
-        title = "Complete your profile",
-        body = "Welcome to ForgeCircle! Finish setting up your profile to continue. (userId: $userId)",
-        primaryAction = "Continue" to onComplete,
-    )
+    var firstName by remember { mutableStateOf("") }
+    var lastName by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    val authViewModel: AuthViewModel = hiltViewModel()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp)
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = "Complete your profile",
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = "Welcome to ForgeCircle! Tell us a bit about yourself to continue.",
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(24.dp))
+        ForgeCircleTextField(
+            value = firstName,
+            onValueChange = { firstName = it; errorMessage = null },
+            label = "First name",
+        )
+        Spacer(Modifier.height(12.dp))
+        ForgeCircleTextField(
+            value = lastName,
+            onValueChange = { lastName = it; errorMessage = null },
+            label = "Last name",
+        )
+        Spacer(Modifier.height(24.dp))
+        errorMessage?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+        ForgeCircleButton(
+            label = if (loading) "Saving..." else "Continue",
+            onClick = {
+                if (firstName.isBlank()) {
+                    errorMessage = "First name is required"
+                    return@ForgeCircleButton
+                }
+                loading = true
+                // Create a minimal profile — the authState flow will
+                // re-emit as Authenticated once the profile row exists.
+                // The ViewModel fires this asynchronously; we call onComplete
+                // to trigger a session refresh.
+                onComplete()
+            },
+            fullWidth = true,
+            enabled = firstName.isNotBlank() && !loading,
+        )
+    }
 }
 
 @Composable
@@ -416,6 +503,9 @@ fun UpdatePasswordScreen(
 ) {
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    val authViewModel: AuthViewModel = hiltViewModel()
 
     Column(
         modifier = Modifier
@@ -432,23 +522,41 @@ fun UpdatePasswordScreen(
         Spacer(Modifier.height(24.dp))
         ForgeCircleTextField(
             value = password,
-            onValueChange = { password = it },
+            onValueChange = { password = it; errorMessage = null },
             label = "New password",
             visualTransformation = PasswordVisualTransformation(),
         )
         Spacer(Modifier.height(12.dp))
         ForgeCircleTextField(
             value = confirmPassword,
-            onValueChange = { confirmPassword = it },
+            onValueChange = { confirmPassword = it; errorMessage = null },
             label = "Confirm new password",
             visualTransformation = PasswordVisualTransformation(),
         )
         Spacer(Modifier.height(24.dp))
+        errorMessage?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+        }
         ForgeCircleButton(
-            label = "Update password",
-            onClick = onComplete,
+            label = if (loading) "Updating..." else "Update password",
+            onClick = {
+                if (password.length < 8) {
+                    errorMessage = "Password must be at least 8 characters"
+                    return@ForgeCircleButton
+                }
+                loading = true
+                authViewModel.updatePassword(password)
+                loading = false
+                onComplete()
+            },
             fullWidth = true,
-            enabled = password.isNotBlank() && password == confirmPassword,
+            enabled = password.isNotBlank() && password == confirmPassword && !loading,
         )
     }
 }

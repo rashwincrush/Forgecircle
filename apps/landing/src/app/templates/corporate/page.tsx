@@ -273,7 +273,7 @@ export default function CorporateTrustTemplate() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <FadeIn>
             <div className="text-center mb-16">
-              <span className="inline-block px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-sm font-semibold mb-4 border border-indigo-100">
+              <span className="inline-block px-4 py-1.5 rounded-full bg-gray-50 text-gray-700 text-sm font-semibold mb-4 border border-gray-100">
                 Compare
               </span>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
@@ -299,9 +299,9 @@ export default function CorporateTrustTemplate() {
                           Forgecircle
                         </div>
                       </th>
-                      <th className="px-6 py-5 text-center font-semibold text-slate-300">LinkedIn</th>
-                      <th className="px-6 py-5 text-center font-semibold text-slate-300">Facebook Groups</th>
-                      <th className="px-6 py-5 text-center font-semibold text-slate-300">Manual</th>
+                      <th className="px-6 py-5 text-center font-semibold text-gray-300">LinkedIn</th>
+                      <th className="px-6 py-5 text-center font-semibold text-gray-300">Facebook Groups</th>
+                      <th className="px-6 py-5 text-center font-semibold text-gray-300">Manual</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -509,7 +509,7 @@ export default function CorporateTrustTemplate() {
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
                 Ready to Transform Your Alumni Community?
               </h2>
-              <p className="text-xl text-slate-300 max-w-3xl mx-auto">
+              <p className="text-xl text-gray-300 max-w-3xl mx-auto">
                 Join our pilot program and measure the impact of your alumni community.
               </p>
             </div>
@@ -529,7 +529,7 @@ export default function CorporateTrustTemplate() {
                       <Icon className="w-6 h-6 text-white" />
                     </div>
                     <h3 className="text-xl font-bold text-white mb-2">{opt.title}</h3>
-                    <p className="text-slate-400 text-sm leading-relaxed">{opt.desc}</p>
+                    <p className="text-gray-400 text-sm leading-relaxed">{opt.desc}</p>
                     <div className="mt-4 flex items-center text-teal-400 text-sm font-medium group-hover:text-teal-300 transition-colors">
                       Get Started
                       <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />

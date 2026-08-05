@@ -9,9 +9,28 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.forgecircle.app.MainActivity
 import com.forgecircle.app.R
+import com.forgecircle.core.network.SupabaseConfig
+import com.forgecircle.core.network.createSupabaseClient
+import com.forgecircle.core.common.config.SupabaseConfigProvider
+import dagger.hilt.android.AndroidEntryPoint
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.postgrest.postgrest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import timber.log.Timber
+import javax.inject.Inject
+import java.time.Instant
 
+@AndroidEntryPoint
 class ForgeCircleMessagingService : FirebaseMessagingService() {
+
+    @Inject
+    lateinit var supabaseClient: SupabaseClient
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     companion object {
         private const val CHANNEL_ID_GENERAL = "forgecircle_general"
@@ -23,7 +42,45 @@ class ForgeCircleMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         super.onNewToken(token)
         Timber.d("FCM token refreshed")
-        // TODO: Send token to Supabase to register for push notifications
+        registerTokenWithBackend(token)
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        // Register token on service creation (covers first-launch case)
+        com.google.firebase.messaging.FirebaseMessaging.getInstance().token
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    task.result?.let { registerTokenWithBackend(it) }
+                }
+            }
+    }
+
+    private fun registerTokenWithBackend(token: String) {
+        val userId = supabaseClient.auth.currentSessionOrNull()?.user?.id
+        if (userId == null) {
+            Timber.w("Cannot register push token: no authenticated user")
+            return
+        }
+
+        scope.launch {
+            try {
+                supabaseClient.postgrest.from("push_tokens").upsert(
+                    mapOf(
+                        "user_id" to userId.toString(),
+                        "token" to token,
+                        "platform" to "android",
+                        "is_active" to true,
+                        "updated_at" to Instant.now().toString(),
+                    ),
+                ) {
+                    onConflict = "user_id,token"
+                }
+                Timber.d("Push token registered with backend")
+            } catch (e: Exception) {
+                Timber.e(e, "Failed to register push token with backend")
+            }
+        }
     }
 
     override fun onMessageReceived(message: RemoteMessage) {

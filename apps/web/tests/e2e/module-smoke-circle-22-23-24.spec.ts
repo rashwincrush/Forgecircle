@@ -14,7 +14,7 @@ test.describe('CIRCLE-22/23/24 module smoke', () => {
   const adminRoutes = [
     { path: '/admin/news', label: 'Admin news' },
     { path: '/admin/notifications', label: 'Admin notifications' },
-    { path: '/admin/outcomes', label: 'Outcome evidence' },
+    { path: '/placement-staff/outcomes', label: 'Outcome evidence' },
   ];
 
   for (const { path, label } of publicRoutes) {

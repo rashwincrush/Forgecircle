@@ -20,6 +20,7 @@ const ContactUs = lazy(() => import('../pages/ContactUs'));
 const ExplorePage = lazy(() => import('../pages/ExplorePage'));
 const SandboxRoute = lazy(() => import('./SandboxRoute'));
 const InstituteLandingPage = lazy(() => import('../components/Institute/InstituteLandingPage'));
+const DesignerUploadPage = lazy(() => import('../components/Designer/DesignerUploadPage'));
 
 /**
  * PublicRoutes — rendered when the user is NOT authenticated.
@@ -66,6 +67,8 @@ export default function PublicRoutes() {
       <Route path="/institution/signup" element={<Navigate to="/explore" replace />} />
       {/* Institute public landing page — subdomain or path-based */}
       <Route path="/institute/:slug" element={<InstituteLandingPage />} />
+      {/* Designer upload portal — external designers submit landing page designs via token */}
+      <Route path="/designer-upload/:token" element={<DesignerUploadPage />} />
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
   );

@@ -4,23 +4,23 @@
 /* ═══════════════════════════════════════════════════════════════════════
    COLOR SYSTEM — ForgeCircle brand palette as CSS custom properties
    Tailwind color tokens are mapped to these variables so all existing
-   bg-blue-700, text-cyan-400, etc. classes automatically use the brand palette.
+   bg-gray-700, text-gray-400, etc. classes automatically use the brand palette.
    Brand: Teal #0D9488 primary, Amber #F59E0B accent, Navy #111B2E sidebar.
    ═══════════════════════════════════════════════════════════════════════ */
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --color-primary: #0D9488;
-  --color-primary-light: #14B8A6;
-  --color-accent: #F59E0B;
-  --color-accent-warm: #f59e0b;
+  --color-primary: #111827;
+  --color-primary-light: #374151;
+  --color-accent: #111827;
+  --color-accent-warm: #111827;
 
-  /* ── Default theme: ForgeCircle brand ── */
-  --c1: #0D9488;   /* primary brand  (teal)      */
-  --c2: #14B8A6;   /* accent         (teal-400)  */
-  --c3: #16A34A;   /* success        (green)     */
-  --c-bg: #111B2E; /* dark section bg (navy)     */
+  /* ── Default theme: Black & white only ── */
+  --c1: #111827;   /* primary brand  (gray-900)  */
+  --c2: #374151;   /* accent         (gray-700)  */
+  --c3: #6B7280;   /* success        (gray-500)  */
+  --c-bg: #111827; /* dark section bg (gray-900) */
 }
 
 /* Map Tailwind color tokens to the ForgeCircle brand CSS variables.
@@ -28,31 +28,32 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono, monospace);
+  --font-serif: var(--font-serif);
   --color-primary: var(--color-primary);
   --color-accent: var(--color-accent);
 
   /* Blue → --c1 (primary teal) */
-  --color-blue-50:  color-mix(in srgb, var(--c1) 5%, white);
-  --color-blue-100: color-mix(in srgb, var(--c1) 12%, white);
-  --color-blue-200: color-mix(in srgb, var(--c1) 25%, white);
-  --color-blue-300: color-mix(in srgb, var(--c1) 45%, white);
-  --color-blue-400: color-mix(in srgb, var(--c1) 65%, white);
-  --color-blue-500: var(--c1);
-  --color-blue-600: var(--c1);
-  --color-blue-700: var(--c1);
-  --color-blue-800: color-mix(in srgb, var(--c1) 75%, black);
-  --color-blue-900: color-mix(in srgb, var(--c1) 60%, black);
+  --color-gray-50:  color-mix(in srgb, var(--c1) 5%, white);
+  --color-gray-100: color-mix(in srgb, var(--c1) 12%, white);
+  --color-gray-200: color-mix(in srgb, var(--c1) 25%, white);
+  --color-gray-300: color-mix(in srgb, var(--c1) 45%, white);
+  --color-gray-400: color-mix(in srgb, var(--c1) 65%, white);
+  --color-gray-500: var(--c1);
+  --color-gray-600: var(--c1);
+  --color-gray-700: var(--c1);
+  --color-gray-800: color-mix(in srgb, var(--c1) 75%, black);
+  --color-gray-900: color-mix(in srgb, var(--c1) 60%, black);
 
   /* Cyan → --c2 (accent teal-400) */
-  --color-cyan-100: color-mix(in srgb, var(--c2) 12%, white);
-  --color-cyan-200: color-mix(in srgb, var(--c2) 25%, white);
-  --color-cyan-300: color-mix(in srgb, var(--c2) 55%, white);
-  --color-cyan-400: var(--c2);
-  --color-cyan-500: var(--c2);
-  --color-cyan-600: color-mix(in srgb, var(--c2) 75%, black);
-  --color-cyan-700: color-mix(in srgb, var(--c2) 60%, black);
+  --color-gray-100: color-mix(in srgb, var(--c2) 12%, white);
+  --color-gray-200: color-mix(in srgb, var(--c2) 25%, white);
+  --color-gray-300: color-mix(in srgb, var(--c2) 55%, white);
+  --color-gray-400: var(--c2);
+  --color-gray-500: var(--c2);
+  --color-gray-600: color-mix(in srgb, var(--c2) 75%, black);
+  --color-gray-700: color-mix(in srgb, var(--c2) 60%, black);
 
   /* Emerald → --c3 (success green) */
   --color-emerald-100: color-mix(in srgb, var(--c3) 12%, white);
@@ -71,7 +72,7 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   overflow-x: hidden;
 }
 

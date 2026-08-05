@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { useViewAsRole } from '../../contexts/ViewAsRoleContext';
 import { PREVIEW_MOCK_PERMISSIONS } from '../../utils/authUtils';
+import { supabase } from '../../utils/supabase';
 
 // SSOT: route access is controlled by canonical permissions from get_app_context().
 // Only requiredPermission (a canonical permission key or legacy capability string mapped by
@@ -49,6 +50,54 @@ const ProtectedRoute = ({
     );
   };
 
+  // G17 fix: MFA enforcement for privileged platform roles.
+  // Platform-level users (PO, PA, IO, CSM, AM) must have MFA enrolled (aal2).
+  // In preview mode, skip MFA check (admin is previewing, not actually unauthenticated).
+  // Reverse-audit fix: AAL must be checked via supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  // (async API), NOT from session.user.aal (unreliable — not always present on session object).
+  // Hooks must be called unconditionally (before any early returns) to satisfy rules-of-hooks.
+  const privilegedPlatformPermissions = [
+    'platform.tenants.manage',
+    'platform.tenants.manage.io',
+    'platform.tenants.manage.csm',
+    'platform.tenants.manage.am',
+    'platform.roleplay.swap',
+  ];
+  const previewPermsForMfa = isPreviewMode ? (PREVIEW_MOCK_PERMISSIONS[previewRole] || []) : [];
+  const isPrivilegedPlatformUser = isPreviewMode
+    ? privilegedPlatformPermissions.some((p) => previewPermsForMfa.includes(p) || previewPermsForMfa.includes('access:all'))
+    : privilegedPlatformPermissions.some((p) => hasAnyPermission([p]));
+
+  const [mfaChecked, setMfaChecked] = useState(false);
+  const [mfaEnrolled, setMfaEnrolled] = useState(false);
+
+  useEffect(() => {
+    if (!isPrivilegedPlatformUser || isPreviewMode || loading || !isAuthenticated) {
+      setMfaChecked(true);
+      setMfaEnrolled(true);
+      return;
+    }
+    let cancelled = false;
+    async function checkMfa() {
+      try {
+        const { data, error: mfaError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (cancelled) return;
+        if (mfaError) {
+          setMfaEnrolled(false); // Fail closed
+        } else {
+          setMfaEnrolled(data?.currentLevel === 'aal2');
+        }
+        setMfaChecked(true);
+      } catch {
+        if (cancelled) return;
+        setMfaEnrolled(false); // Fail closed
+        setMfaChecked(true);
+      }
+    }
+    checkMfa();
+    return () => { cancelled = true; };
+  }, [isPrivilegedPlatformUser, isPreviewMode, loading, isAuthenticated]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
@@ -89,6 +138,26 @@ const ProtectedRoute = ({
   const isAdminLikeUser = isPreviewMode
     ? adminLikePermissions.some((p) => previewPerms.includes(p) || previewPerms.includes('access:all'))
     : adminLikePermissions.some((p) => hasAnyPermission([p]));
+
+  // MFA enforcement redirect (hooks are above; this is just the render-time check).
+  // Only for privileged platform users outside preview mode, after the async MFA check completes.
+  if (!isPreviewMode && isPrivilegedPlatformUser && mfaChecked && !mfaEnrolled) {
+    return <Navigate to="/security/mfa-required" state={{ from: location.pathname }} replace />;
+  }
+
+  // While MFA check is in progress for privileged users, show loading state.
+  if (!isPreviewMode && isPrivilegedPlatformUser && !mfaChecked) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-[var(--fc-primary)] rounded-lg flex items-center justify-center shadow-lg mb-4 mx-auto animate-pulse">
+            <span className="text-white font-bold text-xl">A</span>
+          </div>
+          <div className="text-gray-600 text-lg mb-2">Verifying security...</div>
+        </div>
+      </div>
+    );
+  }
 
   // Canonical permission gate.
   if (requiredPermission && !effectiveHasPermission(requiredPermission)) {

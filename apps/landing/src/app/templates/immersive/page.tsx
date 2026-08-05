@@ -58,7 +58,7 @@ export default function BoldImmersiveTemplate() {
 
       {/* Hero */}
       <section className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-950 via-[#0B0B1A] to-black" />
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-950 via-[#0B0B1A] to-black" />
         <div className="absolute inset-0 mesh-gradient-dark opacity-40" />
         <div
           className="absolute inset-0 opacity-20 pointer-events-none"
@@ -77,8 +77,8 @@ export default function BoldImmersiveTemplate() {
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-32 text-center">
           <FadeIn animation="fadeUp" duration={900}>
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-indigo-200 text-sm font-medium">
-              <Sparkles className="w-4 h-4 text-indigo-400" />
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-gray-200 text-sm font-medium">
+              <Sparkles className="w-4 h-4 text-gray-400" />
               Built for Indian universities
             </span>
           </FadeIn>
@@ -87,14 +87,14 @@ export default function BoldImmersiveTemplate() {
             <h1 className="text-6xl sm:text-7xl lg:text-8xl font-bold leading-[1.05] text-white mt-8 mb-8 text-glow">
               The Future of Alumni.
               <br />
-              <span className="bg-gradient-to-r from-indigo-400 via-teal-300 to-emerald-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-gray-400 via-teal-300 to-emerald-400 bg-clip-text text-transparent">
                 Is Here.
               </span>
             </h1>
           </FadeIn>
 
           <FadeIn delay={400} animation="fadeUp">
-            <p className="text-xl sm:text-2xl text-slate-300 leading-relaxed max-w-3xl mx-auto mb-12">
+            <p className="text-xl sm:text-2xl text-gray-300 leading-relaxed max-w-3xl mx-auto mb-12">
               Bold. Immersive. Alive. Forgecircle reimagines what an alumni community can be — not a
               database, but a living, breathing network that moves at the speed of your ambition.
             </p>
@@ -104,7 +104,7 @@ export default function BoldImmersiveTemplate() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button
                 onClick={() => setActiveForm('demo')}
-                className="group inline-flex items-center justify-center px-10 py-5 bg-gradient-to-r from-indigo-600 to-teal-600 text-white font-bold rounded-2xl hover:from-indigo-500 hover:to-teal-500 transition-all shadow-2xl shadow-indigo-500/30 hover:shadow-indigo-500/50 text-lg"
+                className="group inline-flex items-center justify-center px-10 py-5 bg-gradient-to-r from-gray-600 to-teal-600 text-white font-bold rounded-2xl hover:from-gray-500 hover:to-teal-500 transition-all shadow-2xl shadow-gray-500/30 hover:shadow-gray-500/50 text-lg"
               >
                 <Rocket className="w-6 h-6 mr-2" />
                 Enter the Future
@@ -121,13 +121,13 @@ export default function BoldImmersiveTemplate() {
           </FadeIn>
 
           <FadeIn delay={800} animation="fadeUp">
-            <div className="mt-16 flex flex-wrap items-center justify-center gap-8 text-slate-400">
+            <div className="mt-16 flex flex-wrap items-center justify-center gap-8 text-gray-400">
               <div className="flex items-center gap-2">
                 <div className="flex -space-x-2">
                   {['AK', 'RS', 'SP', 'MP'].map((i) => (
                     <div
                       key={i}
-                      className="w-8 h-8 rounded-full border-2 border-[#05030a] bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white text-xs font-bold"
+                      className="w-8 h-8 rounded-full border-2 border-[#05030a] bg-gradient-to-br from-gray-500 to-purple-500 flex items-center justify-center text-white text-xs font-bold"
                     >
                       {i}
                     </div>
@@ -146,12 +146,12 @@ export default function BoldImmersiveTemplate() {
           <div className="absolute top-1/4 left-8 hidden xl:block animate-float">
             <div className="glass-dark rounded-2xl p-4 shadow-2xl border border-white/10">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gray-500 to-purple-500 flex items-center justify-center">
                   <Heart className="w-5 h-5 text-white" />
                 </div>
                 <div>
                   <div className="text-white font-bold text-sm">Mentorship matched</div>
-                  <div className="text-slate-400 text-xs">Real-time</div>
+                  <div className="text-gray-400 text-xs">Real-time</div>
                 </div>
               </div>
             </div>
@@ -174,17 +174,17 @@ export default function BoldImmersiveTemplate() {
 
       {/* Immersive Stats */}
       <section className="py-24 bg-[#05030a] border-t border-white/5 relative overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-gray-500/30 to-transparent" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
             {stats.map((stat, index) => (
               <FadeIn key={stat.label} delay={index * 100} animation="fadeUp">
-                <div className="glass-dark rounded-2xl p-8 text-center border border-indigo-500/20 hover:border-indigo-500/40 transition-colors glow-blue">
+                <div className="glass-dark rounded-2xl p-8 text-center border border-gray-500/20 hover:border-gray-500/40 transition-colors glow-blue">
                   <div className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-2">
                     <AnimatedCounter value={stat.value} suffix={stat.suffix} className="text-white" />
                   </div>
-                  <div className="text-lg font-semibold text-indigo-200">{stat.label}</div>
-                  <div className="text-sm text-slate-400 mt-1">{stat.sublabel}</div>
+                  <div className="text-lg font-semibold text-gray-200">{stat.label}</div>
+                  <div className="text-sm text-gray-400 mt-1">{stat.sublabel}</div>
                 </div>
               </FadeIn>
             ))}
@@ -194,7 +194,7 @@ export default function BoldImmersiveTemplate() {
 
       {/* The Shift */}
       <section className="py-32 bg-[#05030a] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-indigo-950/20 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-gray-950/20 via-transparent to-transparent" />
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
           <FadeIn>
             <span className="inline-block px-4 py-1.5 rounded-full bg-red-500/10 text-red-300 text-sm font-semibold mb-6 border border-red-500/20">
@@ -212,7 +212,7 @@ export default function BoldImmersiveTemplate() {
               <FadeIn key={i} delay={i * 100} animation="fadeUp">
                 <div className="flex items-start gap-4 p-6 rounded-2xl bg-gradient-to-br from-red-500/5 to-transparent border border-red-500/10 hover:border-red-500/30 transition-colors">
                   <X className="w-6 h-6 text-red-400 flex-shrink-0 mt-1" />
-                  <p className="text-xl text-slate-300 leading-relaxed">{item}</p>
+                  <p className="text-xl text-gray-300 leading-relaxed">{item}</p>
                 </div>
               </FadeIn>
             ))}
@@ -226,13 +226,13 @@ export default function BoldImmersiveTemplate() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <FadeIn>
             <div className="text-center mb-20">
-              <span className="inline-block px-4 py-1.5 rounded-full bg-indigo-500/10 text-indigo-300 text-sm font-semibold mb-4 border border-indigo-500/20">
+              <span className="inline-block px-4 py-1.5 rounded-full bg-gray-500/10 text-gray-300 text-sm font-semibold mb-4 border border-gray-500/20">
                 The New Reality
               </span>
               <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
                 Six Pillars of the Future.
               </h2>
-              <p className="text-xl text-slate-400 max-w-3xl mx-auto">
+              <p className="text-xl text-gray-400 max-w-3xl mx-auto">
                 Not features. Foundations. Everything your alumni community needs to thrive in a new era.
               </p>
             </div>
@@ -243,16 +243,16 @@ export default function BoldImmersiveTemplate() {
               const Icon = feature.icon
               return (
                 <FadeIn key={feature.title} delay={index * 100} animation="fadeUp">
-                  <div className="group relative bg-gradient-to-br from-indigo-950/50 to-slate-900/50 p-8 rounded-3xl border border-white/10 hover:border-indigo-500/50 transition-all hover:-translate-y-2 hover:shadow-2xl hover:shadow-indigo-500/20 overflow-hidden">
+                  <div className="group relative bg-gradient-to-br from-gray-950/50 to-gray-900/50 p-8 rounded-3xl border border-white/10 hover:border-gray-500/50 transition-all hover:-translate-y-2 hover:shadow-2xl hover:shadow-gray-500/20 overflow-hidden">
                     <div className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-10 transition-opacity`} />
                     <div className={`relative w-16 h-16 bg-gradient-to-br ${feature.gradient} rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform`}>
                       <Icon className="w-8 h-8 text-white" />
                     </div>
-                    <h3 className="relative text-2xl font-bold text-white mb-3 group-hover:text-indigo-300 transition-colors">
+                    <h3 className="relative text-2xl font-bold text-white mb-3 group-hover:text-gray-300 transition-colors">
                       {feature.title}
                     </h3>
-                    <p className="relative text-slate-400 leading-relaxed mb-4">{feature.description}</p>
-                    <p className="relative text-sm text-slate-500 leading-relaxed">{feature.details}</p>
+                    <p className="relative text-gray-400 leading-relaxed mb-4">{feature.description}</p>
+                    <p className="relative text-sm text-gray-500 leading-relaxed">{feature.details}</p>
                   </div>
                 </FadeIn>
               )
@@ -276,21 +276,21 @@ export default function BoldImmersiveTemplate() {
           </FadeIn>
 
           <div className="grid md:grid-cols-3 gap-8 relative">
-            <div className="hidden md:block absolute top-20 left-[16%] right-[16%] h-1 bg-gradient-to-r from-indigo-500/30 via-cyan-500/30 to-emerald-500/30 rounded-full" />
+            <div className="hidden md:block absolute top-20 left-[16%] right-[16%] h-1 bg-gradient-to-r from-gray-500/30 via-gray-500/30 to-emerald-500/30 rounded-full" />
             {steps.map((step, index) => {
               const Icon = step.icon
               return (
                 <FadeIn key={step.title} delay={index * 200} animation="fadeUp">
-                  <div className="relative glass-dark p-8 rounded-3xl border border-white/10 hover:border-indigo-500/30 transition-colors h-full group">
-                    <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-14 h-14 bg-gradient-to-br from-indigo-500 to-cyan-400 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg z-10 group-hover:scale-110 transition-transform">
+                  <div className="relative glass-dark p-8 rounded-3xl border border-white/10 hover:border-gray-500/30 transition-colors h-full group">
+                    <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-14 h-14 bg-gradient-to-br from-gray-500 to-gray-400 text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg z-10 group-hover:scale-110 transition-transform">
                       {index + 1}
                     </div>
-                    <div className="w-20 h-20 bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 rounded-2xl flex items-center justify-center mb-6 mt-6 mx-auto">
-                      <Icon className="w-10 h-10 text-indigo-300" />
+                    <div className="w-20 h-20 bg-gradient-to-br from-gray-500/20 to-gray-500/20 rounded-2xl flex items-center justify-center mb-6 mt-6 mx-auto">
+                      <Icon className="w-10 h-10 text-gray-300" />
                     </div>
                     <h3 className="text-2xl font-bold text-white text-center mb-3">{step.title}</h3>
-                    <p className="text-slate-400 text-center mb-4">{step.description}</p>
-                    <p className="text-sm text-slate-500 text-center">{step.details}</p>
+                    <p className="text-gray-400 text-center mb-4">{step.description}</p>
+                    <p className="text-sm text-gray-500 text-center">{step.details}</p>
                   </div>
                 </FadeIn>
               )
@@ -318,27 +318,27 @@ export default function BoldImmersiveTemplate() {
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="bg-indigo-950/50">
+                    <tr className="bg-gray-950/50">
                       <th className="px-6 py-6 text-left font-semibold text-white text-lg">Feature</th>
-                      <th className="px-6 py-6 text-center font-semibold text-white text-lg bg-gradient-to-r from-indigo-600/40 to-teal-600/40">
+                      <th className="px-6 py-6 text-center font-semibold text-white text-lg bg-gradient-to-r from-gray-600/40 to-teal-600/40">
                         <div className="flex items-center justify-center gap-2">
                           <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
                           Forgecircle
                         </div>
                       </th>
-                      <th className="px-6 py-6 text-center font-semibold text-slate-400">LinkedIn</th>
-                      <th className="px-6 py-6 text-center font-semibold text-slate-400">Facebook</th>
-                      <th className="px-6 py-6 text-center font-semibold text-slate-400">Manual</th>
+                      <th className="px-6 py-6 text-center font-semibold text-gray-400">LinkedIn</th>
+                      <th className="px-6 py-6 text-center font-semibold text-gray-400">Facebook</th>
+                      <th className="px-6 py-6 text-center font-semibold text-gray-400">Manual</th>
                     </tr>
                   </thead>
                   <tbody>
                     {comparisons.map((item, index) => (
                       <tr
                         key={index}
-                        className={`${index % 2 === 0 ? 'bg-white/[0.02]' : 'bg-white/[0.04]'} hover:bg-indigo-500/5 transition-colors`}
+                        className={`${index % 2 === 0 ? 'bg-white/[0.02]' : 'bg-white/[0.04]'} hover:bg-gray-500/5 transition-colors`}
                       >
-                        <td className="px-6 py-5 text-slate-300 font-medium text-lg">{item.feature}</td>
-                        <td className="px-6 py-5 text-center bg-indigo-500/5">
+                        <td className="px-6 py-5 text-gray-300 font-medium text-lg">{item.feature}</td>
+                        <td className="px-6 py-5 text-center bg-gray-500/5">
                           {item.forgecircle ? <Check className="w-6 h-6 text-emerald-400 mx-auto" /> : <X className="w-6 h-6 text-red-400 mx-auto" />}
                         </td>
                         <td className="px-6 py-5 text-center">
@@ -380,14 +380,14 @@ export default function BoldImmersiveTemplate() {
               <FadeIn key={index} delay={index * 100} animation="fadeUp">
                 <div className="glass-dark rounded-3xl p-10 border border-white/10 hover:border-pink-500/30 transition-colors h-full">
                   <div className="text-5xl text-pink-500/40 font-serif mb-6">&quot;</div>
-                  <p className="text-xl text-slate-300 leading-relaxed mb-8">{t.quote}</p>
+                  <p className="text-xl text-gray-300 leading-relaxed mb-8">{t.quote}</p>
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-pink-500 flex items-center justify-center text-white font-bold">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-gray-500 to-pink-500 flex items-center justify-center text-white font-bold">
                       {t.initials}
                     </div>
                     <div>
                       <div className="font-bold text-white">{t.name}</div>
-                      <div className="text-sm text-slate-500">{t.role}</div>
+                      <div className="text-sm text-gray-500">{t.role}</div>
                     </div>
                   </div>
                 </div>
@@ -402,7 +402,7 @@ export default function BoldImmersiveTemplate() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <FadeIn>
             <div className="text-center mb-20">
-              <span className="inline-block px-4 py-1.5 rounded-full bg-cyan-500/10 text-cyan-300 text-sm font-semibold mb-4 border border-cyan-500/20">
+              <span className="inline-block px-4 py-1.5 rounded-full bg-gray-500/10 text-gray-300 text-sm font-semibold mb-4 border border-gray-500/20">
                 FAQ
               </span>
               <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
@@ -420,10 +420,10 @@ export default function BoldImmersiveTemplate() {
                     className="w-full flex items-center justify-between p-6 text-left hover:bg-white/5 transition-colors"
                   >
                     <span className="font-semibold text-white text-lg pr-4">{faq.question}</span>
-                    {openFaq === index ? <Minus className="w-5 h-5 text-teal-400 flex-shrink-0" /> : <Plus className="w-5 h-5 text-slate-400 flex-shrink-0" />}
+                    {openFaq === index ? <Minus className="w-5 h-5 text-teal-400 flex-shrink-0" /> : <Plus className="w-5 h-5 text-gray-400 flex-shrink-0" />}
                   </button>
                   {openFaq === index && (
-                    <div className="px-6 pb-6 text-slate-400 text-lg leading-relaxed">{faq.answer}</div>
+                    <div className="px-6 pb-6 text-gray-400 text-lg leading-relaxed">{faq.answer}</div>
                   )}
                 </div>
               </FadeIn>
@@ -434,7 +434,7 @@ export default function BoldImmersiveTemplate() {
 
       {/* CTA */}
       <section id="cta" className="py-40 bg-[#05030a] relative overflow-hidden flex items-center">
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-950/50 via-[#05030a] to-teal-950/50" />
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-950/50 via-[#05030a] to-teal-950/50" />
         <div className="absolute inset-0 mesh-gradient-dark opacity-60" />
         <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl animate-mesh-breathe" style={{ backgroundColor: 'rgba(99, 102, 241, 0.15)' }} />
         <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full blur-3xl animate-mesh-breathe" style={{ backgroundColor: 'rgba(13, 148, 136, 0.1)', animationDelay: '3s' }} />
@@ -448,7 +448,7 @@ export default function BoldImmersiveTemplate() {
               <h2 className="text-5xl sm:text-6xl lg:text-8xl font-bold text-white mb-8 text-glow">
                 The Future is Calling.
               </h2>
-              <p className="text-xl sm:text-2xl text-slate-300 max-w-3xl mx-auto">
+              <p className="text-xl sm:text-2xl text-gray-300 max-w-3xl mx-auto">
                 Don&apos;t build another alumni database. Build a movement. Start with Forgecircle.
               </p>
             </div>
@@ -464,12 +464,12 @@ export default function BoldImmersiveTemplate() {
                     onClick={() => setActiveForm(opt.id)}
                     className="group relative bg-white/5 backdrop-blur-sm p-8 rounded-3xl border border-white/10 hover:bg-white/10 transition-all text-left hover:-translate-y-2 overflow-hidden"
                   >
-                    <div className="absolute inset-0 bg-gradient-to-br from-indigo-600/20 to-teal-600/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-gray-600/20 to-teal-600/20 opacity-0 group-hover:opacity-100 transition-opacity" />
                     <div className={`relative w-14 h-14 bg-gradient-to-br ${opt.gradient} rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform`}>
                       <Icon className="w-7 h-7 text-white" />
                     </div>
                     <h3 className="relative text-2xl font-bold text-white mb-3">{opt.title}</h3>
-                    <p className="relative text-slate-400 leading-relaxed">{opt.desc}</p>
+                    <p className="relative text-gray-400 leading-relaxed">{opt.desc}</p>
                     <div className="relative mt-4 flex items-center text-teal-400 font-medium group-hover:text-teal-300 transition-colors">
                       Get Started
                       <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />

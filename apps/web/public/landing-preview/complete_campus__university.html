@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete Campus — University | ForgeCircle</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; color: #1a1a2e; background: #fdfcfa; }
+
+  /* Header */
+  .header { position: sticky; top: 0; z-index: 100; background: #fdfcfa; border-bottom: 1px solid #e7e2db; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .header-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo { width: 44px; height: 44px; border-radius: 10px; background: #d97706; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; }
+  .brand-name { font-weight: 700; font-size: 15px; ; }
+  .brand-sub { font-size: 11px; color: #64748b; }
+  .nav { display: flex; gap: 22px; }
+  .nav a { font-size: 14px; color: #64748b; text-decoration: none; font-weight: 500; }
+  .nav a:hover { color: #d97706; }
+  .header-cta { display: flex; gap: 12px; }
+  .btn { padding: 8px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; }
+  .btn-ghost { background: transparent; color: #64748b; border: 1px solid #e7e2db; }
+  .btn-ghost:hover { border-color: #d97706; color: #d97706; }
+  .btn-primary { background: #d97706; color: #fff; }
+  .btn-primary:hover { background: #b45309; }
+  .btn-accent { background: #d97706; color: #fff; }
+  .btn-accent:hover { opacity: 0.9; }
+
+  /* Hero */
+  .hero { padding: 64px 24px 48px; background: linear-gradient(135deg, #fef9f0 0%, #fdfcfa 50%, #fef3c7 100%); text-align: center; }
+  .hero-badge { display: inline-block; padding: 6px 16px; background: #fef3c7; color: #d97706; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 20px; ; }
+  .hero h1 { font-size: 42px; font-weight: 800; margin-bottom: 14px; font-family: 'Georgia', serif; ; }
+  .hero h1 .hl { color: #d97706; }
+  .hero p { font-size: 18px; color: #64748b; max-width: 650px; margin: 0 auto 28px; line-height: 1.6; }
+  .hero-ctas { display: flex; gap: 12px; justify-content: center; }
+  .btn-lg { padding: 12px 28px; font-size: 15px; }
+
+  /* Accreditation */
+  .accred { background: #1a1a2e; padding: 16px 24px; }
+  .accred-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: center; gap: 36px; flex-wrap: wrap; }
+  .accred-item { color: #94a3b8; font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+  .accred-item::before { content: '✓ '; color: #d97706; }
+
+  /* Stats */
+  .stats { max-width: 1200px; margin: 0 auto; padding: 48px 24px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .stat-card { text-align: center; padding: 24px 16px; background: #fef9f0; border-radius: 12px; border: 1px solid #e7e2db; }
+  .stat-value { font-size: 36px; font-weight: 800; color: #d97706; }
+  .stat-label { font-size: 13px; color: #64748b; margin-top: 6px; }
+
+  /* Section common */
+  .section { max-width: 1200px; margin: 0 auto; padding: 48px 24px; }
+  .section-bg { background: #fef9f0; }
+  .section-bg .section { padding: 48px 24px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+  .section-title { font-size: 28px; font-weight: 800; font-family: 'Georgia', serif; ; }
+  .section-link { font-size: 14px; color: #d97706; font-weight: 600; text-decoration: none; }
+  .section-link:hover { text-decoration: underline; }
+
+  /* Cards grid */
+  .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: #fff; border: 1px solid #e7e2db; border-radius: 12px; overflow: hidden; transition: all 0.2s; }
+  .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .card-img { height: 140px; display: flex; align-items: center; justify-content: center; font-size: 40px; background: #fef9f0; }
+  .card-body { padding: 18px; }
+  .card-meta { font-size: 12px; color: #d97706; font-weight: 600; margin-bottom: 6px; }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; line-height: 1.4; ; }
+  .card-excerpt { font-size: 13px; color: #64748b; line-height: 1.5; }
+
+  /* Alumni cards */
+  .alumni-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .alumni-card { background: #fef9f0; border: 1px solid #e7e2db; border-radius: 12px; padding: 24px; text-align: center; }
+  .alumni-avatar { width: 72px; height: 72px; border-radius: 50%; background: #d97706; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 14px; }
+  .alumni-name { font-size: 16px; font-weight: 700; ; }
+  .alumni-title { font-size: 13px; color: #d97706; margin-top: 4px; }
+  .alumni-quote { font-size: 13px; color: #64748b; margin-top: 12px; font-style: italic; line-height: 1.5; }
+
+  /* Events */
+  .events-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .event-card { background: #fff; border: 1px solid #e7e2db; border-radius: 12px; padding: 20px; display: flex; gap: 16px; }
+  .event-date { flex-shrink: 0; width: 56px; text-align: center; }
+  .event-day { font-size: 28px; font-weight: 800; color: #d97706; }
+  .event-month { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600; }
+  .event-info h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; ; }
+  .event-loc { font-size: 13px; color: #64748b; }
+  .event-tag { display: inline-block; margin-top: 8px; padding: 3px 8px; background: #fef3c7; color: #d97706; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+  /* Recruiters */
+  .recruiters-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+  .recruiter-badge { padding: 12px 24px; background: #fef9f0; border: 1px solid #e7e2db; border-radius: 8px; font-size: 14px; font-weight: 600; ; }
+
+  /* Process steps */
+  .process-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .process-step { text-align: center; }
+  .process-num { width: 40px; height: 40px; border-radius: 50%; background: #d97706; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; margin: 0 auto 10px; }
+  .process-label { font-size: 13px; font-weight: 600; ; }
+
+  /* Sector breakdown */
+  .sector-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .sector-card { padding: 20px; background: #fef9f0; border: 1px solid #e7e2db; border-radius: 12px; text-align: center; }
+  .sector-pct { font-size: 28px; font-weight: 800; color: #d97706; }
+  .sector-name { font-size: 13px; color: #64748b; margin-top: 4px; }
+
+  /* Mentorship */
+  .mentor-banner { display: flex; gap: 32px; align-items: center; background: #fef9f0; border: 1px solid #e7e2db; border-radius: 12px; padding: 32px; }
+  .mentor-icon { flex-shrink: 0; font-size: 48px; }
+  .mentor-text h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; ; }
+  .mentor-text p { font-size: 15px; color: #64748b; line-height: 1.6; }
+
+  /* Chapters */
+  .chapters-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .chapter-card { padding: 20px; background: #fef9f0; border: 1px solid #e7e2db; border-radius: 12px; text-align: center; }
+  .chapter-emoji { font-size: 28px; margin-bottom: 8px; }
+  .chapter-name { font-size: 14px; font-weight: 700; ; }
+  .chapter-count { font-size: 12px; color: #64748b; margin-top: 4px; }
+
+  /* Give back */
+  .giveback-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .giveback-card { display: flex; gap: 16px; align-items: center; padding: 20px; background: #fef9f0; border: 1px solid #e7e2db; border-radius: 12px; }
+  .giveback-icon { font-size: 28px; flex-shrink: 0; }
+  .giveback-text { font-size: 14px; font-weight: 600; ; }
+
+  /* Placement stats dashboard */
+  .placement-dashboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .pd-card { padding: 28px 20px; background: #fef9f0; border: 1px solid #e7e2db; border-radius: 12px; text-align: center; }
+  .pd-value { font-size: 42px; font-weight: 800; color: #d97706; }
+  .pd-label { font-size: 13px; color: #64748b; margin-top: 6px; }
+
+  /* Dual CTA */
+  .dual-cta { display: flex; gap: 16px; justify-content: center; }
+
+  /* Footer */
+  .footer { background: #1a1a2e; color: #94a3b8; padding: 48px 24px 24px; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }
+  .footer-brand { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .footer-desc { font-size: 13px; line-height: 1.6; }
+  .footer h4 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .footer a { display: block; font-size: 13px; color: #94a3b8; text-decoration: none; margin-bottom: 8px; }
+  .footer a:hover { color: #d97706; }
+  .footer-bottom { max-width: 1200px; margin: 32px auto 0; padding-top: 20px; border-top: 1px solid #334155; font-size: 12px; text-align: center; }
+
+  /* Badge tag */
+  .story-badge { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; margin-bottom: 12px; background: #fef3c7; color: #d97706; }
+
+  @media (max-width: 768px) {
+    .nav { display: none; }
+    .stats-grid, .cards-grid, .alumni-grid, .events-grid, .sector-grid, .chapters-grid { grid-template-columns: 1fr; }
+    .process-steps { grid-template-columns: repeat(2, 1fr); }
+    .placement-dashboard { grid-template-columns: repeat(2, 1fr); }
+    .footer-inner { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 30px; }
+  }
+  </style>
+</head>
+<body>
+<div class="hero">
+  <span class="hero-badge">Complete Campus — Where Legacy Meets Opportunity</span>
+  <h1>Where Legacy Meets Opportunity</h1>
+  <p>A Legacy of Learning — A multi-disciplinary institution producing leaders across every field</p>
+  <div class="hero-ctas"><a class="btn btn-primary btn-lg" href="#">Join as Alumni</a><a class="btn btn-accent btn-lg" href="#">Register for Placements</a></div>
+</div>
+<div class="accred"><div class="accred-inner"><span class="accred-item">NAAC A++</span><span class="accred-item">NIRF Top 20</span><span class="accred-item">UGC Recognized</span><span class="accred-item">AIU Member</span></div></div>
+<div class="stats"><div class="stats-grid"><div class="stat-card"><div class="stat-value">120,000+</div><div class="stat-label">Alumni</div></div><div class="stat-card"><div class="stat-value">75</div><div class="stat-label">Years of Legacy</div></div><div class="stat-card"><div class="stat-value">42</div><div class="stat-label">Departments</div></div><div class="stat-card"><div class="stat-value">180+</div><div class="stat-label">Programs</div></div></div></div>
+<div class="section"><div class="section-header"><h2 class="section-title">Department Spotlight</h2><a class="section-link" href="#">Explore Departments →</a></div><div class="cards-grid"><div class="card"><div class="card-img">💻</div><div class="card-body"><div class="card-meta">₹24 LPA average, 95% placement</div><div class="card-title">Department of Computer Science</div></div></div><div class="card"><div class="card-img">📈</div><div class="card-body"><div class="card-meta">8 alumni in RBI, 12 in World Bank</div><div class="card-title">Department of Economics</div></div></div><div class="card"><div class="card-img">🎨</div><div class="card-body"><div class="card-meta">15 national awards, 3 international</div><div class="card-title">Department of Fine Arts</div></div></div></div></div>
+<div class="section-bg"><div class="section"><div class="section-header"><h2 class="section-title">Campus Heritage</h2></div><div class="chapters-grid"><div class="chapter-card"><div class="chapter-emoji">🏛️</div><div class="chapter-name">Heritage Building (1951)</div><div class="chapter-count">Architectural landmark</div></div><div class="chapter-card"><div class="chapter-emoji">🏛️</div><div class="chapter-name">Central Library</div><div class="chapter-count">500,000+ volumes</div></div><div class="chapter-card"><div class="chapter-emoji">🏛️</div><div class="chapter-name">Sports Complex</div><div class="chapter-count">Olympic-size pool</div></div><div class="chapter-card"><div class="chapter-emoji">🏛️</div><div class="chapter-name">Auditorium</div><div class="chapter-count">1,200 seats</div></div></div></div></div>
+<div class="section"><div class="mentor-banner"><div class="mentor-icon">🎓</div><div class="mentor-text"><h3>Institution Overview</h3><p>We are a comprehensive ecosystem connecting past, present, and future. Our alumni and placement strength together create a virtuous cycle of success. Our alumni and placement strength together create a virtuous cycle of success — graduates who give back, students who achieve, and industry partners who return year after year.</p></div></div></div>
+<div class="section"><div class="section-header"><h2 class="section-title">Distinguished Alumni</h2><a class="section-link" href="#">View All →</a></div><div class="alumni-grid"><div class="alumni-card"><div class="alumni-avatar">🎓</div><div class="alumni-name">Dr. Suresh Menon</div><div class="alumni-title">Vice Chancellor, Central University</div><div class="alumni-quote">"This university gave me the breadth to lead across disciplines."</div></div><div class="alumni-card"><div class="alumni-avatar">🎓</div><div class="alumni-name">Priya Nair</div><div class="alumni-title">IAS, Government of India</div><div class="alumni-quote">"From campus debates to shaping public policy — the foundation was here."</div></div><div class="alumni-card"><div class="alumni-avatar">🎓</div><div class="alumni-name">Arjun Kapoor</div><div class="alumni-title">Founder, EduTech Startup</div><div class="alumni-quote">"The multi-disciplinary exposure here is what made me a builder."</div></div></div></div>
+<div class="section-bg"><div class="section"><div class="section-header"><h2 class="section-title">Placement Highlights</h2><a class="section-link" href="#">Full Report →</a></div><div class="placement-dashboard"><div class="pd-card"><div class="pd-value">₹1.2 Cr</div><div class="pd-label">Highest Package</div></div><div class="pd-card"><div class="pd-value">₹19 LPA</div><div class="pd-label">Average Package</div></div><div class="pd-card"><div class="pd-value">742</div><div class="pd-label">Companies</div></div><div class="pd-card"><div class="pd-value">92%</div><div class="pd-label">Placement Rate</div></div></div></div></div>
+<div class="section"><div class="mentor-banner"><div class="mentor-icon">🤝</div><div class="mentor-text"><h3>Alumni-Student Mentorship</h3><p>The bridge between past and future. 300+ senior alumni mentoring current students for careers, guiding them through industry transitions, and opening doors to opportunities.</p></div><a class="btn btn-primary" href="#">Join Mentorship</a></div></div>
+<div class="section-bg"><div class="section"><div class="section-header"><h2 class="section-title">Upcoming Events</h2><a class="section-link" href="#">View Calendar →</a></div><div class="events-grid"><div class="event-card"><div class="event-date"><div class="event-day">15</div><div class="event-month">AUG</div></div><div class="event-info"><h4>Annual Alumni Reunion 2026</h4><div class="event-loc">Main Campus</div><span class="event-tag">Reunion</span></div></div><div class="event-card"><div class="event-date"><div class="event-day">22</div><div class="event-month">AUG</div></div><div class="event-info"><h4>Industry Connect Webinar</h4><div class="event-loc">Virtual</div><span class="event-tag">Webinar</span></div></div><div class="event-card"><div class="event-date"><div class="event-day">05</div><div class="event-month">SEP</div></div><div class="event-info"><h4>Mentorship Kickoff</h4><div class="event-loc">Auditorium</div><span class="event-tag">Mentorship</span></div></div></div></div></div>
+<div class="section-bg"><div class="section"><div class="section-header"><h2 class="section-title">Industry Partnerships</h2></div><div class="recruiters-grid"><div class="recruiter-badge">TCS</div><div class="recruiter-badge">Infosys</div><div class="recruiter-badge">Wipro</div><div class="recruiter-badge">HDFC Bank</div><div class="recruiter-badge">Deloitte</div><div class="recruiter-badge">Google</div><div class="recruiter-badge">Government</div><div class="recruiter-badge">Research Institutions</div></div></div></div>
+<div class="section-bg"><div class="section"><div class="section-header"><h2 class="section-title">Success Stories</h2><a class="section-link" href="#">Read All →</a></div><div class="cards-grid"><div class="card"><div class="card-img">🎓</div><div class="card-body"><div class="card-meta">₹45 LPA — Google</div><div class="card-title">From Classroom to Google HQ</div><div class="card-excerpt">Placed at Google as SDE-2. The placement cell made it possible.</div></div></div><div class="card"><div class="card-img">🎓</div><div class="card-body"><div class="card-meta">₹38 LPA — Microsoft</div><div class="card-title">Dream Offer at Microsoft</div><div class="card-excerpt">Three rounds, one offer, a lifetime opportunity. Here's the story.</div></div></div><div class="card"><div class="card-img">🎓</div><div class="card-body"><div class="card-meta">₹1.2 Cr — Atlassian</div><div class="card-title">International Placement at Atlassian</div><div class="card-excerpt">From a tier-2 city to Sydney, Australia. The placement cell's global reach.</div></div></div></div></div></div>
+<div class="section"><div class="section-header"><h2 class="section-title">Giving Back</h2><a class="section-link" href="#">Donate →</a></div><div class="giveback-grid"><div class="giveback-card"><div class="giveback-icon">✨</div><div class="giveback-text">General scholarship fund</div></div><div class="giveback-card"><div class="giveback-icon">✨</div><div class="giveback-text">Campus infrastructure</div></div><div class="giveback-card"><div class="giveback-icon">✨</div><div class="giveback-text">Library endowment</div></div><div class="giveback-card"><div class="giveback-icon">✨</div><div class="giveback-text">Research grants</div></div><div class="giveback-card"><div class="giveback-icon">✨</div><div class="giveback-text">Cultural event sponsorship</div></div></div></div>
+<div class="section"><div class="mentor-banner"><div class="mentor-icon">🏢</div><div class="mentor-text"><h3>For Recruiters</h3><p>Hire from our talent pool of 10,000+ students. Access resumes, schedule interviews, and manage the entire placement process online.</p></div><a class="btn btn-primary" href="#">Register as Recruiter</a></div></div>
+<div class="section-bg"><div class="section"><div class="section-header"><h2 class="section-title">Chapters &amp; Communities</h2><a class="section-link" href="#">Find Your Chapter →</a></div><div class="chapters-grid"><div class="chapter-card"><div class="chapter-emoji">🇺🇸</div><div class="chapter-name">USA Chapter</div><div class="chapter-count">1,200+ members</div></div><div class="chapter-card"><div class="chapter-emoji">🇬🇧</div><div class="chapter-name">UK Chapter</div><div class="chapter-count">650+ members</div></div><div class="chapter-card"><div class="chapter-emoji">🇮🇳</div><div class="chapter-name">Bengaluru Chapter</div><div class="chapter-count">2,800+ members</div></div><div class="chapter-card"><div class="chapter-emoji">🇸🇬</div><div class="chapter-name">Singapore Chapter</div><div class="chapter-count">450+ members</div></div><div class="chapter-card"><div class="chapter-emoji">🇦🇪</div><div class="chapter-name">Dubai Chapter</div><div class="chapter-count">580+ members</div></div><div class="chapter-card"><div class="chapter-emoji">🇦🇺</div><div class="chapter-name">Australia Chapter</div><div class="chapter-count">320+ members</div></div><div class="chapter-card"><div class="chapter-emoji">🇨🇦</div><div class="chapter-name">Canada Chapter</div><div class="chapter-count">410+ members</div></div><div class="chapter-card"><div class="chapter-emoji">🌐</div><div class="chapter-name">Virtual Chapter</div><div class="chapter-count">3,500+ members</div></div></div></div></div>
+<div class="section" style="text-align:center; padding: 64px 24px;"><h2 class="section-title" style="margin-bottom: 16px;">Join Our Community</h2><p style="font-size: 18px; color: #64748b; margin-bottom: 28px;">Whether you're an alumni looking to reconnect or a student seeking placements, we have a place for you.</p><div class="dual-cta"><a class="btn btn-primary btn-lg" href="#">Join as Alumni</a><a class="btn btn-accent btn-lg" href="#">Register for Placements</a></div></div>
+<div class="footer"><div class="footer-inner">
+  <div><div class="footer-brand">ForgeCircle</div><div class="footer-desc">The alumni and placement platform for university institutions. Connecting past, present, and future.</div></div>
+  <div><h4>Alumni</h4><a href="#">Directory</a><a href="#">Events</a><a href="#">Chapters</a><a href="#">Mentorship</a></div>
+  <div><h4>Students</h4><a href="#">Placements</a><a href="#">Jobs</a><a href="#">Resume Builder</a><a href="#">Calendar</a></div>
+  <div><h4>Recruiters</h4><a href="#">Register</a><a href="#">Talent Pool</a><a href="#">Schedule Drive</a><a href="#">Reports</a></div>
+  </div><div class="footer-bottom">© 2026 ForgeCircle. Complete Campus template — University adaptation. Powered by ForgeCircle.</div></div>
+</body>
+</html>

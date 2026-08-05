@@ -16,7 +16,7 @@ export default function TrustedBy() {
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
               Piloting with Indian Institutions
             </h2>
-            <p className="text-xl text-slate-300 max-w-3xl mx-auto">
+            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
               Forgecircle is currently in pilot with our launch partner institution. We are onboarding a limited number of early partners.
             </p>
           </div>
@@ -35,7 +35,7 @@ export default function TrustedBy() {
                 <div className="text-4xl sm:text-5xl font-bold text-white mb-2 group-hover:text-teal-300 transition-colors">
                   {stat.value}{stat.suffix}
                 </div>
-                <p className="text-slate-400">{stat.label}</p>
+                <p className="text-gray-400">{stat.label}</p>
               </div>
             ))}
           </div>
@@ -57,9 +57,9 @@ export default function TrustedBy() {
               </div>
               {[1, 2, 3].map((i) => (
                 <div key={i} className="bg-white/5 p-6 rounded-xl w-full h-24 flex items-center justify-center border border-dashed border-white/15 hover:bg-white/10 transition-colors cursor-pointer group">
-                  <p className="text-slate-400 text-sm font-semibold group-hover:text-slate-200 transition-colors text-center">
+                  <p className="text-gray-400 text-sm font-semibold group-hover:text-gray-200 transition-colors text-center">
                     Your Institution<br />
-                    <span className="text-xs text-slate-500 font-normal">Join the pilot</span>
+                    <span className="text-xs text-gray-500 font-normal">Join the pilot</span>
                   </p>
                 </div>
               ))}
@@ -71,7 +71,7 @@ export default function TrustedBy() {
         <FadeIn delay={200}>
           <div className="glass rounded-2xl p-8 border border-white/10 text-center">
             <h3 className="text-2xl font-bold text-white mb-4">Be Among the First</h3>
-            <p className="text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto mb-6">
+            <p className="text-lg text-gray-300 leading-relaxed max-w-2xl mx-auto mb-6">
               We are currently piloting Forgecircle with a launch partner institution.
               Early partners get hands-on implementation support, direct founder access,
               and the opportunity to shape the product roadmap.

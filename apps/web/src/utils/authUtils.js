@@ -304,6 +304,7 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'platform.tenants.manage.io',
     'notifications.access',
     'profile.settings.access',
+    'messaging.send',
   ],
   customer_success_manager: [
     'access:all',
@@ -313,6 +314,7 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'profile.settings.access',
     'platform.email.send',
     'platform.email.send_templated',
+    'messaging.send',
   ],
   account_manager: [
     'access:all',
@@ -324,6 +326,7 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'platform.email.send_templated',
     'platform.entitlements.manage',
     'platform.packages.manage',
+    'messaging.send',
   ],
   platform_support: [
     'access:dashboard',
@@ -331,6 +334,7 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'platform.impersonation.start',
     'notifications.access',
     'profile.settings.access',
+    'messaging.send',
   ],
 };
 

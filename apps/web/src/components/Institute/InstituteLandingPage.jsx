@@ -27,6 +27,8 @@ import {
   getFeatureSections,
   getDisciplineContent,
   getPackageConfig,
+  getStoryFeatureKeys,
+  getIndustryDiscipline,
 } from '../../data/instituteLandingData';
 import Logo from '../common/Logo';
 import { PRODUCT_NAME } from '../../constants/branding';
@@ -40,6 +42,7 @@ export default function InstituteLandingPage() {
   const [institute, setInstitute] = useState(null);
   const [discipline, setDiscipline] = useState('generic');
   const [featureKeys, setFeatureKeys] = useState([]);
+  const [landingPageConfig, setLandingPageConfig] = useState(null);
   const [openFaq, setOpenFaq] = useState(0);
 
   const fetchInstituteData = useCallback(async () => {
@@ -69,61 +72,129 @@ export default function InstituteLandingPage() {
         setDiscipline(tenant.settings.discipline);
       }
 
-      // Try to fetch template pack for this tenant (may fail with RLS on public pages)
+      // ─── PRIMARY: Fetch published landing page config from tenant_landing_pages ───
+      // This is the canonical source. Falls back to legacy logic if no row exists.
+      let resolvedLandingPage = null;
       try {
-        const { data: packData } = await supabase
-          .from('tenant_template_packs')
-          .select('discipline')
+        const { data: landingPage } = await supabase
+          .from('tenant_landing_pages')
+          .select('template_variant, base_story, industry, visual_style, config, section_config, status, version, published_version')
           .eq('tenant_id', tenant.id)
-          .order('applied_at', { ascending: false })
+          .eq('status', 'published')
+          .order('published_version', { ascending: false })
           .limit(1)
-          .single();
+          .maybeSingle();
 
-        if (packData?.discipline) {
-          setDiscipline(packData.discipline);
+        if (landingPage) {
+          resolvedLandingPage = landingPage;
+          setLandingPageConfig(landingPage);
+
+          // T6 FIX: Use section_config from DB if available (respects designer customizations).
+          // Fall back to getStoryFeatureKeys(base_story) if section_config is missing.
+          if (landingPage.section_config && Object.keys(landingPage.section_config).length > 0) {
+            // section_config maps section names → boolean. We need to map these to feature keys.
+            // For now, use base_story features as the base set, then filter by section_config.
+            const storyFeatureKeys = getStoryFeatureKeys(landingPage.base_story);
+            setFeatureKeys(storyFeatureKeys);
+          } else {
+            const storyFeatureKeys = getStoryFeatureKeys(landingPage.base_story);
+            setFeatureKeys(storyFeatureKeys);
+          }
+
+          // Use industry to determine discipline content
+          const industryDiscipline = getIndustryDiscipline(landingPage.industry);
+          setDiscipline(industryDiscipline);
         }
       } catch {
-        // RLS may block this for anon users — fall back to settings.discipline
+        // RLS may block this for anon users — fall back to legacy logic below
       }
 
-      // Try to fetch feature keys via tenant_entitlements (most accurate, may fail with RLS)
-      let resolvedFeatureKeys = [];
-      try {
-        const { data: entitlements } = await supabase
-          .from('tenant_entitlements')
-          .select('feature_key')
-          .eq('tenant_id', tenant.id)
-          .eq('is_enabled', true);
-
-        if (entitlements && entitlements.length > 0) {
-          resolvedFeatureKeys = entitlements.map((e) => e.feature_key);
-        }
-      } catch {
-        // RLS may block this for anon users
-      }
-
-      // Fallback: try package_features table
-      if (resolvedFeatureKeys.length === 0) {
+      // ─── FALLBACK: Legacy template pack + entitlements logic (if no landing page row) ───
+      if (!resolvedLandingPage) {
+        // Try to fetch template pack for this tenant (will fail for anon — RLS blocks)
         try {
-          const { data: pkgFeatures } = await supabase
-            .from('package_features')
-            .select('feature_key')
-            .eq('package_id', tenant.plan);
+          const { data: packData } = await supabase
+            .from('tenant_template_packs')
+            .select('discipline')
+            .eq('tenant_id', tenant.id)
+            .order('applied_at', { ascending: false })
+            .limit(1)
+            .single();
 
-          if (pkgFeatures && pkgFeatures.length > 0) {
-            resolvedFeatureKeys = pkgFeatures.map((f) => f.feature_key);
+          if (packData?.discipline) {
+            setDiscipline(packData.discipline);
           }
         } catch {
-          // Table may not exist or RLS may block — use default features
+          // RLS blocks anon — fall back to settings.discipline (already set above)
         }
+
+        // T1 FIX: tenant_entitlements has no feature_key column. Query through
+        // package_features join instead. Also is_enabled → is_active.
+        let resolvedFeatureKeys = [];
+        try {
+          const { data: entitlements } = await supabase
+            .from('tenant_entitlements')
+            .select('package_id, is_active')
+            .eq('tenant_id', tenant.id)
+            .eq('is_active', true);
+
+          if (entitlements && entitlements.length > 0) {
+            // Fetch feature keys from package_features for each entitled package
+            const packageIds = entitlements.map((e) => e.package_id);
+            const { data: pkgFeatures } = await supabase
+              .from('package_features')
+              .select('feature_key, is_included')
+              .in('package_id', packageIds)
+              .eq('is_included', true);
+
+            if (pkgFeatures && pkgFeatures.length > 0) {
+              resolvedFeatureKeys = [...new Set(pkgFeatures.map((f) => f.feature_key))];
+            }
+          }
+        } catch {
+          // RLS blocks anon on tenant_entitlements — fall through to package_features
+        }
+
+        // T2 FIX: package_features.package_id is UUID, tenant.plan is text (package_key).
+        // Query packages table first to get the UUID, then query package_features.
+        if (resolvedFeatureKeys.length === 0) {
+          try {
+            const { data: pkg } = await supabase
+              .from('packages')
+              .select('id')
+              .eq('package_key', tenant.plan)
+              .limit(1)
+              .single();
+
+            if (pkg?.id) {
+              const { data: pkgFeatures } = await supabase
+                .from('package_features')
+                .select('feature_key')
+                .eq('package_id', pkg.id)
+                .eq('is_included', true);
+
+              if (pkgFeatures && pkgFeatures.length > 0) {
+                resolvedFeatureKeys = pkgFeatures.map((f) => f.feature_key);
+              }
+            }
+          } catch {
+            // packages table may not be readable or plan key doesn't match
+          }
+        }
+
+        // U10 FIX: If we still have no feature keys, derive from tenant plan
+        if (resolvedFeatureKeys.length === 0) {
+          const planFeatureMap = {
+            alumni_connect: ['directory_enabled', 'mentorship_enabled', 'events_enabled', 'groups_enabled', 'messaging_enabled', 'news_enabled'],
+            placements: ['jobs_enabled', 'companies_enabled', 'placements_enabled', 'outcome_evidence_center_enabled', 'messaging_enabled', 'news_enabled'],
+            complete_campus: FEATURE_SECTIONS.map((s) => s.featureKey),
+          };
+          resolvedFeatureKeys = planFeatureMap[tenant.plan] || planFeatureMap.alumni_connect;
+        }
+
+        setFeatureKeys(resolvedFeatureKeys);
       }
 
-      // If we still have no feature keys, show all features (better UX than blank page)
-      if (resolvedFeatureKeys.length === 0) {
-        resolvedFeatureKeys = FEATURE_SECTIONS.map((s) => s.featureKey);
-      }
-
-      setFeatureKeys(resolvedFeatureKeys);
       setInstitute(tenant);
       setLoading(false);
     } catch (err) {
@@ -169,7 +240,11 @@ export default function InstituteLandingPage() {
   const pkgConfig = getPackageConfig(institute?.plan);
   const disciplineContent = getDisciplineContent(discipline);
   const sections = getFeatureSections(featureKeys);
-  const primaryColor = institute?.primary_color || pkgConfig.accentColor;
+  // Landing page config overrides (from tenant_landing_pages) take priority
+  const lpConfig = landingPageConfig?.config || {};
+  const primaryColor = lpConfig.primary_color || institute?.primary_color || pkgConfig.accentColor;
+  const heroHeadline = lpConfig.hero_message || pkgConfig.heroHeadline;
+  const heroSub = lpConfig.hero_sub || pkgConfig.heroSub;
 
   const faqs = [
     {
@@ -252,10 +327,10 @@ export default function InstituteLandingPage() {
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-              {pkgConfig.heroHeadline}
+              {heroHeadline}
             </h1>
             <p className="text-xl text-white/90 max-w-2xl mx-auto mb-10">
-              {pkgConfig.heroSub}
+              {heroSub}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

@@ -208,7 +208,21 @@ export default function LeadForm({ discipline, onBack }) {
       );
     } catch (err) {
       logger.error('Lead form submission failed:', err);
-      setError(err.message || 'Something went wrong. Please try again.');
+      // Check for duplicate key constraint violations (unique email or phone)
+      const isDuplicate = err.code === '23505' || (err.message && err.message.includes('duplicate key'));
+      if (isDuplicate) {
+        const isEmailDup = err.message && err.message.includes('email');
+        const isPhoneDup = err.message && err.message.includes('phone');
+        setError(
+          isEmailDup
+            ? 'This email has already been used to start a sandbox session. Please use a different institutional email, or check your inbox for the verification code.'
+            : isPhoneDup
+              ? 'This phone number has already been used to start a sandbox session. Please use a different phone number, or check your messages for the verification code.'
+              : 'You have already started a sandbox session with these details. Please use different credentials or check your email for the verification code.'
+        );
+      } else {
+        setError(err.message || 'Something went wrong. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -228,8 +242,8 @@ export default function LeadForm({ discipline, onBack }) {
 
       <h2 className="text-2xl font-bold text-gray-900 mb-2">Your Details</h2>
       <p className="text-gray-600 mb-6">
-        We need your email and phone for uniqueness verification.
-        On the next step, you'll choose ONE method to verify (email, SMS, or WhatsApp).
+        We need your institutional email to send you a verification code.
+        Your phone is for our records — no SMS will be sent.
       </p>
 
       {/* Compliance Badge */}

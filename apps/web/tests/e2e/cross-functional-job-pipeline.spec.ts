@@ -326,7 +326,7 @@ test.describe('Cross-functional: Job Pipeline', () => {
     });
 
     await loginV2(page, 'acme.admin@forgecircle.test');
-    await page.goto(`${BASE_URL}/admin/jobs/applications/${application.id}`);
+    await page.goto(`${BASE_URL}/placement-staff/jobs/applications/${application.id}`);
     await page.waitForLoadState('networkidle');
     await expectNoFatalError(page);
 

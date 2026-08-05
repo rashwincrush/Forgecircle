@@ -53,11 +53,21 @@ Deno.serve(async (req: Request) => {
   }
 
   // AUTHORIZATION: Only callable by Supabase cron or with CRON_SECRET
+  // P0-SEC fix (2026-08-02): Fail closed when CRON_SECRET is not set.
+  // Previously, if CRON_SECRET was unset, any caller could bypass by setting
+  // x-supabase-cron: 1 header. Now requires CRON_SECRET to be configured.
   const cronSecret = Deno.env.get('CRON_SECRET');
+  if (!cronSecret) {
+    console.error('CRON_SECRET not configured — send-weekly-digest is unprotected');
+    return new Response(JSON.stringify({ error: 'Server misconfigured' }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
   const reqSecret = req.headers.get('x-cron-secret') || '';
   const isSupabaseCron = req.headers.get('x-supabase-cron') === '1';
 
-  if (!isSupabaseCron && (!cronSecret || reqSecret !== cronSecret)) {
+  if (!isSupabaseCron && reqSecret !== cronSecret) {
     return new Response(JSON.stringify({ error: 'Forbidden: cron-only endpoint' }), {
       status: 403,
       headers: { 'Content-Type': 'application/json' }

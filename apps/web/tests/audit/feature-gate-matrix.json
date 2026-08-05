@@ -981,7 +981,7 @@
         {
           "flag": "outcome_evidence_center_enabled",
           "evidence": "PlacementRoutes.jsx:104 — route-level FeatureGate; NOT in DEV_BYPASS_FLAGS",
-          "impact": "Dev bypass mode: /admin/outcomes shows FeatureUnavailable"
+          "impact": "Dev bypass mode: /placement-staff/outcomes shows FeatureUnavailable"
         },
         {
           "flag": "job_alerts_enabled",

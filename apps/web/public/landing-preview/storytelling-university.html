@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mumbai University Alumni — Storytelling Variant</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; color: #2d2d2d; background: #fdfcfa; }
+
+  /* ── Header ── */
+  .header { position: sticky; top: 0; z-index: 100; background: rgba(253, 252, 250, 0.95); backdrop-filter: blur(8px); border-bottom: 1px solid #e8e0d4; }
+  .header-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo { width: 44px; height: 44px; border-radius: 50%; background: #F59E0B; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; }
+  .brand-name { font-weight: 700; font-size: 15px; }
+  .brand-sub { font-size: 11px; color: #8b7355; }
+  .nav { display: flex; gap: 22px; }
+  .nav a { font-size: 14px; color: #6b5b4a; text-decoration: none; font-weight: 500; }
+  .nav a:hover { color: #F59E0B; }
+  .header-cta { display: flex; gap: 12px; }
+  .btn { padding: 8px 20px; border-radius: 24px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.3s; text-decoration: none; display: inline-flex; align-items: center; }
+  .btn-ghost { background: transparent; color: #8b7355; border: 1px solid #e8e0d4; }
+  .btn-ghost:hover { border-color: #F59E0B; color: #F59E0B; }
+  .btn-primary { background: #F59E0B; color: #fff; }
+  .btn-primary:hover { background: #D97706; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); }
+
+  /* ── Hero — warm, narrative ── */
+  .hero { min-height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; background: linear-gradient(180deg, #fef3c7 0%, #fdfcfa 100%); position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 20%, rgba(245, 158, 11, 0.08), transparent 60%); }
+  .hero-content { position: relative; max-width: 750px; padding: 0 24px; }
+  .hero-badge { display: inline-block; padding: 8px 20px; background: rgba(245, 158, 11, 0.1); color: #92400e; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 28px; letter-spacing: 1px; }
+  .hero h1 { font-size: 48px; font-weight: 400; font-style: italic; margin-bottom: 20px; line-height: 1.3; }
+  .hero h1 .hl { color: #F59E0B; font-weight: 700; font-style: normal; }
+  .hero p { font-size: 20px; color: #6b5b4a; max-width: 600px; margin: 0 auto 36px; line-height: 1.8; }
+  .hero-ctas { display: flex; gap: 14px; justify-content: center; }
+  .btn-lg { padding: 14px 32px; font-size: 15px; }
+
+  /* ── Stats — warm ── */
+  .stats { background: #fef3c7; padding: 48px 24px; }
+  .stats-grid { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .stat-card { text-align: center; }
+  .stat-value { font-size: 44px; font-weight: 700; color: #F59E0B; }
+  .stat-label { font-size: 14px; color: #92400e; margin-top: 6px; }
+
+  /* ── Section common ── */
+  .section { max-width: 1100px; margin: 0 auto; padding: 56px 24px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+  .section-title { font-size: 30px; font-weight: 400; font-style: italic; }
+  .section-link { font-size: 14px; color: #F59E0B; font-weight: 600; text-decoration: none; }
+
+  /* ── News — story cards ── */
+  .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .news-card { background: #fff; border: 1px solid #e8e0d4; border-radius: 16px; overflow: hidden; transition: all 0.3s; }
+  .news-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(139, 115, 85, 0.1); }
+  .news-img { height: 130px; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+  .ni1 { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+  .ni2 { background: linear-gradient(135deg, #fce7f3, #fbcfe8); }
+  .ni3 { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+  .news-body { padding: 18px; }
+  .news-date { font-size: 12px; color: #F59E0B; font-weight: 600; margin-bottom: 6px; }
+  .news-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; line-height: 1.4; color: #2d2d2d; }
+  .news-excerpt { font-size: 13px; color: #8b7355; line-height: 1.5; }
+
+  /* ── Events ── */
+  .events-bg { background: #fefce8; }
+  .events-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .event-card { background: #fff; border: 1px solid #e8e0d4; border-radius: 16px; padding: 20px; display: flex; gap: 16px; }
+  .event-date { flex-shrink: 0; width: 52px; text-align: center; }
+  .event-day { font-size: 26px; font-weight: 700; color: #F59E0B; }
+  .event-month { font-size: 11px; color: #8b7355; text-transform: uppercase; font-weight: 600; }
+  .event-info h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .event-loc { font-size: 13px; color: #8b7355; }
+  .event-tag { display: inline-block; margin-top: 8px; padding: 3px 8px; background: #fef3c7; color: #92400e; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+  /* ── Dean's message — warm, personal ── */
+  .dean { background: #fff; border: 1px solid #e8e0d4; border-radius: 20px; padding: 36px; display: flex; gap: 28px; align-items: flex-start; }
+  .dean-avatar { flex-shrink: 0; width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, #F59E0B, #D97706); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 28px; }
+  .dean-content h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .dean-role { font-size: 13px; color: #F59E0B; font-weight: 600; margin-bottom: 14px; }
+  .dean-msg { font-size: 16px; color: #6b5b4a; line-height: 1.8; font-style: italic; }
+  .dean-sign { margin-top: 14px; font-size: 15px; font-weight: 600; color: #2d2d2d; }
+
+  /* ── Notable alumni ── */
+  .alumni-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .alumni-card { text-align: center; background: #fff; border: 1px solid #e8e0d4; border-radius: 16px; padding: 24px 16px; transition: all 0.3s; }
+  .alumni-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(139, 115, 85, 0.1); }
+  .alumni-avatar { width: 68px; height: 68px; border-radius: 50%; background: #fef3c7; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 28px; }
+  .alumni-name { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .alumni-role { font-size: 12px; color: #8b7355; margin-bottom: 8px; }
+  .alumni-badge { display: inline-block; padding: 3px 8px; background: #fef3c7; color: #92400e; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+  /* ── Gallery ── */
+  .gallery-bg { background: #fefce8; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .gallery-item { height: 110px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+  .g1 { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+  .g2 { background: linear-gradient(135deg, #fce7f3, #fbcfe8); }
+  .g3 { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+  .g4 { background: linear-gradient(135deg, #bfdbfe, #dbeafe); }
+  .g5 { background: linear-gradient(135deg, #fed7aa, #ffedd5); }
+  .g6 { background: linear-gradient(135deg, #ddd6fe, #ede9fe); }
+  .g7 { background: linear-gradient(135deg, #fef3c7, #fefce8); }
+  .g8 { background: linear-gradient(135deg, #fbcfe8, #fce7f3); }
+
+  /* ── Chapters ── */
+  .chapters-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .chapter-card { background: #fff; border: 1px solid #e8e0d4; border-radius: 14px; padding: 18px; text-align: center; }
+  .chapter-city { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .chapter-count { font-size: 13px; color: #F59E0B; font-weight: 600; }
+
+  /* ── Give back — warm ── */
+  .give-bg { background: linear-gradient(135deg, #F59E0B, #D97706); border-radius: 20px; padding: 44px; text-align: center; color: #fff; }
+  .give-bg h2 { font-size: 30px; font-weight: 400; font-style: italic; margin-bottom: 12px; }
+  .give-bg p { font-size: 16px; opacity: 0.9; margin-bottom: 28px; }
+  .give-options { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .give-opt { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 14px; padding: 18px 24px; }
+  .give-opt h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .give-opt p { font-size: 13px; opacity: 0.85; margin: 0; }
+
+  /* ── Jobs ── */
+  .jobs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .job-card { background: #fff; border: 1px solid #e8e0d4; border-radius: 14px; padding: 20px; }
+  .job-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .job-company { font-size: 13px; color: #F59E0B; font-weight: 600; margin-bottom: 8px; }
+  .job-meta { font-size: 13px; color: #8b7355; display: flex; gap: 12px; }
+  .job-apply { margin-top: 12px; }
+  .btn-sm { padding: 6px 16px; font-size: 13px; }
+
+  /* ── Footer ── */
+  .footer { background: #2d2d2d; padding: 40px 24px 24px; }
+  .footer-inner { max-width: 1100px; margin: 0 auto; }
+  .footer-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 32px; margin-bottom: 32px; }
+  .footer-col h4 { color: #fdfcfa; font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  .footer-col a { display: block; color: #8b7355; font-size: 13px; text-decoration: none; padding: 4px 0; }
+  .footer-col a:hover { color: #F59E0B; }
+  .footer-bottom { border-top: 1px solid #4a4a4a; padding-top: 20px; display: flex; justify-content: space-between; }
+  .footer-powered { color: #6b5b4a; font-size: 12px; }
+
+  @media (max-width: 768px) {
+    .stats-grid, .news-grid, .events-grid, .alumni-grid, .chapters-grid, .jobs-grid, .gallery-grid { grid-template-columns: 1fr 1fr; }
+    .dean { flex-direction: column; }
+    .nav { display: none; }
+    .hero h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">MU</div>
+      <div>
+        <div class="brand-name">Mumbai University Alumni</div>
+        <div class="brand-sub">Alumni Association</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#">Directory</a>
+      <a href="#">Events</a>
+      <a href="#">Stories</a>
+      <a href="#">Gallery</a>
+      <a href="#">Jobs</a>
+      <a href="#">Give Back</a>
+    </nav>
+    <div class="header-cta">
+      <a href="#" class="btn btn-ghost">Login</a>
+      <a href="#" class="btn btn-primary">Register</a>
+    </div>
+  </div>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🎓 ESTABLISHED 1857 · 167 YEARS OF LEGACY</div>
+    <h1>Welcome back to <span class="hl">Mumbai University</span></h1>
+    <p>Every alumnus has a story. Yours started here. Reconnect with batchmates, share your journey, and be part of a community that spans generations.</p>
+    <div class="hero-ctas">
+      <a href="#" class="btn btn-primary btn-lg">Register Now</a>
+      <a href="#" class="btn btn-ghost btn-lg">Login</a>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="stats">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-value">5K+</div><div class="stat-label">Registered Alumni</div></div>
+    <div class="stat-card"><div class="stat-value">200+</div><div class="stat-label">Recruiting Partners</div></div>
+    <div class="stat-card"><div class="stat-value">12</div><div class="stat-label">Regional Chapters</div></div>
+    <div class="stat-card"><div class="stat-value">167</div><div class="stat-label">Years of Legacy</div></div>
+  </div>
+</section>
+
+<!-- News -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Alumni Stories & News</h2>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="news-grid">
+    <div class="news-card">
+      <div class="news-img ni1">�</div>
+      <div class="news-body">
+        <div class="news-date">Jul 20, 2026</div>
+        <div class="news-title">Alumna wins Padma Shri for social work</div>
+        <div class="news-excerpt">Priya Sharma (BA '95) honored for her work in rural education across Maharashtra.</div>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-img ni2">📚</div>
+      <div class="news-body">
+        <div class="news-date">Jul 12, 2026</div>
+        <div class="news-title">Reunion of the Class of 1996 — A walk down memory lane</div>
+        <div class="news-excerpt">300+ batchmates gathered at Fort Campus for their 30-year reunion. Photos and stories inside.</div>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-img ni3">�</div>
+      <div class="news-body">
+        <div class="news-date">Jun 28, 2026</div>
+        <div class="news-title">Mentorship Program 2026 — 500 students matched</div>
+        <div class="news-excerpt">Our alumni mentors have guided 500+ final-year students through career decisions this year.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Events -->
+<section class="section events-bg">
+  <div class="section-header">
+    <h2 class="section-title">Upcoming Events</h2>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="events-grid">
+    <div class="event-card">
+      <div class="event-date"><div class="event-day">15</div><div class="event-month">AUG</div></div>
+      <div class="event-info">
+        <h4>Mumbai Chapter Meet — Monsoon Reunion</h4>
+        <div class="event-loc">Fort Campus, Mumbai</div>
+        <span class="event-tag">Reunion</span>
+      </div>
+    </div>
+    <div class="event-card">
+      <div class="event-date"><div class="event-day">02</div><div class="event-month">SEP</div></div>
+      <div class="event-info">
+        <h4>Alumni Career Fair 2026</h4>
+        <div class="event-loc">Kalina Campus, Mumbai</div>
+        <span class="event-tag">Career</span>
+      </div>
+    </div>
+    <div class="event-card">
+      <div class="event-date"><div class="event-day">28</div><div class="event-month">SEP</div></div>
+      <div class="event-info">
+        <h4>Founders' Day Celebration</h4>
+        <div class="event-loc">Convocation Hall, Fort</div>
+        <span class="event-tag">Tradition</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Dean's Message -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">A message from your Alumni Officer</h2>
+  </div>
+  <div class="dean">
+    <div class="dean-avatar">RS</div>
+    <div class="dean-content">
+      <h3>Dr. Ramesh Shetty</h3>
+      <div class="dean-role">Dean of Alumni Relations, Mumbai University</div>
+      <p class="dean-msg">Dear alumni, Mumbai University has been the starting point of countless journeys — from first-year lectures to first jobs to giving back. This portal is our way of bringing all those stories back together. Whether you graduated in 1980 or 2024, this is your home. Reconnect with your batchmates, share your story, mentor a student, or simply browse the gallery and relive the memories. Because alumni are not data points. They are people who came home.</p>
+      <div class="dean-sign">— Dr. Ramesh Shetty</div>
+    </div>
+  </div>
+</section>
+
+<!-- Notable Alumni -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Alumni who inspire</h2>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="alumni-grid">
+    <div class="alumni-card">
+      <div class="alumni-avatar">⚖️</div>
+      <div class="alumni-name">Justice Adarsh Goel</div>
+      <div class="alumni-role">Retd. Supreme Court Judge</div>
+      <span class="alumni-badge">Distinguished Alumnus</span>
+    </div>
+    <div class="alumni-card">
+      <div class="alumni-avatar">🎬</div>
+      <div class="alumni-name">Anjali Menon</div>
+      <div class="alumni-role">Filmmaker & Director</div>
+      <span class="alumni-badge">Arts Excellence</span>
+    </div>
+    <div class="alumni-card">
+      <div class="alumni-avatar">�</div>
+      <div class="alumni-name">Rajiv Bajaj</div>
+      <div class="alumni-role">CEO, Bajaj Auto</div>
+      <span class="alumni-badge">Industry Leader</span>
+    </div>
+    <div class="alumni-card">
+      <div class="alumni-avatar">🌱</div>
+      <div class="alumni-name">Priya Sharma</div>
+      <div class="alumni-role">Founder, RuralEd India</div>
+      <span class="alumni-badge">Padma Shri 2026</span>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section class="section gallery-bg">
+  <div class="section-header">
+    <h2 class="section-title">Memories</h2>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item g1">🎓</div>
+    <div class="gallery-item g2">📸</div>
+    <div class="gallery-item g3">🎉</div>
+    <div class="gallery-item g4">🏛️</div>
+    <div class="gallery-item g5">🤝</div>
+    <div class="gallery-item g6">🏆</div>
+    <div class="gallery-item g7">📚</div>
+    <div class="gallery-item g8">🎭</div>
+  </div>
+</section>
+
+<!-- Chapters -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Your community, everywhere</h2>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="chapters-grid">
+    <div class="chapter-card"><div class="chapter-city">🇮🇳 Mumbai</div><div class="chapter-count">2,800+ alumni</div></div>
+    <div class="chapter-card"><div class="chapter-city">🇺🇸 New York</div><div class="chapter-count">650+ alumni</div></div>
+    <div class="chapter-card"><div class="chapter-city">🇬🇧 London</div><div class="chapter-count">480+ alumni</div></div>
+    <div class="chapter-card"><div class="chapter-city">🇦🇪 Dubai</div><div class="chapter-count">390+ alumni</div></div>
+  </div>
+</section>
+
+<!-- Give Back -->
+<section class="section">
+  <div class="give-bg">
+    <h2>Give back to your alma mater</h2>
+    <p>Every contribution strengthens the community that shaped you</p>
+    <div class="give-options">
+      <div class="give-opt"><h4>🎓 Scholarships</h4><p>Sponsor a student's education</p></div>
+      <div class="give-opt"><h4>📚 Library & Infrastructure</h4><p>Help build better facilities</p></div>
+      <div class="give-opt"><h4>🤝 Mentor a Student</h4><p>Guide the next generation</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Jobs -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Opportunities from alumni</h2>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="jobs-grid">
+    <div class="job-card">
+      <div class="job-title">Marketing Manager</div>
+      <div class="job-company">Posted by Rajiv Bajaj (MBA '90)</div>
+      <div class="job-meta"><span>📍 Mumbai</span><span>💰 ₹18L</span></div>
+      <a href="#" class="btn btn-primary btn-sm job-apply">Apply</a>
+    </div>
+    <div class="job-card">
+      <div class="job-title">Software Engineer</div>
+      <div class="job-company">Posted by Tech Startup</div>
+      <div class="job-meta"><span>📍 Pune</span><span>💰 ₹12L</span></div>
+      <a href="#" class="btn btn-primary btn-sm job-apply">Apply</a>
+    </div>
+    <div class="job-card">
+      <div class="job-title">Research Associate</div>
+      <div class="job-company">Posted by TIFR Mumbai</div>
+      <div class="job-meta"><span>📍 Mumbai</span><span>💰 ₹8L</span></div>
+      <a href="#" class="btn btn-primary btn-sm job-apply">Apply</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<div class="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-col">
+        <h4>Alumni Association</h4>
+        <a href="#">About Us</a>
+        <a href="#">Executive Committee</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Community</h4>
+        <a href="#">Directory</a>
+        <a href="#">Events</a>
+        <a href="#">Gallery</a>
+        <a href="#">Chapters</a>
+      </div>
+      <div class="footer-col">
+        <h4>Engage</h4>
+        <a href="#">Jobs Board</a>
+        <a href="#">Mentorship</a>
+        <a href="#">Alumni Stories</a>
+      </div>
+      <div class="footer-col">
+        <h4>Give Back</h4>
+        <a href="#">Scholarships</a>
+        <a href="#">Infrastructure</a>
+        <a href="#">Mentor a Student</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-powered">© 2026 Mumbai University Alumni Association</div>
+      <div class="footer-powered">Powered by ForgeCircle</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -132,7 +132,18 @@ Deno.serve(async (req: Request) => {
     for (const channel of channels) {
       if (channel === 'in_app') continue;
 
-      const config = configMap.get(channel);
+      // Config key lookup: try exact match first, then channel prefix match
+      // (e.g., 'push' matches 'push_fcm' in provider_configs)
+      let config = configMap.get(channel);
+      if (!config) {
+        // Try channel_key variant (push → push_fcm, sms → sms_twilio, etc.)
+        for (const [cfgKey, cfgVal] of configMap.entries()) {
+          if (cfgKey.startsWith(channel + '_') || cfgKey === channel) {
+            config = cfgVal;
+            break;
+          }
+        }
+      }
       if (!config || !config.enabled) {
         results.push({ channel, status: 'skipped_disabled' });
         continue;
@@ -264,16 +275,112 @@ Deno.serve(async (req: Request) => {
         case 'push': {
           const { data: tokens } = await supabase
             .from('push_tokens')
-            .select('token')
+            .select('token, platform')
             .eq('user_id', user_id)
             .eq('is_active', true);
           if (!tokens || tokens.length === 0) {
             results.push({ channel, status: 'failed_no_token' });
             break;
           }
-          // FCM dispatch would go here; for now queue in delivery log
-          results.push({ channel, status: 'pending', note: 'FCM dispatch not yet implemented' });
-          await logDelivery(supabase, user_id, category, 'push', 'pending', idempotency_key, 'FCM not yet implemented');
+
+          // FCM v1 HTTP API dispatch
+          const fcmServiceAccount = Deno.env.get('FCM_SERVICE_ACCOUNT_JSON');
+          const fcmProjectId = Deno.env.get('FCM_PROJECT_ID');
+
+          if (!fcmServiceAccount || !fcmProjectId) {
+            // No FCM credentials configured — fall back to mock logging
+            for (const t of tokens) {
+              await supabase.from('push_mock_outbox').insert({
+                user_id,
+                token: t.token,
+                title: context?.title,
+                body: context?.message,
+                status: 'mock_sent',
+              });
+            }
+            results.push({ channel, status: 'mock_sent', note: 'FCM credentials not configured' });
+            await logDelivery(supabase, user_id, category, 'push', 'mock_sent', idempotency_key, 'FCM credentials not configured');
+            break;
+          }
+
+          // Get OAuth2 access token from FCM service account
+          let accessToken: string;
+          try {
+            accessToken = await getFcmAccessToken(fcmServiceAccount);
+          } catch (fcmErr) {
+            results.push({ channel, status: 'failed_auth', error: String(fcmErr) });
+            await logDelivery(supabase, user_id, category, 'push', 'failed_auth', idempotency_key, String(fcmErr));
+            break;
+          }
+
+          const fcmUrl = `https://fcm.googleapis.com/v1/projects/${fcmProjectId}/messages:send`;
+          let pushSuccess = 0;
+          let pushFail = 0;
+
+          for (const t of tokens) {
+            const message: any = {
+              message: {
+                token: t.token,
+                notification: {
+                  title: context?.title || 'New notification',
+                  body: context?.message || '',
+                },
+                data: {
+                  notification_type: context?.notification_type || category,
+                  link: context?.link || '/dashboard',
+                  category,
+                  ...(context?.metadata || {}),
+                },
+              },
+            };
+
+            // Add platform-specific config
+            if (t.platform === 'android') {
+              message.message.android = {
+                priority: severity?.startsWith('P0') || severity?.startsWith('P1') ? 'high' : 'normal',
+                notification: { channel_id: severity || 'P2_medium' },
+              };
+            } else if (t.platform === 'ios') {
+              message.message.apns = {
+                payload: { aps: { badge: 1, sound: 'default' } },
+              };
+            }
+
+            try {
+              const fcmResp = await fetch(fcmUrl, {
+                method: 'POST',
+                headers: {
+                  'Authorization': `Bearer ${accessToken}`,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(message),
+              });
+
+              if (fcmResp.ok) {
+                pushSuccess++;
+                // Deactivate invalid tokens that FCM rejects
+              } else {
+                pushFail++;
+                const fcmError = await fcmResp.text();
+                // If token is invalid/unregistered, deactivate it
+                if (fcmResp.status === 404 || fcmError.includes('UNREGISTERED') || fcmError.includes('invalid_registration')) {
+                  await supabase
+                    .from('push_tokens')
+                    .update({ is_active: false, updated_at: new Date().toISOString() })
+                    .eq('token', t.token);
+                }
+                console.error(`FCM error for token ${t.token?.substring(0, 10)}...:`, fcmError.substring(0, 200));
+              }
+            } catch (tokenErr) {
+              pushFail++;
+              console.error('FCM fetch error:', tokenErr);
+            }
+          }
+
+          const pushStatus = pushSuccess > 0 ? 'sent' : 'failed';
+          results.push({ channel, status: pushStatus, sent: pushSuccess, failed: pushFail });
+          await logDelivery(supabase, user_id, category, 'push', pushStatus, idempotency_key,
+            pushFail > 0 ? `${pushFail}/${tokens.length} tokens failed` : undefined);
           break;
         }
 
@@ -322,4 +429,76 @@ async function logDelivery(
   } catch (e) {
     console.error('Failed to log delivery:', e);
   }
+}
+
+/**
+ * Get OAuth2 access token from FCM service account JSON.
+ * Uses JWT assertion to Google OAuth2 token endpoint.
+ */
+async function getFcmAccessToken(serviceAccountJson: string): Promise<string> {
+  const sa = JSON.parse(serviceAccountJson);
+  const now = Math.floor(Date.now() / 1000);
+  const expiry = now + 3600; // 1 hour
+
+  // Build JWT header and payload
+  const header = { alg: 'RS256', typ: 'JWT' };
+  const payload = {
+    iss: sa.client_email,
+    scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    aud: 'https://oauth2.googleapis.com/token',
+    exp: expiry,
+    iat: now,
+  };
+
+  // Encode JWT
+  const encoder = new TextEncoder();
+  const headerB64 = btoa(String.fromCharCode(...encoder.encode(JSON.stringify(header))))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const payloadB64 = btoa(String.fromCharCode(...encoder.encode(JSON.stringify(payload))))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const signInput = `${headerB64}.${payloadB64}`;
+
+  // Sign with RSA private key
+  const keyData = pemToDer(sa.private_key);
+  const key = await crypto.subtle.importKey(
+    'pkcs8',
+    keyData,
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const signature = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, encoder.encode(signInput));
+  const signatureB64 = btoa(String.fromCharCode(...new Uint8Array(signature)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+  const jwt = `${signInput}.${signatureB64}`;
+
+  // Exchange JWT for access token
+  const tokenResp = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`,
+  });
+
+  if (!tokenResp.ok) {
+    const errText = await tokenResp.text();
+    throw new Error(`FCM OAuth2 token exchange failed: ${errText}`);
+  }
+
+  const tokenData = await tokenResp.json();
+  return tokenData.access_token;
+}
+
+/** Convert PEM private key to DER bytes for WebCrypto */
+function pemToDer(pem: string): ArrayBuffer {
+  const pemContents = pem
+    .replace(/-----BEGIN PRIVATE KEY-----/, '')
+    .replace(/-----END PRIVATE KEY-----/, '')
+    .replace(/\s/g, '');
+  const binaryStr = atob(pemContents);
+  const bytes = new Uint8Array(binaryStr.length);
+  for (let i = 0; i < binaryStr.length; i++) {
+    bytes[i] = binaryStr.charCodeAt(i);
+  }
+  return bytes.buffer;
 }

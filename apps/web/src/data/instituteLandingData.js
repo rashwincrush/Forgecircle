@@ -285,3 +285,75 @@ export function getDisciplineContent(discipline) {
 export function getPackageConfig(packageKey) {
   return PACKAGE_CONFIG[packageKey] || PACKAGE_CONFIG.alumni_connect;
 }
+
+// ─── Landing page story → feature key mapping ──────────────────────────────
+// Maps base_story from tenant_landing_pages to the feature keys that should render.
+export const LANDING_PAGE_STORY_FEATURES = {
+  alumni_connect: [
+    'directory_enabled',
+    'mentorship_enabled',
+    'events_enabled',
+    'groups_enabled',
+    'messaging_enabled',
+    'news_enabled',
+  ],
+  placements: [
+    'jobs_enabled',
+    'companies_enabled',
+    'placements_enabled',
+    'outcome_evidence_center_enabled',
+    'messaging_enabled',
+    'news_enabled',
+  ],
+  complete_campus: [
+    'directory_enabled',
+    'jobs_enabled',
+    'mentorship_enabled',
+    'events_enabled',
+    'groups_enabled',
+    'messaging_enabled',
+    'news_enabled',
+    'companies_enabled',
+    'placements_enabled',
+    'outcome_evidence_center_enabled',
+    'privacy_center_enabled',
+  ],
+};
+
+// ─── Landing page industry → discipline content key ─────────────────────────
+// Maps industry from tenant_landing_pages to the discipline content key used
+// by getDisciplineContent(). 'university' maps to 'generic'.
+export const LANDING_PAGE_INDUSTRY_TO_DISCIPLINE = {
+  medical: 'medical',
+  engineering: 'engineering',
+  management: 'management',
+  law: 'law',
+  design: 'design',
+  maritime: 'maritime',
+  university: 'generic',
+};
+
+// ─── Landing page visual style → theme config ───────────────────────────────
+export const LANDING_PAGE_VISUAL_STYLES = {
+  clean_clinical: { theme: 'light', bgClass: 'bg-white', textClass: 'text-gray-900' },
+  warm_narrative: { theme: 'light', bgClass: 'bg-amber-50', textClass: 'text-gray-900' },
+  modern_tech: { theme: 'dark', bgClass: 'bg-slate-900', textClass: 'text-white' },
+  bold_immersive: { theme: 'dark', bgClass: 'bg-indigo-950', textClass: 'text-white' },
+  sophisticated_corporate: { theme: 'light', bgClass: 'bg-slate-50', textClass: 'text-gray-900' },
+  formal_classic: { theme: 'light', bgClass: 'bg-stone-50', textClass: 'text-gray-900' },
+};
+
+// ─── Helper: get story feature keys ─────────────────────────────────────────
+export function getStoryFeatureKeys(baseStory) {
+  return LANDING_PAGE_STORY_FEATURES[baseStory] || LANDING_PAGE_STORY_FEATURES.alumni_connect;
+}
+
+// ─── Helper: get industry discipline ────────────────────────────────────────
+export function getIndustryDiscipline(industry) {
+  return LANDING_PAGE_INDUSTRY_TO_DISCIPLINE[industry] || 'generic';
+}
+
+// ─── Helper: get visual style config ────────────────────────────────────────
+export function getVisualStyleConfig(visualStyle) {
+  return LANDING_PAGE_VISUAL_STYLES[visualStyle] || LANDING_PAGE_VISUAL_STYLES.warm_narrative;
+}

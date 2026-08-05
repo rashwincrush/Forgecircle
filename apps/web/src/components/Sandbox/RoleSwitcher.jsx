@@ -38,7 +38,7 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
   const current = SANDBOX_ROLES.find((r) => r.key === activeRole) || SANDBOX_ROLES[0];
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div style={{ position: 'relative', zIndex: 100 }}>
       <button onClick={() => setOpen(!open)} className="sandbox-control" aria-label="Switch role" aria-expanded={open}>
         <span>{current.label}</span>
         <ChevronDownIcon className="w-3 h-3" style={{ opacity: 0.5 }} />
@@ -46,8 +46,8 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
 
       {open && (
         <>
-          <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setOpen(false)} />
-          <div className="sandbox-dropdown">
+          <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} onClick={() => setOpen(false)} />
+          <div className="sandbox-dropdown" style={{ zIndex: 101 }}>
             <div className="sandbox-dropdown-header">{t('sandbox.roles.viewAs')}</div>
             {SANDBOX_ROLES.map((role) => (
               <button

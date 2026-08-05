@@ -20,10 +20,13 @@ import {
   BeakerIcon,
   CheckCircleIcon,
   ChartBarIcon,
+  Squares2X2Icon,
 } from '@heroicons/react/24/outline';
+import Tenant360 from './Tenant360';
 
 const TABS = [
   { key: 'overview', label: 'Overview', icon: BuildingOffice2Icon },
+  { key: '360', label: '360 View', icon: Squares2X2Icon },
   { key: 'package', label: 'Package', icon: KeyIcon },
   { key: 'seats', label: 'Seats', icon: ChartBarIcon },
   { key: 'members', label: 'Members', icon: UsersIcon },
@@ -368,6 +371,8 @@ export default function TenantDetailPage() {
                   </div>
                 </div>
               </div>
+            ) : tab === '360' ? (
+              <Tenant360 tenantId={id} />
             ) : tab === 'package' ? (
               <div className="space-y-4">
                 <div className="flex justify-between items-start">

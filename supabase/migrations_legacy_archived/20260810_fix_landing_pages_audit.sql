@@ -1,0 +1,14 @@
+-- ============================================================
+-- Migration: fix_landing_pages_audit_issues
+-- Applied: 2026-08-10 via Supabase MCP apply_migration
+-- Status: VERIFIED (all health checks pass for our tables)
+-- ============================================================
+-- Fixes from 4-step verification audit:
+--   1. Added partial unique index idx_tenant_landing_pages_draft_per_tenant
+--      (required for ON CONFLICT in submit_landing_page_upload)
+--   2. Added permission check to publish_landing_page
+--   3. Added permission check to create_landing_page_version_snapshot
+--   4. Added permission check to rollback_landing_page
+--   5. Fixed search_path on all 6 SD functions: 'public' → 'public', 'pg_temp'
+--   6. Revoked UPDATE, DELETE, TRUNCATE on audit_log from authenticated
+-- ============================================================

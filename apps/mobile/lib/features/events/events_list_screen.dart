@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/database/app_database.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/error_state.dart';
 import 'event_repository.dart';
 
 /// Events list screen with search, date filter, and category filter.
@@ -350,23 +352,10 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
     }
 
     if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, size: 48),
-            const SizedBox(height: AppSpacing.md),
-            Text('Failed to load events', style: theme.textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              _error!,
-              style: theme.textTheme.bodySmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            FilledButton(onPressed: _loadInitial, child: const Text('Retry')),
-          ],
-        ),
+      return ErrorState(
+        title: 'Failed to load events',
+        message: _error!,
+        onRetry: _loadInitial,
       );
     }
 
@@ -404,37 +393,20 @@ class _EventsListScreenState extends ConsumerState<EventsListScreen> {
         _isFeaturedOnly ||
         _searchController.text.isNotEmpty;
 
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            hasFilters ? Icons.search_off : Icons.event_busy,
-            size: 64,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            hasFilters ? 'No events found' : 'No upcoming events',
-            style: theme.textTheme.titleMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            hasFilters
-                ? 'Try adjusting your search or filters'
-                : 'Pull down to refresh and sync from server',
-            style: AppTypography.caption
-                .copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          if (hasFilters) ...[
-            const SizedBox(height: AppSpacing.md),
-            TextButton(
-              onPressed: _clearFilters,
-              child: const Text('Clear filters'),
-            ),
-          ],
-        ],
-      ),
+    if (hasFilters) {
+      return EmptyState(
+        icon: Icons.search_off,
+        title: 'No events found',
+        subtitle: 'Try adjusting your search or filters',
+        actionLabel: 'Clear filters',
+        onAction: _clearFilters,
+      );
+    }
+
+    return const EmptyState(
+      icon: Icons.event_busy,
+      title: 'No Events',
+      subtitle: 'There are no upcoming events. Check back soon!',
     );
   }
 

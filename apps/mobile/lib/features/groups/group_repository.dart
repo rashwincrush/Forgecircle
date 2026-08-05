@@ -327,6 +327,31 @@ class GroupRepository {
       return 0;
     }
   }
+
+  /// Creates a new group in Supabase.
+  /// Returns the created group ID, or null on failure.
+  Future<String?> createGroup({
+    required String name,
+    required String description,
+    String? category,
+    bool isPrivate = false,
+  }) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) throw Exception('Not authenticated');
+    try {
+      final data = await supabase.from('groups').insert({
+        'name': name,
+        'description': description,
+        'category': category,
+        'is_private': isPrivate,
+        'created_by': userId,
+        'is_active': true,
+      }).select('id').single();
+      return data['id'] as String?;
+    } on Exception {
+      return null;
+    }
+  }
 }
 
 /// Provides a singleton [GroupRepository].

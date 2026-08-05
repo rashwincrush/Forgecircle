@@ -203,6 +203,32 @@ All SQL migrations follow this exact sequence to prevent drift between migration
 
 ---
 
+## Route Naming Convention (Locked 2026-08-04 — RCA: Placement Role Mismatch)
+
+Route path prefixes MUST match the role that accesses them. This is enforced by convention and reviewed in PRs.
+
+| Prefix | Role | Gate | Example |
+|--------|------|------|---------|
+| `/admin/*` | Admin (`admin`, `super_admin`) | `<AdminGate>` + `<ProtectedRoute requiredPermission="admin.console.access\|tenant.*">` | `/admin/users`, `/admin/settings` |
+| `/placement-staff/*` | Placement Officer | `<ProtectedRoute requiredPermission="manage:company_crm\|manage:placement_drives\|view:placement_reports">` + `<FeatureGate flag="placements_enabled">` | `/placement-staff/companies`, `/placement-staff/drives` |
+| `/placement/*` | Student / Alumni | `<ProtectedRoute requiredPermission="access:profile_settings">` | `/placement/drives`, `/placement/profile` |
+| `/platform/*` | Platform Owner / Platform Admin | `<ProtectedRoute requiredPermission="platform.*">` | `/platform/tenants`, `/platform/users` |
+| `/employer/*` | Employer | `<ProtectedRoute requiredPermission="manage:company_profile">` | `/employer/profile` |
+
+### Rules
+
+1. **`/admin/` prefix = AdminGate-wrapped.** If a route is NOT wrapped in `<AdminGate>`, it MUST NOT use the `/admin/` prefix. Placement staff routes use `/placement-staff/`, not `/admin/`.
+2. **Component folder = role.** Components in `components/Admin/` are admin-only. Placement staff components go in `components/Placement/` (or `components/Admin/placement/` until A-5 folder move is complete).
+3. **Defense-in-depth role check must match the role.** Admin components check `isAdminLike`. Placement components check `isPlacementStaff`. NEVER use `isAdminLike` in a placement component — it blocks placement officers from their own pages.
+4. **`usePermissions()` exposes both `isAdminLike` and `isPlacementStaff`.** Use the correct one for the component's audience.
+5. **Backward compatibility redirects.** When renaming routes, add `<Route path="/old-path" element={<Navigate to="/new-path" replace />} />` for at least one release cycle.
+
+### Why This Exists
+
+On 2026-08-04, an RCA found that 17 placement routes used `/admin/` prefix despite being placement-officer routes (not admin-gated). This caused confusion about which role accesses which pages, and led to a regression where `isAdminLike` checks were added to placement components, blocking placement officers from their own pages. See RCA in conversation history for full timeline.
+
+---
+
 ## Monorepo Structure (Locked 2026-07-08)
 
 This repository is a **pnpm + Turborepo monorepo**.
