@@ -5,6 +5,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { ClockIcon } from '@heroicons/react/24/outline';
 import './sandbox-v3.css';
 
 export default function SandboxTimer({ expiresAtMs, onExpire }) {
@@ -44,7 +45,7 @@ export default function SandboxTimer({ expiresAtMs, onExpire }) {
       className={`sandbox-control sandbox-control-timer ${isUrgent ? 'urgent' : isWarning ? 'warning' : ''}`}
       title="Time remaining in sandbox session"
     >
-      <span>⏱️</span>
+      <ClockIcon className="w-4 h-4" />
       <span>{formatTime(remainingMs)}</span>
     </div>
   );

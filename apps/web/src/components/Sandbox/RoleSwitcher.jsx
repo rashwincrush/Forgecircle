@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChevronDownIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { ROLE_LABELS } from '../../utils/roleLabels';
 import './sandbox-v3.css';
 
@@ -40,7 +41,7 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
     <div style={{ position: 'relative' }}>
       <button onClick={() => setOpen(!open)} className="sandbox-control" aria-label="Switch role" aria-expanded={open}>
         <span>{current.label}</span>
-        <span style={{ opacity: 0.5, fontSize: '10px' }}>▼</span>
+        <ChevronDownIcon className="w-3 h-3" style={{ opacity: 0.5 }} />
       </button>
 
       {open && (
@@ -62,7 +63,7 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
                   <div className="sandbox-dropdown-item-desc">{ROLE_DESCRIPTIONS[role.key] || ''}</div>
                 </div>
                 {activeRole === role.key && (
-                  <span style={{ marginLeft: 'auto', color: 'var(--fc-primary)' }}>✓</span>
+                  <CheckIcon className="w-4 h-4" style={{ marginLeft: 'auto', color: 'var(--fc-primary)' }} />
                 )}
               </button>
             ))}

@@ -356,7 +356,25 @@
   margin-top: 4px;
 }
 
-/* ─── Sandbox Stat Grid (mirrors v3-stats-grid) ─── */
+/* ─── V3 Stat Icon Color Variants ─── */
+/* These match the fc-stat-icon.* colors from alumni-dashboard-v3.css.
+   The real AdminDashboardV3 uses v3-stat-icon with teal/purple/amber classes. */
+.v3-stat-icon.teal {
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary-text);
+}
+
+.v3-stat-icon.purple {
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary);
+}
+
+.v3-stat-icon.amber {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent-text);
+}
+
+/* ─── Legacy sandbox stat classes (kept for backward compat) ─── */
 .sandbox-stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

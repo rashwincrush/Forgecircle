@@ -10,13 +10,13 @@ import './sandbox-v3.css';
 const TOUR_STEPS = [
   {
     title: 'Welcome to your sandbox!',
-    body: 'This is the real ForgeCircle product with seeded data. You have 15 minutes to explore freely. I\'ll guide you through the highlights — but feel free to click around.',
+    body: 'This is a fully interactive ForgeCircle sandbox with realistic sample data for your discipline. You have 15 minutes to explore freely. I\'ll guide you through the highlights — but feel free to click around.',
     action: 'Start the tour',
     feature: 'dashboard',
   },
   {
     title: 'Alumni Directory',
-    body: 'Alumni profiles are pre-loaded with real data. Click any profile to see details. This is exactly what your alumni directory will look like after you import your data.',
+    body: 'Alumni profiles are pre-loaded with realistic sample data for your discipline. Click any profile to see details. This is exactly what your alumni directory will look like after you import your data.',
     action: 'View directory',
     feature: 'directory',
   },
@@ -46,13 +46,13 @@ const TOUR_STEPS = [
   },
   {
     title: 'Language Switcher',
-    body: 'Try the platform in Hindi, Tamil, Bengali, or Arabic. Use the language dropdown in the top bar. 22 Indian languages supported — aligned with NEP 2020.',
+    body: 'Try the platform in Hindi, Tamil, Bengali, or Arabic. Use the language dropdown in the top bar. 22 Indian languages supported on paid plans — aligned with NEP 2020.',
     action: 'Try a language',
     feature: 'dashboard',
   },
   {
     title: 'Role Switcher',
-    body: 'See the platform from different perspectives. Switch between Institute Owner, Alumni Coordinator, Faculty, Alumni, and Student views using the dropdown in the top bar.',
+    body: 'See the platform from different perspectives. Switch between Institute Owner, Program Admin, Placement Officer, Alumni, Student, and Employer views using the dropdown in the top bar.',
     action: 'Try a role',
     feature: 'dashboard',
   },
@@ -74,6 +74,7 @@ export default function GuidedTour({
   step,
   totalSteps,
   onNext,
+  onBack,
   onSkip,
   onComplete,
   onNavigateFeature,
@@ -81,8 +82,9 @@ export default function GuidedTour({
   onSwitchLanguage,
   onSwitchRole,
 }) {
+  const total = totalSteps || TOUR_STEPS.length;
   const current = TOUR_STEPS[step] || TOUR_STEPS[0];
-  const isLastStep = step >= totalSteps - 1;
+  const isLastStep = step >= total - 1;
   const isFirstStep = step === 0;
 
   const handleNext = () => {
@@ -100,11 +102,19 @@ export default function GuidedTour({
     }
   };
 
+  const handleBack = () => {
+    if (onBack) {
+      onBack();
+    } else if (step > 0) {
+      onNext(step - 1);
+    }
+  };
+
   return (
     <div className="sandbox-tour">
       {/* Header */}
       <div className="sandbox-tour-header">
-        <span className="sandbox-tour-title">Tour Step {step + 1} of {totalSteps}</span>
+        <span className="sandbox-tour-title">Tour Step {step + 1} of {total}</span>
         <button onClick={onSkip} className="sandbox-tour-skip">Skip tour ✕</button>
       </div>
 
@@ -112,7 +122,7 @@ export default function GuidedTour({
       <div className="sandbox-tour-progress">
         <div
           className="sandbox-tour-progress-bar"
-          style={{ width: `${((step + 1) / totalSteps) * 100}%` }}
+          style={{ width: `${((step + 1) / total) * 100}%` }}
         />
       </div>
 
@@ -123,7 +133,7 @@ export default function GuidedTour({
 
         {/* Step indicators */}
         <div className="sandbox-tour-dots">
-          {Array.from({ length: totalSteps }).map((_, i) => (
+          {Array.from({ length: total }).map((_, i) => (
             <div
               key={i}
               className={`sandbox-tour-dot ${i === step ? 'active' : i < step ? 'done' : ''}`}
@@ -135,7 +145,7 @@ export default function GuidedTour({
         {/* Actions */}
         <div className="sandbox-tour-actions">
           {!isFirstStep ? (
-            <button onClick={() => onNext(step - 1)} className="sandbox-tour-back">
+            <button onClick={handleBack} className="sandbox-tour-back">
               ← Back
             </button>
           ) : (

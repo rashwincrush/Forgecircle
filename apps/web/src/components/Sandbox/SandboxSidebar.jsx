@@ -163,6 +163,10 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
       '/platform': 'dashboard',
       '/directory': 'directory',
       '/jobs': 'jobs',
+      '/jobs/saved': 'jobs',
+      '/jobs/alerts': 'jobs',
+      '/jobs/manage': 'jobs',
+      '/company': 'company',
       '/mentorship': 'mentorship',
       '/events': 'events',
       '/groups': 'groups',
@@ -171,8 +175,43 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
       '/admin/csv': 'export',
       '/admin/analytics': 'analytics',
       '/admin/campaigns': 'campaigns',
+      // Admin hub paths → admin view
+      '/admin/users': 'admin',
+      '/admin/invites': 'admin',
+      '/admin/activity-logs': 'admin',
+      '/admin/worklist': 'admin',
+      '/admin/groups': 'admin',
+      '/admin/events/moderation': 'admin',
+      '/admin/settings': 'admin',
+      '/admin/email-templates': 'admin',
+      '/admin/verify': 'admin',
+      '/admin/data-tools': 'admin',
+      '/admin/payments': 'admin',
+      '/admin/reports': 'admin',
+      '/admin/breach': 'admin',
+      '/admin/notifications': 'analytics',
+      '/admin/insights': 'analytics',
+      '/admin/alumni-giving': 'contributions',
+      // Placement paths → placement view
+      '/placement-staff/companies': 'placement-staff',
+      '/placement-staff/drives': 'placement-staff',
+      '/placement-staff/outcomes': 'placement-staff',
+      '/placement-staff/referrals': 'placement-staff',
+      '/placement-staff/audit-trail': 'placement-staff',
+      // Platform paths → dashboard (prospect doesn't need platform ops)
+      '/platform/health': 'dashboard',
+      '/platform/tenants': 'dashboard',
+      '/platform/tenants/new': 'dashboard',
+      '/platform/packages': 'dashboard',
+      '/platform/template-studio': 'dashboard',
+      '/platform/users': 'dashboard',
+      '/platform/feature-coverage': 'dashboard',
+      '/platform/sandbox-analytics': 'dashboard',
+      '/platform/access-control': 'dashboard',
+      '/platform/settings': 'dashboard',
+      '/admin/support': 'dashboard',
     };
-    return map[cleanPath] || cleanPath?.replace('/', '') || 'dashboard';
+    return map[cleanPath] || 'dashboard';
   };
 
   const isItemActive = (item) => {

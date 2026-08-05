@@ -1,12 +1,40 @@
 /**
  * SandboxContent — Main content area for the sandbox shell.
  *
- * REPLICATES the real V3 dashboard design + uses i18n for full-page
- * translation (not just the sidebar).
+ * REPLICATES the real V3 production components:
+ *   - AdminDashboardV3 stat cards (v3-stat-card, v3-stat-icon teal/purple/amber, Heroicons)
+ *   - PenpotDirectoryCard (premium alumni cards with avatar, chips, connection state)
+ *   - JobCard (rounded cards with status pills, deadline, apply button)
+ *   - Real V3 CSS classes (v3-card, fc-job-list, fc-job-row, fc-empty-state, etc.)
+ *
+ * Uses i18n for full-page translation.
  */
 
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  UsersIcon,
+  DocumentCheckIcon,
+  BriefcaseIcon,
+  ExclamationCircleIcon,
+  ChartBarIcon,
+  TrophyIcon,
+  ClockIcon,
+  MapPinIcon,
+  CalendarIcon,
+  UserGroupIcon,
+  CheckBadgeIcon,
+  ArrowRightIcon,
+  CurrencyDollarIcon,
+  HeartIcon,
+  LightBulbIcon,
+  LockClosedIcon,
+  ArrowDownTrayIcon,
+} from '@heroicons/react/24/outline';
+
+// Import the REAL V3 CSS that the production app uses
+import '../Dashboard/alumni-dashboard-v3.css';
+import '../Layout/v3-unified-components.css';
 import './sandbox-v3.css';
 
 export default function SandboxContent({
@@ -22,9 +50,9 @@ export default function SandboxContent({
 
   if (!seedData) {
     return (
-      <div className="sandbox-empty">
-        <div className="sandbox-empty-icon">⏳</div>
-        <div className="sandbox-empty-title">{t('sandbox.empty.loading')}</div>
+      <div className="fc-empty-state">
+        <ExclamationCircleIcon className="fc-empty-icon" />
+        <div className="fc-empty-title">{t('sandbox.empty.loading')}</div>
       </div>
     );
   }
@@ -49,9 +77,9 @@ export default function SandboxContent({
     case 'export':
       return <ExportView seedData={seedData} onTrackActivity={onTrackActivity} t={t} />;
     case 'analytics':
-      return <LockedFeatureView featureName={t('sandbox.empty.locked', { plan: 'Professional' })} icon="📈" t={t} />;
+      return <LockedFeatureView featureName={t('sandbox.empty.locked', { plan: 'Professional' })} icon={<ChartBarIcon className="fc-empty-icon" />} t={t} />;
     case 'campaigns':
-      return <LockedFeatureView featureName={t('sandbox.empty.locked', { plan: 'Professional' })} icon="📧" t={t} />;
+      return <LockedFeatureView featureName={t('sandbox.empty.locked', { plan: 'Professional' })} icon={<BriefcaseIcon className="fc-empty-icon" />} t={t} />;
     case 'company':
       return <CompanyView t={t} />;
     case 'placement-staff':
@@ -63,12 +91,41 @@ export default function SandboxContent({
   }
 }
 
+// ═══════════════════════════════════════════════════════════════
+// DASHBOARD VIEW — Matches AdminDashboardV3 exactly
+// ═══════════════════════════════════════════════════════════════
 function DashboardView({ seedData, discipline, activeRole, t }) {
+  const alumniCount = (seedData.alumni_data || []).length;
+  const eventsCount = (seedData.events_data || []).length;
+  const jobsCount = (seedData.jobs_data || []).length;
+  const mentorCount = (seedData.mentorship_data || []).length;
+
+  // Real AdminDashboardV3 stat cards — uses v3-stat-card, v3-stat-icon, Heroicons
   const stats = [
-    { label: t('sandbox.dashboard.alumni'), value: (seedData.alumni_data || []).length, icon: '🎓' },
-    { label: t('sandbox.dashboard.events'), value: (seedData.events_data || []).length, icon: '📅' },
-    { label: t('sandbox.dashboard.jobs'), value: (seedData.jobs_data || []).length, icon: '💼' },
-    { label: t('sandbox.dashboard.mentors'), value: (seedData.mentorship_data || []).length, icon: '🤝' },
+    {
+      label: t('sandbox.dashboard.alumni'),
+      value: alumniCount,
+      icon: <UsersIcon className="w-6 h-6" />,
+      iconClass: 'teal',
+    },
+    {
+      label: t('sandbox.dashboard.events'),
+      value: eventsCount,
+      icon: <CalendarIcon className="w-6 h-6" />,
+      iconClass: 'purple',
+    },
+    {
+      label: t('sandbox.dashboard.jobs'),
+      value: jobsCount,
+      icon: <BriefcaseIcon className="w-6 h-6" />,
+      iconClass: 'amber',
+    },
+    {
+      label: t('sandbox.dashboard.mentors'),
+      value: mentorCount,
+      icon: <UserGroupIcon className="w-6 h-6" />,
+      iconClass: 'teal',
+    },
   ];
 
   const dashboardConfig = {
@@ -84,139 +141,297 @@ function DashboardView({ seedData, discipline, activeRole, t }) {
 
   return (
     <div>
-      <div className="sandbox-page-header">
+      <header className="v3-dashboard-page-header">
         <h1>{config.title}</h1>
         <p>{config.subtitle}</p>
-      </div>
+      </header>
 
-      <div className="sandbox-stats-grid">
+      {/* Real V3 stat cards grid */}
+      <section className="v3-stats-grid">
         {stats.map((stat) => (
-          <div key={stat.label} className="sandbox-stat-card">
-            <div className="sandbox-stat-icon">{stat.icon}</div>
-            <div>
-              <div className="sandbox-stat-label">{stat.label}</div>
-              <div className="sandbox-stat-value">{stat.value}</div>
+          <div key={stat.label} className="v3-stat-card" data-testid="stat-card">
+            <div className={`v3-stat-icon ${stat.iconClass}`}>{stat.icon}</div>
+            <div className="v3-stat-content">
+              <div className="v3-stat-label">{stat.label}</div>
+              <div className="v3-stat-value" data-testid="stat-value">
+                {stat.value.toLocaleString()}
+              </div>
             </div>
           </div>
         ))}
-      </div>
+      </section>
 
-      {config.showWorklist && (
-        <div className="sandbox-card">
-          <div className="sandbox-card-header">
-            <h2>{t('sandbox.dashboard.adminWorklist')}</h2>
-          </div>
-          <div className="sandbox-list">
-            <div className="sandbox-list-row">
-              <div className="sandbox-list-info">
-                <div className="sandbox-list-title">{t('sandbox.dashboard.noPending')}</div>
-                <div className="sandbox-list-meta">{t('sandbox.dashboard.noPendingMeta')}</div>
+      <div className="fc-dashboard-content">
+        {/* Admin Worklist — matches AdminDashboardV3 exactly */}
+        {config.showWorklist && (
+          <section className="v3-card">
+            <div className="v3-card-header">
+              <h2>{t('sandbox.dashboard.adminWorklist')}</h2>
+            </div>
+            <div className="fc-job-list">
+              <div className="fc-job-row">
+                <div className="fc-job-info">
+                  <div className="fc-job-title">{t('sandbox.dashboard.noPending')}</div>
+                  <div className="fc-job-meta">{t('sandbox.dashboard.noPendingMeta')}</div>
+                </div>
+                <span className="fc-status-pill fc-status-success">Clear</span>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </section>
+        )}
 
-      <div className="sandbox-callout">
-        <div className="sandbox-callout-icon">💡</div>
+        {/* Recent Alumni — shows first 5 alumni in fc-job-row format */}
+        <section className="v3-card">
+          <div className="v3-card-header">
+            <h2>Recent Alumni</h2>
+          </div>
+          {alumniCount > 0 ? (
+            <div className="fc-job-list">
+              {(seedData.alumni_data || []).slice(0, 5).map((alumnus, i) => (
+                <div key={i} className="fc-job-row">
+                  <div className="fc-request-avatar">
+                    {getInitials(alumnus.name)}
+                  </div>
+                  <div className="fc-job-info">
+                    <div className="fc-job-title">{alumnus.name}</div>
+                    <div className="fc-job-meta">
+                      {alumnus.graduation_year} · {alumnus.degree}
+                      {alumnus.company && ` · ${alumnus.position} at ${alumnus.company}`}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyState message={t('sandbox.directory.noData')} />
+          )}
+        </section>
+
+        {/* Open Jobs — shows first 5 jobs */}
+        <section className="v3-card">
+          <div className="v3-card-header">
+            <h2>Open Jobs</h2>
+          </div>
+          {jobsCount > 0 ? (
+            <div className="fc-job-list">
+              {(seedData.jobs_data || []).slice(0, 5).map((job, i) => (
+                <div key={i} className="fc-job-row">
+                  <div className="fc-job-info">
+                    <div className="fc-job-title">{job.title}</div>
+                    <div className="fc-job-meta">
+                      {job.company} · {job.location} · {job.type}
+                    </div>
+                  </div>
+                  <span className="fc-status-pill fc-status-success">Live</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyState message={t('sandbox.jobs.noData')} />
+          )}
+        </section>
+      </div>
+
+      {/* Tour callout */}
+      <div className="v3-card" style={{ marginTop: '20px', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+        <div style={{ flexShrink: 0 }}><LightBulbIcon className="w-6 h-6" style={{ color: 'var(--fc-accent-text)' }} /></div>
         <div>
-          <div className="sandbox-callout-title">{t('sandbox.dashboard.tourActive')}</div>
-          <div className="sandbox-callout-text">{t('sandbox.dashboard.tourActiveText')}</div>
+          <div style={{ fontWeight: 700, color: 'var(--fc-text-heading)', marginBottom: '4px' }}>
+            {t('sandbox.dashboard.tourActive')}
+          </div>
+          <div style={{ fontSize: '14px', color: 'var(--fc-text-body)', lineHeight: 1.5 }}>
+            {t('sandbox.dashboard.tourActiveText')}
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
+// ═══════════════════════════════════════════════════════════════
+// DIRECTORY VIEW — Matches PenpotDirectoryCard design
+// ═══════════════════════════════════════════════════════════════
 function DirectoryView({ alumni, t }) {
   return (
     <div>
-      <div className="sandbox-page-header">
+      <header className="v3-dashboard-page-header">
         <h1>{t('sandbox.directory.title')}</h1>
         <p>{t('sandbox.directory.subtitle', { count: alumni.length })}</p>
-      </div>
+      </header>
 
       {alumni.length === 0 ? (
-        <EmptyState message={t('sandbox.directory.noData')} />
+        <div className="v3-card">
+          <EmptyState message={t('sandbox.directory.noData')} />
+        </div>
       ) : (
-        <div className="sandbox-list">
-          {alumni.slice(0, 50).map((alumnus, i) => (
-            <div key={i} className="sandbox-list-row">
-              <div className="sandbox-list-info">
-                <div className="sandbox-list-title">{alumnus.name}</div>
-                <div className="sandbox-list-meta">
-                  {alumnus.graduation_year} · {alumnus.degree}
-                  {alumnus.company && ` · ${alumnus.position} at ${alumnus.company}`}
-                  {alumnus.city && ` · ${alumnus.city}, ${alumnus.country}`}
-                </div>
+        <>
+          {/* 3-column grid matching DirectoryGrid */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="directory-grid">
+            {alumni.slice(0, 24).map((alumnus, i) => (
+              <PenpotCard key={i} alumnus={alumnus} />
+            ))}
+          </div>
+
+          {/* Data isolation callout */}
+          <div className="v3-card" style={{ marginTop: '20px', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+            <div style={{ flexShrink: 0 }}><LockClosedIcon className="w-6 h-6" style={{ color: 'var(--fc-primary)' }} /></div>
+            <div>
+              <div style={{ fontWeight: 700, color: 'var(--fc-text-heading)', marginBottom: '4px' }}>
+                {t('sandbox.directory.dataIsolated')}
+              </div>
+              <div style={{ fontSize: '14px', color: 'var(--fc-text-body)', lineHeight: 1.5 }}>
+                {t('sandbox.directory.dataIsolatedText', { count: alumni.length })}
               </div>
             </div>
-          ))}
-        </div>
+          </div>
+        </>
       )}
-
-      <div className="sandbox-callout">
-        <div className="sandbox-callout-icon">🔒</div>
-        <div>
-          <div className="sandbox-callout-title">{t('sandbox.directory.dataIsolated')}</div>
-          <div className="sandbox-callout-text">{t('sandbox.directory.dataIsolatedText', { count: alumni.length })}</div>
-        </div>
-      </div>
     </div>
   );
 }
 
-function EventsView({ events, t }) {
+// PenpotCard — replicates PenpotDirectoryCard visual structure
+function PenpotCard({ alumnus }) {
+  const displayName = toTitleCase(alumnus.name || 'Alumni');
+  const initials = getInitials(displayName);
+  const batch = alumnus.graduation_year;
+  const batchLabel = batch ? `BATCH ${batch}` : null;
+  const company = alumnus.company || null;
+  const position = alumnus.position || null;
+  const degree = alumnus.degree || null;
+  const locationText = [alumnus.city, alumnus.country].filter(Boolean).join(', ') || null;
+
+  // Chips — brand pill colors matching PenpotDirectoryCard
+  const chips = [];
+  if (degree) chips.push({ key: 'degree', label: degree, style: { background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)' } });
+  if (position) chips.push({ key: 'role', label: position, style: { background: 'var(--fc-lavender-bg, var(--fc-primary-soft))', color: 'var(--fc-primary-text)' } });
+  if (company) chips.push({ key: 'company', label: company, style: { background: 'var(--fc-gray-pill, var(--fc-surface-soft))', color: 'var(--fc-text-muted)' } });
+
   return (
-    <div>
-      <div className="sandbox-page-header">
-        <h1>{t('sandbox.events.title')}</h1>
-        <p>{t('sandbox.events.subtitle', { count: events.length })}</p>
-      </div>
+    <article
+      style={{
+        background: 'var(--fc-surface)',
+        border: '1px solid var(--fc-border)',
+        borderRadius: 'var(--fc-radius-card)',
+        boxShadow: 'var(--fc-shadow-card)',
+      }}
+      className="group overflow-hidden transition-all duration-200 hover:-translate-y-0.5"
+      data-testid="directory-card"
+    >
+      {/* Thin colored top accent line */}
+      <div style={{ height: '4px', backgroundColor: 'var(--fc-primary)' }} />
 
-      {events.length === 0 ? (
-        <EmptyState message={t('sandbox.events.noData')} />
-      ) : (
-        <div className="sandbox-list">
-          {events.map((event, i) => (
-            <div key={i} className="sandbox-list-row">
-              <div className="sandbox-list-info">
-                <div className="sandbox-list-title">{event.name}</div>
-                <div className="sandbox-list-meta">
-                  {event.date} · {event.location} · {event.attendees} attendees
-                </div>
-              </div>
-              <span className="sandbox-pill">{event.type}</span>
+      <div className="p-6">
+        {/* Header: avatar + name + batch */}
+        <div className="flex items-start gap-3.5">
+          <div
+            style={{
+              width: '52px',
+              height: '52px',
+              borderRadius: 'var(--fc-radius-avatar, 50%)',
+              backgroundColor: 'var(--fc-primary)',
+              color: 'var(--fc-text-on-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '18px',
+              fontWeight: '700',
+              lineHeight: '1',
+              boxShadow: '0 4px 8px rgba(15, 23, 42, 0.12)',
+              flexShrink: '0',
+            }}
+            aria-hidden="true"
+          >
+            {initials}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="truncate text-base font-bold tracking-tight" style={{ color: 'var(--fc-text-heading)' }} title={displayName}>
+                {displayName}
+              </h3>
             </div>
-          ))}
+            {batchLabel && (
+              <div className="text-xs font-bold tracking-wider mt-1" style={{ color: 'var(--fc-text-muted)', textTransform: 'uppercase' }}>
+                {batchLabel}
+              </div>
+            )}
+          </div>
         </div>
-      )}
-    </div>
+
+        {/* Chips grid */}
+        {chips.length > 0 && (
+          <div className="grid grid-cols-2 gap-2 mt-4">
+            {chips.map((chip) => (
+              <span
+                key={chip.key}
+                className="rounded-full px-3 py-1.5 text-xs font-medium text-center truncate"
+                style={chip.style}
+              >
+                {chip.label}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Location */}
+        {locationText && (
+          <div className="flex items-center gap-1.5 mt-3 text-sm" style={{ color: 'var(--fc-text-body)' }}>
+            <MapPinIcon className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--fc-text-muted)' }} />
+            <span className="truncate">{locationText}</span>
+          </div>
+        )}
+
+        {/* Connection state pill */}
+        <div className="mt-4">
+          <span
+            className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold"
+            style={{ background: 'var(--fc-gray-pill, var(--fc-surface-soft))', color: 'var(--fc-text-muted)' }}
+          >
+            Open to connect
+          </span>
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-2 mt-4">
+          <button
+            type="button"
+            style={{ background: 'var(--fc-primary)', color: 'var(--fc-text-on-primary)', borderRadius: 'var(--fc-radius-button)' }}
+            className="flex-1 px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.98]"
+          >
+            Connect
+          </button>
+          <button
+            type="button"
+            style={{ background: 'var(--fc-surface)', color: 'var(--fc-text-heading)', border: '1px solid var(--fc-border)', borderRadius: 'var(--fc-radius-button)' }}
+            className="px-4 py-2.5 text-sm font-semibold transition-all hover:bg-slate-50 active:scale-[0.98]"
+          >
+            View profile
+          </button>
+        </div>
+      </div>
+    </article>
   );
 }
 
+// ═══════════════════════════════════════════════════════════════
+// JOBS VIEW — Matches JobCard design
+// ═══════════════════════════════════════════════════════════════
 function JobsView({ jobs, t }) {
   return (
     <div>
-      <div className="sandbox-page-header">
+      <header className="v3-dashboard-page-header">
         <h1>{t('sandbox.jobs.title')}</h1>
         <p>{t('sandbox.jobs.subtitle', { count: jobs.length })}</p>
-      </div>
+      </header>
 
       {jobs.length === 0 ? (
-        <EmptyState message={t('sandbox.jobs.noData')} />
+        <div className="v3-card">
+          <EmptyState message={t('sandbox.jobs.noData')} />
+        </div>
       ) : (
-        <div className="sandbox-list">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {jobs.map((job, i) => (
-            <div key={i} className="sandbox-list-row">
-              <div className="sandbox-list-info">
-                <div className="sandbox-list-title">{job.title}</div>
-                <div className="sandbox-list-meta">
-                  {job.company} · {job.location} · {job.type} · {job.salary || '—'}
-                </div>
-              </div>
-              <span className="sandbox-pill">{t('sandbox.jobs.applicants', { count: job.applicants || 0 })}</span>
-            </div>
+            <JobCardView key={i} job={job} t={t} />
           ))}
         </div>
       )}
@@ -224,51 +439,193 @@ function JobsView({ jobs, t }) {
   );
 }
 
+// JobCardView — replicates JobCard visual structure
+function JobCardView({ job, t }) {
+  return (
+    <article
+      className="rounded-2xl border p-5 shadow-sm bg-white focus-within:ring-2 focus-within:ring-ocean-500 focus-within:ring-offset-2"
+      style={{
+        borderColor: 'var(--fc-border)',
+        background: 'var(--fc-surface)',
+      }}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h3 className="text-lg font-semibold leading-snug" style={{ color: 'var(--fc-text-heading)' }}>
+            {job.title}
+          </h3>
+          <p className="text-sm" style={{ color: 'var(--fc-text-body)' }}>{job.company || '—'}</p>
+          <p className="text-xs" style={{ color: 'var(--fc-text-muted)' }}>{job.location || '—'}</p>
+        </div>
+        <div className="flex flex-col items-end gap-1.5">
+          <span
+            className="text-xs font-semibold px-2.5 py-1 rounded-full border"
+            style={{
+              background: 'var(--fc-success-soft)',
+              color: 'var(--fc-success-text)',
+              borderColor: 'var(--fc-success)',
+            }}
+          >
+            Live
+          </span>
+          {job.type && (
+            <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ background: 'var(--fc-primary-soft)', color: 'var(--fc-primary-text)' }}>
+              {job.type}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {job.description && (
+        <div className="mt-3 text-sm leading-relaxed line-clamp-3" style={{ color: 'var(--fc-text-body)' }}>
+          {job.description}
+        </div>
+      )}
+
+      <div className="mt-4 flex items-center justify-between text-xs" style={{ color: 'var(--fc-text-muted)' }}>
+        <span className="font-medium">
+          {t('sandbox.jobs.applicants', { count: job.applicants || 0 })}
+        </span>
+        {job.salary && (
+          <span className="font-medium">{job.salary}</span>
+        )}
+      </div>
+
+      <div className="mt-4 flex gap-2">
+        <button
+          type="button"
+          className="inline-flex items-center justify-center rounded-lg text-sm font-semibold px-4 py-2 shadow-sm transition-all"
+          style={{
+            background: 'var(--fc-primary)',
+            color: 'var(--fc-text-on-primary)',
+            borderRadius: 'var(--fc-radius-button)',
+          }}
+        >
+          Apply now
+        </button>
+        <button
+          type="button"
+          className="inline-flex items-center justify-center rounded-lg border text-sm font-semibold px-4 py-2 transition-all hover:bg-slate-50"
+          style={{
+            borderColor: 'var(--fc-border)',
+            color: 'var(--fc-text-heading)',
+            borderRadius: 'var(--fc-radius-button)',
+          }}
+        >
+          View details
+        </button>
+      </div>
+    </article>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EVENTS VIEW — Uses fc-event-date date boxes
+// ═══════════════════════════════════════════════════════════════
+function EventsView({ events, t }) {
+  return (
+    <div>
+      <header className="v3-dashboard-page-header">
+        <h1>{t('sandbox.events.title')}</h1>
+        <p>{t('sandbox.events.subtitle', { count: events.length })}</p>
+      </header>
+
+      {events.length === 0 ? (
+        <div className="v3-card">
+          <EmptyState message={t('sandbox.events.noData')} />
+        </div>
+      ) : (
+        <div className="v3-card">
+          <div className="fc-event-list">
+            {events.map((event, i) => {
+              const eventDate = event.date ? new Date(event.date) : null;
+              const month = eventDate ? eventDate.toLocaleString('en', { month: 'short' }).toUpperCase() : '—';
+              const day = eventDate ? eventDate.getDate() : '—';
+              return (
+                <div key={i} className="fc-event-row">
+                  {/* Date box — matches fc-event-date */}
+                  <div className="fc-event-date">
+                    <div className="fc-event-month">{month}</div>
+                    <div className="fc-event-day">{day}</div>
+                  </div>
+                  <div className="fc-event-info">
+                    <div className="fc-event-title">{event.name}</div>
+                    <div className="fc-event-meta">
+                      {event.location} · {event.attendees} attendees
+                    </div>
+                  </div>
+                  <span className="fc-status-pill fc-status-success">{event.type || 'Event'}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MENTORSHIP VIEW
+// ═══════════════════════════════════════════════════════════════
 function MentorshipView({ mentors, t }) {
   return (
     <div>
-      <div className="sandbox-page-header">
+      <header className="v3-dashboard-page-header">
         <h1>{t('sandbox.mentorship.title')}</h1>
         <p>{t('sandbox.mentorship.subtitle', { count: mentors.length })}</p>
-      </div>
+      </header>
 
       {mentors.length === 0 ? (
-        <EmptyState message={t('sandbox.mentorship.noData')} />
+        <div className="v3-card">
+          <EmptyState message={t('sandbox.mentorship.noData')} />
+        </div>
       ) : (
-        <div className="sandbox-list">
-          {mentors.map((mentor, i) => (
-            <div key={i} className="sandbox-list-row">
-              <div className="sandbox-list-info">
-                <div className="sandbox-list-title">{mentor.mentor_name}</div>
-                <div className="sandbox-list-meta">
-                  {mentor.expertise} · Mentoring: {mentor.mentee_name} · {mentor.sessions} sessions
+        <div className="v3-card">
+          <div className="fc-job-list">
+            {mentors.map((mentor, i) => (
+              <div key={i} className="fc-job-row">
+                <div className="fc-request-avatar">
+                  {getInitials(mentor.mentor_name)}
                 </div>
+                <div className="fc-job-info">
+                  <div className="fc-job-title">{mentor.mentor_name}</div>
+                  <div className="fc-job-meta">
+                    {mentor.expertise} · Mentoring: {mentor.mentee_name} · {mentor.sessions} sessions
+                  </div>
+                </div>
+                <span className="fc-status-pill fc-status-success">Active</span>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
     </div>
   );
 }
 
+// ═══════════════════════════════════════════════════════════════
+// NEWS VIEW
+// ═══════════════════════════════════════════════════════════════
 function NewsView({ news, t }) {
   return (
     <div>
-      <div className="sandbox-page-header">
+      <header className="v3-dashboard-page-header">
         <h1>{t('sandbox.news.title')}</h1>
-      </div>
+      </header>
 
       {news.length === 0 ? (
-        <EmptyState message={t('sandbox.news.noData')} />
+        <div className="v3-card">
+          <EmptyState message={t('sandbox.news.noData')} />
+        </div>
       ) : (
-        <div className="sandbox-list">
+        <div className="fc-dashboard-content">
           {news.map((item, i) => (
-            <div key={i} className="sandbox-card">
-              <div className="sandbox-list-meta" style={{ marginBottom: '4px' }}>{item.date}</div>
-              <div className="sandbox-list-title">{item.title}</div>
-              <div className="sandbox-list-meta" style={{ marginTop: '4px' }}>{item.content}</div>
-            </div>
+            <article key={i} className="v3-card fc-full-width">
+              <div className="fc-event-meta" style={{ marginBottom: '8px' }}>{item.date}</div>
+              <h2 className="v3-card-title">{item.title}</h2>
+              <p className="v3-card-content" style={{ marginTop: '8px' }}>{item.content}</p>
+            </article>
           ))}
         </div>
       )}
@@ -276,6 +633,9 @@ function NewsView({ news, t }) {
   );
 }
 
+// ═══════════════════════════════════════════════════════════════
+// GROUPS VIEW
+// ═══════════════════════════════════════════════════════════════
 function GroupsView({ t }) {
   const groups = [
     { name: 'Class of 2020', members: 156, posts: 12 },
@@ -285,76 +645,88 @@ function GroupsView({ t }) {
   ];
   return (
     <div>
-      <div className="sandbox-page-header">
+      <header className="v3-dashboard-page-header">
         <h1>{t('sandbox.groups.title')}</h1>
         <p>{t('sandbox.groups.subtitle')}</p>
-      </div>
-      <div className="sandbox-list">
-        {groups.map((g) => (
-          <div key={g.name} className="sandbox-list-row">
-            <div className="sandbox-list-info">
-              <div className="sandbox-list-title">{g.name}</div>
-              <div className="sandbox-list-meta">{t('sandbox.groups.members', { count: g.members, posts: g.posts })}</div>
+      </header>
+      <div className="v3-card">
+        <div className="fc-job-list">
+          {groups.map((g) => (
+            <div key={g.name} className="fc-job-row">
+              <div className="fc-request-avatar">
+                {g.name.charAt(0)}
+              </div>
+              <div className="fc-job-info">
+                <div className="fc-job-title">{g.name}</div>
+                <div className="fc-job-meta">{t('sandbox.groups.members', { count: g.members, posts: g.posts })}</div>
+              </div>
+              <span className="fc-status-pill fc-status-success">Active</span>
             </div>
-            <span className="sandbox-pill">Active</span>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
 }
 
+// ═══════════════════════════════════════════════════════════════
+// CONTRIBUTIONS VIEW
+// ═══════════════════════════════════════════════════════════════
 function ContributionsView({ t }) {
   return (
     <div>
-      <div className="sandbox-page-header">
+      <header className="v3-dashboard-page-header">
         <h1>{t('sandbox.contributions.title')}</h1>
         <p>{t('sandbox.contributions.subtitle')}</p>
-      </div>
-      <div className="sandbox-stats-grid">
-        <div className="sandbox-stat-card">
-          <div className="sandbox-stat-icon">💰</div>
-          <div>
-            <div className="sandbox-stat-label">{t('sandbox.contributions.totalRaised')}</div>
-            <div className="sandbox-stat-value">₹12.4L</div>
+      </header>
+      <section className="v3-stats-grid">
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon teal"><CurrencyDollarIcon className="w-6 h-6" /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">{t('sandbox.contributions.totalRaised')}</div>
+            <div className="v3-stat-value">₹12.4L</div>
           </div>
         </div>
-        <div className="sandbox-stat-card">
-          <div className="sandbox-stat-icon">🤝</div>
-          <div>
-            <div className="sandbox-stat-label">{t('sandbox.contributions.donors')}</div>
-            <div className="sandbox-stat-value">342</div>
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon purple"><UserGroupIcon className="w-6 h-6" /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">{t('sandbox.contributions.donors')}</div>
+            <div className="v3-stat-value">342</div>
           </div>
         </div>
-        <div className="sandbox-stat-card">
-          <div className="sandbox-stat-icon">📈</div>
-          <div>
-            <div className="sandbox-stat-label">{t('sandbox.contributions.avgGift')}</div>
-            <div className="sandbox-stat-value">₹3,630</div>
+        <div className="v3-stat-card">
+          <div className="v3-stat-icon amber"><HeartIcon className="w-6 h-6" /></div>
+          <div className="v3-stat-content">
+            <div className="v3-stat-label">{t('sandbox.contributions.avgGift')}</div>
+            <div className="v3-stat-value">₹3,630</div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
 
+// ═══════════════════════════════════════════════════════════════
+// COMPANY VIEW (Employer)
+// ═══════════════════════════════════════════════════════════════
 function CompanyView({ t }) {
   return (
     <div>
-      <div className="sandbox-page-header">
+      <header className="v3-dashboard-page-header">
         <h1>Company Profile</h1>
         <p>Your company details and hiring team.</p>
-      </div>
-      <div className="sandbox-card">
-        <div className="sandbox-card-header">
+      </header>
+      <div className="v3-card">
+        <div className="v3-card-header">
           <h2>Company Details</h2>
         </div>
-        <div className="sandbox-list">
-          <div className="sandbox-list-row">
-            <div className="sandbox-list-info">
-              <div className="sandbox-list-title">Acme Technologies</div>
-              <div className="sandbox-list-meta">IT Services · Bangalore · 500-1000 employees</div>
+        <div className="fc-job-list">
+          <div className="fc-job-row">
+            <div className="fc-job-info">
+              <div className="fc-job-title">Acme Technologies</div>
+              <div className="fc-job-meta">IT Services · Bangalore · 500-1000 employees</div>
             </div>
+            <span className="fc-status-pill fc-status-success">Verified</span>
           </div>
         </div>
       </div>
@@ -362,6 +734,9 @@ function CompanyView({ t }) {
   );
 }
 
+// ═══════════════════════════════════════════════════════════════
+// PLACEMENT VIEW (Placement Officer)
+// ═══════════════════════════════════════════════════════════════
 function PlacementView({ t }) {
   const drives = [
     { name: 'Campus Drive 2026 — TCS', applicants: 120, selected: 45 },
@@ -370,79 +745,96 @@ function PlacementView({ t }) {
   ];
   return (
     <div>
-      <div className="sandbox-page-header">
+      <header className="v3-dashboard-page-header">
         <h1>Placement Drives</h1>
         <p>Manage campus placement drives and track outcomes.</p>
-      </div>
-      <div className="sandbox-list">
-        {drives.map((d) => (
-          <div key={d.name} className="sandbox-list-row">
-            <div className="sandbox-list-info">
-              <div className="sandbox-list-title">{d.name}</div>
-              <div className="sandbox-list-meta">{d.applicants} applicants · {d.selected} selected · {Math.round((d.selected / d.applicants) * 100)}% selection rate</div>
+      </header>
+      <div className="v3-card">
+        <div className="fc-job-list">
+          {drives.map((d) => (
+            <div key={d.name} className="fc-job-row">
+              <div className="fc-job-info">
+                <div className="fc-job-title">{d.name}</div>
+                <div className="fc-job-meta">
+                  {d.applicants} applicants · {d.selected} selected · {Math.round((d.selected / d.applicants) * 100)}% selection rate
+                </div>
+              </div>
+              <span className="fc-status-pill fc-status-success">Active</span>
             </div>
-            <span className="sandbox-pill">Active</span>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
 }
 
+// ═══════════════════════════════════════════════════════════════
+// ADMIN VIEW
+// ═══════════════════════════════════════════════════════════════
 function AdminView({ t }) {
   return (
     <div>
-      <div className="sandbox-page-header">
+      <header className="v3-dashboard-page-header">
         <h1>Admin Console</h1>
         <p>User management, moderation, and institution settings.</p>
-      </div>
-      <div className="sandbox-card">
-        <div className="sandbox-card-header">
-          <h2>Quick Actions</h2>
-        </div>
-        <div className="sandbox-list">
-          <div className="sandbox-list-row">
-            <div className="sandbox-list-info">
-              <div className="sandbox-list-title">User Management</div>
-              <div className="sandbox-list-meta">Manage users, roles, and permissions</div>
-            </div>
-            <span className="sandbox-pill">→</span>
+      </header>
+      <div className="fc-dashboard-content">
+        <section className="v3-card">
+          <div className="v3-card-header">
+            <h2>User Management</h2>
           </div>
-          <div className="sandbox-list-row">
-            <div className="sandbox-list-info">
-              <div className="sandbox-list-title">Content Moderation</div>
-              <div className="sandbox-list-meta">Review and approve user-generated content</div>
+          <div className="fc-job-list">
+            <div className="fc-job-row fc-clickable-row">
+              <div className="fc-job-info">
+                <div className="fc-job-title">Manage Users</div>
+                <div className="fc-job-meta">Manage users, roles, and permissions</div>
+              </div>
+              <ArrowRightIcon className="w-5 h-5" style={{ color: 'var(--fc-text-muted)' }} />
             </div>
-            <span className="sandbox-pill">→</span>
-          </div>
-          <div className="sandbox-list-row">
-            <div className="sandbox-list-info">
-              <div className="sandbox-list-title">Institution Settings</div>
-              <div className="sandbox-list-meta">Branding, email templates, and configuration</div>
+            <div className="fc-job-row fc-clickable-row">
+              <div className="fc-job-info">
+                <div className="fc-job-title">Content Moderation</div>
+                <div className="fc-job-meta">Review and approve user-generated content</div>
+              </div>
+              <ArrowRightIcon className="w-5 h-5" style={{ color: 'var(--fc-text-muted)' }} />
             </div>
-            <span className="sandbox-pill">→</span>
+            <div className="fc-job-row fc-clickable-row">
+              <div className="fc-job-info">
+                <div className="fc-job-title">Institution Settings</div>
+                <div className="fc-job-meta">Branding, email templates, and configuration</div>
+              </div>
+              <ArrowRightIcon className="w-5 h-5" style={{ color: 'var(--fc-text-muted)' }} />
+            </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );
 }
 
+// ═══════════════════════════════════════════════════════════════
+// LOCKED FEATURE VIEW (Crown Jewels)
+// ═══════════════════════════════════════════════════════════════
 function LockedFeatureView({ featureName, icon, t }) {
   return (
     <div>
-      <div className="sandbox-page-header">
+      <header className="v3-dashboard-page-header">
         <h1>Crown Jewel Feature</h1>
-      </div>
-      <div className="sandbox-empty">
-        <div className="sandbox-empty-icon">{icon}</div>
-        <div className="sandbox-empty-title">Premium Feature</div>
-        <div className="sandbox-empty-text">{featureName}</div>
+      </header>
+      <div className="v3-card">
+        <div className="fc-empty-state">
+          {icon}
+          <div className="fc-empty-title">Premium Feature</div>
+          <div className="fc-empty-text">{featureName}</div>
+        </div>
       </div>
     </div>
   );
 }
 
+// ═══════════════════════════════════════════════════════════════
+// EXPORT VIEW
+// ═══════════════════════════════════════════════════════════════
 function ExportView({ seedData, onTrackActivity, t }) {
   const [exported, setExported] = useState(false);
 
@@ -474,81 +866,94 @@ function ExportView({ seedData, onTrackActivity, t }) {
 
   return (
     <div>
-      <div className="sandbox-page-header">
+      <header className="v3-dashboard-page-header">
         <h1>{t('sandbox.export.title')}</h1>
         <p>{t('sandbox.export.subtitle')}</p>
-      </div>
+      </header>
 
-      <div className="sandbox-callout">
-        <div className="sandbox-callout-icon">✅</div>
+      {/* No lock-in callout */}
+      <div className="v3-card" style={{ display: 'flex', gap: '16px', alignItems: 'flex-start', marginBottom: '20px' }}>
+        <CheckBadgeIcon className="w-6 h-6 flex-shrink-0" style={{ color: 'var(--fc-success)' }} />
         <div>
-          <div className="sandbox-callout-title">{t('sandbox.export.noLockin')}</div>
-          <div className="sandbox-callout-text">{t('sandbox.export.noLockinText')}</div>
+          <div style={{ fontWeight: 700, color: 'var(--fc-text-heading)', marginBottom: '4px' }}>
+            {t('sandbox.export.noLockin')}
+          </div>
+          <div style={{ fontSize: '14px', color: 'var(--fc-text-body)', lineHeight: 1.5 }}>
+            {t('sandbox.export.noLockinText')}
+          </div>
         </div>
       </div>
 
-      <div className="sandbox-list">
-        <button
-          onClick={() => exportToCSV(
-            seedData.alumni_data,
-            'forgecircle_alumni_export.csv',
-            ['name', 'email', 'graduation_year', 'degree', 'company', 'position', 'city', 'country']
-          )}
-          className="sandbox-list-row"
-          style={{ cursor: 'pointer', width: '100%', textAlign: 'left' }}
-        >
-          <div className="sandbox-list-info">
-            <div className="sandbox-list-title">📥 {t('sandbox.export.exportAlumni')}</div>
-            <div className="sandbox-list-meta">{t('sandbox.export.records', { count: (seedData.alumni_data || []).length })}</div>
-          </div>
-          <span className="sandbox-pill">{t('sandbox.export.download')}</span>
-        </button>
+      {/* Export buttons as fc-job-row */}
+      <div className="v3-card">
+        <div className="fc-job-list">
+          <button
+            onClick={() => exportToCSV(
+              seedData.alumni_data,
+              'forgecircle_alumni_export.csv',
+              ['name', 'email', 'graduation_year', 'degree', 'company', 'position', 'city', 'country']
+            )}
+            className="fc-job-row fc-clickable-row"
+            style={{ cursor: 'pointer', width: '100%', textAlign: 'left', background: 'transparent', border: 'none' }}
+          >
+            <div className="fc-job-info">
+              <div className="fc-job-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><ArrowDownTrayIcon className="w-4 h-4" /> {t('sandbox.export.exportAlumni')}</div>
+              <div className="fc-job-meta">{t('sandbox.export.records', { count: (seedData.alumni_data || []).length })}</div>
+            </div>
+            <span className="fc-status-pill fc-status-pending">{t('sandbox.export.download')}</span>
+          </button>
 
-        <button
-          onClick={() => exportToCSV(
-            seedData.events_data,
-            'forgecircle_events_export.csv',
-            ['name', 'date', 'location', 'attendees', 'type']
-          )}
-          className="sandbox-list-row"
-          style={{ cursor: 'pointer', width: '100%', textAlign: 'left' }}
-        >
-          <div className="sandbox-list-info">
-            <div className="sandbox-list-title">📥 {t('sandbox.export.exportEvents')}</div>
-            <div className="sandbox-list-meta">{t('sandbox.export.records', { count: (seedData.events_data || []).length })}</div>
-          </div>
-          <span className="sandbox-pill">{t('sandbox.export.download')}</span>
-        </button>
+          <button
+            onClick={() => exportToCSV(
+              seedData.events_data,
+              'forgecircle_events_export.csv',
+              ['name', 'date', 'location', 'attendees', 'type']
+            )}
+            className="fc-job-row fc-clickable-row"
+            style={{ cursor: 'pointer', width: '100%', textAlign: 'left', background: 'transparent', border: 'none' }}
+          >
+            <div className="fc-job-info">
+              <div className="fc-job-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><ArrowDownTrayIcon className="w-4 h-4" /> {t('sandbox.export.exportEvents')}</div>
+              <div className="fc-job-meta">{t('sandbox.export.records', { count: (seedData.events_data || []).length })}</div>
+            </div>
+            <span className="fc-status-pill fc-status-pending">{t('sandbox.export.download')}</span>
+          </button>
 
-        <button
-          onClick={() => exportToCSV(
-            seedData.jobs_data,
-            'forgecircle_jobs_export.csv',
-            ['title', 'company', 'location', 'type', 'salary', 'applicants']
-          )}
-          className="sandbox-list-row"
-          style={{ cursor: 'pointer', width: '100%', textAlign: 'left' }}
-        >
-          <div className="sandbox-list-info">
-            <div className="sandbox-list-title">📥 {t('sandbox.export.exportJobs')}</div>
-            <div className="sandbox-list-meta">{t('sandbox.export.records', { count: (seedData.jobs_data || []).length })}</div>
-          </div>
-          <span className="sandbox-pill">{t('sandbox.export.download')}</span>
-        </button>
+          <button
+            onClick={() => exportToCSV(
+              seedData.jobs_data,
+              'forgecircle_jobs_export.csv',
+              ['title', 'company', 'location', 'type', 'salary', 'applicants']
+            )}
+            className="fc-job-row fc-clickable-row"
+            style={{ cursor: 'pointer', width: '100%', textAlign: 'left', background: 'transparent', border: 'none' }}
+          >
+            <div className="fc-job-info">
+              <div className="fc-job-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><ArrowDownTrayIcon className="w-4 h-4" /> {t('sandbox.export.exportJobs')}</div>
+              <div className="fc-job-meta">{t('sandbox.export.records', { count: (seedData.jobs_data || []).length })}</div>
+            </div>
+            <span className="fc-status-pill fc-status-pending">{t('sandbox.export.download')}</span>
+          </button>
+        </div>
       </div>
 
       {exported && (
-        <div className="sandbox-callout">
-          <div className="sandbox-callout-icon">✅</div>
+        <div className="v3-card" style={{ marginTop: '20px', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+          <CheckBadgeIcon className="w-6 h-6 flex-shrink-0" style={{ color: 'var(--fc-success)' }} />
           <div>
-            <div className="sandbox-callout-title">{t('sandbox.export.downloaded')}</div>
-            <div className="sandbox-callout-text">{t('sandbox.export.downloadedText')}</div>
+            <div style={{ fontWeight: 700, color: 'var(--fc-text-heading)', marginBottom: '4px' }}>
+              {t('sandbox.export.downloaded')}
+            </div>
+            <div style={{ fontSize: '14px', color: 'var(--fc-text-body)', lineHeight: 1.5 }}>
+              {t('sandbox.export.downloadedText')}
+            </div>
           </div>
         </div>
       )}
 
-      <div className="sandbox-card">
-        <div className="sandbox-card-header">
+      {/* API Access Preview */}
+      <div className="v3-card" style={{ marginTop: '20px' }}>
+        <div className="v3-card-header">
           <h2>{t('sandbox.export.apiAccess')}</h2>
         </div>
         <pre style={{
@@ -575,12 +980,28 @@ curl -X GET \\
   );
 }
 
+// ═══════════════════════════════════════════════════════════════
+// SHARED HELPERS
+// ═══════════════════════════════════════════════════════════════
 function EmptyState({ message }) {
   return (
-    <div className="sandbox-empty">
-      <div className="sandbox-empty-icon">📭</div>
-      <div className="sandbox-empty-title">No data yet</div>
-      <div className="sandbox-empty-text">{message}</div>
+    <div className="fc-empty-state">
+      <ExclamationCircleIcon className="fc-empty-icon" />
+      <div className="fc-empty-title">No data yet</div>
+      <div className="fc-empty-text">{message}</div>
     </div>
   );
+}
+
+function toTitleCase(str) {
+  if (!str) return str;
+  return str.toLowerCase().split(' ').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+function getInitials(name) {
+  if (!name) return '?';
+  const parts = name.split(' ').filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }

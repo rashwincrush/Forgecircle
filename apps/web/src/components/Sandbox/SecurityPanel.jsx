@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
+import { LockClosedIcon, ShieldCheckIcon, CalendarDaysIcon } from '@heroicons/react/24/outline';
 import './sandbox-v3.css';
 
 const COMPLIANCE = {
@@ -95,7 +96,7 @@ export default function SecurityPanel({ onClose, leadData }) {
             <>
               <div className="sandbox-card">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                  <span>🔐</span>
+                  <LockClosedIcon className="w-5 h-5" />
                   <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--fc-text-heading)', margin: 0 }}>Encryption</h3>
                 </div>
                 <ul style={{ fontSize: '13px', color: 'var(--fc-text-body)', lineHeight: 1.6, paddingLeft: '20px', margin: 0 }}>
@@ -108,7 +109,7 @@ export default function SecurityPanel({ onClose, leadData }) {
 
               <div className="sandbox-card">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                  <span>🛡️</span>
+                  <ShieldCheckIcon className="w-5 h-5" />
                   <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--fc-text-heading)', margin: 0 }}>Data Isolation (RLS)</h3>
                 </div>
                 <p style={{ fontSize: '13px', color: 'var(--fc-text-body)', marginBottom: '12px' }}>
@@ -128,7 +129,7 @@ export default function SecurityPanel({ onClose, leadData }) {
 
               <div className="sandbox-card">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                  <span>📅</span>
+                  <CalendarDaysIcon className="w-5 h-5" />
                   <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--fc-text-heading)', margin: 0 }}>Data Retention</h3>
                 </div>
                 <ul style={{ fontSize: '13px', color: 'var(--fc-text-body)', lineHeight: 1.6, paddingLeft: '20px', margin: 0 }}>

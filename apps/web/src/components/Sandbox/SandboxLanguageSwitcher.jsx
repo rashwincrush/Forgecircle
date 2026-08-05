@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { ChevronDownIcon, CheckIcon, LockClosedIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
 import { LOCALE_METADATA } from '../../hooks/useTenantLocales';
 import './sandbox-v3.css';
 
@@ -46,9 +47,9 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
           {isLocked && <div className="sandbox-dropdown-item-desc">Add-on · {meta.englishName}</div>}
         </div>
         {activeLocale === locale && !isLocked && (
-          <span style={{ marginLeft: 'auto', color: 'var(--fc-primary)' }}>✓</span>
+          <CheckIcon className="w-4 h-4" style={{ marginLeft: 'auto', color: 'var(--fc-primary)' }} />
         )}
-        {isLocked && <span style={{ marginLeft: 'auto', fontSize: '12px' }}>🔒</span>}
+        {isLocked && <LockClosedIcon className="w-4 h-4" style={{ marginLeft: 'auto', color: 'var(--fc-text-light)' }} />}
       </button>
     );
   };
@@ -62,19 +63,25 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
       >
         <span style={{ fontSize: '16px' }}>{current.flag || '🌐'}</span>
         <span>{current.nativeName}</span>
-        <span style={{ opacity: 0.5, fontSize: '10px' }}>▼</span>
+        <ChevronDownIcon className="w-3 h-3" style={{ opacity: 0.5 }} />
       </button>
 
       {open && (
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setOpen(false)} />
           <div className="sandbox-dropdown" style={{ maxWidth: '320px' }}>
-            <div className="sandbox-dropdown-header">🌐 Language Switcher · 22 Indian languages · NEP 2020</div>
-            <div className="sandbox-dropdown-header" style={{ color: 'var(--fc-success-text)', borderBottom: 'none' }}>✅ Try them now</div>
+            <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <GlobeAltIcon className="w-4 h-4" /> Language Switcher · 22 Indian languages · NEP 2020
+            </div>
+            <div className="sandbox-dropdown-header" style={{ color: 'var(--fc-success-text)', borderBottom: 'none' }}>Try them now</div>
             {UNLOCKED_LANGUAGES.map((locale) => renderLanguageButton(locale, false))}
-            <div className="sandbox-dropdown-header">🔒 Indian languages (add-on)</div>
+            <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <LockClosedIcon className="w-4 h-4" /> Indian languages (add-on)
+            </div>
             {LOCKED_INDIAN.map((locale) => renderLanguageButton(locale, true))}
-            <div className="sandbox-dropdown-header">🔒 International (enterprise)</div>
+            <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <LockClosedIcon className="w-4 h-4" /> International (enterprise)
+            </div>
             {LOCKED_INTERNATIONAL.map((locale) => renderLanguageButton(locale, true))}
           </div>
         </>
@@ -86,6 +93,7 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
           <div className="sandbox-card" style={{ position: 'relative', maxWidth: '400px', margin: '0 auto' }}>
             <div style={{ textAlign: 'center', marginBottom: '16px' }}>
               <span style={{ fontSize: '32px' }}>{LOCALE_METADATA[showLockedInfo]?.flag || '🌐'}</span>
+
               <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--fc-text-heading)', marginTop: '8px' }}>
                 {LOCALE_METADATA[showLockedInfo]?.nativeName}
               </h3>

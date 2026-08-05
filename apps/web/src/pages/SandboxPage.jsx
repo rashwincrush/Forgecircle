@@ -16,6 +16,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 import { useTranslation } from 'react-i18next';
+import { ShieldCheckIcon } from '@heroicons/react/24/outline';
 import SandboxTimer from '../components/Sandbox/SandboxTimer';
 import SandboxSidebar from '../components/Sandbox/SandboxSidebar';
 import SandboxContent from '../components/Sandbox/SandboxContent';
@@ -188,7 +189,7 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
               title={t('sandbox.header.security')}
               aria-label={t('sandbox.header.security')}
             >
-              🛡️
+              <ShieldCheckIcon className="w-4 h-4" />
             </button>
             <button
               onClick={handleEndEarly}
@@ -218,6 +219,7 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
         <GuidedTour
           step={tourStep}
           onNext={() => setTourStep((s) => s + 1)}
+          onBack={() => setTourStep((s) => Math.max(0, s - 1))}
           onSkip={() => setShowTour(false)}
           onComplete={() => setShowTour(false)}
           onNavigateFeature={setActiveFeature}

@@ -6,6 +6,14 @@
 import React, { useState } from 'react';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
+import {
+  ChartBarIcon,
+  EnvelopeIcon,
+  AdjustmentsHorizontalIcon,
+  KeyIcon,
+  BuildingOffice2Icon,
+  CheckBadgeIcon,
+} from '@heroicons/react/24/outline';
 import './sandbox-v3.css';
 
 const PRICING_PLANS = [
@@ -37,11 +45,11 @@ const PRICING_PLANS = [
 ];
 
 const CROWN_JEWELS = [
-  { icon: '📈', name: 'Advanced Analytics', description: 'Engagement metrics, alumni ROI tracking, placement outcomes' },
-  { icon: '📧', name: 'Bulk Email Campaigns', description: 'Send targeted emails to segments of your alumni base' },
-  { icon: '🎨', name: 'Custom Branding', description: 'Your logo, colors, domain — white-label the platform' },
-  { icon: '🔑', name: 'API Keys & Webhooks', description: 'Integrate with your existing systems' },
-  { icon: '🏛️', name: 'Multi-campus', description: 'Manage multiple campuses from one dashboard' },
+  { Icon: ChartBarIcon, name: 'Advanced Analytics', description: 'Engagement metrics, alumni ROI tracking, placement outcomes' },
+  { Icon: EnvelopeIcon, name: 'Bulk Email Campaigns', description: 'Send targeted emails to segments of your alumni base' },
+  { Icon: AdjustmentsHorizontalIcon, name: 'Custom Branding', description: 'Your logo, colors, domain — white-label the platform' },
+  { Icon: KeyIcon, name: 'API Keys & Webhooks', description: 'Integrate with your existing systems' },
+  { Icon: BuildingOffice2Icon, name: 'Multi-campus', description: 'Manage multiple campuses from one dashboard' },
 ];
 
 export default function SessionEndScreen({ sessionData, leadData, rolesTried, languagesTried, onExit }) {
@@ -78,7 +86,9 @@ export default function SessionEndScreen({ sessionData, leadData, rolesTried, la
       <main style={{ flex: 1, maxWidth: '1024px', margin: '0 auto', padding: '48px 24px' }} role="main">
         {/* Session Summary */}
         <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-          <span className="sandbox-pill" style={{ marginBottom: '16px' }}>✅ Session Complete</span>
+          <span className="sandbox-pill" style={{ marginBottom: '16px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <CheckBadgeIcon className="w-4 h-4" /> Session Complete
+          </span>
           <h1 style={{ fontSize: '32px', fontWeight: 800, color: 'var(--fc-text-heading)', marginBottom: '12px', letterSpacing: '-0.5px' }}>
             You explored ForgeCircle for 15 minutes
           </h1>
@@ -119,7 +129,7 @@ export default function SessionEndScreen({ sessionData, leadData, rolesTried, la
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
             {CROWN_JEWELS.map((jewel) => (
               <div key={jewel.name} className="sandbox-list-row">
-                <span style={{ fontSize: '24px', flexShrink: 0 }}>{jewel.icon}</span>
+                <jewel.Icon className="w-6 h-6" style={{ flexShrink: 0, color: 'var(--fc-primary)' }} />
                 <div className="sandbox-list-info">
                   <div className="sandbox-list-title">{jewel.name}</div>
                   <div className="sandbox-list-meta">{jewel.description}</div>
@@ -176,7 +186,9 @@ export default function SessionEndScreen({ sessionData, leadData, rolesTried, la
         <div className="sandbox-card" style={{ textAlign: 'center' }}>
           {demoRequested ? (
             <>
-              <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--fc-text-heading)', marginBottom: '8px' }}>✅ Demo requested!</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--fc-text-heading)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <CheckBadgeIcon className="w-5 h-5" style={{ color: 'var(--fc-success)' }} /> Demo requested!
+              </h3>
               <p style={{ fontSize: '14px', color: 'var(--fc-text-muted)' }}>
                 We'll reach out within 24 hours to schedule your personalized demo.
               </p>
