@@ -78,7 +78,14 @@ const TenantCard = ({ tenant, members, entitlements, onEdit, onManageMembers, on
               <button type="button" onClick={() => onManageMembers(tenant)} className="fc-tenant-btn fc-tenant-btn-primary">+ Add Member</button>
             </div>
             <div className="fc-tenant-members">
-              {members?.length === 0 && <span className="fc-empty-inline">No members yet</span>}
+              {members?.length === 0 && (
+                <div className="fc-empty-inline">
+                  <div>No members yet</div>
+                  <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                    Use &quot;+ Add Member&quot; to invite users to this tenant.
+                  </div>
+                </div>
+              )}
               {members?.map((m) => (
                 <div key={m.user_id} className="fc-tenant-member-row">
                   <span className="fc-tenant-member-name">{m.profiles?.full_name || m.profiles?.email || m.user_id.slice(0, 8)}</span>

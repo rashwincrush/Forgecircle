@@ -252,7 +252,12 @@ export default function TenantPackageSettings() {
         {billingLoading ? (
           <p className="text-[var(--fc-text-muted)]">Loading billing history…</p>
         ) : invoices.length === 0 ? (
-          <p className="text-[var(--fc-text-muted)]">No billing records found.</p>
+          <div>
+            <p className="text-[var(--fc-text-muted)]">No billing records found.</p>
+            <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+              Billing records will appear here once a package is assigned to this tenant.
+            </div>
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

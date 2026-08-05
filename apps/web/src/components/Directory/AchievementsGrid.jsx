@@ -44,7 +44,12 @@ export default function AchievementsGrid({ achievements, isLoading }) {
 
   if (!hasAny) {
     return (
-      <p className="text-sm" style={{ color: 'var(--fc-text-muted)' }}>No achievements added yet.</p>
+      <div>
+        <p className="text-sm" style={{ color: 'var(--fc-text-muted)' }}>No achievements added yet.</p>
+        <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+          Add achievements in your profile to highlight awards, certifications, and milestones.
+        </div>
+      </div>
     );
   }
 

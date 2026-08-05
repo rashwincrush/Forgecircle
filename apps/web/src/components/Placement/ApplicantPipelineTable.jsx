@@ -261,7 +261,12 @@ export default function ApplicantPipelineTable({
     const history = app.status_history || app.timeline || app.status_changes;
     if (!history || !Array.isArray(history) || history.length === 0) {
       return (
-        <div className="text-xs text-gray-400 italic">No status history available.</div>
+        <div>
+          <div className="text-xs text-gray-400 italic">No status history available.</div>
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            Status updates will appear here once the applicant&apos;s pipeline changes.
+          </div>
+        </div>
       );
     }
     return (

@@ -247,6 +247,9 @@ const PaymentVerificationQueue = () => {
               Attendees haven't submitted payments yet for <strong>{selectedEvent.title}</strong>.
             </p>
           )}
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            Payment submissions will appear here once attendees upload payment references.
+          </div>
         </div>
       ) : (
         <div className="bg-white rounded-lg border shadow-sm overflow-hidden">

@@ -507,7 +507,12 @@ export default function AdminCompaniesPage() {
                 </div>
                 <div className="p-3 space-y-2 max-h-[600px] overflow-y-auto">
                   {items.length === 0 ? (
-                    <p className="text-xs text-gray-400 text-center py-4">No companies</p>
+                    <div className="text-center py-4">
+                      <p className="text-xs text-gray-400">No companies</p>
+                      <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                        Add a company or drag one in from another column.
+                      </div>
+                    </div>
                   ) : (
                     items.map((company) => (
                       <div

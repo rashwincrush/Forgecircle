@@ -348,7 +348,12 @@ export default function PlatformUserManagement() {
                   <div className="mt-2">
                     <div className="text-xs font-semibold text-[var(--fc-text-heading)]">Institution memberships</div>
                     {membershipsForUser(u.id).length === 0 ? (
-                      <p className="text-xs text-[var(--fc-text-muted)]">No institution memberships.</p>
+                      <div>
+                        <p className="text-xs text-[var(--fc-text-muted)]">No institution memberships.</p>
+                        <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                          Assign this user to an institution to grant tenant access.
+                        </div>
+                      </div>
                     ) : (
                       <ul className="mt-1 space-y-1">
                         {membershipsForUser(u.id).map((m) => (

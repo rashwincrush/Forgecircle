@@ -227,7 +227,12 @@ function PublicProfileView({ data, originalData }) {
             {data.about ? (
               <p className="text-slate-700 whitespace-pre-wrap">{data.about}</p>
             ) : (
-              <p className="text-slate-500 italic">No bio added yet.</p>
+              <div>
+                <p className="text-slate-500 italic">No bio added yet.</p>
+                <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                  Edit your profile to add a short bio that visitors will see.
+                </div>
+              </div>
             )}
           </div>
 
@@ -245,7 +250,12 @@ function PublicProfileView({ data, originalData }) {
                 ))}
               </div>
             ) : (
-              <p className="text-slate-500 italic">No work experience added yet.</p>
+              <div>
+                <p className="text-slate-500 italic">No work experience added yet.</p>
+                <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                  Add your work experience in profile settings to showcase your career journey.
+                </div>
+              </div>
             )}
           </div>
 

@@ -681,7 +681,12 @@ const AlumniProfile = () => {
                     </span>
                   ))
                 ) : (
-                  <p className="text-sm" style={{ color: 'var(--fc-text-muted)' }}>No skills listed.</p>
+                  <div>
+                    <p className="text-sm" style={{ color: 'var(--fc-text-muted)' }}>No skills listed.</p>
+                    <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                      This alumnus hasn&apos;t added skills to their profile yet.
+                    </div>
+                  </div>
                 )}
               </div>
             </div>

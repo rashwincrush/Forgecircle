@@ -376,7 +376,12 @@ export default function AdminDriveInterviewsPage({ embedded = false }) {
                 <tbody className="bg-white divide-y divide-gray-200">
                   {interviews.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-6 py-8 text-center text-gray-500">No interviews scheduled.</td>
+                      <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
+                        No interviews scheduled.
+                        <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                          Select an applicant and use &quot;Schedule Interview&quot; to add a round.
+                        </div>
+                      </td>
                     </tr>
                   )}
                   {interviews.map((app) => (
@@ -556,9 +561,12 @@ function FeedbackTimeline({ applicant }) {
 
   if (timeline.length === 0) {
     return (
-      <p className="text-sm text-gray-500 text-center py-6" data-testid="feedback-timeline-empty">
-        No feedback recorded yet.
-      </p>
+      <div className="text-center py-6" data-testid="feedback-timeline-empty">
+        <p className="text-sm text-gray-500">No feedback recorded yet.</p>
+        <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+          Use the &quot;Feedback&quot; button on an applicant to record interview feedback.
+        </div>
+      </div>
     );
   }
 
@@ -598,7 +606,12 @@ function FeedbackTimeline({ applicant }) {
             {entry.feedback ? (
               <p className="text-sm text-gray-700 whitespace-pre-wrap">{entry.feedback}</p>
             ) : (
-              <p className="text-sm text-gray-400 italic">No feedback text recorded.</p>
+              <div>
+                <p className="text-sm text-gray-400 italic">No feedback text recorded.</p>
+                <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                  Edit this round to add written feedback notes.
+                </div>
+              </div>
             )}
           </div>
         </li>

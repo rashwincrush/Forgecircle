@@ -122,9 +122,12 @@ export default function AdditionalDegreesForm() {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-gray-500 mb-3">
-          No additional degrees added yet.
-        </p>
+        <div className="mb-3">
+          <p className="text-sm text-gray-500">No additional degrees added yet.</p>
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            Use &quot;Add another degree&quot; below to record additional qualifications.
+          </div>
+        </div>
       )}
 
       {/* Add New Degree Form */}

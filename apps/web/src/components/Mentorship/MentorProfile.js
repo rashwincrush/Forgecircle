@@ -281,7 +281,12 @@ const MentorProfile = () => {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-500">No expertise tags added yet.</p>
+              <div>
+                <p className="text-sm text-gray-500">No expertise tags added yet.</p>
+                <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                  Add expertise tags in mentor settings to help mentees find relevant mentors.
+                </div>
+              </div>
             )}
           </div>
 

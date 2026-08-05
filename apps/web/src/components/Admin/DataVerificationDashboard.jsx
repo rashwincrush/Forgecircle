@@ -229,7 +229,7 @@ export default function DataVerificationDashboard() {
                 { key: 'created_by', label: 'Created By' },
               ]}
               rows={companies}
-              empty="No companies in sample"
+              empty={<>No companies in sample<div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>Companies will appear here once records are created in the system.</div></>}
             />
           </Section>
         </>

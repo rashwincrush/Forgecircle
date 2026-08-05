@@ -798,7 +798,12 @@ function TenantFeatureFlags({ tenantId }) {
         Override global feature flags for this tenant. Enabled flags take precedence over global settings.
       </p>
       {globalFlags.length === 0 ? (
-        <p className="text-sm text-slate-800">No global feature flags configured.</p>
+        <div>
+          <p className="text-sm text-slate-800">No global feature flags configured.</p>
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+            Create global feature flags in Platform Settings to enable tenant-level overrides here.
+          </div>
+        </div>
       ) : (
         <div className="divide-y divide-slate-100">
           {globalFlags.map((gf) => {

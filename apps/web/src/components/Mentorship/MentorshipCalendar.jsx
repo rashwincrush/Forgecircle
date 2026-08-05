@@ -135,9 +135,12 @@ const MentorshipCalendar = () => {
 
       <Paper sx={{ p: 2, height: 600 }}>
         {events.length === 0 ? (
-          <Box display="flex" justifyContent="center" alignItems="center" height={560}>
+          <Box display="flex" flexDirection="column" justifyContent="center" alignItems="center" height={560}>
             <Typography variant="body1" color="textSecondary">
               No scheduled sessions found
+            </Typography>
+            <Typography variant="caption" style={{ marginTop: '4px', color: '#6b7280', fontSize: '13px' }}>
+              Schedule a session from a mentorship relationship to see it on the calendar.
             </Typography>
           </Box>
         ) : (

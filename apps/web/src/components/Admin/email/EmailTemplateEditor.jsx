@@ -445,7 +445,12 @@ export default function EmailTemplateEditor() {
                       <div className="spinner" aria-hidden="true" />
                     </div>
                   ) : versions.length === 0 ? (
-                    <p className="text-sm text-[var(--fc-text-muted)]">No version history available</p>
+                    <div>
+                      <p className="text-sm text-[var(--fc-text-muted)]">No version history available</p>
+                      <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                        Save changes to this template to create the first version.
+                      </div>
+                    </div>
                   ) : (
                     <div className="space-y-3 max-h-96 overflow-y-auto">
                       {versions.map((version) => (

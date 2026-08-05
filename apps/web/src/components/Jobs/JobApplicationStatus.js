@@ -188,9 +188,14 @@ const JobApplicationStatus = () => {
                             "{app.rejection_reason}"
                           </p>
                         ) : (
-                          <p className="text-sm text-red-600/70">
-                            No feedback provided
-                          </p>
+                          <div>
+                            <p className="text-sm text-red-600/70">
+                              No feedback provided
+                            </p>
+                            <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                              The employer did not include a reason with this rejection.
+                            </div>
+                          </div>
                         )}
                       </div>
                     )}

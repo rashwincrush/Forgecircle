@@ -741,6 +741,9 @@ const Analytics = () => {
                   <div className="text-center py-8">
                     <BellIcon className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                     <p className="text-sm text-gray-500">No recent activity</p>
+                    <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                      Activity will appear here as users interact with the platform.
+                    </div>
                   </div>
                 )}
               </div>
@@ -888,7 +891,12 @@ const Analytics = () => {
                   <div className="glass-card rounded-lg p-6">
                     <h4 className="font-medium text-gray-900 mb-4">Category Breakdown</h4>
                     {newsAnalytics.categoryStats.length === 0 ? (
-                      <p className="text-gray-500 text-sm text-center py-4">No categories</p>
+                      <div className="py-4">
+                        <p className="text-gray-500 text-sm text-center">No categories</p>
+                        <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }} className="text-center">
+                          Assign categories to news articles to see a breakdown here.
+                        </div>
+                      </div>
                     ) : (
                       <div className="space-y-2">
                         {newsAnalytics.categoryStats.map((cat) => (

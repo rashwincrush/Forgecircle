@@ -492,7 +492,12 @@ export default function MentorshipRelationshipCard({
               Loading sessions...
             </div>
           ) : historyList.length === 0 ? (
-            <p className="text-sm text-slate-500">No completed sessions yet.</p>
+            <div>
+              <p className="text-sm text-slate-500">No completed sessions yet.</p>
+              <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                Completed sessions will appear here once a mentoring session is marked as done.
+              </div>
+            </div>
           ) : (
             <div className="space-y-2">
               {historyList.map((sess) => (
@@ -516,7 +521,11 @@ export default function MentorshipRelationshipCard({
                         <span className="text-slate-600">Mentee rated: {sess.mentee_rating}/5</span>
                       )}
                       {!sess.mentor_rating && !sess.mentee_rating && (
-                        <span className="text-slate-500">No feedback yet</span>
+                        <span className="text-slate-500">No feedback yet
+                          <span style={{ display: 'block', fontSize: '13px', marginTop: '2px', color: '#6b7280' }}>
+                            Rate this session to share feedback.
+                          </span>
+                        </span>
                       )}
                     </div>
                   </div>

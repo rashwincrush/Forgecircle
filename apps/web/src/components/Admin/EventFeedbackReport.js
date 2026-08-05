@@ -176,7 +176,12 @@ const EventFeedbackReport = () => {
             );
           })
         ) : (
-          <p>No feedback has been submitted for this event yet.</p>
+          <div>
+            <p>No feedback has been submitted for this event yet.</p>
+            <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+              Feedback will appear here once attendees submit their responses after the event.
+            </div>
+          </div>
         )}
       </div>
     </div>

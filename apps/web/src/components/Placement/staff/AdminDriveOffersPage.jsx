@@ -272,7 +272,12 @@ export default function AdminDriveOffersPage({ embedded = false }) {
               <tbody className="bg-white divide-y divide-gray-200">
                 {offers.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-gray-500">No offers created yet.</td>
+                    <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
+                      No offers created yet.
+                      <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                        Use the &quot;Add Offer&quot; button above to record a placement offer for a student.
+                      </div>
+                    </td>
                   </tr>
                 )}
                 {offers.map((offer) => (

@@ -335,6 +335,9 @@ const NotificationsPage = () => {
           {incomingRequests.length === 0 && outgoingRequests.length === 0 && (
             <div className="fc-card p-6 text-center">
               <p className="fc-body">No pending connection requests</p>
+              <div style={{ fontSize: '13px', marginTop: '4px', color: '#6b7280' }}>
+                New connection requests will appear here. Use the Directory to find and connect with others.
+              </div>
             </div>
           )}
         </div>

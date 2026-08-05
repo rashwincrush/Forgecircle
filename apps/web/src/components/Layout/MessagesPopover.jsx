@@ -120,7 +120,7 @@ export default function MessagesPopover() {
                 <p className="text-xs text-gray-500">
                   {pendingConnections > 0
                     ? `${pendingConnections} pending`
-                    : 'No pending requests'}
+                    : 'No pending requests — browse the Directory to connect'}
                 </p>
               </div>
               {pendingConnections > 0 && (
