@@ -809,6 +809,16 @@ const EventDetail = () => {
                 {eventStatus.text}
               </span>
             </div>
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-medium rounded-full ${event.allow_students ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                {event.allow_students ? 'Students allowed' : 'Alumni only'}
+              </span>
+              {event.allow_waitlist && (
+                <span className="inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-full bg-blue-50 text-blue-700">
+                  Waitlist enabled
+                </span>
+              )}
+            </div>
             {isPaidEvent && (
               <div className="mt-2 flex items-center gap-2">
                 <span className="px-2 py-0.5 text-xs font-semibold bg-slate-100 text-slate-800 rounded-full">

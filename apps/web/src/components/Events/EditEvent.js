@@ -11,7 +11,7 @@ import { toast } from 'react-hot-toast';
 import { AlertCircle } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { useTenantPlan } from '../../contexts/TenantContext';
+import { useTenantPlan, useTenantSupportsStudentAudience } from '../../contexts/TenantContext';
 import { mergeAndConvertToUTC, formatInIST, convertToUTCFromIST } from '../../utils/timezone';
 import AccessDenied from '../Auth/AccessDenied';
 import { upsertEventPaymentSettings, getEventPaymentSettings } from '../../api/payments';
@@ -28,7 +28,8 @@ const EditEvent = () => {
   const queryClient = useQueryClient();
   const { user, hasPermission, profile } = useAuth();
   const tenantPlan = useTenantPlan();
-  const showStudentAudience = !['placements'].includes(tenantPlan);
+  const { data: supportsStudentAudience } = useTenantSupportsStudentAudience();
+  const showStudentAudience = supportsStudentAudience !== false;
   const eventPaymentsEnabled = useFeatureFlag('event_payments_enabled');
   const { data: linkedGivingItems } = useAlumniGivingItemsForEntity('event', id);
   const hasLinkedGivingItem = linkedGivingItems && linkedGivingItems.length > 0;

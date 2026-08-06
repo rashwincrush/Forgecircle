@@ -181,4 +181,23 @@ export function useTenantPlan() {
   return config?.data?.plan || 'alumni_connect';
 }
 
+export function useTenantSupportsStudentAudience() {
+  return useQuery({
+    queryKey: ['tenant-supports-student-audience'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .schema('public')
+        .rpc('is_package_supporting_student_audience');
+      if (error) {
+        // Fail open for unknown/broken packages to avoid blocking forms
+        console.warn('is_package_supporting_student_audience failed:', error);
+        return true;
+      }
+      return !!data;
+    },
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+}
+
 export { DEFAULT_TENANT_ID, defaultTenant };
