@@ -201,8 +201,8 @@ const DisciplinesTab = React.memo(function DisciplinesTab({ canManage }) {
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    // T2-F005 FIX: disciplines table has no RLS — client-side guard only.
-    // TODO: Apply disciplines_rls migration when MCP is available.
+    // T2-F005: disciplines table has RLS with platform-only write policy.
+    // Client-side guard is defense-in-depth — server enforces via RLS.
     if (!canManage) {
       toast.error('You do not have permission to delete disciplines.');
       return;
