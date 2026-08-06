@@ -144,7 +144,7 @@ export default function Hero() {
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
-            <p className="text-gray-600 mb-6">20-minute walkthrough. We will show you the platform, discuss your institution's needs, and set up a pilot.</p>
+            <p className="text-gray-600 mb-6">20-minute walkthrough. We will show you the platform, discuss your institution&apos;s needs, and set up a pilot.</p>
             <form onSubmit={async (e) => {
               e.preventDefault()
               setShowDemoModal(false)

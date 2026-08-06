@@ -137,12 +137,12 @@ export default function CTA() {
                 <p className="text-gray-600 mb-6">
                   {activeForm === 'demo' && 'Book a 20-minute walkthrough of the ForgeCircle platform.'}
                   {activeForm === 'casestudy' && 'Enter your email to receive the launch partner case study.'}
-                  {activeForm === 'contact' && 'Tell us about your needs and we\'ll get back to you.'}
+                  {activeForm === 'contact' && 'Tell us about your needs and we&apos;ll get back to you.'}
                 </p>
                 <form className="space-y-4" onSubmit={handleSubmit}>
                   {submitStatus === 'success' && (
                     <div className="bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg p-3">
-                      Thank you! Your request has been submitted. We'll be in touch within 24 hours.
+                      Thank you! Your request has been submitted. We&apos;ll be in touch within 24 hours.
                     </div>
                   )}
                   {submitStatus === 'error' && (

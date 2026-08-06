@@ -117,7 +117,7 @@ export default function InstitutionTypeSelector() {
               {current.testimonials.map((t, i) => (
                 <div key={i} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                   <blockquote className="text-lg text-gray-700 leading-relaxed mb-4">
-                    "{t.quote}"
+                    &ldquo;{t.quote}&rdquo;
                   </blockquote>
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-white font-bold text-sm">
