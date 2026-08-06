@@ -20080,3 +20080,20 @@ BEGIN
 END;
 $function$;
 
+-- ============================================================================
+-- Migration: 20260807_040100_events_p0_rls_and_views
+-- Date: 2026-08-07
+-- Applied via: Supabase MCP apply_migration
+-- Purpose:
+--   1. Add is_deleted/deleted_at columns to events.
+--   2. Add is_event_organizer() and is_event_visible_to_user() helpers.
+--   3. Fix is_admin_or_event_owner() to use canonical app_is_admin_of().
+--   4. Enable security_invoker on event views.
+--   5. Update events RLS with is_deleted, is_published, approval_status filters.
+--   6. Fix delete_event_safe() to soft-delete and cascade.
+-- Verification:
+--   events.is_deleted and events.deleted_at columns exist
+--   v_events_with_end_at, events_moderation_queue have security_invoker=true
+--   events_default_select includes is_deleted=false and approval_status='approved'
+-- ============================================================================
+
