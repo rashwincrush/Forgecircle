@@ -188,4 +188,30 @@ Unstaged changes to `supabase/functions/_shared/featureFlags.ts`, `send-job-noti
 
 ### Handoff
 - All changes are committed to `main`.
-- The 3 DB-health failures and landing-app lint errors remain outside this scope and the previous Events scope.
+- The 3 DB-health failures and landing-app lint errors were addressed in Stage 16.
+
+---
+
+## Stage 16 — DB-Health and Landing Lint Cleanup
+
+### Scope
+- 3 pre-existing DB health check failures.
+- 4 landing lint errors (unescaped entities).
+
+### Fixes Applied
+1. **RLS policies** — Replaced direct `auth.uid()` with `(SELECT auth.uid() AS uid)` in 5 policies across `landing_page_templates`, `platform_role_audit_log`, and `platform_settings`.
+2. **Tenant NOT NULL** — Set `platform_role_audit_log.tenant_id` to `NOT NULL` (verified zero null rows beforehand).
+3. **FK indexes** — Created 4 indexes on `platform_settings.updated_by`, `platform_owner_role_changes.resolved_by`, `platform_role_audit_log.actor_user_id`, and `platform_role_audit_log.tenant_id`.
+4. **Landing lint** — Escaped apostrophes/quotes in `CTA.tsx`, `Hero.tsx`, and `InstitutionTypeSelector.tsx`.
+
+### Verification
+- DB health check confirmed all 3 failures at 0 (`auth_rls_initplan`, `tenant_root_nullable_tenant_id`, `unindexed_fk`).
+- `pnpm lint` now reports 0 landing errors (4 landing warnings remain, all pre-existing unused-import / no-unused-vars).
+- `pnpm lint` still fails on the web app due to pre-existing errors outside this batch.
+
+### Rollback
+- Migration archived in `supabase/migrations_legacy_archived/20260807_050100_db_health_fixes.sql` and appended to `supabase/applied_migrations_log.sql`.
+- Reverting the RLS/DDL/index changes requires dropping the new policies/indexes and restoring the old expressions. Front-end lint fixes can be reverted by reverting the 3 `.tsx` files.
+
+### Handoff
+- DB health is clean; landing lint errors are gone. Web-app lint and the repo-root `deno.lock` remain outside scope.
