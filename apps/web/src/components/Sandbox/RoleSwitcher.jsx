@@ -42,6 +42,7 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
         ref={buttonRef}
         onClick={() => setOpen(!open)}
         className="sandbox-control"
+        data-testid="sandbox-role-switcher"
         aria-label="Switch role"
         aria-expanded={open}
       >
@@ -69,6 +70,7 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
                   onRoleChange(role.key);
                   setOpen(false);
                 }}
+                data-role={role.key}
                 className={`sandbox-dropdown-item ${activeRole === role.key ? 'active' : ''}`}
               >
                 <div>

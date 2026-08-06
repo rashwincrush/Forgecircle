@@ -38,6 +38,7 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
         key={locale}
         onClick={() => handleSelect(locale)}
         disabled={isLocked}
+        data-locale={locale}
         className={`sandbox-dropdown-item ${activeLocale === locale ? 'active' : ''}`}
         style={isLocked ? { opacity: 0.6 } : {}}
       >
@@ -74,6 +75,7 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
         ref={buttonRef}
         onClick={() => setOpen(!open)}
         className="sandbox-control"
+        data-testid="sandbox-language-switcher"
         title={t('sandbox.language.switcherTitle')}
       >
         <span style={{ fontSize: '16px' }}>{current.flag || '🌐'}</span>
