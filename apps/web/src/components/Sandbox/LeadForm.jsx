@@ -110,8 +110,9 @@ export default function LeadForm({ discipline, onBack }) {
       setEligibility(data);
     } catch (err) {
       logger.error('Eligibility check failed:', err);
-      // Don't block the form — let them try to submit
+      // Show warning but allow user to attempt submission
       setEligibility(null);
+      setError('Could not verify eligibility. You can still submit, but your request may be rejected.');
     } finally {
       setChecking(false);
     }

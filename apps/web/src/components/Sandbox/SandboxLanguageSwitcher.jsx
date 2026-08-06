@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDownIcon, CheckIcon, LockClosedIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
 import { LOCALE_METADATA } from '../../hooks/useTenantLocales';
@@ -20,6 +21,7 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
   const [open, setOpen] = useState(false);
   const [showLockedInfo, setShowLockedInfo] = useState(null);
   const current = LOCALE_METADATA[activeLocale] || LOCALE_METADATA.en;
+  const containerRef = useRef(null);
 
   const handleSelect = (locale) => {
     if (UNLOCKED_LANGUAGES.includes(locale)) {
@@ -69,8 +71,29 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
     }
   }, [open]);
 
+  // Click-outside + Escape handler — replaces the full-screen backdrop overlay
+  useEffect(() => {
+    if (!open) return;
+    const handleClickOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        const dropdown = document.querySelector('.sandbox-dropdown[data-portal="lang-switcher"]');
+        if (dropdown && dropdown.contains(e.target)) return;
+        setOpen(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [open]);
+
   return (
-    <div style={{ position: 'relative' }}>
+    <div ref={containerRef} style={{ position: 'relative' }}>
       <button
         ref={buttonRef}
         onClick={() => setOpen(!open)}
@@ -83,38 +106,37 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
         <ChevronDownIcon className="w-3 h-3" style={{ opacity: 0.5 }} />
       </button>
 
-      {open && (
-        <>
-          <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} onClick={() => setOpen(false)} />
-          <div
-            className="sandbox-dropdown"
-            style={{
-              maxWidth: '320px',
-              zIndex: 101,
-              position: 'fixed',
-              top: buttonRect ? buttonRect.bottom + 8 : 'auto',
-              right: buttonRect ? window.innerWidth - buttonRect.right : 'auto',
-            }}
-          >
-            <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <GlobeAltIcon className="w-4 h-4" /> {t('sandbox.language.switcherTitle')}
-            </div>
-            <div className="sandbox-dropdown-header" style={{ color: 'var(--fc-success-text)', borderBottom: 'none' }}>{t('sandbox.language.tryNow')}</div>
-            {UNLOCKED_LANGUAGES.map((locale) => renderLanguageButton(locale, false))}
-            <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <LockClosedIcon className="w-4 h-4" /> {t('sandbox.language.indianAddOn')}
-            </div>
-            {LOCKED_INDIAN.map((locale) => renderLanguageButton(locale, true))}
-            <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <LockClosedIcon className="w-4 h-4" /> {t('sandbox.language.internationalEnterprise')}
-            </div>
-            {LOCKED_INTERNATIONAL.map((locale) => renderLanguageButton(locale, true))}
+      {open && createPortal(
+        <div
+          className="sandbox-dropdown"
+          data-portal="lang-switcher"
+          style={{
+            maxWidth: '320px',
+            zIndex: 9999,
+            position: 'fixed',
+            top: buttonRect ? buttonRect.bottom + 8 : 'auto',
+            right: buttonRect ? window.innerWidth - buttonRect.right : 'auto',
+          }}
+        >
+          <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <GlobeAltIcon className="w-4 h-4" /> {t('sandbox.language.switcherTitle')}
           </div>
-        </>
+          <div className="sandbox-dropdown-header" style={{ color: 'var(--fc-success-text)', borderBottom: 'none' }}>{t('sandbox.language.tryNow')}</div>
+          {UNLOCKED_LANGUAGES.map((locale) => renderLanguageButton(locale, false))}
+          <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <LockClosedIcon className="w-4 h-4" /> {t('sandbox.language.indianAddOn')}
+          </div>
+          {LOCKED_INDIAN.map((locale) => renderLanguageButton(locale, true))}
+          <div className="sandbox-dropdown-header" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <LockClosedIcon className="w-4 h-4" /> {t('sandbox.language.internationalEnterprise')}
+          </div>
+          {LOCKED_INTERNATIONAL.map((locale) => renderLanguageButton(locale, true))}
+        </div>,
+        document.body
       )}
 
-      {showLockedInfo && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+      {showLockedInfo && createPortal(
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.2)' }} onClick={() => setShowLockedInfo(null)} />
           <div className="sandbox-card" style={{ position: 'relative', maxWidth: '400px', margin: '0 auto' }}>
             <div style={{ textAlign: 'center', marginBottom: '16px' }}>
@@ -143,7 +165,8 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

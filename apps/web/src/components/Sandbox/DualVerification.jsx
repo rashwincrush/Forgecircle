@@ -98,7 +98,9 @@ export default function DualVerification({ leadData, onVerified, onBack }) {
         p_whatsapp_verified: false,
       });
       if (updateError) {
-        logger.warn('Failed to update lead verification status:', updateError);
+        logger.error('Failed to update lead verification status:', updateError);
+        setError('Failed to record verification. Please try again.');
+        return;
       }
 
       // Start the sandbox session

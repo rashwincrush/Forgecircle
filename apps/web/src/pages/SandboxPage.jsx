@@ -17,6 +17,7 @@ import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheckIcon } from '@heroicons/react/24/outline';
+import { ErrorBoundary } from '../components/shared/ErrorBoundary';
 import SandboxTimer from '../components/Sandbox/SandboxTimer';
 import SandboxSidebar from '../components/Sandbox/SandboxSidebar';
 import SandboxContent from '../components/Sandbox/SandboxContent';
@@ -68,6 +69,11 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
           jobs_data: [],
           mentorship_data: [],
           news_data: [],
+          groups_data: [],
+          contributions_data: [],
+          company_data: [],
+          placement_data: [],
+          admin_data: [],
         });
       }
     } catch (err) {
@@ -78,6 +84,11 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
         jobs_data: [],
         mentorship_data: [],
         news_data: [],
+        groups_data: [],
+        contributions_data: [],
+        company_data: [],
+        placement_data: [],
+        admin_data: [],
       });
     }
   }, []);
@@ -215,6 +226,7 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
 
         {/* Main Content — mirrors v3-dashboard-main */}
         <main className="sandbox-main" role="main" aria-label="Sandbox content">
+          <ErrorBoundary>
           <SandboxContent
             activeFeature={activeFeature}
             seedData={seedData}
@@ -224,6 +236,7 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
             sessionToken={session_token}
             onTrackActivity={trackSessionActivity}
           />
+          </ErrorBoundary>
         </main>
       </div>
 

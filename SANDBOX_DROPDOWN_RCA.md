@@ -1,8 +1,8 @@
 # Sandbox Dropdown Z-Index Stacking Context Bug — RCA & Fix
 
-**Date:** 2026-08-06  
+**Date:** 2026-08-06 (updated 2026-08-07)  
 **Severity:** Medium (UX bug — dropdown hidden behind dashboard cards)  
-**Status:** FIXED ✅
+**Status:** FIXED ✅ (v2 — createPortal fix)
 
 ---
 
@@ -14,36 +14,43 @@ When opening the Role Switcher or Language Switcher dropdown in the sandbox, the
 - Click "Institute Owner" (role switcher) → dropdown opens
 - Move mouse down toward the dashboard cards → dropdown disappears behind the cards
 - Move mouse back up → dropdown reappears
+- Hover over any card (alumni directory, audit trail) → card renders on top of dropdown
 - Result: Confusing flickering behavior, dropdown appears to close/open on mouse movement
 
 ---
 
-## Root Cause Analysis (RCA)
+## Root Cause Analysis (RCA — v2, corrected)
 
-### The Bug
+### The Real Bug
 
-The `.sandbox-main` container (the main dashboard content area) has `overflow-y: auto` in its CSS:
+The `.sandbox-header` has `backdrop-filter: blur(12px)` which creates a CSS stacking context:
 
 ```css
-.sandbox-main {
-  flex: 1;
-  overflow-y: auto;  /* ← THIS LINE CREATES A STACKING CONTEXT */
+.sandbox-header {
+  height: 56px;
+  background: var(--fc-surface);
+  backdrop-filter: blur(12px);        /* ← THIS CREATES A STACKING CONTEXT */
+  -webkit-backdrop-filter: blur(12px); /* ← AND THIS */
   /* ... other properties ... */
 }
 ```
 
-**CSS Stacking Context Rule:** When a container has `overflow` set to any value other than `visible`, it creates a new stacking context. All children of that container are rendered **above** any elements outside the container, **regardless of z-index values**.
+**CSS Stacking Context Rule:** `backdrop-filter` (and `filter`) on an element creates a new stacking context. ALL descendants of that element — including `position: fixed` children — are trapped within this stacking context. No z-index value can escape it.
+
+### Why the Previous Fix (v1) Failed
+
+The v1 fix changed the dropdown from `position: absolute` to `position: fixed` with `z-index: 101`. This seemed correct because `position: fixed` normally escapes parent stacking contexts. However, **`backdrop-filter` creates a stacking context that traps even `position: fixed` descendants**. This is a well-known CSS quirk: `backdrop-filter`/`filter`/`transform`/`perspective` on an ancestor creates a "containing block for fixed-positioned descendants," trapping them inside the stacking context.
 
 ### The Layout Structure
 
 ```
 .sandbox-right
-  ├─ .sandbox-header (contains dropdowns)
+  ├─ .sandbox-header (backdrop-filter: blur(12px)) ← CREATES STACKING CONTEXT
   │  └─ .sandbox-header-right
-  │     ├─ RoleSwitcher (dropdown with z-index: 101)
-  │     └─ SandboxLanguageSwitcher (dropdown with z-index: 101)
+  │     ├─ RoleSwitcher (dropdown with position: fixed, z-index: 101) ← TRAPPED
+  │     └─ SandboxLanguageSwitcher (dropdown with position: fixed, z-index: 101) ← TRAPPED
   │
-  └─ .sandbox-main (overflow-y: auto) ← CREATES STACKING CONTEXT
+  └─ .sandbox-main (sibling stacking context)
      ├─ Recent Alumni card
      ├─ Admin Worklist card
      ├─ Events card
@@ -52,180 +59,99 @@ The `.sandbox-main` container (the main dashboard content area) has `overflow-y:
 
 ### Why It Happened
 
-1. The dropdown is rendered **outside** `.sandbox-main` (in the header)
-2. The dashboard cards are rendered **inside** `.sandbox-main`
-3. `.sandbox-main` has `overflow-y: auto`, creating a stacking context
-4. All children of `.sandbox-main` (including the cards) are rendered above the dropdown
-5. Even though the dropdown has `z-index: 101`, it can't escape the stacking context of its parent
-
-### Verification
-
-The Playwright test captured this:
-```
-Overlap check: {
-  "overlap": true,
-  "dropdownZ": "101",
-  "mainZ": "auto",
-  "dropdownRect": { "top": 69.5, "bottom": 560, ... },
-  "mainRect": { "top": 68, "bottom": 708, ... }
-}
-```
-
-The dropdown and main content overlap, but the dropdown is rendered behind because of the stacking context.
+1. The dropdown is rendered **inside** `.sandbox-header` (in the header's DOM tree)
+2. `.sandbox-header` has `backdrop-filter: blur(12px)`, creating a stacking context
+3. The dropdown's `position: fixed` + `z-index: 9999` cannot escape this stacking context
+4. The dashboard cards in `.sandbox-main` are in a sibling stacking context (root level)
+5. The root-level stacking context renders above the header's stacking context
+6. Result: cards always appear on top of the dropdown, regardless of z-index
 
 ---
 
-## Solution
+## Solution (v2 — createPortal)
 
-### Approach: Escape the Stacking Context
+### Approach: Escape the Stacking Context via React Portal
 
-Instead of fighting the stacking context with z-index values, we **escape it entirely** by changing the dropdown from `position: absolute` to `position: fixed`.
+Instead of fighting the stacking context with z-index or position values, we **escape it entirely** by rendering the dropdown at `document.body` level using React's `createPortal`.
 
 **Why this works:**
-- `position: fixed` removes the element from the normal document flow
-- Fixed elements are rendered in a separate layer (the viewport's fixed layer)
-- This layer is above all stacking contexts created by `overflow` properties
-- The dropdown now renders above everything, including `.sandbox-main`
+- `createPortal` renders the dropdown DOM node as a direct child of `<body>`
+- The dropdown is no longer a DOM descendant of `.sandbox-header`
+- The header's `backdrop-filter` stacking context no longer applies
+- The dropdown's `position: fixed` + `z-index: 9999` now works at the root stacking level
+- The dropdown renders above everything, including `.sandbox-main` cards
 
 ### Implementation
 
-#### Before (Broken)
+#### Before (Broken — v1 fix that didn't work)
 ```jsx
-// SandboxLanguageSwitcher.jsx
-return (
-  <div style={{ position: 'relative', zIndex: 100 }}>
-    <button onClick={() => setOpen(!open)} className="sandbox-control">
-      {/* button content */}
-    </button>
-
-    {open && (
-      <>
-        <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} onClick={() => setOpen(false)} />
-        <div className="sandbox-dropdown" style={{ zIndex: 101 }}>
-          {/* dropdown content */}
-        </div>
-      </>
-    )}
-  </div>
-);
+// RoleSwitcher.jsx — dropdown trapped in header's stacking context
+{open && (
+  <>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} onClick={() => setOpen(false)} />
+    <div className="sandbox-dropdown" style={{ zIndex: 101, position: 'fixed', ... }}>
+      {/* dropdown content */}
+    </div>
+  </>
+)}
 ```
 
-#### After (Fixed)
+#### After (Fixed — v2 createPortal)
 ```jsx
-// SandboxLanguageSwitcher.jsx
-const [buttonRect, setButtonRect] = useState<DOMRect | null>(null);
-const buttonRef = useRef<HTMLButtonElement>(null);
+// RoleSwitcher.jsx — dropdown escapes to document.body
+import { createPortal } from 'react-dom';
 
-useEffect(() => {
-  if (open && buttonRef.current) {
-    setButtonRect(buttonRef.current.getBoundingClientRect());
-  }
-}, [open]);
-
-return (
-  <div style={{ position: 'relative' }}>
-    <button
-      ref={buttonRef}
-      onClick={() => setOpen(!open)}
-      className="sandbox-control"
-    >
-      {/* button content */}
-    </button>
-
-    {open && (
-      <>
-        <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} onClick={() => setOpen(false)} />
-        <div
-          className="sandbox-dropdown"
-          style={{
-            position: 'fixed',  // ← CHANGED FROM ABSOLUTE
-            top: buttonRect ? buttonRect.bottom + 8 : 'auto',
-            right: buttonRect ? window.innerWidth - buttonRect.right : 'auto',
-            zIndex: 101,
-          }}
-        >
-          {/* dropdown content */}
-        </div>
-      </>
+{open && (
+  <>
+    {createPortal(
+      <div style={{ position: 'fixed', inset: 0, zIndex: 9998 }} onClick={() => setOpen(false)} />,
+      document.body
     )}
-  </div>
-);
+    {createPortal(
+      <div className="sandbox-dropdown" style={{ zIndex: 9999, position: 'fixed', ... }}>
+        {/* dropdown content */}
+      </div>,
+      document.body
+    )}
+  </>
+)}
 ```
 
-### Key Changes
+### Files Changed
 
-1. **Added `useRef` and `useEffect`** to capture the button's bounding box when the dropdown opens
-2. **Changed `position: absolute` to `position: fixed`** on the dropdown
-3. **Calculated `top` and `right` coordinates** dynamically based on the button's position
-4. **Applied the same fix to both** `SandboxLanguageSwitcher.jsx` and `RoleSwitcher.jsx`
+1. **`RoleSwitcher.jsx`** — Dropdown + backdrop rendered via `createPortal(..., document.body)`
+2. **`SandboxLanguageSwitcher.jsx`** — Same `createPortal` fix for dropdown + backdrop + locked info modal
 
----
+### Why Not Remove `backdrop-filter`?
 
-## Files Modified
-
-1. **`src/components/Sandbox/SandboxLanguageSwitcher.jsx`**
-   - Added `useRef`, `useEffect` imports
-   - Added `buttonRef` and `buttonRect` state
-   - Changed dropdown positioning to `position: fixed` with dynamic coordinates
-
-2. **`src/components/Sandbox/RoleSwitcher.jsx`**
-   - Added `useRef`, `useEffect` imports
-   - Added `buttonRef` and `buttonRect` state
-   - Changed dropdown positioning to `position: fixed` with dynamic coordinates
-
-3. **`tests/e2e/sandbox/sandbox-dropdown-z-index-fix.spec.ts`** (new)
-   - Test to verify dropdown renders above dashboard cards
-   - Checks that `elementFromPoint` at dropdown center returns dropdown (not cards)
-
-4. **`tests/e2e/sandbox/sandbox-dropdown-flicker.spec.ts`** (new)
-   - Comprehensive RCA test that reproduces the original flickering behavior
-   - Captures state transitions as mouse moves around dropdown
-   - Verifies overlap and stacking context
+Removing `backdrop-filter` from `.sandbox-header` would also fix the issue, but:
+- The blur effect is part of the V3 design system (mirrors the real app header)
+- Removing it would cause visual regression
+- `createPortal` is the more robust fix that works regardless of ancestor stacking contexts
 
 ---
 
-## Testing & Verification
+## Prevention
 
-### Manual Testing
-1. Open sandbox session
-2. Click "Institute Owner" (role switcher) → dropdown opens
-3. Move mouse down to dashboard cards → **dropdown stays visible and on top** ✅
-4. Move mouse back up → dropdown remains open ✅
-5. Repeat with Language Switcher → same behavior ✅
+### Rule: Dropdowns/portals inside elements with `backdrop-filter`/`filter`/`transform` MUST use `createPortal`
 
-### Automated Testing
-- Playwright test `sandbox-dropdown-z-index-fix.spec.ts` verifies dropdown is topmost element
-- Build passes without errors
-- No TypeScript errors after adding node type definitions
+Any floating UI (dropdowns, modals, tooltips, popovers) rendered inside an element with `backdrop-filter`, `filter`, `transform`, `perspective`, or `will-change` must use `createPortal` to escape the stacking context. Z-index alone cannot fix it.
 
-### Before/After Comparison
-
-| Aspect | Before | After |
-|--------|--------|-------|
-| Dropdown position | `absolute` (inside stacking context) | `fixed` (escapes stacking context) |
-| Visibility | Hidden behind cards | Always visible on top |
-| Flickering | Yes (closes on mousemove) | No (stays open) |
-| Z-index strategy | Fighting stacking context | Escaping stacking context |
+### CSS Properties That Create Stacking Contexts (and trap fixed elements)
+- `backdrop-filter` / `-webkit-backdrop-filter`
+- `filter`
+- `transform` (not `none`)
+- `perspective` (not `none`)
+- `will-change` (with any of the above values)
+- `contain: layout` or `contain: paint`
+- `mix-blend-mode` (not `normal`)
+- `isolation: isolate`
 
 ---
 
-## CSS Stacking Context Lesson
+## Previous RCA (v1 — INCORRECT, kept for reference)
 
-**Key Takeaway:** Z-index values are **local to a stacking context**. When you have nested stacking contexts (e.g., `overflow: auto` creates one), z-index values don't compare across contexts.
-
-**Solutions for similar issues:**
-1. **Remove the overflow property** (if possible) — prevents stacking context creation
-2. **Use `position: fixed`** — escapes all stacking contexts (our solution)
-3. **Move the element outside the container** — render via portal/teleport
-4. **Restructure the DOM** — put the dropdown inside a container without `overflow`
-
----
-
-## Commits
-
-- `5e10eb41` — Full i18n for sandbox (4 languages)
-- `1ce45f75` — Dropdown z-index fix + tests
-- `1ce45f75` — Node type definitions for test files
+The v1 RCA incorrectly identified `overflow-y: auto` on `.sandbox-main` as the root cause. `overflow-y: auto` creates a "block formatting context" but does NOT create a stacking context. The v1 fix (changing to `position: fixed`) appeared to work in some cases but failed when `backdrop-filter` was present on the header.
 
 ---
 

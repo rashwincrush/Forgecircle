@@ -52,7 +52,8 @@ const AuthCallback = () => {
                 navigate('/dashboard', { replace: true });
               }
             } catch (e) {
-              // If profile check fails, default to onboarding (safe fallback)
+              // If profile check fails, log the error and redirect to onboarding
+              logger.error('Auth callback: profile check failed', e);
               navigate('/onboarding', { replace: true });
             }
           } else {

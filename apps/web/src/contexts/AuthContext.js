@@ -152,6 +152,13 @@ export const AuthProvider = ({ children }) => {
 
       if (error) throw error;
 
+      // T1-F011 FIX: Guard against race condition — if user ID changed during
+      // async fetch, don't set state for the stale user.
+      if (window.ALUMNI_AUTH.currentUserId !== userId) {
+        logger.log(`Profile fetch stale: user changed from ${userId} to ${window.ALUMNI_AUTH.currentUserId}, discarding`);
+        return;
+      }
+
       // Debug what we actually got
       logger.log('Profile fetch result:', { profileData, hasData: !!profileData, dataKeys: profileData ? Object.keys(profileData) : 'null' });
 

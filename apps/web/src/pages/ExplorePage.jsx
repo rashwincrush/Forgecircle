@@ -165,9 +165,10 @@ export default function ExplorePage() {
       </header>
 
       {/* Hero Section */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-12 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-200 px-4 py-1.5 mb-6">
-          <span className="text-xs font-semibold text-blue-700 uppercase tracking-wide">
+      <main role="main">
+      <section aria-label="Sandbox introduction" className="max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-12 text-center">
+        <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 border border-slate-200 px-4 py-1.5 mb-6">
+          <span className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
             Explore ForgeCircle
           </span>
         </div>
@@ -213,7 +214,7 @@ export default function ExplorePage() {
 
       {/* Discipline Selection */}
       {flowStep === 'landing' && (
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-16">
+        <section aria-label="Choose your institution type" className="max-w-5xl mx-auto px-4 sm:px-6 pb-16">
           <h2 className="text-2xl font-bold text-gray-900 text-center mb-2">
             Choose your institution type
           </h2>
@@ -245,7 +246,7 @@ export default function ExplorePage() {
 
       {/* Lead Form Section (Step 2) */}
       {flowStep === 'form' && (
-        <section id="sandbox-form-section" className="max-w-2xl mx-auto px-4 sm:px-6 pb-16">
+        <section aria-label="Your details" id="sandbox-form-section" className="max-w-2xl mx-auto px-4 sm:px-6 pb-16">
           <Suspense
             fallback={
               <div className="flex items-center justify-center py-20">
@@ -266,7 +267,7 @@ export default function ExplorePage() {
 
       {/* Dual Verification Section (Step 3) */}
       {flowStep === 'verification' && leadData && (
-        <section id="sandbox-form-section" className="max-w-2xl mx-auto px-4 sm:px-6 pb-16">
+        <section aria-label="Email verification" id="sandbox-form-section" className="max-w-2xl mx-auto px-4 sm:px-6 pb-16">
           <Suspense
             fallback={
               <div className="flex items-center justify-center py-20">
@@ -285,7 +286,7 @@ export default function ExplorePage() {
 
       {/* What You Get Section */}
       {flowStep === 'landing' && (
-        <section className="bg-gray-50 border-t border-gray-200 py-16">
+        <section aria-label="What you'll explore" className="bg-gray-50 border-t border-gray-200 py-16">
           <div className="max-w-5xl mx-auto px-4 sm:px-6">
             <h2 className="text-2xl font-bold text-gray-900 text-center mb-2">
               What you'll explore in 15 minutes
@@ -308,6 +309,8 @@ export default function ExplorePage() {
           </div>
         </section>
       )}
+
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-gray-200 bg-white py-8">

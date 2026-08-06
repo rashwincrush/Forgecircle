@@ -84,7 +84,12 @@ const Login = () => {
           return;
         }
       } catch (fallbackErr) {
-        logger.warn('Lockout check failed completely:', fallbackErr);
+        // T1-F007 FIX: Fail closed — if lockout check fails completely, block login
+        // rather than allowing it without lockout protection.
+        logger.error('Lockout check failed completely:', fallbackErr);
+        setError('Unable to verify account status. Please try again in a moment.');
+        setIsLoading(false);
+        return;
       }
     }
 

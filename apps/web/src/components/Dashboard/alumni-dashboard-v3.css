@@ -537,6 +537,11 @@ body.night .v3-job-row:hover {
   color: var(--fc-error-text);
 }
 
+.fc-status-info {
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary-text);
+}
+
 .fc-status-muted {
   background: var(--fc-surface-soft);
   color: var(--fc-text-muted);

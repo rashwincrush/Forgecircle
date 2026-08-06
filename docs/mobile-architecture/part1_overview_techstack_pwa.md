@@ -13,7 +13,7 @@
 ForgeCircle is an **alumni-student-employer placement platform** for educational institutions. The web app (React/Vite) is feature-complete with 10+ modules, 6 user roles, 30+ Supabase tables, 15 edge functions, and 29 realtime subscriptions.
 
 **Current state:**
-- Web app: Fully built, production-ready (React + Vite + Supabase)
+- Web app: ~72% complete (React + Vite + Supabase) — core features functional, gaps in mentorship (46%), compliance (40%), analytics (50%). See README.md for module-by-module status. Not yet production-ready.
 - Android app: Kotlin skeleton (empty, unused Room DB, online-only) — to be deprecated
 - iOS app: Does not exist
 - PWA: Does not exist (has push notification service worker only)
