@@ -110,7 +110,7 @@ export const SYSTEM_PANELS = [
   {
     id: 'white-label',
     label: 'White-Label',
-    route: '/admin/super-admin',
+    route: '/platform/access-control',
     icon: 'palette',
     description: 'Branding, custom CSS, tenant colors',
     roles: ['platform_owner'],

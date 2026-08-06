@@ -68,7 +68,7 @@ export default function HelpCenter() {
         { label: 'How to view analytics', to: '/admin/analytics' },
         { label: 'How to manage institution settings', to: '/admin/settings' },
       ],
-      tenant_admin: [
+      institute_admin: [
         { label: 'How to moderate content', to: '/admin/worklist' },
         { label: 'How to invite users', to: '/admin/invites' },
         { label: 'How to manage groups', to: '/admin/groups' },
@@ -194,7 +194,7 @@ export default function HelpCenter() {
               <li>
                 {canAccessSupport ? (
                   <Link
-                    to="/admin/support"
+                    to="/support/tickets"
                     className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fc-primary,#0f172a)]"
                   >
                     <LifebuoyIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />

@@ -17,7 +17,7 @@ const EditUserModal = ({ user, isOpen, onClose, onSave, isSuperAdminActor = fals
   // VULN-025: All 7 canonical tenant roles must be available for assignment.
   const ALL_ROLES = [
     { name: 'institute_owner', description: 'Institute Owner' },
-    { name: 'tenant_admin', description: 'Institute Admin' },
+    { name: 'institute_admin', description: 'Institute Admin' },
     { name: 'admin', description: 'Program Admin' },
     { name: 'placement_officer', description: 'Placement Officer' },
     { name: 'student', description: 'Mentee/Student' },

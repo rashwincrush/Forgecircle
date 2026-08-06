@@ -241,7 +241,7 @@ export const PREVIEW_MOCK_PERMISSIONS = {
     'access:profile_settings',
     'notifications.access',
   ],
-  tenant_admin: [
+  institute_admin: [
     'access:all',
     'access:dashboard',
     'access:events',

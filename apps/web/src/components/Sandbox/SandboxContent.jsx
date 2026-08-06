@@ -171,7 +171,7 @@ function DashboardView({ seedData, discipline, activeRole, t }) {
   const dashboardConfig = {
     institute_owner: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.adminSubtitle'), showWorklist: true },
     admin: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.adminSubtitle'), showWorklist: true },
-    tenant_admin: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.adminSubtitle'), showWorklist: true },
+    institute_admin: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.adminSubtitle'), showWorklist: true },
     placement_officer: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.placementSubtitle'), showWorklist: false },
     alumni: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.alumniSubtitle'), showWorklist: false },
     student: { title: t('sandbox.dashboard.welcome'), subtitle: t('sandbox.dashboard.studentSubtitle'), showWorklist: false },

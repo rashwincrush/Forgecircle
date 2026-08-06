@@ -18,7 +18,7 @@ const FALLBACK_ROLES = [
   'employer',
   'placement_officer',
   'admin',
-  'tenant_admin',
+  'institute_admin',
   'institute_owner',
 ];
 

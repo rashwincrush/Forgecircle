@@ -46,7 +46,7 @@ const ALL_ACTIONS = [
   // Admin / platform_owner
   { id: 'open_feedback_report', label: 'Open Feedback Report', roles: ['institute_owner'], actionType: 'route', payload: '/admin/feedback' },
   { id: 'pending_approvals', label: 'Pending Approvals', roles: ['admin', 'institute_owner'], actionType: 'route', payload: '/admin/users' },
-  { id: 'open_bugs_tracker', label: 'Bugs & Issues', roles: ['institute_owner'], actionType: 'route', payload: '/admin/support' },
+  { id: 'open_bugs_tracker', label: 'Bugs & Issues', roles: ['institute_owner'], actionType: 'route', payload: '/support/tickets' },
 ];
 
 /**

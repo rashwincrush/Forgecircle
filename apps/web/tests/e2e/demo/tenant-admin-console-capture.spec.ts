@@ -162,7 +162,7 @@ test.describe('Console error capture — Tenant Admin', () => {
       OUT_PATH,
       JSON.stringify(
         {
-          role: 'tenant_admin',
+          role: 'institute_admin',
           email: ADMIN_EMAIL,
           baseUrl: BASE_URL,
           runAt: new Date().toISOString(),

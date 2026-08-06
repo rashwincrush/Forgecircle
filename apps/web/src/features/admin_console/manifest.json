@@ -24,10 +24,6 @@
     "/admin/messaging",
     "/admin/feedback",
     "/admin/insights",
-    "/admin/super-admin",
-    "/admin/feature-coverage",
-    "/admin/packages",
-    "/admin/package-builder",
     "/admin/breach",
     "/founder-cockpit",
     "/billing"
@@ -55,7 +51,7 @@
     { "depends_on": "mentorship_enabled", "type": "recommends", "notes": "Mentor approval queue." },
     { "depends_on": "placements_enabled", "type": "recommends", "notes": "Placement drive management and reports." },
     { "depends_on": "outcome_evidence_center_enabled", "type": "recommends", "notes": "Leadership summary and outcome analytics." },
-    { "depends_on": "support_assistant_enabled", "type": "recommends", "notes": "Support queue routes (/admin/support*) are owned by support feature and gated by support_assistant_enabled." }
+    { "depends_on": "support_assistant_enabled", "type": "recommends", "notes": "Support queue routes (/support/*) are owned by support feature and gated by support_assistant_enabled." }
   ],
   "backend_bindings": {
     "tables": ["admin_actions", "admin_analytics_audit_log", "admin_deletion_audit_log", "admin_impersonation_sessions", "admin_narratives", "profiles", "user_invitations", "email_templates", "email_template_versions", "reports"],

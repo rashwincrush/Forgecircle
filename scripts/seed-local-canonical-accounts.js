@@ -613,16 +613,16 @@ async function ensureFeatureFlags() {
 
 function mapAccountToTenantRole(account) {
   const role = account.role;
-  if (role === 'super_admin') return 'tenant_admin';
+  if (role === 'super_admin') return 'institute_admin';
   if (role === 'institute_owner') return 'institute_owner'; // VULN-029
   if (role === 'admin') return 'admin';
   if (role === 'placement_officer') return 'placement_officer';
   if (role === 'alumni') return 'alumni';
   if (role === 'student') return 'student';
   if (role === 'employer') return 'employer';
-  // VULN-030: Platform staff roles get a default tenant_admin role for their tenant.
+  // VULN-030: Platform staff roles get a default institute_admin role for their tenant.
   if (['implementation_officer', 'customer_success_manager', 'account_manager', 'platform_support'].includes(role)) {
-    return 'tenant_admin';
+    return 'institute_admin';
   }
   return 'alumni';
 }

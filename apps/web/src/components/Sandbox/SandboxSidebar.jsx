@@ -240,7 +240,7 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
       '/platform/sandbox-analytics': 'dashboard',
       '/platform/access-control': 'dashboard',
       '/platform/settings': 'dashboard',
-      '/admin/support': 'dashboard',
+      '/support/tickets': 'dashboard',
     };
     return map[cleanPath] || 'dashboard';
   };

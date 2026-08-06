@@ -14,7 +14,7 @@ export const TENANT_ROLES = [
   'employer',
   'placement_officer',
   'admin',
-  'tenant_admin',
+  'institute_admin',
   'institute_owner',
 ];
 
@@ -46,7 +46,7 @@ export const ROLE_LABELS = {
   placement_officer: 'Placement Officer',
   admin: 'Program Admin',
   institute_owner: 'Institute Owner',
-  tenant_admin: 'Institute Admin',
+  institute_admin: 'Institute Admin',
   // Platform roles — distinct labels, abbreviated where long
   platform_owner: 'Platform Owner',
   platform_admin: 'Platform Admin',
@@ -70,7 +70,7 @@ export const ROLE_ABBREVIATIONS = {
   placement_officer: 'PO',
   admin: 'PA',
   institute_owner: 'IO',
-  tenant_admin: 'IA',
+  institute_admin: 'IA',
   platform_owner: 'PO-P',
   platform_admin: 'PA-P',
   customer_success_manager: 'CSM',

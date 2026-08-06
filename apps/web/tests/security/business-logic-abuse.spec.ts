@@ -232,7 +232,7 @@ test.describe('4. Self-Role Assignment', () => {
 
     const { error } = await client.rpc('assign_tenant_role', {
       p_target_user_id: userId, // Self-assignment
-      p_new_role: 'tenant_admin', // Same role
+      p_new_role: 'institute_admin', // Same role
       p_reason: 'Self-assignment test',
     });
 

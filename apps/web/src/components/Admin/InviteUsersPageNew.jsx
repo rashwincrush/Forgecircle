@@ -26,7 +26,7 @@ import { ConfirmationDialog } from '../../components/shared/ConfirmationDialog';
 const INVITE_ROLES = [
   { value: 'placement_officer', label: 'Placement Officer' },
   { value: 'admin', label: 'Program Admin' },
-  { value: 'tenant_admin', label: 'Institute Admin' },
+  { value: 'institute_admin', label: 'Institute Admin' },
   { value: 'institute_owner', label: 'Institute Owner' },
 ];
 

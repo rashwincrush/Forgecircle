@@ -6,7 +6,7 @@
  * and optionally specifies which role they want to view-as.
  *
  * On submit, calls request_tenant_access RPC which notifies all tenant
- * admins (institute_owner, tenant_admin, admin) via in-app notification.
+ * admins (institute_owner, institute_admin, admin) via in-app notification.
  *
  * Phase 4 — Consent flow frontend.
  */

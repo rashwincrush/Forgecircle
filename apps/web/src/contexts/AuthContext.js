@@ -9,7 +9,7 @@ import {
   getEffectiveTenantRole,
   getEffectivePlatformRole,
 } from '../utils/roleRouting';
-import { isAdminLevelUser } from '../utils/capabilityAdapter';
+import { isAdminLevelUser, ADMIN_LIKE_PERMISSIONS as CANONICAL_ADMIN_LIKE_PERMS } from '../utils/capabilityAdapter';
 import { hasPermission as checkCanonicalPermission } from '../utils/legacyPermissionAdapter';
 import logger from '../utils/logger';
 import { initPushNotifications } from '../utils/pushNotificationManager';
@@ -1114,24 +1114,10 @@ export const AuthProvider = ({ children }) => {
   const isAdminFn = useCallback(() => isAdminLevelUser(canonicalPermissions), [canonicalPermissions]);
 
   // SSOT: admin-like status is a canonical permission check, not a legacy role label.
-  // Any user with a tenant/platform admin or placement-officer-equivalent permission
-  // bypasses onboarding/approval/feature-tier gates in the UI. Backend RLS remains the
-  // authoritative access control; this is a UX convenience flag only.
-  const ADMIN_LIKE_PERMISSIONS = useMemo(
-    () => [
-      'admin.console.access',
-      'platform.tenants.manage',
-      'platform.tenants.manage.io',
-      'platform.tenants.manage.csm',
-      'platform.tenants.manage.am',
-      'tenant.members.assign_admin',
-      'tenant.owner.assign',
-      'tenant.content.moderate',
-      'placement_drives.manage',
-      'placement_reports.view',
-    ],
-    []
-  );
+  // F-T2-01 fix: Uses the shared ADMIN_LIKE_PERMISSIONS from capabilityAdapter.js (single SSOT)
+  // instead of a local duplicate array. This prevents divergence between AuthContext and
+  // ProtectedRoute which had different arrays with the same name.
+  const ADMIN_LIKE_PERMISSIONS = useMemo(() => CANONICAL_ADMIN_LIKE_PERMS, []);
 
   // SSOT: super-admin status is a canonical platform-level permission check.
   // Replaces legacy role-string comparison (['platform_owner','institute_owner',
@@ -1146,7 +1132,7 @@ export const AuthProvider = ({ children }) => {
 
   // SSOT: placement-staff status is a canonical permission check.
   // Replaces legacy role-string array (['admin','platform_owner','institute_owner',
-  // 'placement_officer','tenant_admin']). Backend RLS remains authoritative.
+  // 'placement_officer','institute_admin']). Backend RLS remains authoritative.
   // RCA-Eagle fix: Include access:all bypass and tenant.placement.manage so admins
   // with access:all are not blocked from placement pages. Aligns with acl.ts pattern.
   const PLACEMENT_STAFF_PERMISSIONS = useMemo(

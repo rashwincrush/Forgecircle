@@ -103,8 +103,8 @@ WHERE n.nspname='public'
 -- TEST 4: can_assign_tenant_role hierarchy enforcement
 -- ============================================================================
 -- Verify the function correctly enforces role priority hierarchy.
--- institute_owner (priority 40) should be able to assign tenant_admin (priority 50).
--- tenant_admin (priority 50) should NOT be able to assign institute_owner (priority 40).
+-- institute_owner (priority 40) should be able to assign institute_admin (priority 50).
+-- institute_admin (priority 50) should NOT be able to assign institute_owner (priority 40).
 
 -- Test as service_role (should always return true)
 SELECT '4a_can_assign_service_role' AS test,
@@ -190,8 +190,8 @@ SELECT '10c_institute_owner_priority' AS test, priority AS actual
 FROM public.role_catalog WHERE name = 'institute_owner';
 -- Expected: 40
 
-SELECT '10d_tenant_admin_priority' AS test, priority AS actual
-FROM public.role_catalog WHERE name = 'tenant_admin';
+SELECT '10d_institute_admin_priority' AS test, priority AS actual
+FROM public.role_catalog WHERE name = 'institute_admin';
 -- Expected: 50
 
 -- ============================================================================

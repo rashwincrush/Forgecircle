@@ -19736,3 +19736,47 @@ $function$;
 -- Each discipline now has 6 jobs: 2 campus + 2 employer + 2 alumni
 -- Also added referredBy field for alumni-sourced jobs
 -- Verification: sandbox-jobs-source-rca.spec.ts PASSED (0 overlap between filters)
+
+-- ============================================================================
+-- Migration: alumni_connect_leak_fixes
+-- Date: 2026-08-06 17:00:00 UTC
+-- Applied via: Supabase MCP apply_migration
+-- Verification: All 6 fixes verified via execute_sql
+-- ============================================================================
+
+-- Fix 1: Recreate alumni_directory_public view
+-- Excluded staff roles (admin, placement_officer, account_manager, etc.)
+-- Kept alumni (priority 1), students (priority 2), employers (priority 3)
+-- Added role_priority column for ordering
+-- Verification: View now shows 3 alumni, 2 students, 2 employers (was 47 profiles including staff)
+
+-- Fix 2: Recreate mentorship_request_create without require_plan_tier check
+-- Removed: IF NOT require_plan_tier(auth.uid(), ARRAY['plus', 'enterprise', 'employer_pro'])
+-- This was blocking all 'starter' plan users (all alumni and students) from mentorship
+-- Now relies on require_feature_flag('mentorship_enabled') only
+-- Verification: prosrc no longer contains 'require_plan_tier' (has_tier_check = false)
+
+-- Fix 3: Jobs — filter employer_posted jobs when placements_enabled is off
+-- Dropped 13-param overload of get_jobs_public_v5 (eliminated PostgREST ambiguity)
+-- Recreated 14-param version with employer job filter in default branch:
+--   EXISTS (SELECT 1 FROM feature_flags WHERE key = 'placements_enabled' AND enabled = true)
+--   OR COALESCE(j.job_origin, 'alumni_shared') != 'employer_posted'
+-- Verification: Only 1 overload remains (14-param with p_source_filter)
+
+-- Fix 4: Remove 7 placement features from alumni role in feature_role_permissions
+-- Deleted: applicant_tracking, batch_eligibility, company_crm, job_portal_ats,
+--          placement_drives, placement_reports, placements_enabled
+-- Verification: Alumni role now has 23 features (was 30), zero placement features
+
+-- Fix 5: Remove 10 placement features from Alumni Connect package in package_features
+-- Deleted: applicant_tracking, batch_eligibility, companies_enabled, company_crm,
+--          cross_module_analytics, job_portal_ats, outcome_evidence_center_enabled,
+--          placement_drives, placement_reports, placements_enabled
+-- Verification: Alumni Connect package now has 22 features (was 32)
+
+-- Fix 6: Recreate is_mentor_selectable with role check
+-- Added: v_profile_role NOT IN ('alumni', 'admin', 'platform_admin') → RETURN false
+-- Students and employers can no longer be selected as mentors
+-- Verification: prosrc contains 'v_profile_role' (has_role_check = true)
+
+-- Build: pnpm build PASSED (exit code 0)

@@ -56,6 +56,23 @@ const TENANT_MANAGE_PERMISSIONS = [
   'tenant.members.assign_admin',
 ];
 
+// F-T2-01 fix: Single SSOT for "admin-like" permissions used by AuthContext (isAdminLike flag)
+// and ProtectedRoute (approval/onboarding bypass). Both must use the same list to avoid
+// divergence. This is the BROAD list — includes placement permissions for UX bypass purposes.
+// AdminGate uses the NARROW canAccessAdminConsole() instead (admin.console.access + tenant.members.manage only).
+export const ADMIN_LIKE_PERMISSIONS = [
+  'admin.console.access',
+  'platform.tenants.manage',
+  'platform.tenants.manage.io',
+  'platform.tenants.manage.csm',
+  'platform.tenants.manage.am',
+  'tenant.members.assign_admin',
+  'tenant.owner.assign',
+  'tenant.content.moderate',
+  'placement_drives.manage',
+  'placement_reports.view',
+];
+
 // Platform support permissions — minimal scope: support queue + tenant view-as only
 const PLATFORM_SUPPORT_PERMISSIONS = [
   'platform.support.access',

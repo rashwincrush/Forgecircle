@@ -417,7 +417,7 @@ test.describe('Live demo + UI/UX audit — Tenant Admin', () => {
     manifestLines.push(`# finished=${new Date().toISOString()}`);
     fs.writeFileSync(MANIFEST_PATH, manifestLines.join('\n') + '\n');
     fs.writeFileSync(UIUX_JSON_PATH, JSON.stringify({
-      role: 'tenant_admin',
+      role: 'institute_admin',
       email: ADMIN_EMAIL,
       baseUrl: BASE_URL,
       runAt: new Date().toISOString(),

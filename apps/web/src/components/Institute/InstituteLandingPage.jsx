@@ -29,6 +29,8 @@ import {
   getPackageConfig,
   getStoryFeatureKeys,
   getIndustryDiscipline,
+  filterFeatureKeysBySectionConfig,
+  shouldRenderSection,
 } from '../../data/instituteLandingData';
 import Logo from '../common/Logo';
 import { PRODUCT_NAME } from '../../constants/branding';
@@ -92,10 +94,11 @@ export default function InstituteLandingPage() {
           // T6 FIX: Use section_config from DB if available (respects designer customizations).
           // Fall back to getStoryFeatureKeys(base_story) if section_config is missing.
           if (landingPage.section_config && Object.keys(landingPage.section_config).length > 0) {
-            // section_config maps section names → boolean. We need to map these to feature keys.
-            // For now, use base_story features as the base set, then filter by section_config.
+            // section_config maps section names → boolean. Filter the story's
+            // feature keys to only those whose corresponding section is enabled.
             const storyFeatureKeys = getStoryFeatureKeys(landingPage.base_story);
-            setFeatureKeys(storyFeatureKeys);
+            const filteredKeys = filterFeatureKeysBySectionConfig(storyFeatureKeys, landingPage.section_config);
+            setFeatureKeys(filteredKeys.length > 0 ? filteredKeys : storyFeatureKeys);
           } else {
             const storyFeatureKeys = getStoryFeatureKeys(landingPage.base_story);
             setFeatureKeys(storyFeatureKeys);
@@ -242,8 +245,9 @@ export default function InstituteLandingPage() {
   const sections = getFeatureSections(featureKeys);
   // Landing page config overrides (from tenant_landing_pages) take priority
   const lpConfig = landingPageConfig?.config || {};
+  const sectionConfig = landingPageConfig?.section_config || {};
   const primaryColor = lpConfig.primary_color || institute?.primary_color || pkgConfig.accentColor;
-  const heroHeadline = lpConfig.hero_message || pkgConfig.heroHeadline;
+  const heroHeadline = lpConfig.hero_message || disciplineContent.heroMessage || pkgConfig.heroHeadline;
   const heroSub = lpConfig.hero_sub || pkgConfig.heroSub;
 
   const faqs = [
@@ -353,6 +357,7 @@ export default function InstituteLandingPage() {
         </section>
 
         {/* ─── Stats ─── */}
+        {shouldRenderSection(sectionConfig, 'stats') && (
         <section className="py-16 bg-gray-50 border-y border-gray-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
@@ -367,8 +372,10 @@ export default function InstituteLandingPage() {
             </div>
           </div>
         </section>
+        )}
 
         {/* ─── Features ─── */}
+        {sections.length > 0 && shouldRenderSection(sectionConfig, 'features') && (
         <section className="py-20 lg:py-28">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
@@ -402,9 +409,10 @@ export default function InstituteLandingPage() {
             </div>
           </div>
         </section>
+        )}
 
         {/* ─── Testimonials ─── */}
-        {disciplineContent.testimonials.length > 0 && (
+        {disciplineContent.testimonials.length > 0 && shouldRenderSection(sectionConfig, 'alumni_stories') && (
           <section className="py-20 lg:py-28 bg-gray-50">
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
               <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">
@@ -436,7 +444,7 @@ export default function InstituteLandingPage() {
         )}
 
         {/* ─── Accreditation badges ─── */}
-        {disciplineContent.accreditationBadges.length > 0 && (
+        {disciplineContent.accreditationBadges.length > 0 && shouldRenderSection(sectionConfig, 'accreditation') && (
           <section className="py-12 bg-white border-y border-gray-100">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-wrap items-center justify-center gap-6">

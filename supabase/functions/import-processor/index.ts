@@ -64,7 +64,7 @@ async function isTenantAdmin(userId: string, tenantId: string): Promise<boolean>
     .eq('user_id', userId)
     .eq('tenant_id', tenantId)
     .eq('is_active', true)
-    .in('tenant_role', ['admin', 'tenant_admin', 'placement_officer', 'institute_owner', 'staff'])
+    .in('tenant_role', ['admin', 'institute_admin', 'placement_officer', 'institute_owner', 'staff'])
     .maybeSingle();
 
   if (membership) return true;

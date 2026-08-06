@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useState, useEffect } from 'react';
-import { Route, Navigate, Link, useLocation } from 'react-router-dom';
+import { Route, Navigate, Link, useLocation, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useFeatureFlagChecker } from '../hooks/useFeatureFlag';
 import { useFeatureFlags, useEntitledFeatures } from '../hooks/usePayments';
@@ -17,6 +17,15 @@ function PlacementRedirect({ to }) {
   return <Navigate to={target} replace />;
 }
 
+// F-T2-03 fix: Proper param-preserving redirect for /admin/support/:ticketId → /support/tickets/:ticketId
+// PlacementRedirect doesn't interpolate route params, so we need a dedicated component with useParams.
+function SupportTicketRedirect() {
+  const { ticketId } = useParams();
+  const location = useLocation();
+  const target = `/support/tickets/${ticketId}${location.search || ''}${location.hash || ''}`;
+  return <Navigate to={target} replace />;
+}
+
 // Admin feature components
 const Analytics = lazy(() => import('../components/Admin/Analytics'));
 const AdminNarrativeCard = lazy(() => import('../components/Admin/AdminNarrativeCard'));
@@ -24,7 +33,6 @@ const AdminSettings = lazy(() => import('../components/Admin/AdminSettings'));
 const AdminUsersPage = lazy(() => import('../components/Admin/users/AdminUsersPage'));
 const SuperAdminPanel = lazy(() => import('../components/Admin/SuperAdminPanel'));
 const FeatureCoverageConsole = lazy(() => import('../components/Admin/FeatureCoverageConsole'));
-const PackageBuilder = lazy(() => import('../components/Admin/PackageBuilder'));
 const ActivityLogs = lazy(() => import('../components/Admin/ActivityLogs'));
 const CSVImportExport = lazy(() => import('../components/Admin/CSVImportExport'));
 const ProfileTemplatePreview = lazy(() => import('../components/Admin/ProfileTemplatePreview'));
@@ -92,6 +100,13 @@ function AdminCatchAll() {
     setReady(true);
   }, []);
 
+  // F-T1-02 fix: setTimeout moved into useEffect to prevent re-scheduling on every re-render.
+  useEffect(() => {
+    if (redirecting) return;
+    const timer = setTimeout(() => setRedirecting(true), 3000);
+    return () => clearTimeout(timer);
+  }, [redirecting]);
+
   // Wait for auth, feature flags, and entitlements to resolve
   const isResolving = authLoading || flagsLoading || entLoading || !ready;
 
@@ -112,9 +127,6 @@ function AdminCatchAll() {
   // should have matched. If we're here, either the flag is false or the route doesn't exist.
   // For non-admin: always redirect to dashboard.
   // Show a brief "Page not found" message before redirecting.
-  if (!redirecting) {
-    setTimeout(() => setRedirecting(true), 3000);
-  }
   if (redirecting) {
     return <Navigate to="/dashboard" replace />;
   }
@@ -209,15 +221,15 @@ export default function AdminRoutes() {
           <Route path="/admin/alumni-giving/verification" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/notifications" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminNotificationAnalytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/insights" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><div className="max-w-3xl mx-auto p-6"><h1 className="text-2xl font-semibold mb-6">Institutional Insights</h1><AdminNarrativeCard /></div></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/super-admin" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><SuperAdminPanel /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/package-builder" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><AdminGate><ErrorBoundary><PackageBuilder /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          {/* F-T1-01 fix: Removed dead /admin/super-admin and /admin/package-builder routes.
+              These were shadowed by legacy redirects at lines 156-157 (outside the feature flag block).
+              The canonical paths are /platform/access-control and /platform/packages. */}
           <Route path="/admin/news" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminNewsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/breach" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminBreachWorkflow /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          {/* Tenant admin access requests queue — consent flow for platform_support.
-              Ship-Ready fix (2026-08-05): Removed AdminGate wrapper and changed permission
-              from 'tenant.members.manage' to 'platform.support.access' so platform_support
-              role can access its own access-requests consent flow. PS is NOT admin-level. */}
-          <Route path="/admin/access-requests" element={<ProtectedRoute requiredPermission="platform.support.access" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><TenantAccessRequestsPage /></ErrorBoundary></ProtectedRoute>} />
+          {/* F-T2-03 fix: Moved /admin/access-requests to /support/access-requests.
+              platform_support is NOT admin-level, so this route must NOT use /admin/ prefix.
+              Backward-compat redirect kept for one release cycle. */}
+          <Route path="/admin/access-requests" element={<Navigate to="/support/access-requests" replace />} />
         </>
       )}
 
@@ -237,22 +249,28 @@ export default function AdminRoutes() {
         </>
       )}
 
+      {/* F-T2-03 fix: Moved /admin/support/* to /support/* — platform_support is NOT admin-level.
+          Backward-compat redirects kept for one release cycle. */}
+      <Route path="/admin/support" element={<Navigate to="/support/tickets" replace />} />
+      <Route path="/admin/support/:ticketId" element={<SupportTicketRedirect />} />
+      <Route path="/admin/support/view-as" element={<Navigate to="/support/view-as" replace />} />
+
       {/* Support queue routes — gated by support_assistant_enabled, not admin_console tier.
           RC-4 fix (2026-08-02): Changed requiredPermission from 'admin.console.access' to
           'platform.support.access' so platform_support role can access its own home dashboard.
-          Removed AdminGate wrapper — platform_support is NOT admin-level. */}
+          F-T2-03 fix (2026-08-06): Moved from /admin/support/* to /support/* per route naming convention. */}
       {isEnabled('support_assistant_enabled') && (
         <>
-          <Route path="/admin/support" element={<ProtectedRoute requiredPermission="platform.support.access" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></ProtectedRoute>} />
-          <Route path="/admin/support/:ticketId" element={<ProtectedRoute requiredPermission="platform.support.access" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></ProtectedRoute>} />
-          {/* Platform Support view-as landing — NOT wrapped in AdminGate (platform_support is not admin-level) */}
-          <Route path="/admin/support/view-as" element={<ProtectedRoute requiredPermission="platform.impersonation.start" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><SupportViewAsPage /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/support/tickets" element={<ProtectedRoute requiredPermission="platform.support.access" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AdminSupportQueue /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/support/tickets/:ticketId" element={<ProtectedRoute requiredPermission="platform.support.access" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><AdminSupportTicketDetail /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/support/view-as" element={<ProtectedRoute requiredPermission="platform.impersonation.start" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><SupportViewAsPage /></ErrorBoundary></ProtectedRoute>} />
+          <Route path="/support/access-requests" element={<ProtectedRoute requiredPermission="platform.support.access" skipApprovalCheck skipOnboardingCheck><ErrorBoundary><TenantAccessRequestsPage /></ErrorBoundary></ProtectedRoute>} />
         </>
       )}
       {!isEnabled('support_assistant_enabled') && (
         <>
-          <Route path="/admin/support" element={<FeatureUnavailable />} />
-          <Route path="/admin/support/:ticketId" element={<FeatureUnavailable />} />
+          <Route path="/support/tickets" element={<FeatureUnavailable />} />
+          <Route path="/support/tickets/:ticketId" element={<FeatureUnavailable />} />
         </>
       )}
 
@@ -489,6 +507,13 @@ function PlatformCatchAll() {
     setReady(true);
   }, []);
 
+  // F-T1-02 fix: setTimeout moved into useEffect to prevent re-scheduling on every re-render.
+  useEffect(() => {
+    if (redirecting) return;
+    const timer = setTimeout(() => setRedirecting(true), 3000);
+    return () => clearTimeout(timer);
+  }, [redirecting]);
+
   const isResolving = authLoading || flagsLoading || entLoading || !ready;
 
   if (isResolving) {
@@ -505,9 +530,6 @@ function PlatformCatchAll() {
   }
 
   // Show a brief "Page not found" message before redirecting to /platform.
-  if (!redirecting) {
-    setTimeout(() => setRedirecting(true), 3000);
-  }
   if (redirecting) {
     return <Navigate to="/platform" replace />;
   }

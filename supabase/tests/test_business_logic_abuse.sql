@@ -214,14 +214,14 @@ SELECT 'Test 4.2: assign_tenant_role self-assignment prevention' AS test_name,
 -- SECTION 5: Role Hierarchy Enforcement (can_assign_tenant_role)
 -- Verify the 7x7 role assignment matrix enforced by can_assign_tenant_role.
 -- Evidence: 20260730_411000 lines 284-306
---   Assignor must be in ('admin', 'tenant_admin', 'institute_owner').
+--   Assignor must be in ('admin', 'institute_admin', 'institute_owner').
 --   Target priority must be strictly less than assignor priority.
---   Special cases: tenant_admin requires institute_owner; institute_owner
+--   Special cases: institute_admin requires institute_owner; institute_owner
 --   requires institute_owner (but priority check blocks self-assignment).
 --
 -- Role priorities (from seed.sql role_catalog):
 --   institute_owner:  70
---   tenant_admin:     60
+--   institute_admin:     60
 --   admin:            50
 --   placement_officer: 30
 --   employer:         20
@@ -230,7 +230,7 @@ SELECT 'Test 4.2: assign_tenant_role self-assignment prevention' AS test_name,
 -- ============================================================================
 
 -- Test 5.1: can_assign_tenant_role enforces assignor must be admin+
--- Evidence: 20260730_411000 line 299 — tm.tenant_role IN ('admin', 'tenant_admin', 'institute_owner')
+-- Evidence: 20260730_411000 line 299 — tm.tenant_role IN ('admin', 'institute_admin', 'institute_owner')
 -- Expected: PASS — placement_officer, student, alumni, employer cannot assign roles.
 SELECT 'Test 5.1: can_assign_tenant_role assignor must be admin+' AS test_name,
   CASE
@@ -238,8 +238,8 @@ SELECT 'Test 5.1: can_assign_tenant_role assignor must be admin+' AS test_name,
       (SELECT oid FROM pg_proc p
        JOIN pg_namespace n ON p.pronamespace = n.oid
        WHERE n.nspname = 'public' AND p.proname = 'can_assign_tenant_role')
-    ) ILIKE '%tm.tenant_role IN (''admin'', ''tenant_admin'', ''institute_owner'')%'
-    THEN 'PASS — only admin, tenant_admin, institute_owner can assign'
+    ) ILIKE '%tm.tenant_role IN (''admin'', ''institute_admin'', ''institute_owner'')%'
+    THEN 'PASS — only admin, institute_admin, institute_owner can assign'
     ELSE 'FAIL — non-admin roles can assign'
   END AS result;
 
@@ -278,20 +278,20 @@ SELECT 'Test 5.3: can_assign_tenant_role blocks institute_owner self-assignment'
     ELSE 'FAIL — institute_owner self-assignment may be possible'
   END AS result;
 
--- Test 5.4: can_assign_tenant_role blocks tenant_admin from assigning tenant_admin
--- Evidence: 20260730_411000 line 302 — (p_target_role <> 'tenant_admin' OR
---   tm.tenant_role = 'institute_owner'). A tenant_admin assignor fails this
---   because target='tenant_admin' and assignor != 'institute_owner'.
+-- Test 5.4: can_assign_tenant_role blocks institute_admin from assigning institute_admin
+-- Evidence: 20260730_411000 line 302 — (p_target_role <> 'institute_admin' OR
+--   tm.tenant_role = 'institute_owner'). A institute_admin assignor fails this
+--   because target='institute_admin' and assignor != 'institute_owner'.
 -- Expected: PASS.
-SELECT 'Test 5.4: can_assign_tenant_role blocks tenant_admin self-assignment' AS test_name,
+SELECT 'Test 5.4: can_assign_tenant_role blocks institute_admin self-assignment' AS test_name,
   CASE
     WHEN pg_get_functiondef(
       (SELECT oid FROM pg_proc p
        JOIN pg_namespace n ON p.pronamespace = n.oid
        WHERE n.nspname = 'public' AND p.proname = 'can_assign_tenant_role')
-    ) ILIKE '%p_target_role <> ''tenant_admin'' OR tm.tenant_role = ''institute_owner''%'
-    THEN 'PASS — tenant_admin special case blocks self-assignment'
-    ELSE 'FAIL — tenant_admin self-assignment may be possible'
+    ) ILIKE '%p_target_role <> ''institute_admin'' OR tm.tenant_role = ''institute_owner''%'
+    THEN 'PASS — institute_admin special case blocks self-assignment'
+    ELSE 'FAIL — institute_admin self-assignment may be possible'
   END AS result;
 
 -- Test 5.5: can_manage_platform_role blocks platform_admin from assigning platform_admin
@@ -332,9 +332,9 @@ SELECT 'Test 5.6: can_manage_platform_role blocks platform_admin → platform_ow
 -- Only admin+ roles can assign; target must be strictly lower priority.
 --
 -- Expected matrix for tenant roles (can_assign_tenant_role):
---   Assigner \ Target | inst_owner | tenant_admin | admin | placement_off | employer | alumni | student |
+--   Assigner \ Target | inst_owner | institute_admin | admin | placement_off | employer | alumni | student |
 --   institute_owner   |    BLOCK   |    ALLOW     | ALLOW |    ALLOW     |  ALLOW  | ALLOW  | ALLOW  |
---   tenant_admin      |    BLOCK   |    BLOCK     | ALLOW |    ALLOW     |  ALLOW  | ALLOW  | ALLOW  |
+--   institute_admin      |    BLOCK   |    BLOCK     | ALLOW |    ALLOW     |  ALLOW  | ALLOW  | ALLOW  |
 --   admin             |    BLOCK   |    BLOCK     | BLOCK |    ALLOW     |  ALLOW  | ALLOW  | ALLOW  |
 --   placement_officer |    BLOCK   |    BLOCK     | BLOCK |    BLOCK     |  BLOCK  | BLOCK  | BLOCK  |
 --   employer          |    BLOCK   |    BLOCK     | BLOCK |    BLOCK     |  BLOCK  | BLOCK  | BLOCK  |
@@ -343,7 +343,7 @@ SELECT 'Test 5.6: can_manage_platform_role blocks platform_admin → platform_ow
 -- ============================================================================
 
 -- Test 6.1: Verify can_assign_tenant_role blocks all non-admin assignors
--- Evidence: 20260730_411000 line 299 — only admin, tenant_admin, institute_owner
+-- Evidence: 20260730_411000 line 299 — only admin, institute_admin, institute_owner
 --   are in the allowed assignor set. placement_officer, employer, alumni,
 --   student are NOT in the set, so EXISTS returns false for all targets.
 -- Expected: PASS — 4 roles (placement_officer, employer, alumni, student) cannot assign.
@@ -353,7 +353,7 @@ SELECT 'Test 6.1: non-admin roles cannot assign (4 roles blocked)' AS test_name,
       (SELECT oid FROM pg_proc p
        JOIN pg_namespace n ON p.pronamespace = n.oid
        WHERE n.nspname = 'public' AND p.proname = 'can_assign_tenant_role')
-    ) ILIKE '%tm.tenant_role IN (''admin'', ''tenant_admin'', ''institute_owner'')%'
+    ) ILIKE '%tm.tenant_role IN (''admin'', ''institute_admin'', ''institute_owner'')%'
       AND pg_get_functiondef(
       (SELECT oid FROM pg_proc p
        JOIN pg_namespace n ON p.pronamespace = n.oid

@@ -53,7 +53,8 @@ export const getEffectivePlatformRole = (appContext) => {
 export const getEffectiveRole = (appContextOrRole, activeTenantId = null) => {
   if (!appContextOrRole) return null;
   if (typeof appContextOrRole === 'string') {
-    return appContextOrRole;
+    // Backward compat: old JWT tokens may still have 'tenant_admin'
+    return appContextOrRole === 'tenant_admin' ? 'institute_admin' : appContextOrRole;
   }
   if (typeof appContextOrRole === 'object' && !Array.isArray(appContextOrRole)) {
     let role = getEffectivePlatformRole(appContextOrRole) || getEffectiveTenantRole(appContextOrRole, activeTenantId || appContextOrRole?.active_tenant_id);
@@ -61,7 +62,8 @@ export const getEffectiveRole = (appContextOrRole, activeTenantId = null) => {
     if (!role) {
       role = appContextOrRole.platform_role || appContextOrRole.tenant_role || null;
     }
-    return role;
+    // Backward compat: map old role name
+    return role === 'tenant_admin' ? 'institute_admin' : role;
   }
   return null;
 };
@@ -97,11 +99,11 @@ export const getRoleHomePath = (role) => {
     case 'account_manager':
       return '/account-management';
     case 'institute_owner':
-    case 'tenant_admin':
+    case 'institute_admin':
     case 'admin':
       return '/admin-dashboard';
     case 'platform_support':
-      return '/admin/support';
+      return '/support/tickets';
     case 'placement_officer':
       return '/placement-dashboard';
     case 'employer':
@@ -109,7 +111,13 @@ export const getRoleHomePath = (role) => {
     case 'student':
       return '/student-dashboard';
     case 'alumni':
+      return '/alumni-dashboard';
     default:
+      // F-T1-03 fix: Warn on unknown roles instead of silently routing to alumni dashboard.
+      // This catches misconfiguration when a new role is added to the backend without updating this switch.
+      if (typeof console !== 'undefined' && console.warn) {
+        console.warn(`[roleRouting] Unknown role "${role}" — defaulting to /alumni-dashboard. Add this role to getRoleHomePath().`);
+      }
       return '/alumni-dashboard';
   }
 };

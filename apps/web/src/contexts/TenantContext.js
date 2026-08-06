@@ -1,6 +1,6 @@
 /**
  * TenantContext — Provides the current tenant resolved from the user's
- * tenant_memberships (via current_tenant_id() / is_tenant_admin() RPCs).
+ * tenant_memberships (via current_tenant_id() / is_institute_admin() RPCs).
  *
  * This is the foundation for Gate 2 tenant-aware UI. It is intentionally
  * separate from AuthContext so tenant state can refresh independently and
@@ -94,7 +94,7 @@ async function fetchCurrentTenant() {
 
 async function fetchIsTenantAdmin() {
   try {
-    const { data, error } = await supabase.schema('public').rpc('is_tenant_admin');
+    const { data, error } = await supabase.schema('public').rpc('is_institute_admin');
     if (error) throw error;
     return data === true;
   } catch (err) {

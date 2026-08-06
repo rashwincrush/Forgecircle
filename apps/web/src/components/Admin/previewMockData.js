@@ -56,7 +56,7 @@ export const mockFeatureCatalog = [
     ],
     feature_role_permissions: [
       { role: 'alumni', permission_key: 'request:mentorship' },
-      { role: 'mentor', permission_key: 'become:mentor' },
+      { role: 'admin', permission_key: 'manage:mentorship' },
     ],
     backend_bindings: {
       tables: ['mentorships', 'mentorship_sessions'],

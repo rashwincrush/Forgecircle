@@ -617,7 +617,7 @@ BEGIN
     SELECT unnest(ARRAY[
       'get_app_context', 'get_my_profile_full', 'get_my_permissions', 'get_current_user_flags',
       'revoke_my_session', 'is_session_revoked', 'register_user_session', 'current_tenant_id',
-      'is_tenant_admin', 'can_access_feature', 'get_entitled_features', 'assign_tenant_entitlement',
+      'is_institute_admin', 'can_access_feature', 'get_entitled_features', 'assign_tenant_entitlement',
       'revoke_tenant_entitlement', 'update_package_feature_mapping', 'remove_package_feature_mapping',
       'create_package', 'update_package', 'get_profile_by_id_admin', 'get_user_conversations_v2',
       'get_or_create_dm_thread', 'dm_get_or_create_thread', 'mentorship_request_create',

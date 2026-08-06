@@ -191,7 +191,7 @@ SELECT 'Test 2.2: assign_tenant_role self-assignment guard' AS test_name,
 
 -- Test 3.1: can_assign_tenant_role blocks admin from assigning institute_owner
 -- Evidence: 20260730_411000 lines 284-306 — can_assign_tenant_role requires:
---   (a) assignor tenant_role IN ('admin', 'tenant_admin', 'institute_owner')
+--   (a) assignor tenant_role IN ('admin', 'institute_admin', 'institute_owner')
 --   (b) get_role_priority(target) < get_role_priority(assignor)
 --   (c) target='institute_owner' requires assignor='institute_owner'
 --   admin (priority 50) cannot assign institute_owner (priority 70) because
@@ -213,21 +213,21 @@ SELECT 'Test 3.1: admin cannot assign institute_owner' AS test_name,
     ELSE 'FAIL — hierarchy gate missing or incomplete'
   END AS result;
 
--- Test 3.2: can_assign_tenant_role blocks tenant_admin from assigning tenant_admin
+-- Test 3.2: can_assign_tenant_role blocks institute_admin from assigning institute_admin
 -- Evidence: 20260730_411000 lines 302 — condition:
---   (p_target_role <> 'tenant_admin' OR tm.tenant_role = 'institute_owner')
---   A tenant_admin assignor fails this because target='tenant_admin' and
+--   (p_target_role <> 'institute_admin' OR tm.tenant_role = 'institute_owner')
+--   A institute_admin assignor fails this because target='institute_admin' and
 --   assignor != 'institute_owner'.
 -- Expected: PASS.
-SELECT 'Test 3.2: tenant_admin cannot assign tenant_admin' AS test_name,
+SELECT 'Test 3.2: institute_admin cannot assign institute_admin' AS test_name,
   CASE
     WHEN pg_get_functiondef(
       (SELECT oid FROM pg_proc p
        JOIN pg_namespace n ON p.pronamespace = n.oid
        WHERE n.nspname = 'public' AND p.proname = 'can_assign_tenant_role')
-    ) ILIKE '%p_target_role <> ''tenant_admin'' OR tm.tenant_role = ''institute_owner''%'
-    THEN 'PASS — tenant_admin self-assignment blocked by special case'
-    ELSE 'FAIL — tenant_admin special case missing'
+    ) ILIKE '%p_target_role <> ''institute_admin'' OR tm.tenant_role = ''institute_owner''%'
+    THEN 'PASS — institute_admin self-assignment blocked by special case'
+    ELSE 'FAIL — institute_admin special case missing'
   END AS result;
 
 -- Test 3.3: can_manage_platform_role blocks platform_admin from assigning platform_owner
@@ -285,13 +285,13 @@ SELECT 'Test 4.2: employer cannot assign platform role' AS test_name,
     ELSE 'FAIL — gate missing'
   END AS result;
 
--- Test 4.3: assign_platform_role blocks tenant_admin callers
+-- Test 4.3: assign_platform_role blocks institute_admin callers
 -- Evidence: 20260731_100000 lines 90-114 — can_manage_platform_role checks
---   platform_memberships (not tenant_memberships). A tenant_admin has
+--   platform_memberships (not tenant_memberships). A institute_admin has
 --   tenant_memberships but no platform_memberships, so the function
 --   returns false and assign_platform_role raises 42501.
--- Expected: PASS — tenant_admin blocked.
-SELECT 'Test 4.3: tenant_admin cannot assign platform role' AS test_name,
+-- Expected: PASS — institute_admin blocked.
+SELECT 'Test 4.3: institute_admin cannot assign platform role' AS test_name,
   CASE
     WHEN pg_get_functiondef(
       (SELECT oid FROM pg_proc p

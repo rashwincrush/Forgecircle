@@ -130,7 +130,10 @@ function AuthenticatedRoutesTree({ roleHomePath }) {
       <Route path="/sandbox" element={<SandboxRoute />} />
       <Route path="/institution/signup" element={<Navigate to="/explore" replace />} />
       <Route path="/institution/setup" element={<ProtectedRoute requiredPermission="platform.tenants.manage"><InstitutionSetupPage /></ProtectedRoute>} />
-      <Route path="/admin/institution" element={<ProtectedRoute requiredPermission="tenant.settings.manage"><InstitutionAdminPage /></ProtectedRoute>} />
+      {/* F-T2-04 fix: Moved /admin/institution to /institute/admin — it has no AdminGate and
+          must not use /admin/ prefix per route naming convention. Backward-compat redirect below. */}
+      <Route path="/admin/institution" element={<Navigate to="/institute/admin" replace />} />
+      <Route path="/institute/admin" element={<ProtectedRoute requiredPermission="tenant.settings.manage"><InstitutionAdminPage /></ProtectedRoute>} />
       {/* Institute home page — package-aware module dashboard for all roles */}
       <Route path="/institute-home" element={<ProtectedRoute><InstituteHomePage /></ProtectedRoute>} />
       {/* Route modules — inserted as real Route fragments for React Router v7 */}

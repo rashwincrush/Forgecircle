@@ -34,7 +34,7 @@ export default function InstitutionSignupPage() {
   // If the user already created a self-serve institution (non-default tenant), send them to admin
   useEffect(() => {
     if (tenant?.id && tenant.id !== '00000000-0000-0000-0000-000000000001' && tenant.slug !== 'default') {
-      navigate('/admin/institution', { replace: true });
+      navigate('/institute/admin', { replace: true });
     }
   }, [tenant, navigate]);
 

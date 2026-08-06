@@ -90,7 +90,7 @@ const RoleQuickAction = ({ userRole }) => {
       onClick: () => navigate('/admin/invites'),
       show: true
     },
-    tenant_admin: {
+    institute_admin: {
       icon: PlusIcon,
       label: t('header.invite'),
       ariaLabel: t('header.inviteAria'),
@@ -259,7 +259,7 @@ const Header = ({ user }) => {
       implementation_officer: 'Implementation',
       platform_support: 'Support',
       institute_owner: t('roles.instituteOwner') || 'Institute Owner',
-      tenant_admin: t('roles.tenantAdmin') || 'Institute Admin',
+      institute_admin: t('roles.instituteAdmin') || 'Institute Admin',
       admin: t('roles.admin'),
       employer: t('roles.employer'),
       student: t('roles.student'),
@@ -300,7 +300,7 @@ const Header = ({ user }) => {
 
           {/* Notifications
               RC-9 fix (2026-08-02): Gate behind notifications.access permission.
-              Only roles with this permission (admin, tenant_admin) see the bell.
+              Only roles with this permission (admin, institute_admin) see the bell.
               Other roles can still access /settings/notifications from the user menu. */}
           {hasPermission('notifications.access') && <Bell />}
 

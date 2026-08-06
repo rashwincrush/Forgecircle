@@ -335,7 +335,7 @@ export default function AdminSupportTicketDetail() {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={() => navigate('/admin/support')}
+          onClick={() => navigate('/support/tickets')}
           className="text-sm text-indigo-600 hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded px-1"
         >
           ← Back to tracker

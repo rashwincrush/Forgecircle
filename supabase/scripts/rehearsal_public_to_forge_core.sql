@@ -32,7 +32,7 @@ INSERT INTO _role_map (legacy_role, tenant_role, platform_role) VALUES
   ('employer',          'employer',          NULL),
   ('admin',             'admin',             NULL),
   ('placement_officer', 'placement_officer', NULL),
-  ('super_admin',       'tenant_admin',      'platform_admin'),
+  ('super_admin',       'institute_admin',      'platform_admin'),
   ('_deprecated_mentor','mentor',            NULL),
   ('member',            'viewer',            NULL);
 

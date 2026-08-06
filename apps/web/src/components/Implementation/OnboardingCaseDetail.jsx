@@ -236,7 +236,7 @@ export default function OnboardingCaseDetail() {
     { label: 'Branding Setup', href: `/admin/settings`, icon: PaintBrushIcon, description: 'Institution branding & colors' },
     { label: 'Invite Users', href: `/admin/invites`, icon: UserPlusIcon, description: 'Manage team invitations' },
     { label: 'Package Status', href: `/platform/tenants/${tenantId}`, icon: TagIcon, description: 'View package & add-ons' },
-    { label: 'Support Access', href: `/admin/access-requests`, icon: LifebuoyIcon, description: 'Institution support access requests' },
+    { label: 'Support Access', href: `/support/access-requests`, icon: LifebuoyIcon, description: 'Institution support access requests' },
     { label: 'Institution Settings', href: `/admin/settings`, icon: Cog6ToothIcon, description: 'Configuration & preferences' },
   ];
 

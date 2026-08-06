@@ -120,7 +120,7 @@ export default function InstitutionAdminPage() {
     );
   }
 
-  if (!user) return <Navigate to="/login" state={{ from: '/admin/institution' }} replace />;
+  if (!user) return <Navigate to="/login" state={{ from: '/institute/admin' }} replace />;
   if (!tenant?.id || tenant.id === '00000000-0000-0000-0000-000000000001') {
     return <Navigate to="/institution/signup" replace />;
   }

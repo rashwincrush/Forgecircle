@@ -14,7 +14,7 @@ import './sandbox-v3.css';
 
 // Sandbox offers only the 6 roles a prospect cares about.
 // NO platform roles (platform_owner, platform_admin, etc.) — those are internal.
-// NO tenant_admin — it's an internal admin alias, not a role a prospect identifies with.
+// NO institute_admin — it's an internal admin alias, not a role a prospect identifies with.
 const SANDBOX_ROLE_KEYS = [
   { key: 'institute_owner', labelKey: 'sandbox.roles.instituteOwner', descKey: 'sandbox.roles.instituteOwnerDesc' },
   { key: 'admin', labelKey: 'sandbox.roles.admin', descKey: 'sandbox.roles.adminDesc' },

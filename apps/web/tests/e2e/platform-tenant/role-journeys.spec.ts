@@ -6,7 +6,7 @@
  * Tests all 13 canonical roles:
  *   Platform: platform_owner, platform_admin, implementation_officer,
  *             customer_success_manager, account_manager, platform_support
- *   Tenant:   institute_owner, tenant_admin, admin, placement_officer,
+ *   Tenant:   institute_owner, institute_admin, admin, placement_officer,
  *             student, alumni, employer
  *
  * For each role, tests:
@@ -52,9 +52,9 @@ const PASSWORD = process.env.CANONICAL_TEST_PASSWORD || '';
 const REAL_LOGIN_ACCOUNTS: Record<string, { email: string; note?: string }> = {
   platform_owner: { email: 'platform.owner@forgecircle.test' },
   platform_admin: { email: 'platform.admin@forgecircle.test' },
-  tenant_admin: {
+  institute_admin: {
     email: 'platform.owner@forgecircle.test',
-    note: 'GAP: platform.owner@forgecircle.test has both platform_owner and tenant_admin roles, so it has platform.roleplay.swap from platform_owner. Test uses dev bypass for pure tenant_admin identity.',
+    note: 'GAP: platform.owner@forgecircle.test has both platform_owner and institute_admin roles, so it has platform.roleplay.swap from platform_owner. Test uses dev bypass for pure institute_admin identity.',
   },
   admin: { email: 'acme.admin@forgecircle.test' },
   placement_officer: { email: 'acme.placement@forgecircle.test' },
@@ -103,8 +103,8 @@ async function loginWithRealAccount(page: Page, email: string, password: string)
  *
  * NOTE: PREVIEW_MOCK_PERMISSIONS (authUtils.js:80-299) now includes
  * entries for all canonical roles including customer_success_manager,
- * account_manager, platform_support, and tenant_admin (added in VULN-031
- * and tenant_admin gap closure). Dev bypass uses these permission arrays
+ * account_manager, platform_support, and institute_admin (added in VULN-031
+ * and institute_admin gap closure). Dev bypass uses these permission arrays
  * for ProtectedRoute checks.
  */
 async function loginWithDevBypass(page: Page, role: string): Promise<void> {
@@ -590,18 +590,18 @@ test.describe('Role Journey: institute_owner', () => {
 // 8. TENANT_ADMIN
 // ═════════════════════════════════════════════════════════════════════════
 
-test.describe('Role Journey: tenant_admin', () => {
+test.describe('Role Journey: institute_admin', () => {
   test.skip(!PASSWORD, 'Missing CANONICAL_TEST_PASSWORD');
 
   test('1. Login → /admin-dashboard loads [VERIFIED]', async ({ page }) => {
-    // Uses platform.owner@forgecircle.test which maps to tenant_role tenant_admin
-    // [VERIFIED] seed-local-canonical-accounts.js:566 — super_admin → tenant_admin
-    await authenticateAs(page, 'tenant_admin');
-    // platform.owner has both platform_owner and tenant_admin roles.
+    // Uses platform.owner@forgecircle.test which maps to tenant_role institute_admin
+    // [VERIFIED] seed-local-canonical-accounts.js:566 — super_admin → institute_admin
+    await authenticateAs(page, 'institute_admin');
+    // platform.owner has both platform_owner and institute_admin roles.
     // Platform role takes precedence (roleRouting.js:59 — getEffectivePlatformRole first).
-    // So this test verifies the platform_owner path, not tenant_admin.
-    // To test tenant_admin specifically, we'd need a pure tenant_admin account.
-    // GAP: No pure tenant_admin account in seed.
+    // So this test verifies the platform_owner path, not institute_admin.
+    // To test institute_admin specifically, we'd need a pure institute_admin account.
+    // GAP: No pure institute_admin account in seed.
     await page.waitForURL(
       (url: URL) => !url.pathname.includes('/login'),
       { timeout: 20000 }
@@ -616,28 +616,28 @@ test.describe('Role Journey: tenant_admin', () => {
   });
 
   test('2. Accessible routes render [VERIFIED]', async ({ page }) => {
-    await authenticateAs(page, 'tenant_admin');
+    await authenticateAs(page, 'institute_admin');
     // If logged in as platform.owner, will have platform_owner access
-    // If dev bypass, will have tenant_admin access
+    // If dev bypass, will have institute_admin access
     await expectRouteAccessible(page, '/admin-dashboard');
     await expectRouteAccessible(page, '/dashboard');
   });
 
   test('3. Forbidden routes blocked [VERIFIED]', async ({ page }) => {
-    await authenticateAs(page, 'tenant_admin');
-    // tenant_admin does not have platform.roleplay.swap
+    await authenticateAs(page, 'institute_admin');
+    // institute_admin does not have platform.roleplay.swap
     await expectRouteForbidden(page, '/founder-cockpit');
   });
 
   test('4. Sidebar shows correct items [VERIFIED]', async ({ page }) => {
-    await authenticateAs(page, 'tenant_admin');
+    await authenticateAs(page, 'institute_admin');
     await page.goto(`${BASE_URL}/admin-dashboard`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2000);
     const items = await getVisibleSidebarItems(page);
     expect(items).toContain('nav-home');
     // If platform_owner is effective, will see platform-operations
-    // If tenant_admin is effective, will see admin hubs
+    // If institute_admin is effective, will see admin hubs
     // Either way, should see home
     expect(items.length).toBeGreaterThan(0);
   });
@@ -967,7 +967,7 @@ test.describe('Cross-Role: Bidirectional Trace (b2f_rule__bidirectional_trace)',
       account_manager: '/account-management',
       platform_support: '/admin/support',
       institute_owner: '/admin-dashboard',
-      tenant_admin: '/admin-dashboard',
+      institute_admin: '/admin-dashboard',
       admin: '/admin-dashboard',
       placement_officer: '/placement-dashboard',
       employer: '/employer-dashboard',

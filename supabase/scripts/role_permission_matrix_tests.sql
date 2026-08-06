@@ -65,12 +65,12 @@ SELECT '2a_institute_owner_has_admin_console' AS test,
 -- likely have admin console access. Flagged for manual review — do NOT auto-fix
 -- without confirming the intended permission model.
 
-SELECT '2b_tenant_admin_has_admin_console' AS test,
+SELECT '2b_institute_admin_has_admin_console' AS test,
   EXISTS (
     SELECT 1 FROM public.role_permissions rp
     JOIN public.role_catalog rc ON rp.role_id = rc.id
     JOIN public.permission_catalog pc ON rp.permission_id = pc.id
-    WHERE rc.name = 'tenant_admin' AND pc.name = 'admin.console.access'
+    WHERE rc.name = 'institute_admin' AND pc.name = 'admin.console.access'
   ) AS has_permission;
 -- Expected: true
 

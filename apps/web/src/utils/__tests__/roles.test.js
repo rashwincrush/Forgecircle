@@ -58,7 +58,7 @@ describe('authz/RBAC split modules', () => {
   describe('roleLabels', () => {
     it('TENANT_ROLES contains all 7 canonical tenant roles and no UI aliases', () => {
       expect(TENANT_ROLES).toContain('admin');
-      expect(TENANT_ROLES).toContain('tenant_admin');
+      expect(TENANT_ROLES).toContain('institute_admin');
       expect(TENANT_ROLES).toContain('institute_owner');
       expect(TENANT_ROLES).toContain('placement_officer');
       expect(TENANT_ROLES).not.toContain('super_admin');
@@ -204,7 +204,7 @@ describe('authz/RBAC split modules', () => {
 
     it('isAdmin recognizes all admin-level canonical roles (not super_admin alias)', () => {
       expect(isAdmin('admin')).toBe(true);
-      expect(isAdmin('tenant_admin')).toBe(true);
+      expect(isAdmin('institute_admin')).toBe(true);
       expect(isAdmin('institute_owner')).toBe(true);
       expect(isAdmin('customer_success_manager')).toBe(true);
       expect(isAdmin('account_manager')).toBe(true);
@@ -225,7 +225,7 @@ describe('authz/RBAC split modules', () => {
       expect(isSuperAdmin('institute_owner')).toBe(false);
       // NOT super-admin-level:
       expect(isSuperAdmin('admin')).toBe(false);
-      expect(isSuperAdmin('tenant_admin')).toBe(false);
+      expect(isSuperAdmin('institute_admin')).toBe(false);
       expect(isSuperAdmin('platform_support')).toBe(false);
       expect(isSuperAdmin('super_admin')).toBe(false); // no longer a valid identity
     });
@@ -240,7 +240,7 @@ describe('authz/RBAC split modules', () => {
 
     it('maps tenant admin roles to admin dashboard, platform middle roles to their own dashboards', () => {
       expect(getRoleHomePath('admin')).toBe('/admin-dashboard');
-      expect(getRoleHomePath('tenant_admin')).toBe('/admin-dashboard');
+      expect(getRoleHomePath('institute_admin')).toBe('/admin-dashboard');
       // Platform middle roles now have their own dashboards (FSRD fix, 2026-08-01)
       expect(getRoleHomePath('implementation_officer')).toBe('/implementation');
       expect(getRoleHomePath('customer_success_manager')).toBe('/customer-success');
@@ -248,7 +248,7 @@ describe('authz/RBAC split modules', () => {
     });
 
     it('maps platform_support to support dashboard', () => {
-      expect(getRoleHomePath('platform_support')).toBe('/admin/support');
+      expect(getRoleHomePath('platform_support')).toBe('/support/tickets');
     });
 
     it('maps known non-admin roles to their dashboards', () => {
@@ -273,7 +273,7 @@ describe('authz/RBAC split modules', () => {
     });
 
     it('getEffectiveRole returns canonical roles for admin-level roles (no more collapsing to admin)', () => {
-      expect(getEffectiveRole({ tenant_roles: [{ role: 'tenant_admin', is_active: true, is_default: true }] })).toBe('tenant_admin');
+      expect(getEffectiveRole({ tenant_roles: [{ role: 'institute_admin', is_active: true, is_default: true }] })).toBe('institute_admin');
       expect(getEffectiveRole({ platform_roles: [{ role: 'implementation_officer', is_active: true }] })).toBe('implementation_officer');
       expect(getEffectiveRole({ platform_roles: [{ role: 'customer_success_manager', is_active: true }] })).toBe('customer_success_manager');
       expect(getEffectiveRole({ platform_roles: [{ role: 'account_manager', is_active: true }] })).toBe('account_manager');

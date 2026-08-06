@@ -81,7 +81,7 @@ export default function AdminUsersPage() {
     { value: 'employer', label: 'Employer' },
     { value: 'placement_officer', label: 'Placement Officer' },
     { value: 'admin', label: 'Program Admin' },
-    { value: 'tenant_admin', label: 'Institute Admin' },
+    { value: 'institute_admin', label: 'Institute Admin' },
     { value: 'institute_owner', label: 'Institute Owner' },
   ];
 

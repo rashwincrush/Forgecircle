@@ -569,7 +569,7 @@ export async function rollbackBatch(
   }
   if (batch.initiated_by !== user.id) {
     // Admin may rollback any batch; otherwise only creator.
-    const adminRoles = ['tenant_owner', 'tenant_admin', 'placement_admin'];
+    const adminRoles = ['tenant_owner', 'institute_admin', 'placement_admin'];
     const { data: membership } = await supabase
       .from('tenant_memberships')
       .select('tenant_role')

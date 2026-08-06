@@ -959,7 +959,9 @@
     "employer": "Employer",
     "student": "Student",
     "alumni": "Alumni",
-    "placementOfficer": "Placement Officer"
+    "placementOfficer": "Placement Officer",
+    "instituteOwner": "Institute Owner",
+    "instituteAdmin": "Institute Admin"
   },
   "sandbox": {
     "header": {

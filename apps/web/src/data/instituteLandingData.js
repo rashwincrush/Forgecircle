@@ -147,6 +147,7 @@ export const PACKAGE_CONFIG = {
 export const DISCIPLINE_CONTENT = {
   engineering: {
     heroBadge: 'Engineering Alumni Network',
+    heroMessage: 'Engineering Excellence, Global Innovation',
     stats: [
       { value: '10K+', label: 'Engineering Alumni' },
       { value: '500+', label: 'Recruiting Companies' },
@@ -171,6 +172,7 @@ export const DISCIPLINE_CONTENT = {
   },
   medical: {
     heroBadge: 'Medical Alumni Network',
+    heroMessage: 'Healing Hands, Global Impact',
     stats: [
       { value: '5K+', label: 'Medical Alumni' },
       { value: '200+', label: 'Hospital Partners' },
@@ -189,6 +191,7 @@ export const DISCIPLINE_CONTENT = {
   },
   management: {
     heroBadge: 'Management Alumni Network',
+    heroMessage: 'Building Leaders, Shaping Futures',
     stats: [
       { value: '8K+', label: 'B-School Alumni' },
       { value: '300+', label: 'Corporate Partners' },
@@ -207,6 +210,7 @@ export const DISCIPLINE_CONTENT = {
   },
   law: {
     heroBadge: 'Law Alumni Network',
+    heroMessage: 'Justice, Leadership, Legacy',
     stats: [
       { value: '3K+', label: 'Law Alumni' },
       { value: '100+', label: 'Law Firms' },
@@ -225,6 +229,7 @@ export const DISCIPLINE_CONTENT = {
   },
   marine: {
     heroBadge: 'Maritime Alumni Network',
+    heroMessage: 'Navigating Excellence, Global Maritime',
     stats: [
       { value: '2K+', label: 'Maritime Alumni' },
       { value: '80+', label: 'Shipping Companies' },
@@ -243,6 +248,7 @@ export const DISCIPLINE_CONTENT = {
   },
   generic: {
     heroBadge: 'Alumni Network',
+    heroMessage: 'A Legacy of Learning',
     stats: [
       { value: '5K+', label: 'Alumni' },
       { value: '200+', label: 'Recruiting Partners' },
@@ -329,8 +335,10 @@ export const LANDING_PAGE_INDUSTRY_TO_DISCIPLINE = {
   management: 'management',
   law: 'law',
   design: 'design',
-  maritime: 'maritime',
+  maritime: 'marine',
+  marine: 'marine',
   university: 'generic',
+  generic: 'generic',
 };
 
 // ─── Landing page visual style → theme config ───────────────────────────────
@@ -356,4 +364,83 @@ export function getIndustryDiscipline(industry) {
 // ─── Helper: get visual style config ────────────────────────────────────────
 export function getVisualStyleConfig(visualStyle) {
   return LANDING_PAGE_VISUAL_STYLES[visualStyle] || LANDING_PAGE_VISUAL_STYLES.warm_narrative;
+}
+
+// ─── Section name → feature key mapping ────────────────────────────────────
+// Maps landing page section names (from section_config in DB) to the feature keys
+// that should render when the section is enabled.
+// Sections not in this map are structural (hero, footer, stats) and always render.
+export const SECTION_TO_FEATURE_KEYS = {
+  directory: ['directory_enabled'],
+  mentorship: ['mentorship_enabled'],
+  events: ['events_enabled'],
+  groups: ['groups_enabled'],
+  messaging: ['messaging_enabled'],
+  news: ['news_enabled'],
+  jobs: ['jobs_enabled'],
+  companies: ['companies_enabled'],
+  placements: ['placements_enabled'],
+  placement_highlights: ['placements_enabled'],
+  outcome_evidence: ['outcome_evidence_center_enabled'],
+  privacy_center: ['privacy_center_enabled'],
+  alumni_student_mentorship: ['mentorship_enabled'],
+  for_recruiters: ['jobs_enabled', 'companies_enabled'],
+  industry_partnerships: ['companies_enabled'],
+  active_jobs: ['jobs_enabled'],
+  for_students: ['jobs_enabled', 'placements_enabled'],
+  top_recruiters: ['companies_enabled'],
+  placement_stats: ['placements_enabled'],
+  placement_process: ['placements_enabled'],
+  placement_reports: ['placements_enabled', 'outcome_evidence_center_enabled'],
+  sector_breakdown: ['placements_enabled'],
+  success_stories: ['outcome_evidence_center_enabled'],
+  dual_registration: ['directory_enabled'],
+  institution_overview: [],
+  chapters: ['groups_enabled'],
+  giving_back: [],
+  accreditation: [],
+  distinguished_alumni: ['directory_enabled'],
+  alumni_stories: ['directory_enabled'],
+};
+
+// ─── Helper: filter feature keys by section_config ─────────────────────────
+// Given a base story's feature keys and a section_config map (section → boolean),
+// returns only the feature keys whose corresponding section is enabled.
+// If section_config is empty/missing, returns the original feature keys unchanged.
+// If a feature key's section is NOT in section_config at all, it is kept by default
+// (backward compatible — only explicitly disabled sections filter out features).
+export function filterFeatureKeysBySectionConfig(featureKeys, sectionConfig) {
+  if (!sectionConfig || Object.keys(sectionConfig).length === 0) {
+    return featureKeys;
+  }
+
+  // Build a set of feature keys that are explicitly disabled by section_config.
+  // A section disables a feature key only when it's set to false.
+  const disabledFeatureKeys = new Set();
+
+  Object.entries(sectionConfig).forEach(([section, enabled]) => {
+    if (enabled === false || enabled === 'false') {
+      const keys = SECTION_TO_FEATURE_KEYS[section];
+      if (keys && keys.length > 0) {
+        keys.forEach((k) => disabledFeatureKeys.add(k));
+      }
+    }
+  });
+
+  // If no sections are explicitly disabled, return original keys unchanged
+  if (disabledFeatureKeys.size === 0) {
+    return featureKeys;
+  }
+
+  // Filter out only explicitly disabled feature keys
+  return featureKeys.filter((k) => !disabledFeatureKeys.has(k));
+}
+
+// ─── Helper: check if a section should render ───────────────────────────────
+// Returns true if section_config is missing (legacy mode) or if the section
+// is explicitly enabled in section_config.
+export function shouldRenderSection(sectionConfig, sectionName) {
+  if (!sectionConfig || Object.keys(sectionConfig).length === 0) return true;
+  const val = sectionConfig[sectionName];
+  return val === true || val === 'true' || val === undefined;
 }

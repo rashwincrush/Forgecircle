@@ -117,7 +117,7 @@ export async function resolveActors(): Promise<ActorMap> {
     let role = activePlatform?.platform_role || activeTenant?.tenant_role || 'alumni';
     if (role === 'platform_owner' || role === 'platform_admin' || role === 'institute_owner') {
       role = 'super_admin';
-    } else if (role === 'implementation_officer' || role === 'tenant_admin') {
+    } else if (role === 'implementation_officer' || role === 'institute_admin') {
       role = 'admin';
     }
 

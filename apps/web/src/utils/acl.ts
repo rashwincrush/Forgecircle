@@ -7,7 +7,7 @@ export type AppRole =
   | 'admin'
   | 'platform_owner'
   | 'placement_officer'
-  | 'tenant_admin'
+  | 'institute_admin'
   | 'institute_owner'
   | 'platform_owner'
   | 'platform_admin'
@@ -68,7 +68,7 @@ export const canCreateGroupByPerms = (permissions?: string[] | null): boolean =>
 // Canonical admin-level roles (used by legacy role-string checks)
 const ADMIN_LEVEL_ROLES = new Set([
   'admin',
-  'tenant_admin',
+  'institute_admin',
   'institute_owner',
   'customer_success_manager',
   'account_manager',

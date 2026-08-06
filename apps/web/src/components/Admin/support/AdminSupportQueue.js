@@ -235,7 +235,7 @@ export default function AdminSupportQueue() {
                   return (
                     <tr
                       key={ticket.id}
-                      onClick={() => navigate(`/admin/support/${ticket.id}`)}
+                      onClick={() => navigate(`/support/tickets/${ticket.id}`)}
                       className={`hover:bg-gray-50 cursor-pointer transition ${isWaiting ? 'bg-slate-50' : ''}`}
                     >
                       <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-800">{ticket.ticket_number}</td>

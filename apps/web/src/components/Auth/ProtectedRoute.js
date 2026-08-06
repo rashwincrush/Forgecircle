@@ -4,6 +4,7 @@ import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { useViewAsRole } from '../../contexts/ViewAsRoleContext';
 import { PREVIEW_MOCK_PERMISSIONS } from '../../utils/authUtils';
+import { ADMIN_LIKE_PERMISSIONS } from '../../utils/capabilityAdapter';
 import { supabase } from '../../utils/supabase';
 
 // SSOT: route access is controlled by canonical permissions from get_app_context().
@@ -123,21 +124,14 @@ const ProtectedRoute = ({
   }
 
   // SSOT: admin-like status is derived from canonical permissions in production.
+  // F-T2-01 fix: Uses the shared ADMIN_LIKE_PERMISSIONS from capabilityAdapter.js (single SSOT)
+  // instead of a local duplicate array that had diverged from AuthContext's version.
   // In preview mode it is derived from PREVIEW_MOCK_PERMISSIONS (dev-only UI preview;
   // backend RLS still enforces the admin's real permissions).
-  const adminLikePermissions = [
-    'admin.console.access',
-    'platform.tenants.manage',
-    'platform.tenants.manage.io',
-    'platform.tenants.manage.csm',
-    'platform.tenants.manage.am',
-    'tenant.members.assign_admin',
-    'tenant.owner.assign',
-  ];
   const previewPerms = isPreviewMode ? (PREVIEW_MOCK_PERMISSIONS[previewRole] || []) : [];
   const isAdminLikeUser = isPreviewMode
-    ? adminLikePermissions.some((p) => previewPerms.includes(p) || previewPerms.includes('access:all'))
-    : adminLikePermissions.some((p) => hasAnyPermission([p]));
+    ? ADMIN_LIKE_PERMISSIONS.some((p) => previewPerms.includes(p) || previewPerms.includes('access:all'))
+    : ADMIN_LIKE_PERMISSIONS.some((p) => hasAnyPermission([p]));
 
   // MFA enforcement redirect (hooks are above; this is just the render-time check).
   // Only for privileged platform users outside preview mode, after the async MFA check completes.

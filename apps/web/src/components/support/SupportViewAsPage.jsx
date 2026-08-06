@@ -9,7 +9,7 @@
  * Real-time: Subscribes to postgres_changes on tenant_access_requests
  * filtered by requester_id, so approvals/denials/revocations appear instantly.
  *
- * Route: /admin/support/view-as
+ * Route: /support/view-as
  * Permission: platform.impersonation.start
  *
  * Phase 4 — Consent flow frontend.

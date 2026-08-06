@@ -1,14 +1,14 @@
 /**
  * TenantAccessRequestsPage.jsx
  *
- * Page shown to tenant admins (institute_owner, tenant_admin, admin) where
+ * Page shown to tenant admins (institute_owner, institute_admin, admin) where
  * they can see the queue of pending access requests from platform_support
  * agents, approve/deny them, and revoke active access in real-time.
  *
  * Real-time: Subscribes to postgres_changes on tenant_access_requests
  * filtered by tenant_id, so new requests appear instantly without refresh.
  *
- * Route: /admin/access-requests
+ * Route: /support/access-requests
  * Permission: tenant.members.manage (tenant admin)
  *
  * Phase 4 — Consent flow frontend.

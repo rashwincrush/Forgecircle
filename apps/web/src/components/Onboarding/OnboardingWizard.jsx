@@ -38,7 +38,7 @@ const STEPS_BY_ROLE = {
   employer: 4,          // Welcome → Company Info → Your Role → Review
   placement_officer: 3, // Welcome → Basics → Social
   institute_owner: 3,   // Admin-like role: Welcome → Basics → Review (bypassed in production via isAdminLikeUser)
-  tenant_admin: 3,      // Admin-like role: Welcome → Basics → Review (bypassed in production via isAdminLikeUser)
+  institute_admin: 3,      // Admin-like role: Welcome → Basics → Review (bypassed in production via isAdminLikeUser)
   admin: 3,             // Admin-like role: Welcome → Basics → Review (bypassed in production via isAdminLikeUser)
 };
 

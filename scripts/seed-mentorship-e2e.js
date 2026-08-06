@@ -38,7 +38,7 @@ const adminClient = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
 const FORGE_DEFAULT_TENANT = '00000000-0000-0000-0000-000000000001';
 
 const ROLE_TO_FORGE_TENANT_ROLE = {
-  super_admin: 'tenant_admin',
+  super_admin: 'institute_admin',
   admin: 'admin',
   placement_officer: 'placement_officer',
   employer: 'employer',

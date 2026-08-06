@@ -14,7 +14,7 @@
  * Component: apps/web/src/components/Admin/InviteUsersPageNew.jsx
  *   - "New Invitation" button toggles form (line 186-192)
  *   - Form fields: email (name="email"), role (name="role"), firstName, lastName
- *   - Roles: placement_officer, admin, tenant_admin, institute_owner (line 25-30)
+ *   - Roles: placement_officer, admin, institute_admin, institute_owner (line 25-30)
  *   - "Send Invitation" submit button (line 252-268)
  *   - On success: toast + form reset + fetchInvitations() reloads list
  *   - Invitations table shows email, role, status, invited by, created, expires

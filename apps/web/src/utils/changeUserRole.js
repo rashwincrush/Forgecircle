@@ -9,7 +9,7 @@ const CANONICAL_TENANT_ROLES = [
   'employer',
   'placement_officer',
   'admin',
-  'tenant_admin',
+  'institute_admin',
   'institute_owner',
 ];
 

@@ -182,7 +182,7 @@ export default function InstitutionSetupPage() {
       try {
         if (invites.length > 0) await sendInvites();
         setSuccess(true);
-        setTimeout(() => navigate('/admin/institution', { replace: true }), 1500);
+        setTimeout(() => navigate('/institute/admin', { replace: true }), 1500);
       } catch (err) {
         setError(err?.message || 'Could not send invites');
       }

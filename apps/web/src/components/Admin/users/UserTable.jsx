@@ -21,10 +21,9 @@ function getRoleBadgeClass(role) {
   // Map canonical roles to legacy badge class names
   const effective = getEffectiveRole(role) || role;
   if (effective === 'platform_owner' || effective === 'platform_admin') return 'au-role-badge super_admin';
-  if (effective === 'institute_owner' || effective === 'admin' || effective === 'tenant_admin' || effective === 'customer_success_manager' || effective === 'account_manager' || effective === 'implementation_officer') return 'au-role-badge admin';
+  if (effective === 'institute_owner' || effective === 'admin' || effective === 'institute_admin' || effective === 'customer_success_manager' || effective === 'account_manager' || effective === 'implementation_officer') return 'au-role-badge admin';
   if (effective === 'platform_support') return 'au-role-badge admin';
-  if (effective === 'mentor') return 'au-role-badge mentor';
-  if (effective === 'employer' || effective === 'recruiter') return 'au-role-badge employer';
+  if (effective === 'employer') return 'au-role-badge employer';
   if (effective === 'alumni') return 'au-role-badge alumni';
   if (effective === 'placement_officer' || effective === 'placement') return 'au-role-badge placement';
   // students → blue (prototype: student = blue)
@@ -38,10 +37,7 @@ function getRoleLabel(role) {
 function getAvatarColorClass(role) {
   if (isAdmin(role)) return 'teal';
   switch (getEffectiveRole(role) || role) {
-    case 'mentor':
-      return 'blue';
     case 'employer':
-    case 'recruiter':
       return 'amber';
     case 'alumni':
       return 'purple';

@@ -45,7 +45,10 @@ export const isPlatformRole = (v) => typeof v === 'string' && PLATFORM_ROLES.inc
  */
 const toRole = (input) => {
   if (!input) return null;
-  if (typeof input === 'string') return input;
+  if (typeof input === 'string') {
+    // Backward compat: old JWT tokens may still have 'tenant_admin'
+    return input === 'tenant_admin' ? 'institute_admin' : input;
+  }
   if (typeof input === 'object' && !Array.isArray(input)) {
     return getEffectiveRole(input, input?.active_tenant_id);
   }
@@ -87,7 +90,7 @@ export const isAlumni = (roleOrContext) => {
 /**
  * Identity check: is the role an admin-level role?
  * Checks canonical admin roles directly (no more platform_owner alias).
- * Admin-level: admin, tenant_admin, institute_owner,
+ * Admin-level: admin, institute_admin, institute_owner,
  *              customer_success_manager, account_manager, implementation_officer
  * For authorization, use capabilityAdapter.canAccessAdminConsole() instead.
  * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
@@ -95,7 +98,7 @@ export const isAlumni = (roleOrContext) => {
  */
 export const isAdmin = (roleOrContext) => {
   const role = toRole(roleOrContext);
-  return role === 'admin' || role === 'tenant_admin' || role === 'institute_owner' ||
+  return role === 'admin' || role === 'institute_admin' || role === 'tenant_admin' || role === 'institute_owner' ||
     role === 'customer_success_manager' || role === 'account_manager' ||
     role === 'implementation_officer';
 };

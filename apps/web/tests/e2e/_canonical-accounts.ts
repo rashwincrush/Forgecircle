@@ -19,7 +19,7 @@ export const CANONICAL_PASSWORD = process.env.CANONICAL_TEST_PASSWORD || '';
 
 export type MembershipSpec = {
   tenant_id: string;
-  tenant_role: 'tenant_admin' | 'institute_owner' | 'alumni' | 'student' | 'employer' | 'placement_officer';
+  tenant_role: 'institute_admin' | 'institute_owner' | 'alumni' | 'student' | 'employer' | 'placement_officer';
   is_active: boolean;
   is_default: boolean;
 };
@@ -90,7 +90,7 @@ export const CANONICAL_ACCOUNTS: Record<string, CanonicalAccount> = {
     email: 'rashwin.kumar0120@gmail.com',
     role: 'admin',
     label: 'Alumni three - Admin',
-    tenant_memberships: [{ tenant_id: 'canary-tenant', tenant_role: 'tenant_admin', is_active: true, is_default: true }],
+    tenant_memberships: [{ tenant_id: 'canary-tenant', tenant_role: 'institute_admin', is_active: true, is_default: true }],
     tenant_entitlements: ['core', 'jobs', 'events', 'groups', 'mentorship', 'placement', 'alumni_giving'],
   },
   placementOfficer: {
