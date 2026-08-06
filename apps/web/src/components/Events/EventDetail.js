@@ -299,10 +299,11 @@ const EventDetail = () => {
         event_id: event.id,
         user_id: user.id,
         attendance_status: status,
+        is_waitlisted: myRsvp?.is_waitlisted ?? false,
         wants_to_volunteer: wantsVolunteer,
       });
     },
-    [event?.id, user?.id]
+    [event?.id, user?.id, myRsvp?.is_waitlisted]
   );
 
   const handleExportVolunteers = useCallback(async () => {
@@ -555,13 +556,13 @@ const EventDetail = () => {
     setRsvpLoading(true);
     try {
       if (status === 'going') {
-        await upsertEventAttendee({
+        await upsertEventRsvp({
           event_id: id,
           user_id: user.id,
           attendance_status: 'going',
-          is_waitlisted: willBeWaitlisted
+          is_waitlisted: willBeWaitlisted,
+          wants_to_volunteer: volunteerInterest,
         });
-        await upsertVolunteerRecord('going', volunteerInterest);
         if (!isMountedRef.current) return;
         setShowRsvpSuccess(true);
         setRsvpBanner(true);
@@ -570,7 +571,6 @@ const EventDetail = () => {
         }
       } else {
         await deleteEventAttendee(id, user.id);
-        await upsertVolunteerRecord('not_going', false);
         setVolunteerInterest(false);
         if (!isMountedRef.current) return;
         setShowRsvpSuccess(false);

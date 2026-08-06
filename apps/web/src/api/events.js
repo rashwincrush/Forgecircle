@@ -164,9 +164,13 @@ export async function deleteEventSafe(eventId) {
 }
 
 export async function upsertEventRsvp(record) {
-  const { error } = await supabase
-    .from('event_rsvps')
-    .upsert(record, { onConflict: 'event_id,user_id' });
+  const { error } = await supabase.rpc('upsert_event_rsvp', {
+    p_event_id: record.event_id,
+    p_user_id: record.user_id,
+    p_attendance_status: record.attendance_status ?? 'going',
+    p_is_waitlisted: record.is_waitlisted ?? false,
+    p_wants_to_volunteer: record.wants_to_volunteer ?? false,
+  });
   if (error) throw error;
 }
 
@@ -208,29 +212,34 @@ export async function getEventAttendeesWithProfiles(eventId, { attendanceStatus 
 }
 
 export async function getEventAttendeeCount(eventId, { attendanceStatus = 'going', waitlisted = false } = {}) {
-  const { count, error } = await supabase
-    .from('event_attendees')
-    .select('*', { count: 'exact', head: true })
-    .eq('event_id', eventId)
-    .eq('attendance_status', attendanceStatus)
-    .eq('is_waitlisted', waitlisted);
+  const { data, error } = await supabase.rpc('count_event_attendees', {
+    p_event_id: eventId,
+    p_attendance_status: attendanceStatus,
+    p_is_waitlisted: waitlisted,
+  });
   if (error) throw error;
-  return count || 0;
+  return data ?? 0;
 }
 
 export async function upsertEventAttendee(record) {
-  const { error } = await supabase
-    .from('event_attendees')
-    .upsert(record, { onConflict: 'event_id,user_id' });
+  const { error } = await supabase.rpc('upsert_event_rsvp', {
+    p_event_id: record.event_id,
+    p_user_id: record.user_id,
+    p_attendance_status: record.attendance_status ?? 'going',
+    p_is_waitlisted: record.is_waitlisted ?? false,
+    p_wants_to_volunteer: record.wants_to_volunteer ?? false,
+  });
   if (error) throw error;
 }
 
 export async function deleteEventAttendee(eventId, userId) {
-  const { error } = await supabase
-    .from('event_attendees')
-    .delete()
-    .eq('event_id', eventId)
-    .eq('user_id', userId);
+  const { error } = await supabase.rpc('upsert_event_rsvp', {
+    p_event_id: eventId,
+    p_user_id: userId,
+    p_attendance_status: 'not_going',
+    p_is_waitlisted: false,
+    p_wants_to_volunteer: false,
+  });
   if (error) throw error;
 }
 
