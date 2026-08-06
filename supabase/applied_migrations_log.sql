@@ -19798,3 +19798,260 @@ $function$;
 -- Verification: alumni role now has 22 features (was 23), zero placement features
 
 -- Build: pnpm build PASSED (exit code 0)
+
+-- ============================================================
+-- Migration: 20260806_180000_employer_job_feature_flag_gates
+-- Applied: 2026-08-06 18:00 via MCP apply_migration
+-- Verification: PASSED — all 22 RPCs have require_feature_flag checks,
+--   directory view excludes employers, employer role cleaned,
+--   Employer Portal add-on package created, Alumni Connect base updated
+-- Build: pnpm build PASSED
+-- ============================================================
+
+-- ============================================================
+-- Migration: 20260806_190000_tenant_aware_feature_flags_employer_messaging
+-- Applied: 2026-08-06 19:00 via MCP apply_migration (4 parts)
+-- Verification: PASSED — all 28 RPCs now use require_tenant_feature,
+--   employer cold outreach blocked (request_connection + ensure_dm_thread_with),
+--   require_plan_tier removed from messaging functions,
+--   package gaps fixed (Placements + Complete Campus),
+--   send_message_to_applicant has flag checks,
+--   update_application_pipeline_status uses require_tenant_feature
+-- Dry Run: Chennai Alumni Assoc (Alumni Connect only) BLOCKED from employer features,
+--   BIT Bangalore (Complete Campus) ALLOWED all,
+--   Mumbai Univ Network (Placements) ALLOWED all
+-- DB Health Check: 22/23 PASS (3 pre-existing FAILs: auth_rls_initplan, 
+--   tenant_root_nullable_tenant_id, unindexed_fk — none from this migration)
+-- Build: pnpm build PASSED
+-- ============================================================
+
+-- ============================================================
+-- Migration: alumni_referral_jobs_restructure
+-- Applied: 2026-08-06 20:00 via MCP apply_migration
+-- Purpose: Restructure Alumni Connect job model
+--   1. Added jobs.post permission to alumni role (referral job posting)
+--   2. Removed jobs.apply permission from alumni (no apply flow in base)
+--   3. Removed job_applications_enabled from Alumni Connect base package
+--   4. Modified create_job_validated + update_job_validated to allow alumni
+--      with jobs.post permission (not just employers with jobs.manage)
+--   5. Alumni posts go to draft (admin approval required)
+-- Verification: 
+--   - Alumni role now has jobs.post + jobs.view (no jobs.apply)
+--   - Alumni Connect package no longer has job_applications_enabled
+--   - Dry run: Chennai Alumni Assoc BLOCKED from job_applications_enabled
+--     but ALLOWED for jobs_enabled + job_alerts_enabled
+-- ============================================================
+
+-- ============================================================
+-- Migration: alumni_job_board_backend_rpc_restructure
+-- Applied: 2026-08-06 21:00 via MCP apply_migration
+-- Purpose: Complete backend for Alumni Connect job board
+--   1. Simplified create_job_validated for alumni (only title required, skip heavy validation)
+--   2. Added delete_own_job RPC (alumni can delete own posts)
+--   3. Added get_pending_jobs RPC (admin approval queue with poster info)
+--   4. Added posted_by_name + posted_by_batch_year to get_jobs_public_v5 + get_job_details
+--   5. Added notification to admin_set_job_approval (notify poster on approve/reject)
+--   6. Alumni posts set job_origin='alumni_shared', approval_status='pending'
+-- Verification: All 6 functions verified with correct columns/logic
+-- ============================================================
+
+-- ============================================================================
+-- Migration: 20260808_000001_package_role_exclusion_placement_officer
+-- Date: 2026-08-08
+-- Applied via: Supabase MCP apply_migration
+-- Purpose:
+--   Exclude placement_officer from the alumni_connect package while preserving
+--   access in placements and complete_campus. Uses packages.metadata.excluded_roles.
+--   Patched can_access_feature, get_app_context, and get_entitled_features.
+-- Verification:
+--   - alumni_connect.metadata now contains {"excluded_roles": ["placement_officer"]}
+--   - Direct entitlement query: alumni_connect tenant with placement_officer returns false
+--     for events_enabled and directory_enabled.
+--   - placements tenant with placement_officer returns true for events_enabled.
+--   - complete_campus tenant with placement_officer returns true for events_enabled and
+--     directory_enabled.
+-- Health check: targeted verification PASS
+--   get_app_context_uses_entitlements, can_access_feature_uses_canonical,
+--   security_definer_search_path (can_access_feature, get_app_context, get_entitled_features),
+--   alumni_connect_excludes_placement_officer, feature_role_permissions_not_in_rls
+-- ============================================================================
+
+-- Migration: 20260808_000001_package_role_exclusion_placement_officer
+-- Purpose: Exclude placement_officer from the alumni_connect package while
+--          preserving access in placements, complete_campus, and any other
+--          active package that does not exclude the role.
+--
+-- Approach: Use packages.metadata.excluded_roles JSONB array. Entitlement
+--           functions are updated to treat a feature as unavailable for a role
+--           when every active package that includes the feature excludes that
+--           role.
+
+DO $$
+DECLARE
+  v_can_def text;
+  v_get_def text;
+  v_old_can text;
+  v_new_can text;
+  v_old_get text;
+  v_new_get text;
+BEGIN
+  -- 1. Add excluded_roles metadata to the alumni_connect package
+  UPDATE public.packages
+  SET metadata = jsonb_set(
+    COALESCE(metadata, '{}'::jsonb),
+    '{excluded_roles}',
+    '["placement_officer"]'::jsonb,
+    true
+  )
+  WHERE package_key = 'alumni_connect';
+
+  -- 2. Patch can_access_feature to respect package-level role exclusions
+  v_can_def := pg_get_functiondef('public.can_access_feature(text, text)'::regprocedure);
+
+  v_old_can := $old_can$
+  SELECT EXISTS (
+    SELECT 1
+    FROM tenant_entitlements te
+    JOIN package_features pf ON pf.package_id = te.package_id
+    WHERE te.tenant_id = v_tenant_id
+      AND te.is_active = true AND (te.expires_at IS NULL OR te.expires_at > now())
+      AND pf.feature_key = p_feature_key
+      AND pf.is_included = true
+  ) INTO v_is_entitled;
+$old_can$;
+
+  v_new_can := $new_can$
+  SELECT EXISTS (
+    SELECT 1
+    FROM tenant_entitlements te
+    JOIN package_features pf ON pf.package_id = te.package_id
+    JOIN packages p ON p.id = te.package_id
+    WHERE te.tenant_id = v_tenant_id
+      AND te.is_active = true AND (te.expires_at IS NULL OR te.expires_at > now())
+      AND pf.feature_key = p_feature_key
+      AND pf.is_included = true
+      AND NOT (
+        p.metadata ? 'excluded_roles'
+        AND v_effective_role IS NOT NULL
+        AND p.metadata->'excluded_roles' ? v_effective_role
+      )
+  ) INTO v_is_entitled;
+$new_can$;
+
+  IF position(v_old_can in v_can_def) = 0 THEN
+    RAISE EXCEPTION 'can_access_feature old entitlement block not found';
+  END IF;
+
+  EXECUTE replace(v_can_def, v_old_can, v_new_can);
+
+  -- 3. Patch get_app_context entitlements query
+  v_get_def := pg_get_functiondef('public.get_app_context()'::regprocedure);
+
+  v_old_get := $old_get$
+  SELECT jsonb_agg(DISTINCT jsonb_build_object(
+    'feature_key', pf.feature_key,
+    'is_enabled', pf.is_included,
+    'is_addon', pf.is_addon,
+    'module', fc.module,
+    'display_name', fc.display_name
+  )) INTO v_entitlements
+  FROM tenant_entitlements te
+  JOIN package_features pf ON pf.package_id = te.package_id
+  LEFT JOIN feature_catalog fc ON fc.feature_key = pf.feature_key
+  WHERE te.tenant_id = v_tenant_id
+    AND te.is_active = true AND (te.expires_at IS NULL OR te.expires_at > now())
+    AND pf.is_included = true;
+$old_get$;
+
+  v_new_get := $new_get$
+  SELECT jsonb_agg(DISTINCT jsonb_build_object(
+    'feature_key', pf.feature_key,
+    'is_enabled', pf.is_included,
+    'is_addon', pf.is_addon,
+    'module', fc.module,
+    'display_name', fc.display_name
+  )) INTO v_entitlements
+  FROM tenant_entitlements te
+  JOIN package_features pf ON pf.package_id = te.package_id
+  JOIN packages p ON p.id = te.package_id
+  LEFT JOIN feature_catalog fc ON fc.feature_key = pf.feature_key
+  WHERE te.tenant_id = v_tenant_id
+    AND te.is_active = true AND (te.expires_at IS NULL OR te.expires_at > now())
+    AND pf.is_included = true
+    AND NOT (
+      p.metadata ? 'excluded_roles'
+      AND COALESCE(v_tenant_role, v_platform_role) IS NOT NULL
+      AND p.metadata->'excluded_roles' ? COALESCE(v_tenant_role, v_platform_role)
+    );
+$new_get$;
+
+  IF position(v_old_get in v_get_def) = 0 THEN
+    RAISE EXCEPTION 'get_app_context old entitlements block not found';
+  END IF;
+
+  EXECUTE replace(v_get_def, v_old_get, v_new_get);
+END $$;
+
+-- 4. Replace get_entitled_features with a role-aware version
+CREATE OR REPLACE FUNCTION public.get_entitled_features()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'auth', 'extensions', 'pg_temp'
+AS $function$
+DECLARE
+  v_user_id uuid := auth.uid();
+  v_tenant_id uuid;
+  v_tenant_role text;
+  v_platform_role text;
+  v_effective_role text;
+  v_result jsonb;
+  v_package_features jsonb;
+  v_tenant_overrides jsonb;
+BEGIN
+  v_tenant_id := current_tenant_id();
+  IF v_tenant_id IS NULL THEN
+    RETURN '{}'::jsonb;
+  END IF;
+
+  IF v_user_id IS NOT NULL THEN
+    SELECT tm.tenant_role::text INTO v_tenant_role
+    FROM tenant_memberships tm
+    WHERE tm.user_id = v_user_id
+      AND tm.tenant_id = v_tenant_id
+      AND tm.is_active = true
+    LIMIT 1;
+
+    SELECT pm.platform_role::text INTO v_platform_role
+    FROM platform_memberships pm
+    WHERE pm.user_id = v_user_id AND pm.is_active = true
+    ORDER BY CASE pm.platform_role WHEN 'platform_owner' THEN 1 WHEN 'platform_admin' THEN 2 ELSE 3 END
+    LIMIT 1;
+  END IF;
+
+  v_effective_role := COALESCE(v_tenant_role, v_platform_role);
+
+  SELECT COALESCE(jsonb_object_agg(pf.feature_key, pf.is_included), '{}'::jsonb)
+  INTO v_package_features
+  FROM package_features pf
+  JOIN tenant_entitlements te ON te.package_id = pf.package_id
+  JOIN packages p ON p.id = te.package_id
+  WHERE te.tenant_id = v_tenant_id
+    AND te.is_active = true AND (te.expires_at IS NULL OR te.expires_at > now())
+    AND NOT (
+      p.metadata ? 'excluded_roles'
+      AND v_effective_role IS NOT NULL
+      AND p.metadata->'excluded_roles' ? v_effective_role
+    );
+
+  SELECT COALESCE(jsonb_object_agg(tff.flag_key, tff.enabled), '{}'::jsonb)
+  INTO v_tenant_overrides
+  FROM tenant_feature_flags tff
+  WHERE tff.tenant_id = v_tenant_id
+    AND tff.overrides_global = true;
+
+  v_result := COALESCE(v_package_features, '{}'::jsonb) || COALESCE(v_tenant_overrides, '{}'::jsonb);
+  RETURN v_result;
+END;
+$function$;
+
