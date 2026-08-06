@@ -19704,3 +19704,28 @@ BEGIN
   WHERE id = p_lead_id;
 END;
 $function$;
+
+-- ────────────────────────────────────────────────────────────────────────────
+-- Migration: sandbox_seed_translations_hi
+-- Applied: 2026-08-06
+-- Via: Supabase MCP apply_migration
+-- Purpose: Replace English-content Hindi locale rows with actual Hindi translations for all 5 disciplines.
+-- Verification: execute_sql confirmed 5 rows (hi) with translated names/positions, correct array lengths.
+-- Archived: supabase/migrations_legacy_archived/20260805_050000_sandbox_seed_translations_hi.sql
+-- ────────────────────────────────────────────────────────────────────────────
+
+-- Migration: sandbox_seed_translations_ta
+-- Applied: 2026-08-06
+-- Via: Supabase MCP apply_migration
+-- Purpose: Replace English-content Tamil locale rows with actual Tamil translations for all 5 disciplines.
+-- Verification: execute_sql confirmed 5 rows (ta) with translated names/positions, correct array lengths.
+-- Archived: supabase/migrations_legacy_archived/20260805_051000_sandbox_seed_translations_ta.sql
+-- ────────────────────────────────────────────────────────────────────────────
+
+-- Migration: sandbox_seed_translations_ml
+-- Applied: 2026-08-06
+-- Via: Supabase MCP apply_migration
+-- Purpose: INSERT Malayalam (ml) locale rows with actual Malayalam translations for all 5 disciplines (ml rows did not exist previously).
+-- Verification: execute_sql confirmed 5 rows (ml) with translated names/positions, correct array lengths.
+-- Archived: supabase/migrations_legacy_archived/20260805_052000_sandbox_seed_translations_ml.sql
+-- ────────────────────────────────────────────────────────────────────────────
