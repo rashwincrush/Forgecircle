@@ -10,7 +10,6 @@ import {
   getEventAttendeesWithProfiles,
   getEventAttendeeCount,
   deleteEventSafe,
-  upsertEventAttendee,
   deleteEventAttendee,
   submitEventFeedback,
   uploadEventImage,

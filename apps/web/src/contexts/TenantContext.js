@@ -190,7 +190,6 @@ export function useTenantSupportsStudentAudience() {
         .rpc('is_package_supporting_student_audience');
       if (error) {
         // Fail open for unknown/broken packages to avoid blocking forms
-        console.warn('is_package_supporting_student_audience failed:', error);
         return true;
       }
       return !!data;

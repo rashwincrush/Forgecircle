@@ -15,7 +15,7 @@ import { supabase, ensureValidSession } from '../../utils/supabase';
 import { saveEventImage } from '../../shared/utils/saveEventImage';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { useAuth } from '../../contexts/AuthContext';
-import { useTenantPlan, useTenantSupportsStudentAudience } from '../../contexts/TenantContext';
+import { useTenantSupportsStudentAudience } from '../../contexts/TenantContext';
 import AccessDenied from '../Auth/AccessDenied';
 import { upsertEventPaymentSettings } from '../../api/payments';
 import { ensureAlumniGivingItemForEventPayment } from '../../api/alumniGiving';
@@ -27,7 +27,6 @@ import { validateImageFile } from '../../utils/fileValidation';
 const CreateEvent = () => {
   const navigate = useNavigate();
   const { user, userRole, profile, hasPermission, isAdminLike } = useAuth();
-  const tenantPlan = useTenantPlan();
   const { data: supportsStudentAudience } = useTenantSupportsStudentAudience();
   const showStudentAudience = supportsStudentAudience !== false;
   const eventPaymentsEnabled = useFeatureFlag('event_payments_enabled');

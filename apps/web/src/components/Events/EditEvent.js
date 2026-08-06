@@ -11,7 +11,7 @@ import { toast } from 'react-hot-toast';
 import { AlertCircle } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { useTenantPlan, useTenantSupportsStudentAudience } from '../../contexts/TenantContext';
+import { useTenantSupportsStudentAudience } from '../../contexts/TenantContext';
 import { mergeAndConvertToUTC, formatInIST, convertToUTCFromIST } from '../../utils/timezone';
 import AccessDenied from '../Auth/AccessDenied';
 import { upsertEventPaymentSettings, getEventPaymentSettings } from '../../api/payments';
@@ -27,7 +27,6 @@ const EditEvent = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, hasPermission, profile } = useAuth();
-  const tenantPlan = useTenantPlan();
   const { data: supportsStudentAudience } = useTenantSupportsStudentAudience();
   const showStudentAudience = supportsStudentAudience !== false;
   const eventPaymentsEnabled = useFeatureFlag('event_payments_enabled');
