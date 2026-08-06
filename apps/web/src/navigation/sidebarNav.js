@@ -58,6 +58,7 @@ import {
   HomeIcon,
   LifebuoyIcon,
   EyeIcon,
+  ShareIcon,
 } from '@heroicons/react/24/outline';
 
 export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
@@ -147,6 +148,10 @@ export const NAV_GROUPS = [
       { path: '/jobs/saved', label: 'Saved Jobs', icon: HeartIcon, permission: 'view:jobs', testId: 'nav-jobs-saved', flag: 'jobs_enabled', employerHidden: true },
       // Students/Alumni: Job Alerts
       { path: '/jobs/alerts', label: 'Job Alerts', icon: BellIcon, permission: 'view:jobs', testId: 'nav-jobs-alerts', flag: 'job_alerts_enabled', employerHidden: true },
+      // Alumni: Share an Opportunity (simplified posting form)
+      { path: '/jobs/share', label: 'Share Opportunity', icon: ShareIcon, permission: 'post:jobs', testId: 'nav-jobs-share', flag: 'jobs_enabled', employerHidden: true },
+      // Alumni: My Posts
+      { path: '/jobs/manage', label: 'My Posts', icon: ClipboardDocumentCheckIcon, permission: 'post:jobs', testId: 'nav-jobs-my-posts', flag: 'jobs_enabled', employerHidden: true },
       // Employers: manage postings (single entry point, body has tabs for Drafts/Offers/Applicants)
       { path: '/jobs/manage', label: 'My Job Postings', icon: ClipboardDocumentCheckIcon, permission: 'post:jobs', testId: 'nav-manage-postings', flag: 'jobs_enabled', employerOnly: true },
     ],
@@ -256,6 +261,7 @@ export const NAV_GROUPS = [
     tenantScoped: true,
     items: [
       { path: '/admin/worklist', label: 'Approval Inbox', icon: DocumentCheckIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/jobs/pending', label: 'Job Approvals', icon: BriefcaseIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-jobs-pending', flag: 'jobs_enabled', adminOnly: true },
       { path: '/admin/mentor-approvals', label: 'Mentor Approvals', icon: AcademicCapIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-mentor-approvals', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/groups', label: 'Group Moderation', icon: UserGroupIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-groups', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/events/moderation', label: 'Event Moderation', icon: CalendarIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-event-moderation', flag: 'events_enabled', adminOnly: true },

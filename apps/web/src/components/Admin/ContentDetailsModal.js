@@ -20,6 +20,13 @@ const ContentDetailsModal = ({ item, isOpen, onClose }) => {
               </div>
             </div>
             <div className="flex items-start">
+              <UserCircleIcon className="h-5 w-5 text-gray-400 mr-3 mt-1" />
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Student audience</dt>
+                <dd className="text-sm text-gray-900">{item.allow_students === false ? 'Alumni only' : 'Students allowed'}</dd>
+              </div>
+            </div>
+            <div className="flex items-start">
               <DocumentTextIcon className="h-5 w-5 text-gray-400 mr-3 mt-1" />
               <div>
                 <dt className="text-sm font-medium text-gray-500">Description</dt>
@@ -51,6 +58,13 @@ const ContentDetailsModal = ({ item, isOpen, onClose }) => {
               </div>
             </div>
             <div className="flex items-start">
+              <UserCircleIcon className="h-5 w-5 text-gray-400 mr-3 mt-1" />
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Student audience</dt>
+                <dd className="text-sm text-gray-900">{item.allow_students === false ? 'Alumni only' : 'Students allowed'}</dd>
+              </div>
+            </div>
+            <div className="flex items-start">
               <DocumentTextIcon className="h-5 w-5 text-gray-400 mr-3 mt-1" />
               <div>
                 <dt className="text-sm font-medium text-gray-500">Description</dt>
@@ -79,8 +93,8 @@ const ContentDetailsModal = ({ item, isOpen, onClose }) => {
                   <dd className="font-medium">{item.is_private ? 'Private' : 'Public'}</dd>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-gray-900">
-                  <dt className="text-gray-500">Audience:</dt>
-                  <dd className="font-medium">{item.alumni_only ? 'Alumni only' : 'Open to all roles'}</dd>
+                  <dt className="text-gray-500">Student audience:</dt>
+                  <dd className="font-medium">{item.allow_students === false ? 'Alumni only' : 'Open to students and alumni'}</dd>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-gray-900">
                   <dt className="text-gray-500">Status:</dt>

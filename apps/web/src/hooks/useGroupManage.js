@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import logger from '../utils/logger';
 import { useAuth } from '../contexts/AuthContext';
+import { useTenantPlan } from '../contexts/TenantContext';
 import { showSuccess, showError } from '../components/shared';
 import { isGroupAdmin as checkIsGroupAdmin, isGroupModerator as checkIsGroupModerator } from '../utils/acl';
 import {
@@ -42,7 +43,11 @@ export function useGroupManage(groupId, user) {
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
   const [isPrivate, setIsPrivate] = useState(false);
+  const [allowStudents, setAllowStudents] = useState(false);
   const [approvalStatus, setApprovalStatus] = useState('pending');
+
+  const tenantPlan = useTenantPlan();
+  const showStudentAudience = !['placements'].includes(tenantPlan);
 
   // Action status for per-member feedback
   const [actionStatus, setActionStatus] = useState({});
@@ -147,6 +152,7 @@ export function useGroupManage(groupId, user) {
       setDescription(groupData?.description || '');
       setTags(Array.isArray(groupData?.tags) ? groupData.tags.join(', ') : (groupData?.tags || ''));
       setIsPrivate(!!groupData?.is_private);
+      setAllowStudents(!!groupData?.allow_students);
       setApprovalStatus(derivedApprovalStatus);
       setActionStatus({});
     } catch (err) {
@@ -214,6 +220,22 @@ export function useGroupManage(groupId, user) {
       setSaving(false);
     }
   }, [groupId, load]);
+
+  const saveAllowStudents = useCallback(async (nextAllowStudents) => {
+    const effectiveValue = showStudentAudience ? nextAllowStudents : true;
+    setSaving(true);
+    try {
+      const { error } = await updateGroupDetails(groupId, { allow_students: effectiveValue });
+      if (error) throw error;
+      showSuccess(effectiveValue ? 'Students can now discover this group' : 'Group is now alumni-only');
+      await load();
+    } catch (err) {
+      showError(getFriendlyErrorMessage(err, 'Failed to update student audience'));
+      setAllowStudents(!nextAllowStudents);
+    } finally {
+      setSaving(false);
+    }
+  }, [groupId, load, showStudentAudience]);
 
   const handleApprove = useCallback(async () => {
     setSaving(true);
@@ -422,7 +444,7 @@ export function useGroupManage(groupId, user) {
     loading, saving, group, members, pending,
     isSiteAdmin, isGroupAdmin, isGroupModerator, authorized, authMessage,
     name, setName, description, setDescription, tags, setTags,
-    isPrivate, setIsPrivate, approvalStatus,
+    isPrivate, setIsPrivate, allowStudents, setAllowStudents, approvalStatus,
     actionStatus, setActionStatus,
     inviteEmail, setInviteEmail, inviting,
     leaving, formErrors, setFormErrors, refreshing,
@@ -430,7 +452,7 @@ export function useGroupManage(groupId, user) {
     ownerCount, adminCount, moderatorCount, memberCount,
     // Actions
     load, doRefresh,
-    saveBasics, savePrivacy,
+    saveBasics, savePrivacy, saveAllowStudents,
     handleApprove, handleReject, handleArchive, handleUnarchive, handleLeave,
     handlePromote, handleDemote, handleRemove,
     handlePromoteToModerator, handleDemoteModerator,

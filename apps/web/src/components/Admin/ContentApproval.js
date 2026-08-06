@@ -236,6 +236,21 @@ const ContentApproval = () => {
   };
   const formatDate = (s) => s ? new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
 
+  const renderStudentAudience = (item) => {
+    if (!['job', 'event', 'group'].includes(item.content_type)) return null;
+    const allowed = item.allow_students;
+    if (allowed === undefined || allowed === null) return null;
+    const label = allowed ? 'Students allowed' : 'Alumni only';
+    const classes = allowed
+      ? 'bg-green-50 text-green-700 border border-green-200'
+      : 'bg-gray-100 text-gray-700 border border-gray-200';
+    return (
+      <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${classes}`}>
+        {label}
+      </span>
+    );
+  };
+
   const renderListItem = (item) => {
     const status = getModerationStatus(item);
     const selected = isSelected(item);
@@ -250,6 +265,7 @@ const ContentApproval = () => {
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-gray-900 truncate">{item.title || item.job_title || item.name || 'Untitled'} <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700 capitalize">{item.content_type}</span></p>
             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${status==='approved'?'bg-green-100 text-green-800':status==='rejected'?'bg-red-100 text-red-800':'bg-slate-100 text-slate-800'}`}>{status}</span>
+            {renderStudentAudience(item)}
           </div>
           <p className="mt-1 text-xs text-gray-500">by {item.creator?.first_name || item.creator?.email || 'Unknown'} &middot; {formatDate(item.created_at)}</p>
           {item.content_type === 'job' && (item.job_origin === 'alumni_shared' || item.shared_by_profile_id) && (
@@ -291,7 +307,10 @@ const ContentApproval = () => {
           </div>
         </div>
         <div className="flex items-center justify-between">
-          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${status==='approved'?'bg-green-100 text-green-800':status==='rejected'?'bg-red-100 text-red-800':'bg-slate-100 text-slate-800'}`}>{status}</span>
+          <div className="flex items-center gap-2">
+            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${status==='approved'?'bg-green-100 text-green-800':status==='rejected'?'bg-red-100 text-red-800':'bg-slate-100 text-slate-800'}`}>{status}</span>
+            {renderStudentAudience(item)}
+          </div>
           <div className="flex items-center gap-1">
             <button title="View" onClick={() => handleViewDetails(item)} className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100"><EyeIcon className="w-4 h-4" /></button>
             <button title="Approve" onClick={() => openConfirm('approve-single', item)} disabled={status==='approved'} className={`p-1.5 rounded-lg ${status==='approved'?'text-green-300':'text-green-600 hover:bg-green-100'}`}><CheckCircleIcon className="w-4 h-4" /></button>

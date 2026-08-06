@@ -75,6 +75,7 @@ export async function createJob(jobData) {
       contact_email: jobData.contact_email,
       contact_phone: jobData.contact_phone,
       logo_url: jobData.logo_url,
+      allow_students: jobData.allow_students === undefined ? false : !!jobData.allow_students,
     };
 
     const { data, error } = await withRetry(
@@ -143,6 +144,7 @@ export async function updateJob(jobId, jobData) {
     if (jobData.contact_email !== undefined) payload.contact_email = jobData.contact_email;
     if (jobData.contact_phone !== undefined) payload.contact_phone = jobData.contact_phone;
     if (jobData.logo_url !== undefined) payload.logo_url = jobData.logo_url;
+    if (jobData.allow_students !== undefined) payload.allow_students = !!jobData.allow_students;
 
     const { data, error } = await withRetry(
       () => supabase.rpc('update_job_validated', { p_job_id: jobId, p_job_data: payload }),
@@ -509,6 +511,67 @@ export async function applyToJob(jobId, resumePath, coverLetter = null) {
   }
 }
 
+/**
+ * Deletes a job owned by the current user (alumni can delete own posts)
+ * @param {string} jobId - Job ID to delete
+ * @returns {Promise<{ success: boolean, error?: string }>}
+ */
+export async function deleteOwnJob(jobId) {
+  try {
+    const { error } = await supabase.rpc('delete_own_job', { p_job_id: jobId });
+    if (error) {
+      logger.error('deleteOwnJob error:', error);
+      return { success: false, error: mapJobError(error) };
+    }
+    return { success: true };
+  } catch (err) {
+    logger.error('deleteOwnJob exception:', err);
+    return { success: false, error: mapJobError(err) };
+  }
+}
+
+/**
+ * Fetches pending jobs for admin approval queue
+ * @param {number} limit - Max results
+ * @param {number} offset - Pagination offset
+ * @returns {Promise<{ data: object[], total: number, error?: string }>}
+ */
+export async function fetchPendingJobs(limit = 20, offset = 0) {
+  try {
+    const { data, error } = await supabase.rpc('get_pending_jobs', {
+      p_limit: limit,
+      p_offset: offset,
+    });
+    if (error) {
+      logger.error('fetchPendingJobs error:', error);
+      return { data: [], total: 0, error: mapJobError(error) };
+    }
+    const rows = data || [];
+    if (rows.length > 0) {
+      const ids = rows.map((j) => j.id).filter(Boolean);
+      try {
+        const { data: allowStudentsData, error: allowError } = await supabase
+          .from('jobs')
+          .select('id, allow_students')
+          .in('id', ids);
+        if (!allowError && allowStudentsData) {
+          const allowMap = new Map(allowStudentsData.map((r) => [r.id, r.allow_students]));
+          rows.forEach((j) => {
+            j.allow_students = allowMap.get(j.id) ?? false;
+          });
+        }
+      } catch (allowErr) {
+        logger.warn('fetchPendingJobs allow_students fetch failed:', allowErr);
+      }
+    }
+    const total = rows.length > 0 ? rows[0].total_count : 0;
+    return { data: rows, total };
+  } catch (err) {
+    logger.error('fetchPendingJobs exception:', err);
+    return { data: [], total: 0, error: mapJobError(err) };
+  }
+}
+
 const jobService = {
   createJob,
   updateJob,
@@ -521,6 +584,8 @@ const jobService = {
   updateJobAlert,
   deleteJobAlert,
   applyToJob,
+  deleteOwnJob,
+  fetchPendingJobs,
 };
 
 export default jobService;

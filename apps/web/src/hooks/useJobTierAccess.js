@@ -81,10 +81,10 @@ export function useJobTierAccess() {
     employerJobsEnabled: employerJobsEnabled && isEnabled('employer_jobs_enabled'),
     aiJobAssistantEnabled: aiAssistantEnabled && isEnabled('ai_features_enabled'),
 
-    // Tier checks — tier gating removed 2026-07-08. All features available to all users.
-    // Feature flags remain the single source of truth for enabling/disabling.
+    // Tier checks — tier gating removed 2026-07-08. Feature flags are the single source of truth.
+    // canApplyToJobs now checks job_applications_enabled (Employer Portal add-on or higher packages)
     canBrowseJobs: true,
-    canApplyToJobs: true,
+    canApplyToJobs: applicationsEnabled && isEnabled('job_applications_enabled'),
     canBookmarkJobs: true,
     canUseJobAlerts: alertsEnabled && isEnabled('job_alerts_enabled'),
     canUsePriorityAlerts: priorityAlertsEnabled && isEnabled('priority_job_alerts_enabled'),

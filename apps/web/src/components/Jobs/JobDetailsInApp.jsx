@@ -15,7 +15,7 @@ import ImageWithFallback from '../common/ImageWithFallback';
 import FitScoreCard from './FitScoreCard';
 import AlumniReferralPanel from './AlumniReferralPanel';
 import AIErrorBoundary from '../common/AIErrorBoundary';
-import { UsersIcon, ClipboardDocumentListIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
+import { UsersIcon, ClipboardDocumentListIcon, DocumentTextIcon, LinkIcon } from '@heroicons/react/24/outline';
 
 export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner, isAdmin, onShare }) {
   const { user, userRole, isBlocked } = useAuth();
@@ -441,6 +441,50 @@ export default function JobDetailsInApp({ job, companyName, companyLogo, isOwner
               <p className="text-gray-700 whitespace-pre-wrap leading-relaxed text-left">
                 {job.description || job.summary}
               </p>
+            </div>
+          )}
+
+          {/* How to Apply section — shows external link + contact info for alumni-shared jobs */}
+          {(isAlumniShared || job?.application_url || job?.contact_email || job?.contact_phone || job?.contact_name) && !isEmployerOwner && (
+            <div className="bg-ocean-50 rounded-2xl border border-ocean-200 p-6">
+              <h2 className="text-lg font-semibold text-ocean-900 mb-3">How to apply</h2>
+              {job?.application_url && (
+                <a
+                  href={job.application_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-ocean-600 text-white rounded-lg text-sm font-semibold hover:bg-ocean-700 mb-4"
+                >
+                  <LinkIcon className="h-4 w-4" />
+                  Apply via external link
+                </a>
+              )}
+              {(job?.contact_name || job?.contact_email || job?.contact_phone) && (
+                <div className="space-y-1 text-sm text-gray-700">
+                  <p className="font-medium text-gray-900 mb-1">Or contact directly:</p>
+                  {job?.contact_name && <p>{job.contact_name}</p>}
+                  {job?.contact_email && (
+                    <p>
+                      <a href={`mailto:${job.contact_email}`} className="text-ocean-600 hover:underline">
+                        {job.contact_email}
+                      </a>
+                    </p>
+                  )}
+                  {job?.contact_phone && (
+                    <p>
+                      <a href={`tel:${job.contact_phone}`} className="text-ocean-600 hover:underline">
+                        {job.contact_phone}
+                      </a>
+                    </p>
+                  )}
+                </div>
+              )}
+              {isAlumniShared && job?.posted_by_name && (
+                <div className="mt-4 pt-4 border-t border-ocean-200 text-sm text-gray-600">
+                  Shared by <strong className="text-gray-900">{job.posted_by_name}</strong>
+                  {job?.posted_by_batch_year && <span className="text-gray-500"> (Batch {job.posted_by_batch_year})</span>}
+                </div>
+              )}
             </div>
           )}
 

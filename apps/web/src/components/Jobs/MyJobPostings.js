@@ -46,16 +46,16 @@ const MyJobPostings = () => {
         .from('jobs')
         .select('*, company:companies(name)')
         .order('created_at', { ascending: false });
-      // Admin-like roles see all jobs; others see only their own
+      // Admin-like roles see all jobs; others see only their own (posted_by, created_by, or employer_owner_id)
       if (!adminView) {
-        query = query.or(`created_by.eq.${currentUser.id},employer_owner_id.eq.${currentUser.id}`);
+        query = query.or(`posted_by.eq.${currentUser.id},created_by.eq.${currentUser.id},employer_owner_id.eq.${currentUser.id}`);
       }
       const { data, error } = await query;
       if (error) throw error;
       const annotated = (data || []).map(job => ({
         ...job,
         __auth_user_id: currentUser.id,
-        is_owner: adminView || job.created_by === currentUser.id || job.employer_owner_id === currentUser.id,
+        is_owner: adminView || job.posted_by === currentUser.id || job.created_by === currentUser.id || job.employer_owner_id === currentUser.id,
       }));
       setJobs(annotated);
     } catch (err) {
@@ -90,10 +90,10 @@ const MyJobPostings = () => {
         </div>
         {canPostJobs && (
         <Link
-          to="/jobs/post"
+          to="/jobs/share"
           className="inline-flex items-center justify-center rounded-lg bg-[var(--fc-primary)] text-white text-sm font-semibold px-4 py-2 shadow-sm hover:bg-[var(--fc-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-500 focus-visible:ring-offset-2"
         >
-          Post a Job
+          Share an Opportunity
         </Link>
         )}
       </div>
@@ -106,9 +106,9 @@ const MyJobPostings = () => {
             ? 'Save a job as draft to come back to it later.'
             : statusFilter === 'offer'
             ? 'Jobs with extended offers will appear here.'
-            : 'Create your first job posting to attract alumni talent.'}
-          actionLabel={canPostJobs ? "Post a Job" : undefined}
-          onAction={canPostJobs ? () => navigate('/jobs/post') : undefined}
+            : 'Share a job opportunity with your community.'}
+          actionLabel={canPostJobs ? "Share an Opportunity" : undefined}
+          onAction={canPostJobs ? () => navigate('/jobs/share') : undefined}
         />
       ) : (
         <div className="grid gap-4">

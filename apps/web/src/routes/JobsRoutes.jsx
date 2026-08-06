@@ -11,6 +11,8 @@ const JobDetails = lazy(() => import('../components/Jobs/JobDetails'));
 const PostJob = lazy(() => import('../components/Jobs/PostJob'));
 const PostJobSelection = lazy(() => import('../components/Jobs/PostJobSelection'));
 const PostJobWithLink = lazy(() => import('../components/Jobs/PostJobWithLink'));
+const ShareOpportunityForm = lazy(() => import('../components/Jobs/ShareOpportunityForm'));
+const AdminApprovalQueue = lazy(() => import('../components/Jobs/AdminApprovalQueue'));
 const JobAlerts = lazy(() => import('../components/Jobs/JobAlerts'));
 const SavedJobsPage = lazy(() => import('../components/Jobs/SavedJobsPage'));
 const EditJob = lazy(() => import('../components/Jobs/EditJob'));
@@ -57,6 +59,12 @@ export default function JobsRoutes() {
           <Route path="/jobs/post/select" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><PostJobSelection /></JobPortalErrorBoundary></ProtectedRoute>} />
           {/* VULN-027: Alumni job link posting additionally gated by alumni_jobs_for_students_enabled */}
           <Route path="/jobs/post/link" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><FeatureGate flag="job_referrals_enabled" title="Job Link Posting Unavailable" message="Your package does not include alumni job link posting."><FeatureGate flag="alumni_jobs_for_students_enabled" title="Alumni Jobs for Students Unavailable" message="The alumni jobs for students feature is not enabled for your tenant."><PostJobWithLink /></FeatureGate></FeatureGate></JobPortalErrorBoundary></ProtectedRoute>} />
+          {/* Alumni simplified "Share an Opportunity" form — replaces PostJobWithLink for alumni */}
+          <Route path="/jobs/share" element={<ProtectedRoute requiredPermission="post:jobs"><JobPortalErrorBoundary><FeatureGate flag="jobs_enabled" title="Job Posting Unavailable" message="Your package does not include job posting."><ShareOpportunityForm /></FeatureGate></JobPortalErrorBoundary></ProtectedRoute>} />
+          {/* Alumni: My posts (alias for /jobs/manage) */}
+          <Route path="/jobs/my-postings" element={<Navigate to="/jobs/manage" replace />} />
+          {/* Admin: Pending approval queue */}
+          <Route path="/admin/jobs/pending" element={<ProtectedRoute requiredPermission="admin.console.access"><JobPortalErrorBoundary><AdminApprovalQueue /></JobPortalErrorBoundary></ProtectedRoute>} />
           {/* Legacy create routes now redirect to package-aware selection screen */}
           <Route path="/jobs/create" element={<Navigate to="/jobs/post/select" replace />} />
           <Route path="/jobs/new" element={<Navigate to="/jobs/post/select" replace />} />

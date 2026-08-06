@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useTenantPlan } from '../contexts/TenantContext';
 import { useGroupManage } from '../hooks/useGroupManage';
 import { useAvatars } from '../hooks/useAvatar';
 import { isGroupAdmin, isGroupModerator } from '../utils/acl';
@@ -642,7 +643,8 @@ function PendingTab({ pending, actionStatus, handleApprovePending, handleRejectP
 
 function SettingsTab({
   group, name, setName, description, setDescription, tags, setTags,
-  isPrivate, saving, formErrors, setFormErrors, saveBasics, savePrivacy
+  isPrivate, saving, formErrors, setFormErrors, saveBasics, savePrivacy,
+  allowStudents, saveAllowStudents, showStudentAudience
 }) {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -687,6 +689,34 @@ function SettingsTab({
           </button>
         </div>
       </SectionCard>
+
+      {showStudentAudience && (
+        <SectionCard title="Student Audience">
+          <div className="flex items-start justify-between gap-6">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1">
+                <h4 className="text-sm font-medium text-gray-900">Allow students</h4>
+                {allowStudents && <span className="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-medium rounded-full">Active</span>}
+              </div>
+              <p className="text-sm text-gray-600">
+                {allowStudents
+                  ? "Students can discover and join this group alongside alumni."
+                  : "Only alumni and approved members can discover and join this group."}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={allowStudents}
+              onClick={() => saveAllowStudents(!allowStudents)}
+              disabled={saving}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${allowStudents ? "bg-blue-600" : "bg-gray-300"} ${saving ? "opacity-60 cursor-not-allowed" : ""}`}
+            >
+              <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${allowStudents ? "translate-x-6" : "translate-x-1"}`} />
+            </button>
+          </div>
+        </SectionCard>
+      )}
 
       <SectionCard title="Privacy & Visibility">
         <div className="flex items-start justify-between gap-6">
@@ -815,18 +845,20 @@ function AdvancedTab({ group, saving, leaving, handleArchive, handleUnarchive, h
 export default function GroupManage() {
   const { id } = useParams();
   const { user, userRole } = useAuth();
+  const tenantPlan = useTenantPlan();
+  const showStudentAudience = !['placements'].includes(tenantPlan);
 
   const {
     loading, saving, group, members, pending,
     isSiteAdmin, isGroupAdmin, isGroupModerator, authorized, authMessage,
     name, setName, description, setDescription, tags, setTags,
-    isPrivate, approvalStatus,
+    isPrivate, allowStudents, approvalStatus,
     actionStatus, setActionStatus,
     inviteEmail, setInviteEmail, inviting,
     leaving, formErrors, setFormErrors, refreshing,
     ownerCount, adminCount, moderatorCount, memberCount,
     doRefresh,
-    saveBasics, savePrivacy,
+    saveBasics, savePrivacy, saveAllowStudents,
     handleApprove, handleReject, handleArchive, handleUnarchive, handleLeave,
     handlePromote, handleDemote, handleRemove,
     handlePromoteToModerator, handleDemoteModerator,
@@ -932,6 +964,9 @@ export default function GroupManage() {
             isPrivate={isPrivate} saving={saving}
             formErrors={formErrors} setFormErrors={setFormErrors}
             saveBasics={saveBasics} savePrivacy={savePrivacy}
+            allowStudents={allowStudents}
+            saveAllowStudents={saveAllowStudents}
+            showStudentAudience={showStudentAudience}
           />
         );
       case "advanced":
