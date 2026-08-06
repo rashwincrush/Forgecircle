@@ -504,7 +504,7 @@ export default function DirectoryPage() {
     if (filters.connectionState) {
       list = list.filter((p) => {
         const pRel = p.rel || {};
-        const pStatus = (pRel.status === 'removed' || pRel.status === 'declined') ? null : pRel.status;
+        const pStatus = (pRel.status === 'removed' || pRel.status === 'cancelled' || pRel.status === 'declined') ? null : pRel.status;
         const pSide = pRel.pending_side;
         if (filters.connectionState === 'connected') {
           return ['accepted', 'connected'].includes(pStatus);

@@ -35,18 +35,22 @@ export default function AlumniRoutes() {
           <Route
             path="/directory"
             element={
-              <ProtectedRoute requiredPermission="directory.alumni.view">
-                <DirectoryPage />
-              </ProtectedRoute>
+              <EmployerRestrictedRoute feature="Directory" redirectTo="/jobs" redirectLabel="Go to Job Portal">
+                <ProtectedRoute requiredPermission="directory.alumni.view">
+                  <DirectoryPage />
+                </ProtectedRoute>
+              </EmployerRestrictedRoute>
             }
           />
           <Route path="/directory-actions" element={<Navigate to="/directory" replace />} />
           <Route
             path="/directory/:id"
             element={
-              <ProtectedRoute requiredPermission="directory.alumni.view">
-                <AlumniProfile />
-              </ProtectedRoute>
+              <EmployerRestrictedRoute feature="Directory" redirectTo="/jobs" redirectLabel="Go to Job Portal">
+                <ProtectedRoute requiredPermission="directory.alumni.view">
+                  <AlumniProfile />
+                </ProtectedRoute>
+              </EmployerRestrictedRoute>
             }
           />
         </>

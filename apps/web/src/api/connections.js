@@ -187,7 +187,7 @@ export async function cancelPending(meId, otherId) {
   const edge = await getLatestEdge(meId, otherId);
   if (edge?.status === 'pending' && edge.requester_id === meId) {
     try {
-      await updateEdge(edge.id, 'removed');
+      await updateEdge(edge.id, 'cancelled');
     } catch (e) {
       logger.error('cancelPending error', e);
       toast.error('Failed to cancel request');

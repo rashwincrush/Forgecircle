@@ -1,0 +1,118 @@
+# FADOS Fix Session Log — Alumni Directory & Profiles
+
+**Session date:** 2026-08-08  
+**Target project:** /Users/ashwin/Desktop/AI Projects/ForgeCircle  
+**Scope:** Fix the P0 security blockers and selected P1/P2 issues from `part3_risk_handoff.md`.  
+**Mode:** Fix Mode (post-Discovery)
+
+---
+
+## Completed fixes
+
+### P0-1. Harden `get_directory_public_profile_by_id`
+- Migration: `20260808_050000_p0_directory_rpc_security.sql` (v2 corrected column list in `20260808_050100_p0_directory_rpc_security_v2.sql`)
+- What changed:
+  - Requires `auth.uid()`.
+  - Enforces `tenant_id = current_tenant_id()`.
+  - Enforces `is_deleted = false`, `is_active = true`, `show_in_directory = true`, `approval_status = 'approved'`, `primary_role != 'employer'`.
+  - Returns public-safe columns mapped to real `profiles` columns (`about`, `current_job_title`, `company_name`, `work_experience`, etc.) so `AlumniProfile.js` no longer gets empty sections.
+- Verification:
+  - As authenticated same-tenant user: returns approved alumni profile JSON.
+  - As authenticated user with unapproved profile: returns `Profile not found or not publicly visible`.
+
+### P0-2. Fix `update_connection_status`
+- Migration: `20260808_050000_p0_directory_rpc_security.sql`
+- What changed:
+  - Changed `WHERE (requester_id = v_user_id OR addressee_id = v_user_id)` to `(requester_id = v_user_id OR recipient_id = v_user_id)`.
+  - Recipients can now accept/decline; requesters can still cancel.
+- Verification:
+  - Called as `recipient_id`: status changed from `pending` → `accepted`.
+
+### P0-3. Secure directory views
+- Migration: `20260808_050200_p0_directory_view_security.sql`
+- What changed:
+  - Set `security_invoker = true` on `directory_profiles_base`, `directory_profiles_public`, `alumni_directory_public`, `mentors_directory`, `v_directory_connection_states`, `v_profile_degrees_education`, `v_profiles_directory_card`.
+  - Revoked `INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER` on all public views from `authenticated`.
+  - Revoked `SELECT` on `directory_profiles_base` from `authenticated` (admin/internal view remains accessible to `postgres`/`service_role` and the `SECURITY DEFINER` RPCs).
+- Verification:
+  - Direct `SELECT * FROM directory_profiles_base` as `authenticated` → `permission denied`.
+  - `get_directory_profiles_secure` still returns 10 rows.
+  - `pg_class.reloptions` shows `security_invoker=true` for each view.
+
+### P0-4. Harden `request_connection`
+- Migration: `20260808_050000_p0_directory_rpc_security.sql`
+- What changed:
+  - Verifies caller exists, is active, approved, not blocked, not deleted.
+  - Verifies recipient exists, is active, approved, not hidden, `show_in_directory = true`.
+  - Checks `privacy_settings->>'connections' != 'none'`.
+  - Employers can only connect to alumni/students who applied to their jobs.
+  - General users cannot send requests to employers through this path.
+- Verification:
+  - Approved alumni → approved alumni: creates `pending` connection.
+  - Unapproved/hidden/employer target: raises exception.
+
+### P1-2. Apply restrictive RLS on `profiles` and `connections`
+- Migration: `20260808_050300_p1_rls_tighten_profiles_connections.sql`
+- What changed:
+  - Added `RESTRICTIVE` `FOR SELECT` policies on `profiles` and `connections`.
+  - Allows own rows, service role, tenant admins, platform admins, or public-visible approved directory profiles (not employers).
+  - Connections limited to requester/recipient or admins.
+- Verification:
+  - Direct `SELECT` on `profiles` as `authenticated` returns only 40 visible approved profiles (excludes unapproved/employer/hidden).
+  - `get_directory_profiles_secure` still returns rows.
+
+### P1-3. Resolve employer directory UX
+- File: `apps/web/src/routes/AlumniRoutes.jsx`
+- What changed:
+  - Wrapped `/directory` and `/directory/:id` in `<EmployerRestrictedRoute feature="Directory" redirectTo="/jobs" redirectLabel="Go to Job Portal" />`.
+- Verification:
+  - Build passed; employer navigation will redirect to `/jobs` instead of rendering an empty directory.
+
+### P2-2. Standardize connection cancel status
+- File: `apps/web/src/api/connections.js` and `apps/web/src/components/Directory/DirectoryPage.jsx`
+- What changed:
+  - `cancelPending` now calls `updateEdge(..., 'cancelled')` instead of `'removed'`.
+  - `removeConnection` still uses `'removed'`.
+  - Directory connection-state filter now treats `'cancelled'` as no active relationship (same as `removed`/`declined`).
+- Verification:
+  - Build passed.
+
+---
+
+## Remaining queue (not yet fixed)
+
+- **P1-1.** Client-side filters / pagination mismatch in `DirectoryPage`.
+- **P1-4.** Unify mentor discovery between directory and mentorship hub.
+- **P1-5.** Directory profile moderation queue.
+- **P1-6.** Public profile RPC return shape is now largely fixed (P0-1 returns more fields), but `AlumniProfile.js` still makes multiple fallback calls.
+- **P2-1.** Unify connection request UX (`ActionRow` vs `ConnectionCTA` modal).
+- **P2-3.** Remove legacy role references from `DirectoryPage` and `get_directory_profiles_secure`.
+- **P2-4.** Complete profile tab navigation scroll-spy.
+- **P2-5.** Improve Android directory parity.
+
+---
+
+## Verification run
+
+- `apps/web` build: PASS (`vite build` completed in 19.7s).
+- `apps/web` lint: 106 pre-existing issues (20 errors, 86 warnings); no new errors in edited files.
+- `supabase/scripts/db_health_check.sql`: 24/24 checks PASS.
+- Repro tests:
+  - `get_directory_public_profile_by_id` approved profile → `success: true`.
+  - `get_directory_public_profile_by_id` unapproved profile → `success: false`.
+  - `update_connection_status` as recipient → status `accepted`.
+  - `request_connection` approved → pending.
+  - Direct `directory_profiles_base` as `authenticated` → `permission denied`.
+
+---
+
+## Migration artifacts
+
+All migrations were applied via Supabase MCP and archived to `supabase/migrations_legacy_archived/`. The applied SQL was appended to `supabase/applied_migrations_log.sql` with verification notes.
+
+| File | Status |
+|---|---|
+| `supabase/migrations_legacy_archived/20260808_050000_p0_directory_rpc_security.sql` | archived |
+| `supabase/migrations_legacy_archived/20260808_050100_p0_directory_rpc_security_v2.sql` | archived |
+| `supabase/migrations_legacy_archived/20260808_050200_p0_directory_view_security.sql` | archived |
+| `supabase/migrations_legacy_archived/20260808_050300_p1_rls_tighten_profiles_connections.sql` | archived |
