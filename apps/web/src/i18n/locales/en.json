@@ -1088,7 +1088,15 @@
       "title": "Job Board",
       "subtitle": "{{count}} job postings in your sandbox.",
       "noData": "No jobs seeded yet.",
-      "applicants": "{{count}} applicants"
+      "applicants": "{{count}} applicants",
+      "campusPlacements": "Campus Placements",
+      "companyJobs": "Company Jobs",
+      "alumniReferrals": "Alumni Referrals",
+      "savedJobs": "Saved Jobs",
+      "jobAlerts": "Job Alerts",
+      "myPostings": "My Job Postings",
+      "noSavedJobs": "No saved jobs yet. Bookmark jobs you're interested in to find them here.",
+      "noAlerts": "No job alerts configured. Set up alerts to get notified about new opportunities."
     },
     "mentorship": {
       "title": "Mentorship",
@@ -1220,7 +1228,11 @@
       "selectionRate": "{{rate}}% selection rate",
       "drive1": "Campus Drive 2026 — TCS",
       "drive2": "Campus Drive 2026 — Infosys",
-      "drive3": "Campus Drive 2026 — Wipro"
+      "drive3": "Campus Drive 2026 — Wipro",
+      "companies": "Companies",
+      "outcomes": "Outcome Evidence",
+      "referrals": "Referral Impact",
+      "auditTrail": "Audit Trail"
     },
     "admin": {
       "title": "Admin Console",
@@ -1231,7 +1243,23 @@
       "contentModeration": "Content Moderation",
       "contentModerationMeta": "Review and approve user-generated content",
       "institutionSettings": "Institution Settings",
-      "institutionSettingsMeta": "Branding, email templates, and configuration"
+      "institutionSettingsMeta": "Branding, email templates, and configuration",
+      "inviteUsers": "Invite Users",
+      "activityLogs": "Activity Logs",
+      "mentorApprovals": "Mentor Approvals",
+      "groupModeration": "Group Moderation",
+      "eventModeration": "Event Moderation",
+      "campaigns": "Campaigns",
+      "givingReports": "Giving Reports",
+      "analytics": "Analytics",
+      "notificationAnalytics": "Notification Analytics",
+      "insights": "Insights",
+      "dataVerification": "Data Verification",
+      "dataTools": "Data Tools",
+      "emailTemplates": "Email Templates",
+      "payments": "Payments",
+      "contentReports": "Content Reports",
+      "breachReport": "Breach Report"
     },
     "security": {
       "title": "Security & Trust",

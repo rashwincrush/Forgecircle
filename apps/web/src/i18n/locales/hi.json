@@ -1063,7 +1063,15 @@
       "title": "जॉब बोर्ड",
       "subtitle": "आपके सैंडबॉक्स में {{count}} जॉब पोस्टिंग।",
       "noData": "अभी तक कोई जॉब नहीं डाली गई है।",
-      "applicants": "{{count}} आवेदक"
+      "applicants": "{{count}} आवेदक",
+      "campusPlacements": "कैम्पस प्लेसमेंट",
+      "companyJobs": "कंपनी नौकरियां",
+      "alumniReferrals": "पूर्व छात्र रेफरल",
+      "savedJobs": "सहेजी गई नौकरियां",
+      "jobAlerts": "नौकरी अलर्ट",
+      "myPostings": "मेरी नौकरी पोस्टिंग",
+      "noSavedJobs": "अभी तक कोई सहेजी गई नौकरी नहीं। रुचि रखने वाली नौकरियों को बुकमार्क करें।",
+      "noAlerts": "कोई नौकरी अलर्ट कॉन्फ़िगर नहीं। नई अवसरों की सूचना पाने के लिए अलर्ट सेट करें।"
     },
     "mentorship": {
       "title": "मेंटरशिप",
@@ -1195,7 +1203,11 @@
       "selectionRate": "{{rate}}% चयन दर",
       "drive1": "कैंपस ड्राइव 2026 — TCS",
       "drive2": "कैंपस ड्राइव 2026 — Infosys",
-      "drive3": "कैंपस ड्राइव 2026 — Wipro"
+      "drive3": "कैंपस ड्राइव 2026 — Wipro",
+      "companies": "कंपनियां",
+      "outcomes": "परिणाम साक्ष्य",
+      "referrals": "रेफरल प्रभाव",
+      "auditTrail": "ऑडिट ट्रेल"
     },
     "admin": {
       "title": "एडमिन कंसोल",
@@ -1206,7 +1218,23 @@
       "contentModeration": "कंटेंट मॉडरेशन",
       "contentModerationMeta": "उपयोगकर्ता-निर्मित कंटेंट समीक्षा और अनुमोदन",
       "institutionSettings": "संस्थान सेटिंग्स",
-      "institutionSettingsMeta": "ब्रांडिंग, ईमेल टेम्पलेट, और कॉन्फ़िगरेशन"
+      "institutionSettingsMeta": "ब्रांडिंग, ईमेल टेम्पलेट, और कॉन्फ़िगरेशन",
+      "inviteUsers": "उपयोगकर्ता आमंत्रित करें",
+      "activityLogs": "गतिविधि लॉग",
+      "mentorApprovals": "मेंटर अनुमोदन",
+      "groupModeration": "समूह नियंत्रण",
+      "eventModeration": "कार्यक्रम नियंत्रण",
+      "campaigns": "अभियान",
+      "givingReports": "दान रिपोर्ट",
+      "analytics": "विश्लेषण",
+      "notificationAnalytics": "सूचना विश्लेषण",
+      "insights": "अंतर्दृष्टि",
+      "dataVerification": "डेटा सत्यापन",
+      "dataTools": "डेटा उपकरण",
+      "emailTemplates": "ईमेल टेम्पलेट",
+      "payments": "भुगतान",
+      "contentReports": "सामग्री रिपोर्ट",
+      "breachReport": "उल्लंघन रिपोर्ट"
     },
     "security": {
       "title": "सुरक्षा और विश्वास",

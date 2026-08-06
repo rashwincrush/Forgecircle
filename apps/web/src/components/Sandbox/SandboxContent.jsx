@@ -70,6 +70,18 @@ export default function SandboxContent({
       return <ContributionsView t={t} />;
     case 'jobs':
       return <JobsView jobs={seedData.jobs_data || []} t={t} />;
+    case 'jobs-campus':
+      return <JobsView jobs={seedData.jobs_data || []} t={t} filter="campus" />;
+    case 'jobs-employer':
+      return <JobsView jobs={seedData.jobs_data || []} t={t} filter="employer" />;
+    case 'jobs-alumni':
+      return <JobsView jobs={seedData.jobs_data || []} t={t} filter="alumni" />;
+    case 'jobs-saved':
+      return <JobsView jobs={[]} t={t} filter="saved" />;
+    case 'jobs-alerts':
+      return <JobsView jobs={[]} t={t} filter="alerts" />;
+    case 'jobs-manage':
+      return <JobsView jobs={seedData.jobs_data || []} t={t} filter="manage" />;
     case 'mentorship':
       return <MentorshipView mentors={seedData.mentorship_data || []} t={t} />;
     case 'news':
@@ -82,10 +94,36 @@ export default function SandboxContent({
       return <LockedFeatureView featureName={t('sandbox.empty.locked', { plan: 'Professional' })} icon={<BriefcaseIcon className="fc-empty-icon" />} t={t} />;
     case 'company':
       return <CompanyView t={t} />;
+    // Placement sub-views
     case 'placement-staff':
-      return <PlacementView t={t} />;
+    case 'placement-companies':
+    case 'placement-drives':
+    case 'placement-outcomes':
+    case 'placement-referrals':
+    case 'placement-audit':
+      return <PlacementView t={t} activeFeature={activeFeature} />;
+    // Admin sub-views
     case 'admin':
-      return <AdminView t={t} />;
+    case 'admin-users':
+    case 'admin-invites':
+    case 'admin-activity':
+    case 'admin-moderation':
+    case 'admin-mentor-approvals':
+    case 'admin-group-moderation':
+    case 'admin-event-moderation':
+    case 'admin-campaigns':
+    case 'admin-giving-reports':
+    case 'admin-analytics':
+    case 'admin-notifications':
+    case 'admin-insights':
+    case 'admin-data-verify':
+    case 'admin-data-tools':
+    case 'admin-settings':
+    case 'admin-email-templates':
+    case 'admin-payments':
+    case 'admin-content-reports':
+    case 'admin-breach':
+      return <AdminView t={t} activeFeature={activeFeature} />;
     default:
       return <DashboardView seedData={seedData} discipline={discipline} activeRole={activeRole} t={t} />;
   }
@@ -416,21 +454,38 @@ function PenpotCard({ alumnus, t }) {
 // ═══════════════════════════════════════════════════════════════
 // JOBS VIEW — Matches JobCard design
 // ═══════════════════════════════════════════════════════════════
-function JobsView({ jobs, t }) {
+function JobsView({ jobs, t, filter }) {
+  const filterLabels = {
+    campus: t('sandbox.jobs.campusPlacements'),
+    employer: t('sandbox.jobs.companyJobs'),
+    alumni: t('sandbox.jobs.alumniReferrals'),
+    saved: t('sandbox.jobs.savedJobs'),
+    alerts: t('sandbox.jobs.jobAlerts'),
+    manage: t('sandbox.jobs.myPostings'),
+  };
+  const title = filter ? (filterLabels[filter] || t('sandbox.jobs.title')) : t('sandbox.jobs.title');
+  const filteredJobs = filter && filter !== 'saved' && filter !== 'alerts' && filter !== 'manage'
+    ? jobs.filter(j => !j.source || j.source === filter)
+    : filter === 'manage' ? jobs : jobs;
+
   return (
     <div>
       <header className="v3-dashboard-page-header">
-        <h1>{t('sandbox.jobs.title')}</h1>
-        <p>{t('sandbox.jobs.subtitle', { count: jobs.length })}</p>
+        <h1>{title}</h1>
+        <p>{t('sandbox.jobs.subtitle', { count: filteredJobs.length })}</p>
       </header>
 
-      {jobs.length === 0 ? (
+      {filter === 'saved' || filter === 'alerts' ? (
+        <div className="v3-card">
+          <EmptyState t={t} message={filter === 'saved' ? t('sandbox.jobs.noSavedJobs') : t('sandbox.jobs.noAlerts')} />
+        </div>
+      ) : filteredJobs.length === 0 ? (
         <div className="v3-card">
           <EmptyState t={t} message={t('sandbox.jobs.noData')} />
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {jobs.map((job, i) => (
+          {filteredJobs.map((job, i) => (
             <JobCardView key={i} job={job} t={t} />
           ))}
         </div>
@@ -737,7 +792,16 @@ function CompanyView({ t }) {
 // ═══════════════════════════════════════════════════════════════
 // PLACEMENT VIEW (Placement Officer)
 // ═══════════════════════════════════════════════════════════════
-function PlacementView({ t }) {
+function PlacementView({ t, activeFeature }) {
+  const featureTitles = {
+    'placement-staff': t('sandbox.placement.title'),
+    'placement-companies': t('sandbox.placement.companies'),
+    'placement-drives': t('sandbox.placement.title'),
+    'placement-outcomes': t('sandbox.placement.outcomes'),
+    'placement-referrals': t('sandbox.placement.referrals'),
+    'placement-audit': t('sandbox.placement.auditTrail'),
+  };
+  const title = featureTitles[activeFeature] || t('sandbox.placement.title');
   const drives = [
     { name: t('sandbox.placement.drive1'), applicants: 120, selected: 45 },
     { name: t('sandbox.placement.drive2'), applicants: 98, selected: 38 },
@@ -746,7 +810,7 @@ function PlacementView({ t }) {
   return (
     <div>
       <header className="v3-dashboard-page-header">
-        <h1>{t('sandbox.placement.title')}</h1>
+        <h1>{title}</h1>
         <p>{t('sandbox.placement.subtitle')}</p>
       </header>
       <div className="v3-card">
@@ -771,17 +835,40 @@ function PlacementView({ t }) {
 // ═══════════════════════════════════════════════════════════════
 // ADMIN VIEW
 // ═══════════════════════════════════════════════════════════════
-function AdminView({ t }) {
+function AdminView({ t, activeFeature }) {
+  const featureTitles = {
+    'admin': t('sandbox.admin.title'),
+    'admin-users': t('sandbox.admin.userManagement'),
+    'admin-invites': t('sandbox.admin.inviteUsers'),
+    'admin-activity': t('sandbox.admin.activityLogs'),
+    'admin-moderation': t('sandbox.admin.contentModeration'),
+    'admin-mentor-approvals': t('sandbox.admin.mentorApprovals'),
+    'admin-group-moderation': t('sandbox.admin.groupModeration'),
+    'admin-event-moderation': t('sandbox.admin.eventModeration'),
+    'admin-campaigns': t('sandbox.admin.campaigns'),
+    'admin-giving-reports': t('sandbox.admin.givingReports'),
+    'admin-analytics': t('sandbox.admin.analytics'),
+    'admin-notifications': t('sandbox.admin.notificationAnalytics'),
+    'admin-insights': t('sandbox.admin.insights'),
+    'admin-data-verify': t('sandbox.admin.dataVerification'),
+    'admin-data-tools': t('sandbox.admin.dataTools'),
+    'admin-settings': t('sandbox.admin.institutionSettings'),
+    'admin-email-templates': t('sandbox.admin.emailTemplates'),
+    'admin-payments': t('sandbox.admin.payments'),
+    'admin-content-reports': t('sandbox.admin.contentReports'),
+    'admin-breach': t('sandbox.admin.breachReport'),
+  };
+  const title = featureTitles[activeFeature] || t('sandbox.admin.title');
   return (
     <div>
       <header className="v3-dashboard-page-header">
-        <h1>{t('sandbox.admin.title')}</h1>
+        <h1>{title}</h1>
         <p>{t('sandbox.admin.subtitle')}</p>
       </header>
       <div className="fc-dashboard-content">
         <section className="v3-card">
           <div className="v3-card-header">
-            <h2>{t('sandbox.admin.userManagement')}</h2>
+            <h2>{title}</h2>
           </div>
           <div className="fc-job-list">
             <div className="fc-job-row fc-clickable-row">

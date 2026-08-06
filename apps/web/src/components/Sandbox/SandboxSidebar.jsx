@@ -27,13 +27,11 @@ import {
   isEmployer,
   isStudent,
   isAlumni,
+  isAdmin,
+  isPlacementOfficer,
+  isSuperAdmin,
+  isPlatformSupport,
 } from '../../utils/roleIdentity';
-import {
-  isAdminLevelUser,
-  canManagePlacement,
-  isPlatformLevelUser,
-  isPlatformSupportUser,
-} from '../../utils/capabilityAdapter';
 import './sandbox-v3.css';
 
 // Crown Jewels — locked features shown to all roles (upsell to paid plans)
@@ -59,17 +57,17 @@ function filterItemForSandbox(item, role) {
   // Directory hidden for employers
   if (isEmployer(role) && item.path === '/directory') return false;
   // Alumni Giving: only alumni/admin
-  if (item.path?.startsWith('/alumni-giving') && !(isAlumni(role) || isAdminLevelUser(role))) return false;
+  if (item.path?.startsWith('/alumni-giving') && !(isAlumni(role) || isAdmin(role))) return false;
   // Student Placement portal: only student/alumni
   if (item.path?.startsWith('/placement/') && !(isStudent(role) || isAlumni(role))) return false;
-  // Admin-only items
-  if (item.adminOnly && !isAdminLevelUser(role)) return false;
-  // Placement-only items
-  if (item.placementOnly && !canManagePlacement(role)) return false;
-  // Platform-only items
-  if (item.platformOnly && !isPlatformLevelUser(role)) return false;
+  // Admin-only items — use role identity check (sandbox has no appContext)
+  if (item.adminOnly && !isAdmin(role)) return false;
+  // Placement-only items — use role identity check
+  if (item.placementOnly && !isPlacementOfficer(role)) return false;
+  // Platform-only items — sandbox doesn't include platform roles
+  if (item.platformOnly && !isSuperAdmin(role)) return false;
   // Platform-support-only items
-  if (item.platformSupportOnly && !isPlatformSupportUser(role)) return false;
+  if (item.platformSupportOnly && !isPlatformSupport(role)) return false;
   // Implementation-only
   if (item.implementationOnly && role !== 'implementation_officer') return false;
   // Customer success only
@@ -84,14 +82,14 @@ function filterGroupForSandbox(group, role) {
   if (group.employerOnly && !isEmployer(role)) return false;
   // Employer-hidden group
   if (group.employerHidden && isEmployer(role)) return false;
-  // Admin-only group
-  if (group.adminOnly && !isAdminLevelUser(role)) return false;
-  // Placement-only group
-  if (group.placementOnly && !canManagePlacement(role)) return false;
-  // Platform-only group
-  if (group.platformOnly && !isPlatformLevelUser(role)) return false;
+  // Admin-only group — use role identity check (sandbox has no appContext)
+  if (group.adminOnly && !isAdmin(role)) return false;
+  // Placement-only group — use role identity check
+  if (group.placementOnly && !isPlacementOfficer(role)) return false;
+  // Platform-only group — sandbox doesn't include platform roles
+  if (group.platformOnly && !isSuperAdmin(role)) return false;
   // Platform-support-only group
-  if (group.platformSupportOnly && !isPlatformSupportUser(role)) return false;
+  if (group.platformSupportOnly && !isPlatformSupport(role)) return false;
   // Implementation-only group
   if (group.implementationOnly && role !== 'implementation_officer') return false;
   // Customer success only group
@@ -176,8 +174,18 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
   };
 
   // Map real nav paths to sandbox feature keys
+  // Sub-items get specific keys so content changes when switching between them
   const pathToFeature = (path) => {
     const cleanPath = path?.split('?')[0];
+    const queryString = path?.split('?')[1] || '';
+    const sourceParam = queryString.match(/source=(\w+)/)?.[1];
+
+    // Jobs sub-items: differentiate by source filter
+    if (cleanPath === '/jobs' && sourceParam) return `jobs-${sourceParam}`;
+    if (cleanPath === '/jobs/saved') return 'jobs-saved';
+    if (cleanPath === '/jobs/alerts') return 'jobs-alerts';
+    if (cleanPath === '/jobs/manage') return 'jobs-manage';
+
     const map = {
       '/dashboard': 'dashboard',
       '/admin-dashboard': 'dashboard',
@@ -188,9 +196,6 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
       '/platform': 'dashboard',
       '/directory': 'directory',
       '/jobs': 'jobs',
-      '/jobs/saved': 'jobs',
-      '/jobs/alerts': 'jobs',
-      '/jobs/manage': 'jobs',
       '/company': 'company',
       '/mentorship': 'mentorship',
       '/events': 'events',
@@ -198,31 +203,32 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
       '/alumni-giving': 'contributions',
       '/admin/news': 'news',
       '/admin/csv': 'export',
-      '/admin/analytics': 'analytics',
-      '/admin/campaigns': 'campaigns',
-      // Admin hub paths → admin view
-      '/admin/users': 'admin',
-      '/admin/invites': 'admin',
-      '/admin/activity-logs': 'admin',
-      '/admin/worklist': 'admin',
-      '/admin/groups': 'admin',
-      '/admin/events/moderation': 'admin',
-      '/admin/settings': 'admin',
-      '/admin/email-templates': 'admin',
-      '/admin/verify': 'admin',
-      '/admin/data-tools': 'admin',
-      '/admin/payments': 'admin',
-      '/admin/reports': 'admin',
-      '/admin/breach': 'admin',
-      '/admin/notifications': 'analytics',
-      '/admin/insights': 'analytics',
-      '/admin/alumni-giving': 'contributions',
-      // Placement paths → placement view
-      '/placement-staff/companies': 'placement-staff',
-      '/placement-staff/drives': 'placement-staff',
-      '/placement-staff/outcomes': 'placement-staff',
-      '/placement-staff/referrals': 'placement-staff',
-      '/placement-staff/audit-trail': 'placement-staff',
+      // Admin sub-items: differentiate so content changes
+      '/admin/users': 'admin-users',
+      '/admin/invites': 'admin-invites',
+      '/admin/activity-logs': 'admin-activity',
+      '/admin/worklist': 'admin-moderation',
+      '/admin/mentor-approvals': 'admin-mentor-approvals',
+      '/admin/groups': 'admin-group-moderation',
+      '/admin/events/moderation': 'admin-event-moderation',
+      '/admin/campaigns': 'admin-campaigns',
+      '/admin/alumni-giving': 'admin-giving-reports',
+      '/admin/analytics': 'admin-analytics',
+      '/admin/notifications': 'admin-notifications',
+      '/admin/insights': 'admin-insights',
+      '/admin/verify': 'admin-data-verify',
+      '/admin/data-tools': 'admin-data-tools',
+      '/admin/settings': 'admin-settings',
+      '/admin/email-templates': 'admin-email-templates',
+      '/admin/payments': 'admin-payments',
+      '/admin/reports': 'admin-content-reports',
+      '/admin/breach': 'admin-breach',
+      // Placement sub-items: differentiate
+      '/placement-staff/companies': 'placement-companies',
+      '/placement-staff/drives': 'placement-drives',
+      '/placement-staff/outcomes': 'placement-outcomes',
+      '/placement-staff/referrals': 'placement-referrals',
+      '/placement-staff/audit-trail': 'placement-audit',
       // Platform paths → dashboard (prospect doesn't need platform ops)
       '/platform/health': 'dashboard',
       '/platform/tenants': 'dashboard',
