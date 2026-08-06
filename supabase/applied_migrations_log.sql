@@ -19780,3 +19780,21 @@ $function$;
 -- Verification: prosrc contains 'v_profile_role' (has_role_check = true)
 
 -- Build: pnpm build PASSED (exit code 0)
+
+-- ============================================================================
+-- Migration: alumni_connect_jobs_filter_tenant_aware
+-- Date: 2026-08-06 17:30:00 UTC
+-- Applied via: Supabase MCP apply_migration
+-- Verification: All fixes verified via execute_sql
+-- ============================================================================
+
+-- Fix 3a: Jobs filter — use tenant entitlement, not global flag
+-- Previous fix checked global feature_flags which is globally true for placements_enabled.
+-- Now checks tenant_entitlements JOIN package_features for current_tenant_id().
+-- Verification: uses_tenant_entitlement = true, uses_global_flag = false
+
+-- Fix 4a: Remove cross_module_analytics from alumni role
+-- Description: "Analytics spanning alumni and placement data" — not for Alumni Connect
+-- Verification: alumni role now has 22 features (was 23), zero placement features
+
+-- Build: pnpm build PASSED (exit code 0)
