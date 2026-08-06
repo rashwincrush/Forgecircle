@@ -22297,3 +22297,53 @@ BEGIN
 END;
 $$;
 
+
+-- ============================================================================
+-- Migration: 20260807_050000_is_tenant_feature_enabled
+-- Date: 2026-08-07
+-- Applied via: Supabase MCP apply_migration
+-- Purpose: Canonical RPC for edge functions to check tenant feature entitlement.
+-- Verification:
+--   is_tenant_feature_enabled(first tenant, 'jobs_enabled') -> true
+--   is_tenant_feature_enabled(first tenant, 'job_alerts_enabled') -> true
+--   is_tenant_feature_enabled(nil tenant, 'nonexistent_feature') -> false
+-- ============================================================================
+
+CREATE OR REPLACE FUNCTION public.is_tenant_feature_enabled(
+  p_tenant_id uuid,
+  p_feature_key text
+)
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public', 'auth', 'extensions', 'pg_temp'
+AS $$
+DECLARE
+  v_global_enabled boolean;
+BEGIN
+  SELECT enabled INTO v_global_enabled
+  FROM public.feature_flags
+  WHERE key = p_feature_key;
+
+  IF v_global_enabled IS NOT true THEN
+    RETURN false;
+  END IF;
+
+  RETURN EXISTS (
+    SELECT 1
+    FROM public.tenant_entitlements te
+    JOIN public.packages p ON p.id = te.package_id
+    JOIN public.package_features pf ON pf.package_id = p.id
+    WHERE te.tenant_id = p_tenant_id
+      AND te.is_active = true
+      AND (te.expires_at IS NULL OR te.expires_at > now())
+      AND p.is_active = true
+      AND pf.feature_key = p_feature_key
+      AND pf.is_included = true
+  );
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.is_tenant_feature_enabled(uuid, text) TO authenticated, service_role;
+

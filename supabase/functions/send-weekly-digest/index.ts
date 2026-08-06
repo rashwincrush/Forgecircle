@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
+import { isFeatureFlagEnabled, isTenantFeatureEnabled } from '../_shared/featureFlags.ts';
 import { callLLM } from '../_shared/llmProxy.ts';
 import { redactName } from '../_shared/pii.ts';
 
@@ -123,19 +123,45 @@ Deno.serve(async (req: Request) => {
     const uniqueUserIds = [...new Set(usersWithAlerts.map(a => a.user_id))];
     console.log(`Processing ${uniqueUserIds.length} users...`);
 
+    // Cache per-tenant feature checks to avoid N+1 RPC calls across users in the same tenant.
+    const tenantFeatureCache = new Map<string, Map<string, boolean>>();
+
     let totalEmailsSent = 0;
 
     for (const userId of uniqueUserIds) {
       // P2-SEC: Select only needed columns instead of select('*')
       const { data: profile } = await supabase
         .from('profiles')
-        .select('id, email, full_name, tenant_id')
+        .select('id, email, full_name, current_job_title, tenant_id')
         .eq('id', userId)
         .single();
 
       if (!profile || !profile.email) {
         console.log(`Skipping user ${userId}: no profile or email`);
         continue;
+      }
+
+      // Tenant-aware feature flag check: skip users whose tenant doesn't have jobs_enabled or job_alerts_enabled
+      if (profile.tenant_id) {
+        let tenantCache = tenantFeatureCache.get(profile.tenant_id);
+        if (!tenantCache) {
+          tenantCache = new Map<string, boolean>();
+          tenantFeatureCache.set(profile.tenant_id, tenantCache);
+        }
+
+        const features = ['jobs_enabled', 'job_alerts_enabled'];
+        for (const feature of features) {
+          if (!tenantCache.has(feature)) {
+            tenantCache.set(feature, await isTenantFeatureEnabled(supabase, profile.tenant_id, feature));
+          }
+        }
+
+        const tenantJobsOk = tenantCache.get('jobs_enabled') ?? false;
+        const tenantAlertsOk = tenantCache.get('job_alerts_enabled') ?? false;
+        if (!tenantJobsOk || !tenantAlertsOk) {
+          console.log(`Skipping user ${userId}: tenant ${profile.tenant_id} does not have jobs_enabled or job_alerts_enabled`);
+          continue;
+        }
       }
 
       // Fetch job notifications from the past week

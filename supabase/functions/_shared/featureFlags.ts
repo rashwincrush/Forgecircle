@@ -39,3 +39,41 @@ export async function requireFeatureFlag(
     throw new Error(`Feature flag disabled: ${flagKey}`);
   }
 }
+
+/**
+ * Tenant-aware feature flag check.
+ * Checks both the global feature flag AND the tenant's package entitlements.
+ *
+ * @param supabase - Service-role Supabase client
+ * @param tenantId - UUID of the tenant to check
+ * @param featureKey - Feature key to verify (e.g. 'jobs_enabled', 'job_alerts_enabled')
+ * @returns true if the feature is enabled for this tenant
+ */
+export async function isTenantFeatureEnabled(
+  supabase: any,
+  tenantId: string,
+  featureKey: string
+): Promise<boolean> {
+  try {
+    // First check the global flag
+    const globalEnabled = await isFeatureFlagEnabled(supabase, featureKey);
+    if (!globalEnabled) return false;
+
+    // Use the canonical is_tenant_feature_enabled RPC for a single, tenant-scoped entitlement check.
+    const { data, error } = await supabase.rpc('is_tenant_feature_enabled', {
+      p_tenant_id: tenantId,
+      p_feature_key: featureKey,
+    });
+
+    if (error) {
+      console.error(`is_tenant_feature_enabled RPC failed for ${featureKey} (tenant ${tenantId}):`, error);
+      // Fail closed: if we can't verify, deny
+      return false;
+    }
+
+    return data === true;
+  } catch (err) {
+    console.error(`Unexpected error checking tenant feature ${featureKey}:`, err);
+    return false;
+  }
+}

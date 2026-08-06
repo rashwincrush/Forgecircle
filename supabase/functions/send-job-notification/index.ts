@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { isFeatureFlagEnabled } from '../_shared/featureFlags.ts';
+import { isFeatureFlagEnabled, isTenantFeatureEnabled } from '../_shared/featureFlags.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
 import { getAppContext, hasAnyPermission, PERMISSIONS } from '../_shared/canonicalAuth.ts';
@@ -57,6 +57,7 @@ export default async function handler(req: Request) {
     );
 
     // Feature flag guard: job notifications require the jobs module to be enabled
+    // First check global flag (fast path)
     const jobsEnabled = await isFeatureFlagEnabled(serviceSupabase, 'jobs_enabled');
     if (!jobsEnabled) {
       console.log('Job notification skipped: jobs_enabled is false');
@@ -128,10 +129,27 @@ export default async function handler(req: Request) {
     );
     const isCallerApplicant = applicantId && applicantId === user.id;
 
+    // Tenant-aware feature flag check: verify the job's tenant has jobs_enabled
+    if (jobRow?.tenant_id) {
+      const tenantJobsEnabled = await isTenantFeatureEnabled(serviceSupabase, jobRow.tenant_id, 'jobs_enabled');
+      if (!tenantJobsEnabled) {
+        console.log(`Job notification skipped: jobs_enabled is false for tenant ${jobRow.tenant_id}`);
+        return new Response(
+          JSON.stringify({ error: 'Job notifications are not enabled for this tenant' }),
+          { status: 403, headers: { ...corsHeaders(req), 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
     // For application_submitted: the applicant sends it (to employer)
     // For application_confirmation: the applicant sends it (to themselves)
     // For status_changed/job_approved/job_rejected: the employer/admin sends it (to applicant)
-    const isAuthorized = sameTenant && (hasJobPermission || isCallerJobOwner) || isCallerApplicant;
+    const isAdminOrOwner = sameTenant && (hasJobPermission || isCallerJobOwner);
+    const isApplicantSendingOwnApplication =
+      sameTenant &&
+      isCallerApplicant &&
+      (type === 'application_submitted' || type === 'application_confirmation');
+    const isAuthorized = isAdminOrOwner || isApplicantSendingOwnApplication;
     if (!isAuthorized) {
       return new Response(
         JSON.stringify({ error: 'Forbidden: you are not authorized to send this notification' }),
