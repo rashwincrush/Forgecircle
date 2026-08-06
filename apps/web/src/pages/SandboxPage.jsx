@@ -171,7 +171,7 @@ export default function SandboxPage({ sessionData, leadData, onSessionEnd }) {
   }
 
   return (
-    <div className="sandbox-shell" role="document">
+    <div className="sandbox-shell" role="document" data-testid="sandbox-shell">
       {/* Floating Sidebar — mirrors v3-sidebar */}
       <SandboxSidebar
         key={activeRole}

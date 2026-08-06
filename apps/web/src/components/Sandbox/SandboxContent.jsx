@@ -268,7 +268,7 @@ function DirectoryView({ alumni, t }) {
           {/* 3-column grid matching DirectoryGrid */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="directory-grid">
             {alumni.slice(0, 24).map((alumnus, i) => (
-              <PenpotCard key={i} alumnus={alumnus} />
+              <PenpotCard key={i} alumnus={alumnus} t={t} />
             ))}
           </div>
 
@@ -291,7 +291,7 @@ function DirectoryView({ alumni, t }) {
 }
 
 // PenpotCard — replicates PenpotDirectoryCard visual structure
-function PenpotCard({ alumnus }) {
+function PenpotCard({ alumnus, t }) {
   const displayName = toTitleCase(alumnus.name || 'Alumni');
   const initials = getInitials(displayName);
   const batch = alumnus.graduation_year;

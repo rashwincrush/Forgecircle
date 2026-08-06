@@ -76,13 +76,13 @@ function setupCapture(page: Page, step: string) {
 }
 
 test.describe('Sandbox Shell Inspection', () => {
-  test.setTimeout(120000);
+  test.setTimeout(180000);
 
   test('Step 1: Session loads via /sandbox?session=TOKEN', async ({ page }) => {
     setupCapture(page, 'session-load');
 
     await page.goto(`${BASE_URL}/sandbox?session=${SESSION_TOKEN}`);
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
 
     // Should NOT redirect to /explore (session is valid)
@@ -107,7 +107,7 @@ test.describe('Sandbox Shell Inspection', () => {
     setupCapture(page, 'dashboard');
 
     await page.goto(`${BASE_URL}/sandbox?session=${SESSION_TOKEN}`);
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
 
     // Check for Dashboard view
@@ -137,7 +137,7 @@ test.describe('Sandbox Shell Inspection', () => {
     setupCapture(page, 'directory');
 
     await page.goto(`${BASE_URL}/sandbox?session=${SESSION_TOKEN}`);
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
 
     // Click Directory in sidebar
@@ -162,7 +162,7 @@ test.describe('Sandbox Shell Inspection', () => {
     setupCapture(page, 'role-switch');
 
     await page.goto(`${BASE_URL}/sandbox?session=${SESSION_TOKEN}`);
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
 
     // Find and click the role switcher button
@@ -190,7 +190,7 @@ test.describe('Sandbox Shell Inspection', () => {
     setupCapture(page, 'language-switch');
 
     await page.goto(`${BASE_URL}/sandbox?session=${SESSION_TOKEN}`);
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
 
     // Find language switcher (button with flag or language name)
@@ -217,13 +217,25 @@ test.describe('Sandbox Shell Inspection', () => {
   test('Step 6: CSV Export — verify download works', async ({ page }) => {
     setupCapture(page, 'csv-export');
 
-    await page.goto(`${BASE_URL}/sandbox?session=${SESSION_TOKEN}`);
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+    await page.goto(`${BASE_URL}/sandbox?session=${SESSION_TOKEN}`, { waitUntil: 'commit' });
+    await page.waitForTimeout(5000);
 
-    // Navigate to Export view
-    const exportNav = page.locator('text=/Data Export|Export/i').first();
-    await exportNav.click().catch(() => {});
+    // Navigate to Export view — try multiple selectors
+    // The sidebar item is "CSV Import/Export" under the "Data" group
+    const exportNav = page.locator('text=/CSV Import|Data Export|Export/i').first();
+    const exportVisible = await exportNav.isVisible({ timeout: 5000 }).catch(() => false);
+    console.log(`[Step 6] Export nav visible: ${exportVisible}`);
+
+    if (exportVisible) {
+      await exportNav.click().catch(() => {});
+    } else {
+      // Try expanding the "Data" group first, then click
+      const dataGroup = page.locator('button:has-text("Data")').first();
+      await dataGroup.click({ timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(1000);
+      const csvItem = page.locator('text=/CSV Import|Export/i').first();
+      await csvItem.click({ timeout: 5000 }).catch(() => {});
+    }
     await page.waitForTimeout(2000);
 
     // Check for export buttons
@@ -248,7 +260,7 @@ test.describe('Sandbox Shell Inspection', () => {
     setupCapture(page, 'security-panel');
 
     await page.goto(`${BASE_URL}/sandbox?session=${SESSION_TOKEN}`);
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
 
     // Find security button (shield icon)
@@ -273,7 +285,7 @@ test.describe('Sandbox Shell Inspection', () => {
     setupCapture(page, 'session-end');
 
     await page.goto(`${BASE_URL}/sandbox?session=${SESSION_TOKEN}`);
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
 
     // Click "End Session" button

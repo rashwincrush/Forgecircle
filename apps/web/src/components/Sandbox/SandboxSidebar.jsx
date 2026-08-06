@@ -23,7 +23,6 @@ import {
 import { useTranslation } from 'react-i18next';
 import { NAV_GROUPS } from '../../navigation/sidebarNav';
 import { ROLE_LABELS } from '../../utils/roleLabels';
-import { getRoleHomePath } from '../../utils/roleRouting';
 import {
   isEmployer,
   isStudent,
@@ -113,13 +112,39 @@ function getVisibleGroupsForRole(role) {
   }).filter(Boolean);
 }
 
+// Convert English label to i18n key: "Alumni Directory" → "sandbox.nav.alumniDirectory"
+function labelToKey(label) {
+  const camel = label
+    .replace(/[^a-zA-Z0-9\s]/g, '')
+    .split(/\s+/)
+    .map((word, i) => i === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join('');
+  return `sandbox.nav.${camel}`;
+}
+
+// Translate a nav label with fallback to the original English label
+function translateNavLabel(t, label) {
+  const key = labelToKey(label);
+  const translated = t(key, { defaultValue: label });
+  return translated;
+}
+
+// Map sandbox role keys to i18n label keys
+const ROLE_LABEL_KEYS = {
+  institute_owner: 'sandbox.roles.instituteOwner',
+  admin: 'sandbox.roles.admin',
+  placement_officer: 'sandbox.roles.placementOfficer',
+  alumni: 'sandbox.roles.alumni',
+  student: 'sandbox.roles.student',
+  employer: 'sandbox.roles.employer',
+};
+
 export default function SandboxSidebar({ activeFeature, onSelectFeature, activeRole }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [collapsedGroups, setCollapsedGroups] = useState(() => new Set());
 
-  const roleLabel = ROLE_LABELS[activeRole] || 'Alumni';
-  const roleHomePath = getRoleHomePath(activeRole);
+  const roleLabel = t(ROLE_LABEL_KEYS[activeRole] || 'sandbox.roles.alumni', { defaultValue: ROLE_LABELS[activeRole] || 'Alumni' });
 
   const visibleGroups = useMemo(() => {
     const groups = getVisibleGroupsForRole(activeRole);
@@ -274,7 +299,7 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
                 data-testid={item.testId}
               >
                 {Icon && <Icon className="sandbox-nav-item-icon" />}
-                <span>{item.label}</span>
+                <span>{translateNavLabel(t, item.label)}</span>
               </button>
             );
           }
@@ -289,7 +314,7 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
                 aria-expanded={!isCollapsed}
               >
                 {GroupIcon && <GroupIcon className="sandbox-nav-item-icon" />}
-                <span className="sandbox-section-title-text">{group.label}</span>
+                <span className="sandbox-section-title-text">{translateNavLabel(t, group.label)}</span>
                 <ChevronDownIcon
                   className="sandbox-chevron"
                   style={{
@@ -312,7 +337,7 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
                         data-testid={item.testId}
                       >
                         {ItemIcon && <ItemIcon className="sandbox-nav-item-icon" />}
-                        <span>{item.label}</span>
+                        <span>{translateNavLabel(t, item.label)}</span>
                       </button>
                     );
                   })}
