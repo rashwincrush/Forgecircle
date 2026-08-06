@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTenantPlan } from '../../contexts/TenantContext';
 import { ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { canCreateGroupByPerms, isSiteAdminByPerms } from '../../utils/acl';
@@ -23,8 +24,11 @@ const CreateGroup = () => {
   const [tagsInput, setTagsInput] = useState('');
   const [avatarFile, setAvatarFile] = useState(null);
   const [adminOnlyPosts, setAdminOnlyPosts] = useState(false);
+  const [allowStudents, setAllowStudents] = useState(false);
   const [loading, setLoading] = useState(false);
   const { user, profile, permissions } = useAuth();
+  const tenantPlan = useTenantPlan();
+  const showStudentAudience = !['placements'].includes(tenantPlan);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -53,6 +57,7 @@ const CreateGroup = () => {
         category: category || null,
         isPrivate,
         tags,
+        allowStudents: showStudentAudience ? allowStudents : true,
       });
       if (createError) throw createError;
 
@@ -281,6 +286,31 @@ const CreateGroup = () => {
                   </span>
                 </label>
               </div>
+
+              {showStudentAudience && (
+                <div className="flex items-center justify-between bg-gray-50 p-4 rounded-lg border">
+                  <div>
+                    <h3 className="font-medium text-gray-800">Allow Students</h3>
+                    <p className="text-sm text-gray-500">
+                      When enabled, student members can discover and request to join this group.
+                    </p>
+                  </div>
+                  <label htmlFor="allowStudents" className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      id="allowStudents"
+                      data-testid="group-allow-students-checkbox"
+                      checked={allowStudents}
+                      onChange={(e) => setAllowStudents(e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-blue-300 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    <span className="ml-3 text-sm font-medium text-gray-900">
+                      {allowStudents ? 'Students allowed' : 'Alumni only'}
+                    </span>
+                  </label>
+                </div>
+              )}
 
               <div>
                 <label htmlFor="avatar" className="block text-sm font-medium text-gray-700 mb-1">

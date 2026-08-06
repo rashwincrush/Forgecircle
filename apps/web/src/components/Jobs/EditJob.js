@@ -3,6 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { getAuthSession } from '../../api/auth';
 import { getJobForEdit, uploadCompanyLogo, updateJob } from '../../api/jobs';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTenantPlan } from '../../contexts/TenantContext';
 import EmployerGuard from '../Auth/EmployerGuard';
 import logger from '../../utils/logger';
 import { buildCompanyLogoPath } from '../../utils/storagePath';
@@ -10,7 +11,8 @@ import toast from 'react-hot-toast';
 import { toFriendlyToast, getFriendlyErrorMessage } from '../../utils/errors';
 import {
   Box, TextField, Button, Typography, Paper, Grid,
-  CircularProgress, MenuItem, Alert, Avatar, Chip
+  CircularProgress, MenuItem, Alert, Avatar, Chip,
+  Checkbox, FormControlLabel
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import LightbulbIcon from '@mui/icons-material/Lightbulb';
@@ -31,6 +33,8 @@ const EditJob = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, profile, isAdmin } = useAuth();
+  const tenantPlan = useTenantPlan();
+  const showStudentAudience = !['placements'].includes(tenantPlan);
 
   const [formData, setFormData] = useState(null);
   const [loading, setLoading] = useState(false); // fetch loading
@@ -222,7 +226,7 @@ const EditJob = () => {
       title, company_name, location, job_type, description, requirements, skills,
       salary_range, application_url, contact_name, contact_email, contact_phone,
       external_url, apply_url, deadline, application_deadline, is_active,
-      education_requirements,
+      education_requirements, allow_students,
     } = formData || {};
 
     // Normalize and enforce the DB constraint jobs_external_target_at_most_one
@@ -292,6 +296,7 @@ const EditJob = () => {
         description: cleanField(description),
         logo_url: uploadedLogoUrl,
         education_requirements: edu ? [edu] : null,
+        allow_students: showStudentAudience ? !!allow_students : true,
       };
     } else {
       updateData = {
@@ -315,6 +320,7 @@ const EditJob = () => {
         application_deadline: null,
         logo_url: uploadedLogoUrl,
         education_requirements: edu ? [edu] : null,
+        allow_students: showStudentAudience ? !!allow_students : true,
       };
       // Prevent overposting: only admins can toggle is_active here
       if (isAdmin) {
@@ -616,6 +622,25 @@ const EditJob = () => {
                         </>
                       );
                     })()}
+
+                    {showStudentAudience && (
+                      <Grid item xs={12}>
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              name="allow_students"
+                              checked={!!formData.allow_students}
+                              onChange={handleChange}
+                              color="primary"
+                            />
+                          }
+                          label="Allow students to view and apply for this job"
+                        />
+                        <Typography variant="caption" color="text.secondary" display="block" sx={{ ml: 3 }}>
+                          When checked, student members will see this job in the jobs feed.
+                        </Typography>
+                      </Grid>
+                    )}
 
                     <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 3 }}>
                       <Button variant="outlined" color="secondary"

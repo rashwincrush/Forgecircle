@@ -263,6 +263,31 @@ CREATE TRIGGER trg_sync_job_deadlines
   FOR EACH ROW
   EXECUTE FUNCTION public.sync_job_deadlines();
 
+-- ============================================================================
+-- Migration batch: package-aware allow_students feature
+-- Date: 2026-08-10
+-- Applied via: Supabase MCP apply_migration
+-- Migrations archived to: supabase/migrations_legacy_archived/
+-- Files:
+--   20260810_000001_package_aware_student_audience_schema.sql
+--   20260810_000002_package_aware_student_audience_events_rpc.sql
+--   20260810_000002_package_aware_student_audience_rpcs.sql
+--   20260810_000003_package_aware_student_audience_groups_rpc.sql
+--   20260810_000004_package_aware_student_audience_jobs_rpc.sql
+--   20260810_000005_package_aware_student_audience_views_rls.sql
+--   20260810_000006_package_aware_student_audience_rls_auth_uid.sql
+-- Verification:
+--   allow_students columns present on events, groups, jobs
+--   package metadata supports_student_audience on alumni_connect, complete_campus, placements
+--   helper functions current_user_is_student / is_content_visible_to_student / is_package_supporting_student_audience defined
+--   create_event_safe, update_event_safe, create_group_and_add_admin, approve_group, reject_group, create_job_validated updated
+--   listing views v_events_with_end_at, v_groups_for_list, v_jobs_feed* enforce student visibility
+--   RLS SELECT policies on events/groups/jobs enforce allow_students / approval / package
+--   auth_rls_initplan count reduced from 8 to 5 (remaining are pre-existing policies)
+--   DB health check: for_all_missing_using PASS; tenant_root_nullable_tenant_id and unindexed_fk remain pre-existing
+--   Frontend build: PASS; eslint on changed files: 0 errors, 4 pre-existing warnings
+-- ============================================================================
+
 -- Finding 21: Normalize job_type and experience_level to lowercase canonical form
 CREATE OR REPLACE FUNCTION public.normalize_job_type(input text)
 RETURNS text

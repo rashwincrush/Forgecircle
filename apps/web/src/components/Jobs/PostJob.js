@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTenantPlan } from '../../contexts/TenantContext';
 import { isAdminLevelUser } from '../../utils/capabilityAdapter';
 import { isAlumni } from '../../utils/roleIdentity';
 import {
@@ -46,6 +47,8 @@ import {
   MenuItem,
   CircularProgress,
   Card,
+  Checkbox,
+  FormControlLabel,
   CardContent,
   Chip,
   Avatar,
@@ -150,6 +153,8 @@ const PostJob = () => {
   const { t } = useTranslation();
   const { user, profile, userRole, permissions } = useAuth();
   const isAdmin = isAdminLevelUser(permissions);
+  const tenantPlan = useTenantPlan();
+  const showStudentAudience = !['placements'].includes(tenantPlan);
   const { loading: apprLoading, isApprovedEmployer } = useApproval();
   const isJobLeadContributor = isAlumni(userRole) || isAdmin;
 
@@ -312,11 +317,19 @@ const PostJob = () => {
     company_id: null,
     logo_url: '',
     // Quick Link specific (unified)
-    application_url: ''
+    application_url: '',
+    // Package-aware student audience toggle
+    allow_students: false
   });
 
   // Sync formData ref whenever formData changes (declared here after formData exists)
   useEffect(() => { formDataRef.current = formData; }, [formData]);
+
+  const handleCheckboxChange = useCallback((e) => {
+    const { name, checked } = e.target;
+    setFormData(prev => ({ ...prev, [name]: checked }));
+    setIsDirty(true);
+  }, []);
 
   const handleChange = useCallback((e) => {
     const { name, value } = e.target;
@@ -1116,6 +1129,7 @@ const PostJob = () => {
         external_apply_url: cleanData.application_url.trim(),
         created_by: session.user.id,
         user_id: profile?.id || session.user.id,
+        allow_students: showStudentAudience ? !!formData.allow_students : true,
         // Finding 24: idempotency token — prevents duplicate inserts from double-clicks/retries
         idempotency_key: `quicklink_${session.user.id}_${Date.now()}`,
       };
@@ -1377,6 +1391,7 @@ const PostJob = () => {
         external_apply_url: payload.apply_url || payload.external_url || payload.application_url || null,
         created_by: session.user.id,
         user_id: profile?.id || session.user.id,
+        allow_students: showStudentAudience ? !!formData.allow_students : true,
         // Finding 24: idempotency token — prevents duplicate inserts from double-clicks/retries
         idempotency_key: `form_${session.user.id}_${Date.now()}`,
       };
@@ -1840,6 +1855,25 @@ const PostJob = () => {
                 Contact information is for internal use only. It will be shared with applicants only after they apply to this job.
               </Typography>
             </Grid>
+
+            {showStudentAudience && (
+              <Grid item xs={12}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      name="allow_students"
+                      checked={formData.allow_students}
+                      onChange={handleCheckboxChange}
+                      color="primary"
+                    />
+                  }
+                  label="Allow students to view and apply for this job"
+                />
+                <Typography variant="caption" color="text.secondary" display="block" sx={{ ml: 3 }}>
+                  When checked, student members will see this job in the jobs feed.
+                </Typography>
+              </Grid>
+            )}
           </Grid>
         );
       default:

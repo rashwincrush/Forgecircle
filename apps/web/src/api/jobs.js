@@ -46,7 +46,7 @@ export const getJobForEdit = withErrorHandler(async (jobId, userId) => {
         external_url, apply_url, company_id, logo_url,
         education_requirements,
         posted_by, user_id, created_by, deadline, application_deadline,
-        is_active, is_approved,
+        is_active, is_approved, allow_students,
         company:companies(name, logo_url)
       `)
       .eq('id', jobId)

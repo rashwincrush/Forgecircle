@@ -7,7 +7,7 @@ import { buildGroupAvatarPath } from '../utils/storagePath';
 import { withErrorHandler, requireAdmin, requireSuperAdmin } from './apiHelpers';
 
 // Create (pending) via SECURITY DEFINER RPC
-export const createGroup = withErrorHandler(async ({ name, description = '', isPrivate = false, tags = [], category = null }) => {
+export const createGroup = withErrorHandler(async ({ name, description = '', isPrivate = false, tags = [], category = null, allowStudents = false }) => {
   await guardEmployers();
   await ensureValidSession();
 
@@ -24,7 +24,8 @@ export const createGroup = withErrorHandler(async ({ name, description = '', isP
       group_description: (description || '').trim(),
       group_is_private: !!isPrivate,
       group_tags: Array.isArray(tags) ? tags :
-        (tags || '').split(',').map(t => t.trim()).filter(Boolean)
+        (tags || '').split(',').map(t => t.trim()).filter(Boolean),
+      group_allow_students: allowStudents
     }),
     { maxRetries: 3, delayMs: 800, onRetry: (err) => logger.warn('[createGroup] retrying...', err?.message) }
   );

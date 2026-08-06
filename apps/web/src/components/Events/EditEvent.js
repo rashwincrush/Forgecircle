@@ -11,6 +11,7 @@ import { toast } from 'react-hot-toast';
 import { AlertCircle } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTenantPlan } from '../../contexts/TenantContext';
 import { mergeAndConvertToUTC, formatInIST, convertToUTCFromIST } from '../../utils/timezone';
 import AccessDenied from '../Auth/AccessDenied';
 import { upsertEventPaymentSettings, getEventPaymentSettings } from '../../api/payments';
@@ -26,6 +27,8 @@ const EditEvent = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, hasPermission, profile } = useAuth();
+  const tenantPlan = useTenantPlan();
+  const showStudentAudience = !['placements'].includes(tenantPlan);
   const eventPaymentsEnabled = useFeatureFlag('event_payments_enabled');
   const { data: linkedGivingItems } = useAlumniGivingItemsForEntity('event', id);
   const hasLinkedGivingItem = linkedGivingItems && linkedGivingItems.length > 0;
@@ -56,6 +59,7 @@ const EditEvent = () => {
     organizerName: '',
     organizerEmail: '',
     organizerPhone: '',
+    allowStudents: false,
     allowVolunteering: false,
     allowWaitingList: true,
     sponsorInfo: '',
@@ -175,6 +179,7 @@ const EditEvent = () => {
         organizerName: fallbackOrganizerName,
         organizerEmail: fallbackOrganizerEmail,
         organizerPhone: fallbackOrganizerPhone,
+        allowStudents: data.allow_students ?? false,
         allowVolunteering: data.allow_volunteering ?? false,
         allowWaitingList: data.allow_waitlist ?? true,
         sponsorInfo: data.sponsor_info || '',
@@ -348,6 +353,7 @@ const EditEvent = () => {
         price: formData.priceType === 'paid' && formData.price ? parseFloat(formData.price) : 0,
         has_cost: formData.priceType === 'paid',
         sponsor_info: formData.sponsorInfo || null,
+        allow_students: showStudentAudience ? !!formData.allowStudents : true,
         allow_volunteering: !!formData.allowVolunteering,
         allow_waitlist: !!formData.allowWaitingList,
         tags: formData.tags.split(',').map(tag => tag.trim()).filter(tag => tag !== ''),
@@ -656,6 +662,27 @@ const EditEvent = () => {
             <p className="text-xs text-gray-500 ml-6">
               Volunteers can help with event setup, registration, or other tasks
             </p>
+
+            {showStudentAudience && (
+              <>
+                <div className="flex items-center">
+                  <input
+                    type="checkbox"
+                    id="allowStudents"
+                    name="allowStudents"
+                    checked={formData.allowStudents}
+                    onChange={handleInputChange}
+                    className="h-4 w-4 text-ocean-600 focus:ring-ocean-500 border-gray-300 rounded"
+                  />
+                  <label htmlFor="allowStudents" className="ml-2 block text-sm text-gray-700">
+                    Allow students to view and attend this event
+                  </label>
+                </div>
+                <p className="text-xs text-gray-500 ml-6">
+                  When checked, student members will see this event in listings and can RSVP.
+                </p>
+              </>
+            )}
           </div>
         </div>
 

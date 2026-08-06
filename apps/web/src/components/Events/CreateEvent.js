@@ -15,6 +15,7 @@ import { supabase, ensureValidSession } from '../../utils/supabase';
 import { saveEventImage } from '../../shared/utils/saveEventImage';
 import { getFriendlyErrorMessage } from '../../utils/errors';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTenantPlan } from '../../contexts/TenantContext';
 import AccessDenied from '../Auth/AccessDenied';
 import { upsertEventPaymentSettings } from '../../api/payments';
 import { ensureAlumniGivingItemForEventPayment } from '../../api/alumniGiving';
@@ -26,6 +27,8 @@ import { validateImageFile } from '../../utils/fileValidation';
 const CreateEvent = () => {
   const navigate = useNavigate();
   const { user, userRole, profile, hasPermission, isAdminLike } = useAuth();
+  const tenantPlan = useTenantPlan();
+  const showStudentAudience = !['placements'].includes(tenantPlan);
   const eventPaymentsEnabled = useFeatureFlag('event_payments_enabled');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isMountedRef = useRef(true);
@@ -56,6 +59,7 @@ const CreateEvent = () => {
     price: '',
     priceType: 'free',
     requiresApproval: false,
+    allowStudents: false,
     allowWaitingList: true,
     allowVolunteering: false, // New: Allow volunteering signups
     tags: '',
@@ -286,6 +290,7 @@ const CreateEvent = () => {
         organizer_name: formData.organizerName,
         organizer_email: formData.organizerEmail,
         organizer_phone: formData.organizerPhone,
+        allow_students: showStudentAudience ? formData.allowStudents : true,
         allow_volunteering: formData.allowVolunteering,
         allow_waitlist: formData.allowWaitingList,
         // Legacy user_id used elsewhere in analytics
@@ -826,6 +831,28 @@ const CreateEvent = () => {
             <p className="text-xs text-gray-500 ml-6">
               Volunteers can help with event setup, registration, or other tasks
             </p>
+
+            {showStudentAudience && (
+              <>
+                <div className="flex items-center">
+                  <input
+                    type="checkbox"
+                    id="allowStudents"
+                    name="allowStudents"
+                    data-testid="event-allow-students-checkbox"
+                    checked={formData.allowStudents}
+                    onChange={handleInputChange}
+                    className="h-4 w-4 text-ocean-600 focus:ring-ocean-500 border-gray-300 rounded"
+                  />
+                  <label htmlFor="allowStudents" className="ml-2 block text-sm text-gray-700">
+                    Allow students to view and attend this event
+                  </label>
+                </div>
+                <p className="text-xs text-gray-500 ml-6">
+                  When checked, student members will see this event in listings and can RSVP.
+                </p>
+              </>
+            )}
           </div>
 
           {/* Sponsors / Partners / Additional Notes */}
