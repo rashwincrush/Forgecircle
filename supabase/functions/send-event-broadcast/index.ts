@@ -15,7 +15,6 @@ export default async function handler(req: Request) {
     return new Response('Method not allowed', { status: 405, headers: cors });
   }
 
-  // AUTHENTICATION: Require Bearer token
   const authHeader = req.headers.get('authorization');
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return new Response(
@@ -28,6 +27,8 @@ export default async function handler(req: Request) {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const webAppUrl = Deno.env.get('WEB_APP_URL') || req.headers.get('origin');
+
     const supabase = createClient(supabaseUrl, supabaseKey, { db: { schema: 'public' } });
     const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
       db: { schema: 'public' },
@@ -35,7 +36,6 @@ export default async function handler(req: Request) {
       global: { headers: { Authorization: authHeader } }
     });
 
-    // Feature flag guard: event broadcasting requires the events module to be enabled
     const eventsEnabled = await isFeatureFlagEnabled(supabase, 'events_enabled');
     if (!eventsEnabled) {
       console.log('Event broadcast skipped: events_enabled is false');
@@ -45,7 +45,6 @@ export default async function handler(req: Request) {
       );
     }
 
-    // Verify the user's session
     const { data: { user }, error: authError } = await supabaseUser.auth.getUser(
       authHeader.replace('Bearer ', '')
     );
@@ -57,7 +56,6 @@ export default async function handler(req: Request) {
       );
     }
 
-    // Rate limit: 1 broadcast per admin per minute
     const limit = await checkRateLimit('send-event-broadcast', user.id, 1);
     if (!limit.allowed) {
       return new Response(
@@ -66,7 +64,6 @@ export default async function handler(req: Request) {
       );
     }
 
-    // AUTHORIZATION: Must have tenant.events.manage or tenant.messaging.send permission, or be event organizer
     const ctx = await getAppContext(supabaseUser);
 
     const body = await req.json();
@@ -79,11 +76,11 @@ export default async function handler(req: Request) {
       );
     }
 
-    // Get event details
     const { data: event, error: eventError } = await supabase
       .from('events')
-      .select('*, created_by')
+      .select('*, created_by, tenant_id, approval_status, is_published, is_deleted, allow_students')
       .eq('id', event_id)
+      .eq('is_deleted', false)
       .single();
 
     if (eventError || !event) {
@@ -93,11 +90,18 @@ export default async function handler(req: Request) {
       );
     }
 
+    if (!event.is_published || event.approval_status !== 'approved') {
+      return new Response(
+        JSON.stringify({ error: 'Cannot broadcast an unpublished or unapproved event' }),
+        { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const hasEventPermission = hasAnyPermission(ctx, [PERMISSIONS.tenant.eventsCreate, PERMISSIONS.tenant.messaging]);
     const isOrganizer = event.created_by === user.id;
     const sameTenant =
       ctx?.active_tenant_id === event.tenant_id ||
-      ctx?.tenant_roles?.some((m) => m.is_active && m.tenant_id === event.tenant_id);
+      ctx?.tenant_roles?.some((m: any) => m.is_active && m.tenant_id === event.tenant_id);
 
     if (!hasEventPermission && (!isOrganizer || !sameTenant)) {
       return new Response(
@@ -106,72 +110,82 @@ export default async function handler(req: Request) {
       );
     }
 
-    const resendApiKey = Deno.env.get('RESEND_API_KEY');
+    if (!webAppUrl) {
+      return new Response(
+        JSON.stringify({ error: 'WEB_APP_URL is not configured and no origin header was provided' }),
+        { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } }
+      );
+    }
 
-    // Get all users in the same tenant (or just first 5 in test mode)
-    // P0-SEC: Filter by tenant_id to prevent cross-tenant email enumeration
+    const eventUrl = `${webAppUrl.replace(/\/$/, '')}/events/${event_id}`;
+
+    // Query active tenant members via tenant_memberships + profiles
     let query = supabase
-      .from('profiles')
-      .select('id, email, full_name')
+      .from('tenant_memberships')
+      .select('tenant_role, profiles!inner(id, email, full_name)')
       .eq('tenant_id', event.tenant_id)
-      .not('email', 'is', null);
+      .eq('is_active', true)
+      .not('profiles.email', 'is', null);
 
     if (test_mode) {
       query = query.limit(5);
     }
 
-    const { data: users, error: usersError } = await query;
+    const { data: members, error: membersError } = await query;
 
-    if (usersError) {
+    if (membersError) {
+      console.error('Failed to fetch tenant members:', membersError);
       return new Response(
-        JSON.stringify({ error: 'Failed to fetch users' }),
+        JSON.stringify({ error: 'Failed to fetch recipients' }),
         { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } }
       );
     }
 
-    const recipients = [];
+    const queuePayloads = [];
+    for (const m of members || []) {
+      const profile = m.profiles as any;
+      if (!profile?.email) continue;
 
-    for (const recipient of users || []) {
-      if (!recipient.email) continue;
+      // Respect student audience restriction
+      if (m.tenant_role === 'student' && !event.allow_students) continue;
 
-      const variables = {
-        recipient_name: recipient.full_name || 'Alumni',
-        event_title: event.title,
-        event_date: new Date(event.start_date).toLocaleDateString(),
-        event_location: event.venue || 'Online',
-        event_type: event.event_type,
-        event_description: event.description || '',
-        event_url: `${supabaseUrl.replace('.supabase.co', '')}/events/${event_id}`
-      };
-
-      // Call the templated email function
-      const emailResult = await fetch(`${supabaseUrl}/functions/v1/send-templated-email`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${supabaseKey}`,
-          'Content-Type': 'application/json',
+      queuePayloads.push({
+        template_key: 'event_broadcast',
+        to_email: profile.email,
+        recipient_user_id: profile.id,
+        tenant_id: event.tenant_id,
+        category: 'events',
+        template_data: {
+          recipient_name: profile.full_name || 'Alumni',
+          event_title: event.title,
+          event_date: new Date(event.start_date).toLocaleDateString(),
+          event_location: event.venue || 'Online',
+          event_type: event.event_type,
+          event_description: event.description || '',
+          event_url: eventUrl
         },
-        body: JSON.stringify({
-          template_key: 'event_broadcast',
-          to: recipient.email,
-          variables
-        })
+        idempotency_key: `event_broadcast_${event_id}_${profile.id}`
       });
+    }
 
-      recipients.push({
-        user_id: recipient.id,
-        email: recipient.email,
-        sent: emailResult.ok
-      });
+    if (queuePayloads.length > 0) {
+      const { error: insertError } = await supabase.from('email_queue').insert(queuePayloads);
+      if (insertError) {
+        console.error('Failed to queue broadcast emails:', insertError);
+        return new Response(
+          JSON.stringify({ error: 'Failed to queue broadcast emails' }),
+          { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
     return new Response(
       JSON.stringify({
         success: true,
         event_id,
-        recipients_count: recipients.length,
+        recipients_count: queuePayloads.length,
         test_mode,
-        recipients: test_mode ? recipients : undefined
+        recipients: test_mode ? queuePayloads.map((p) => ({ user_id: p.recipient_user_id, email: p.to_email })) : undefined
       }),
       { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } }
     );

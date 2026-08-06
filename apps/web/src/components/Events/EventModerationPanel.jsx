@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { approveEvent, rejectEvent, fetchPendingEvents } from '../../utils/moderationApi';
-import { broadcastEventEmail, notifyEventApproved, notifyEventRejected } from '../../utils/emailService';
+import { broadcastEventEmail } from '../../utils/emailService';
 import logger from '../../utils/logger';
 
 const StatusBadge = ({ status }) => {
@@ -70,21 +70,6 @@ export default function EventModerationPanel() {
         logger.error('Failed to send event broadcast:', emailErr);
       }
 
-      // Notify organizer that event was approved
-      try {
-        await notifyEventApproved({
-          organizer_email: ev.organizer_email || ev.creator_email,
-          organizer_name: ev.organizer_name || ev.creator_name,
-          event_title: ev.title,
-          event_date: new Date(ev.start_date).toLocaleDateString(),
-          event_time: `${new Date(ev.start_date).toLocaleTimeString()} - ${new Date(ev.end_date).toLocaleTimeString()}`,
-          event_location: ev.venue || ev.location || 'TBD',
-          event_id: ev.id
-        });
-      } catch (notifyErr) {
-        logger.warn('Failed to notify organizer of approval:', notifyErr);
-      }
-
       setEvents((prev) => prev.filter((e) => e.id !== ev.id));
     } catch (e) {
       logger.error('Approve failed:', e);
@@ -104,19 +89,6 @@ export default function EventModerationPanel() {
       const { error } = await rejectEvent(ev.id, user.id, rejecting.reason || null);
       if (error) throw error;
       toast.success(`Event rejected${rejecting.reason ? ` (reason: ${rejecting.reason})` : ''}`);
-
-      // Notify organizer that event was rejected
-      try {
-        await notifyEventRejected({
-          organizer_email: ev.organizer_email || ev.creator_email,
-          organizer_name: ev.organizer_name || ev.creator_name,
-          event_title: ev.title,
-          rejection_reason: rejecting.reason || 'Your event did not meet our guidelines.',
-          event_id: ev.id
-        });
-      } catch (notifyErr) {
-        logger.warn('Failed to notify organizer of rejection:', notifyErr);
-      }
 
       setEvents((prev) => prev.filter((e) => e.id !== ev.id));
       setRejecting({ id: null, reason: '' });

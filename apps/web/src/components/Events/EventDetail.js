@@ -32,8 +32,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useApproval } from '../../hooks/useApproval';
 import { downloadCSV } from '../../utils/csv';
 import { toast } from 'react-hot-toast';
-import { confirmEventRsvp } from '../../utils/emailService';
-import { notifyEventFeedbackSubmitted } from '../../utils/emailService';
 import {
   useEventPaymentInfo,
   useMyEventPaymentRecord,
@@ -465,55 +463,6 @@ const EventDetail = () => {
     }
   };
 
-  // eslint-disable-next-line no-unused-vars
-  const handleAttend = async () => {
-    if (!user) return setShowLoginPrompt(true);
-
-    setRsvpLoading(true);
-    try {
-      const row = {
-        event_id: id,
-        user_id: user.id,
-        attendance_status: 'going'
-      };
-
-      await upsertEventAttendee(row);
-      await upsertVolunteerRecord('going', volunteerInterest);
-
-      setShowRsvpSuccess(true);
-      await refetchRsvp();
-
-      // Send RSVP confirmation email
-      try {
-        if (user?.email && event) {
-          await confirmEventRsvp({
-            attendee_email: user.email,
-            attendee_name: user.full_name || user.name || user.email,
-            event_title: event.title,
-            event_date: new Date(event.start_date).toLocaleDateString(),
-            event_time: `${new Date(event.start_date).toLocaleTimeString()} - ${new Date(event.end_date).toLocaleTimeString()}`,
-            event_location: event.venue || event.location || 'TBD',
-            organizer_name: organizer?.full_name || event.organizer_name || 'Organizer',
-            event_id: id
-          });
-        }
-      } catch (emailErr) {
-        logger.warn('Failed to send RSVP confirmation email:', emailErr);
-      }
-    } catch (err) {
-      logger.error('Error during RSVP:', err);
-      captureException(err, { component: 'EventDetail', action: 'handleAttend' });
-      const msg = String(err?.message || '');
-      if (msg.toLowerCase().includes('permission denied')) {
-        setError('You do not have permission to register for this event.');
-      } else {
-        setError('Failed to process your registration. Please try again.');
-      }
-    } finally {
-      setRsvpLoading(false);
-    }
-  };
-
   // Capacity check helper (excludes waitlisted)
   const checkCapacity = async () => {
     if (!event?.max_attendees) return true; // no limit
@@ -721,23 +670,6 @@ const EventDetail = () => {
 
       // Refresh feedback data
       await refetchFeedback();
-
-      // Send feedback notification to organizer
-      try {
-        if (event?.organizer_email || organizer?.email) {
-          await notifyEventFeedbackSubmitted({
-            organizer_email: event?.organizer_email || organizer?.email,
-            organizer_name: organizer?.full_name || event?.organizer_name || 'Organizer',
-            attendee_name: user.full_name || user.name || user.email,
-            event_title: event.title,
-            rating: feedbackRating,
-            comments: feedbackComment,
-            event_id: id
-          });
-        }
-      } catch (emailErr) {
-        logger.warn('Failed to send feedback notification email:', emailErr);
-      }
 
     } catch (err) {
       logger.error('Error submitting feedback:', err?.message || err, err);
