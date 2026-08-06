@@ -156,3 +156,36 @@ All queued fixes applied and committed. See commit log for full details.
 - All P0/P1/P2 items in `FADOS_FIX_QUEUE.md` are complete.
 - Remaining noise: landing-app lint errors, pre-existing web-app lint errors, and 3 DB-health failures on platform tables.
 - Next recommended step: decide whether to address the 3 DB-health failures and the landing-app lint errors in a separate pass, since they are outside the Events module scope.
+
+---
+
+## Stage 15 — Follow-up Batch: Edge Function Tenant Feature Flags
+
+### Scope
+Unstaged changes to `supabase/functions/_shared/featureFlags.ts`, `send-job-notification/index.ts`, `send-weekly-digest/index.ts`, and `deno.json` files.
+
+### Discovery
+- `isTenantFeatureEnabled` was added to `featureFlags.ts`, querying `tenant_entitlements` + `package_features` directly with an unquoted ISO timestamp in the `.or()` PostgREST filter and an in-memory feature scan.
+- `send-job-notification` and `send-weekly-digest` called this helper but `send-weekly-digest` repeated the query per user (N+1).
+- `send-job-notification` had a broken `isAuthorized` expression: `sameTenant && ... || isCallerApplicant` allowed any applicant to send any notification type.
+- Unused `openai` import was added to the Deno import maps.
+
+### Fixes Applied
+1. **Canonical RPC** — Created `is_tenant_feature_enabled(p_tenant_id, p_feature_key)` SECURITY DEFINER function and applied/verified it. It checks global `feature_flags` and tenant/package/entitlement.
+2. **featureFlags.ts** — `isTenantFeatureEnabled` now uses the RPC, removing the fragile direct query.
+3. **send-job-notification** — Fixed authorization to require `sameTenant` and restrict applicant-sender to `application_submitted` / `application_confirmation` types.
+4. **send-weekly-digest** — Added a per-tenant feature cache to avoid N+1 RPCs across users in the same tenant.
+5. **deno.json** — Removed the unused `openai` import from both `supabase/functions/deno.json` and `supabase/functions/send-weekly-digest/deno.json`.
+
+### Verification
+- `deno check` passed for `featureFlags.ts`, `send-job-notification/index.ts`, and `send-weekly-digest/index.ts`.
+- DB health check re-ran: same 3 pre-existing platform-table failures; no new failures introduced.
+- `is_tenant_feature_enabled` verified against first tenant for `jobs_enabled`, `job_alerts_enabled`, and a nil/nonexistent case.
+
+### Rollback
+- The `is_tenant_feature_enabled` migration is archived in `supabase/migrations_legacy_archived/20260807_050000_is_tenant_feature_enabled.sql` and appended to `supabase/applied_migrations_log.sql`.
+- To roll back, drop the function and revert the `featureFlags.ts`, `send-job-notification/index.ts`, `send-weekly-digest/index.ts`, and `deno.json` changes.
+
+### Handoff
+- All changes are committed to `main`.
+- The 3 DB-health failures and landing-app lint errors remain outside this scope and the previous Events scope.
