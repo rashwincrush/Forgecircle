@@ -464,9 +464,16 @@ function JobsView({ jobs, t, filter }) {
     manage: t('sandbox.jobs.myPostings'),
   };
   const title = filter ? (filterLabels[filter] || t('sandbox.jobs.title')) : t('sandbox.jobs.title');
-  const filteredJobs = filter && filter !== 'saved' && filter !== 'alerts' && filter !== 'manage'
-    ? jobs.filter(j => !j.source || j.source === filter)
-    : filter === 'manage' ? jobs : jobs;
+
+  // Strict filtering: only show jobs whose source matches the filter.
+  // No fallback to "all jobs" — if no jobs match, show empty state.
+  let filteredJobs = jobs;
+  if (filter && filter !== 'saved' && filter !== 'alerts' && filter !== 'manage') {
+    filteredJobs = jobs.filter(j => j.source === filter);
+  } else if (filter === 'manage') {
+    // Employer manage view: show employer-sourced jobs
+    filteredJobs = jobs.filter(j => j.source === 'employer');
+  }
 
   return (
     <div>
@@ -545,6 +552,13 @@ function JobCardView({ job, t }) {
           <span className="font-medium">{job.salary}</span>
         )}
       </div>
+
+      {job.referredBy && (
+        <div className="mt-3 flex items-center gap-2 text-xs" style={{ color: 'var(--fc-primary-text)' }}>
+          <UserGroupIcon className="w-4 h-4" />
+          <span className="font-medium">{t('sandbox.jobs.referredBy', { name: job.referredBy })}</span>
+        </div>
+      )}
 
       <div className="mt-4 flex gap-2">
         <button

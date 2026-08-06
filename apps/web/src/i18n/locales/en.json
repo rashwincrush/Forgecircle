@@ -1096,7 +1096,8 @@
       "jobAlerts": "Job Alerts",
       "myPostings": "My Job Postings",
       "noSavedJobs": "No saved jobs yet. Bookmark jobs you're interested in to find them here.",
-      "noAlerts": "No job alerts configured. Set up alerts to get notified about new opportunities."
+      "noAlerts": "No job alerts configured. Set up alerts to get notified about new opportunities.",
+      "referredBy": "Referred by {{name}}"
     },
     "mentorship": {
       "title": "Mentorship",

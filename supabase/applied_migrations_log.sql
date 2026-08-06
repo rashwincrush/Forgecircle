@@ -19729,3 +19729,10 @@ $function$;
 -- Verification: execute_sql confirmed 5 rows (ml) with translated names/positions, correct array lengths.
 -- Archived: supabase/migrations_legacy_archived/20260805_052000_sandbox_seed_translations_ml.sql
 -- ────────────────────────────────────────────────────────────────────────────
+
+-- 2026-08-10 12:00:00 — sandbox_jobs_source_field
+-- Added source field (campus/employer/alumni) to all jobs_data in sandbox_seed_data
+-- 5 disciplines × 4 locales = 20 UPDATE statements
+-- Each discipline now has 6 jobs: 2 campus + 2 employer + 2 alumni
+-- Also added referredBy field for alumni-sourced jobs
+-- Verification: sandbox-jobs-source-rca.spec.ts PASSED (0 overlap between filters)
