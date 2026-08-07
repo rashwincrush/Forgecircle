@@ -113,9 +113,24 @@
 
 ---
 
+### P1-4. Unify mentor discovery
+- Migrations:
+  - `20260808_080000_p1_4_mentor_directory_unified_view.sql`
+  - `20260808_080100_p1_4_mentor_directory_rpc.sql`
+  - `20260808_080200_p1_4_recommend_mentors_unified.sql`
+- What changed:
+  - Created `public.mentor_directory_unified` (security_invoker view) that returns approved mentors with available capacity, unifying `profiles`, `mentor_profiles`, and `mentors`.
+  - `get_directory_profiles_secure` now uses `mentor_directory_unified` for the `mentors_only` filter.
+  - `recommend_mentors_for_user` now uses `mentor_directory_unified` as its base and adds `current_mentees_count` and `is_available_for_mentorship` to its output.
+- Verification:
+  - `mentor_directory_unified` returns 1 approved mentor (Vikram Nair).
+  - `get_directory_profiles_secure(..., mentors_only => true)` returns the same 1 row.
+  - `recommend_mentors_for_user(<student>, 50, 0)` returns the same 1 row.
+  - `apps/web` build PASS; `db_health_check` 24/24 PASS.
+- Note: The report also suggested a trigger/constraint to keep `profiles.is_mentor`, `mentors.mentor_status`, and `mentor_profiles` in sync. That was not implemented; the view now serves as the unified read source, and existing data inconsistencies should be back-filled separately.
+
 ## Remaining queue (not yet fixed)
 
-- **P1-4.** Unify mentor discovery between directory and mentorship hub.
 - **P1-5.** Directory profile moderation queue.
 - **P1-6.** Public profile RPC return shape is now largely fixed (P0-1 returns more fields), but `AlumniProfile.js` still makes multiple fallback calls.
 - **P2-4.** Complete profile tab navigation scroll-spy.

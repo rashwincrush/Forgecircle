@@ -22954,3 +22954,433 @@ BEGIN
   END IF;
 END;
 $function$;
+
+-- =============================================================================
+-- MIGRATION LOG ENTRY — 2026-08-08
+-- Migrations: 20260808_080000_p1_4_mentor_directory_unified_view
+--             20260808_080100_p1_4_mentor_directory_rpc
+--             20260808_080200_p1_4_recommend_mentors_unified
+-- Status: APPLIED + VERIFIED
+-- Summary:
+--   - Create public.mentor_directory_unified view (security_invoker) that returns
+--     approved mentors with available capacity, combining mentor_profiles,
+--     mentors, and profiles.
+--   - Update get_directory_profiles_secure to use the view for mentors_only filter.
+--   - Update recommend_mentors_for_user to use the view and include
+--     current_mentees_count / is_available_for_mentorship.
+-- Verification:
+--   - mentor_directory_unified returns 1 approved mentor (Vikram Nair).
+--   - get_directory_profiles_secure(..., mentors_only => true) returns 1 row.
+--   - recommend_mentors_for_user(<student>, 50, 0) returns the same 1 row.
+--   - apps/web build PASS; db_health_check 24/24 PASS.
+-- =============================================================================
+
+-- P1-4 Layer 1/3: Unified mentor discovery — data layer
+--
+-- Creates a single view that both the directory and the mentorship hub can use
+-- as the source of truth for approved mentors with available capacity.
+--
+-- It unifies:
+--   * profiles.mentor_status / is_mentor / is_available_for_mentorship
+--   * mentor_profiles (expertise, is_accepting_mentees, max_mentees)
+--   * mentors (current_mentees_count, max_mentees fallback)
+--
+-- A mentor is included only if:
+--   - profile is active, approved, visible in directory, and not an employer
+--   - profile.mentor_status = 'approved'
+--   - mentor_profiles.is_accepting_mentees = true
+--   - capacity is available (max_mentees is null/0 or current < max)
+
+CREATE OR REPLACE VIEW public.mentor_directory_unified
+WITH (security_invoker = true)
+AS
+WITH mentor_capacity AS (
+  SELECT
+    p.id AS user_id,
+    p.tenant_id,
+    p.mentor_status,
+    mp.is_accepting_mentees,
+    COALESCE(m.max_mentees, mp.max_mentees) AS max_mentees,
+    COALESCE(m.current_mentees_count, (
+      SELECT COUNT(*)
+      FROM public.mentorship_relationships mr
+      WHERE mr.mentor_id = p.id
+        AND mr.status IN ('active', 'accepted')
+        AND COALESCE(mr.is_deleted, false) = false
+    ), 0) AS current_mentees_count,
+    mp.areas_of_expertise,
+    mp.mentoring_statement,
+    mp.mentoring_capacity_hours,
+    mp.mentoring_preferences,
+    p.full_name,
+    p.avatar_url,
+    p.headline,
+    p.current_position,
+    p.current_company,
+    p.company_name,
+    p.industry,
+    p.department,
+    p.location,
+    p.graduation_year
+  FROM public.mentor_profiles mp
+  JOIN public.profiles p ON p.id = mp.user_id
+  LEFT JOIN public.mentors m ON m.user_id = p.id
+  WHERE p.is_deleted = false
+    AND p.is_active = true
+    AND p.show_in_directory = true
+    AND (p.primary_role IS NULL OR p.primary_role <> 'employer')
+    AND p.mentor_status = 'approved'
+)
+SELECT
+  user_id,
+  tenant_id,
+  mentor_status,
+  is_accepting_mentees,
+  max_mentees,
+  current_mentees_count,
+  areas_of_expertise,
+  mentoring_statement,
+  mentoring_capacity_hours,
+  mentoring_preferences,
+  full_name,
+  avatar_url,
+  headline,
+  current_position,
+  current_company,
+  company_name,
+  industry,
+  department,
+  location,
+  graduation_year,
+  (is_accepting_mentees = true
+    AND (max_mentees IS NULL OR max_mentees <= 0 OR current_mentees_count < max_mentees)
+  ) AS has_available_capacity
+FROM mentor_capacity
+WHERE is_accepting_mentees = true
+  AND (max_mentees IS NULL OR max_mentees <= 0 OR current_mentees_count < max_mentees);
+
+-- Only authenticated users should be able to read the view directly;
+-- the directory RPC uses it internally via SECURITY DEFINER.
+GRANT SELECT ON public.mentor_directory_unified TO authenticated;
+GRANT SELECT ON public.mentor_directory_unified TO service_role;
+
+-- P1-4 Layer 2/3: Unified mentor discovery — RPC layer
+--
+-- Updates get_directory_profiles_secure so that the `mentors_only` filter uses
+-- the new public.mentor_directory_unified view instead of the standalone
+-- public.mentors table. This makes the directory and the mentorship hub draw
+-- from the same source: approved mentors with available capacity.
+
+CREATE OR REPLACE FUNCTION public.get_directory_profiles_secure(
+  p_search text,
+  p_limit integer,
+  p_offset integer,
+  p_sort_field text DEFAULT 'name',
+  p_sort_dir text DEFAULT 'asc',
+  p_batch_years integer[] DEFAULT NULL,
+  p_locations text[] DEFAULT NULL,
+  p_departments text[] DEFAULT NULL,
+  p_degrees text[] DEFAULT NULL,
+  p_mentors_only boolean DEFAULT false,
+  p_connection_state text DEFAULT NULL
+)
+RETURNS TABLE(
+  id uuid,
+  first_name text,
+  last_name text,
+  full_name text,
+  graduation_year integer,
+  degree_program text,
+  department text,
+  current_job_title text,
+  company_name text,
+  location text,
+  location_city text,
+  location_country text,
+  avatar_url text,
+  role text,
+  approval_status text,
+  is_active boolean,
+  is_deleted boolean,
+  show_in_directory boolean,
+  total_count bigint
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'auth', 'extensions', 'pg_temp'
+AS $function$
+DECLARE
+  v_role       text    := public.get_user_role();
+  v_is_admin   boolean := public.app_is_admin();
+  v_sort_field text    := lower(coalesce(nullif(p_sort_field, ''), 'name'));
+  v_sort_dir   text    := case when lower(p_sort_dir) in ('asc','desc') then lower(p_sort_dir) else 'asc' end;
+  v_search     text    := nullif(trim(coalesce(p_search, '')), '');
+  v_tenant     uuid    := public.current_tenant_id();
+  v_years      int[]   := coalesce(p_batch_years, '{}'::int[]);
+  v_locs       text[]  := coalesce(p_locations, '{}'::text[]);
+  v_depts      text[]  := coalesce(p_departments, '{}'::text[]);
+  v_degs       text[]  := coalesce(p_degrees, '{}'::text[]);
+  v_mentors    boolean := coalesce(p_mentors_only, false);
+  v_conn       text    := nullif(lower(trim(p_connection_state)), '');
+BEGIN
+  PERFORM public.require_feature_flag('directory_enabled');
+
+  IF v_role = 'employer' THEN
+    RETURN;
+  END IF;
+
+  IF v_is_admin THEN
+    RETURN QUERY
+    SELECT
+      d.id, d.first_name, d.last_name, d.full_name, d.graduation_year, d.degree_program, d.department,
+      d.current_job_title, d.company_name, d.location, d.location_city, d.location_country, d.avatar_url,
+      d.role::text, d.approval_status::text, d.is_active, d.is_deleted, d.show_in_directory,
+      COUNT(*) OVER () AS total_count
+    FROM public.directory_profiles_base AS d
+    LEFT JOIN LATERAL (
+      SELECT v.status, v.pending_side
+      FROM public.v_directory_connection_states v
+      WHERE v.other_user_id = d.id
+      ORDER BY v.edge_ts DESC
+      LIMIT 1
+    ) rel ON true
+    LEFT JOIN public.mentor_directory_unified m ON m.user_id = d.id
+      AND m.tenant_id = v_tenant
+    WHERE
+      EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = d.id AND p.tenant_id = v_tenant)
+      AND COALESCE(d.is_deleted, false) = false
+      AND COALESCE(d.is_active, true) = true
+      AND (v_years = '{}'::int[] OR d.batch_year = ANY(v_years) OR d.graduation_year = ANY(v_years))
+      AND (
+        v_locs = '{}'::text[]
+        OR concat_ws(' ', d.location, d.location_city, d.location_country) ILIKE ANY(
+          SELECT '%' || regexp_replace(v, '[^a-zA-Z0-9]', '%', 'g') || '%'
+          FROM unnest(v_locs) v
+        )
+      )
+      AND (
+        v_depts = '{}'::text[]
+        OR d.department ILIKE ANY(SELECT '%' || v || '%' FROM unnest(v_depts) v)
+      )
+      AND (
+        v_degs = '{}'::text[]
+        OR d.degree_program ILIKE ANY(SELECT '%' || v || '%' FROM unnest(v_degs) v)
+        OR d.degree ILIKE ANY(SELECT '%' || v || '%' FROM unnest(v_degs) v)
+      )
+      AND (NOT v_mentors OR m.user_id IS NOT NULL)
+      AND (
+        v_conn IS NULL
+        OR (v_conn = 'connected' AND rel.status IN ('accepted', 'connected'))
+        OR (v_conn = 'open' AND rel.status IS NULL)
+        OR (v_conn = 'incoming' AND rel.status = 'pending' AND rel.pending_side = 'recipient')
+        OR (v_conn = 'sent' AND rel.status = 'pending' AND rel.pending_side = 'requester')
+      )
+      AND (
+        v_search IS NULL
+        OR d.full_name ILIKE '%' || v_search || '%'
+        OR (COALESCE(d.first_name, '') || ' ' || COALESCE(d.last_name, '')) ILIKE '%' || v_search || '%'
+        OR COALESCE(d.role::text, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.degree_program, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.department, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.current_job_title, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.company_name, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.location, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.location_city, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.location_country, '') ILIKE '%' || v_search || '%'
+      )
+    ORDER BY
+      CASE WHEN v_sort_field = 'graduation_year' AND v_sort_dir = 'asc' THEN d.graduation_year ELSE NULL END ASC,
+      CASE WHEN v_sort_field = 'graduation_year' AND v_sort_dir = 'desc' THEN d.graduation_year ELSE NULL END DESC,
+      CASE WHEN v_sort_field <> 'graduation_year' AND v_sort_dir = 'asc' THEN COALESCE(NULLIF(trim(d.first_name), ''), NULLIF(trim(d.full_name), '')) ELSE NULL END ASC,
+      CASE WHEN v_sort_field <> 'graduation_year' AND v_sort_dir = 'desc' THEN COALESCE(NULLIF(trim(d.first_name), ''), NULLIF(trim(d.full_name), '')) ELSE NULL END DESC,
+      COALESCE(NULLIF(trim(d.full_name), ''), '') ASC
+    LIMIT COALESCE(p_limit, 50)
+    OFFSET COALESCE(p_offset, 0);
+  ELSE
+    RETURN QUERY
+    SELECT
+      d.id, d.first_name, d.last_name, d.full_name, d.graduation_year, d.degree_program, d.department,
+      d.current_job_title, d.company_name, d.location, d.location_city, d.location_country, d.avatar_url,
+      d.role::text, NULL::text AS approval_status, NULL::boolean AS is_active, NULL::boolean AS is_deleted, NULL::boolean AS show_in_directory,
+      COUNT(*) OVER () AS total_count
+    FROM public.directory_profiles_public AS d
+    LEFT JOIN LATERAL (
+      SELECT v.status, v.pending_side
+      FROM public.v_directory_connection_states v
+      WHERE v.other_user_id = d.id
+      ORDER BY v.edge_ts DESC
+      LIMIT 1
+    ) rel ON true
+    LEFT JOIN public.mentor_directory_unified m ON m.user_id = d.id
+      AND m.tenant_id = v_tenant
+    WHERE
+      (v_years = '{}'::int[] OR d.batch_year = ANY(v_years) OR d.graduation_year = ANY(v_years))
+      AND (
+        v_locs = '{}'::text[]
+        OR concat_ws(' ', d.location, d.location_city, d.location_country) ILIKE ANY(
+          SELECT '%' || regexp_replace(v, '[^a-zA-Z0-9]', '%', 'g') || '%'
+          FROM unnest(v_locs) v
+        )
+      )
+      AND (
+        v_depts = '{}'::text[]
+        OR d.department ILIKE ANY(SELECT '%' || v || '%' FROM unnest(v_depts) v)
+      )
+      AND (
+        v_degs = '{}'::text[]
+        OR d.degree_program ILIKE ANY(SELECT '%' || v || '%' FROM unnest(v_degs) v)
+        OR d.degree_code ILIKE ANY(SELECT '%' || v || '%' FROM unnest(v_degs) v)
+      )
+      AND (NOT v_mentors OR m.user_id IS NOT NULL)
+      AND (
+        v_conn IS NULL
+        OR (v_conn = 'connected' AND rel.status IN ('accepted', 'connected'))
+        OR (v_conn = 'open' AND rel.status IS NULL)
+        OR (v_conn = 'incoming' AND rel.status = 'pending' AND rel.pending_side = 'recipient')
+        OR (v_conn = 'sent' AND rel.status = 'pending' AND rel.pending_side = 'requester')
+      )
+      AND (
+        v_search IS NULL
+        OR d.full_name ILIKE '%' || v_search || '%'
+        OR (COALESCE(d.first_name, '') || ' ' || COALESCE(d.last_name, '')) ILIKE '%' || v_search || '%'
+        OR COALESCE(d.role::text, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.degree_program, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.department, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.current_job_title, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.company_name, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.location, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.location_city, '') ILIKE '%' || v_search || '%'
+        OR COALESCE(d.location_country, '') ILIKE '%' || v_search || '%'
+      )
+    ORDER BY
+      CASE WHEN v_sort_field = 'graduation_year' AND v_sort_dir = 'asc' THEN d.graduation_year ELSE NULL END ASC,
+      CASE WHEN v_sort_field = 'graduation_year' AND v_sort_dir = 'desc' THEN d.graduation_year ELSE NULL END DESC,
+      CASE WHEN v_sort_field <> 'graduation_year' AND v_sort_dir = 'asc' THEN COALESCE(NULLIF(trim(d.first_name), ''), NULLIF(trim(d.full_name), '')) ELSE NULL END ASC,
+      CASE WHEN v_sort_field <> 'graduation_year' AND v_sort_dir = 'desc' THEN COALESCE(NULLIF(trim(d.first_name), ''), NULLIF(trim(d.full_name), '')) ELSE NULL END DESC,
+      COALESCE(NULLIF(trim(d.full_name), ''), '') ASC
+    LIMIT COALESCE(p_limit, 50)
+    OFFSET COALESCE(p_offset, 0);
+  END IF;
+END;
+$function$;
+
+-- P1-4 Layer 3/3: Unified mentor discovery — mentorship hub RPC
+--
+-- Rewrites recommend_mentors_for_user to use public.mentor_directory_unified
+-- as its source of approved mentors with available capacity, so the mentorship
+-- hub and the directory now discover the same mentor set.
+--
+-- Also adds `current_mentees_count` and `is_available_for_mentorship` to the
+-- output so the FindMentorsPanel can stop relying on stale `mentors` table data.
+
+CREATE OR REPLACE FUNCTION public.recommend_mentors_for_user(
+  p_user_id uuid DEFAULT NULL::uuid,
+  p_limit integer DEFAULT 10,
+  p_offset integer DEFAULT 0
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE SECURITY DEFINER
+SET search_path TO 'public', 'auth', 'extensions', 'pg_temp'
+AS $function$
+DECLARE
+  v_profile_id uuid := COALESCE(p_user_id, auth.uid());
+  v_limit int := greatest(1, least(coalesce(p_limit, 10), 50));
+  v_offset int := greatest(0, coalesce(p_offset, 0));
+  v_department text;
+  v_industry text;
+  v_skills jsonb;
+  v_tenant_id uuid;
+  v_result jsonb;
+BEGIN
+  IF v_profile_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication required';
+  END IF;
+
+  -- P1-SEC: Get tenant_id for cross-tenant isolation
+  SELECT p.department, p.industry, p.skills, p.tenant_id
+  INTO v_department, v_industry, v_skills, v_tenant_id
+  FROM public.profiles p
+  WHERE p.id = v_profile_id;
+
+  WITH base AS (
+    SELECT *
+    FROM public.mentor_directory_unified m
+    WHERE v_tenant_id IS NULL OR m.tenant_id = v_tenant_id
+  ),
+  scored AS (
+    SELECT
+      b.user_id,
+      b.full_name,
+      b.avatar_url,
+      b.headline,
+      b.current_position,
+      b.current_company,
+      b.company_name,
+      b.industry AS mentor_industry,
+      b.department AS mentor_department,
+      b.location,
+      b.graduation_year,
+      b.areas_of_expertise,
+      b.mentoring_statement,
+      b.is_accepting_mentees,
+      b.max_mentees,
+      b.current_mentees_count,
+      b.mentoring_capacity_hours,
+      b.has_available_capacity,
+      (
+        CASE WHEN v_skills IS NOT NULL AND jsonb_typeof(v_skills) = 'array' AND b.areas_of_expertise IS NOT NULL AND array_length(b.areas_of_expertise, 1) > 0
+             THEN least(3, (SELECT count(*) FROM (SELECT jsonb_array_elements_text(v_skills) AS user_skill INTERSECT SELECT unnest(b.areas_of_expertise) AS mentor_expertise) overlap)) ELSE 0 END
+        + CASE WHEN v_industry IS NOT NULL AND b.industry IS NOT NULL AND lower(trim(b.industry)) = lower(trim(v_industry)) THEN 2
+               WHEN v_industry IS NOT NULL AND b.industry IS NOT NULL AND (lower(trim(b.industry)) ILIKE '%' || lower(trim(v_industry)) || '%' OR lower(trim(v_industry)) ILIKE '%' || lower(trim(b.industry)) || '%') THEN 1 ELSE 0 END
+        + CASE WHEN v_department IS NOT NULL AND b.department IS NOT NULL AND lower(trim(b.department)) = lower(trim(v_department)) THEN 1 ELSE 0 END
+        + CASE WHEN b.is_accepting_mentees = true THEN 1 ELSE 0 END
+      ) AS match_score,
+      (SELECT jsonb_agg(elem) FROM jsonb_array_elements(jsonb_build_array(
+        CASE WHEN v_skills IS NOT NULL AND jsonb_typeof(v_skills) = 'array' AND b.areas_of_expertise IS NOT NULL AND array_length(b.areas_of_expertise, 1) > 0
+             AND (SELECT count(*) FROM (SELECT jsonb_array_elements_text(v_skills) INTERSECT SELECT unnest(b.areas_of_expertise)) overlap) > 0
+             THEN jsonb_build_object('field', 'expertise', 'label', 'Expertise match') END,
+        CASE WHEN v_industry IS NOT NULL AND b.industry IS NOT NULL AND lower(trim(b.industry)) = lower(trim(v_industry))
+             THEN jsonb_build_object('field', 'industry', 'label', 'Industry match: ' || b.industry) END,
+        CASE WHEN v_department IS NOT NULL AND b.department IS NOT NULL AND lower(trim(b.department)) = lower(trim(v_department))
+             THEN jsonb_build_object('field', 'department', 'label', 'Department match: ' || b.department) END,
+        CASE WHEN b.is_accepting_mentees = true THEN jsonb_build_object('field', 'capacity', 'label', 'Accepting new mentees') END
+      )) elem WHERE elem IS NOT NULL AND elem::text <> 'null') AS match_reasons
+    FROM base b
+  ),
+  ranked AS (
+    SELECT s.*, count(*) OVER () AS total_count
+    FROM scored s
+    WHERE s.match_score > 0
+    ORDER BY s.match_score DESC, s.is_accepting_mentees DESC NULLS LAST
+    OFFSET v_offset LIMIT v_limit
+  )
+  SELECT jsonb_build_object(
+    'items', COALESCE(jsonb_agg(jsonb_build_object(
+      'user_id', r.user_id,
+      'full_name', r.full_name,
+      'avatar_url', r.avatar_url,
+      'headline', r.headline,
+      'current_position', r.current_position,
+      'current_company', r.current_company,
+      'company_name', r.company_name,
+      'industry', r.mentor_industry,
+      'department', r.mentor_department,
+      'location', r.location,
+      'graduation_year', r.graduation_year,
+      'areas_of_expertise', to_jsonb(r.areas_of_expertise),
+      'mentoring_statement', r.mentoring_statement,
+      'is_accepting_mentees', r.is_accepting_mentees,
+      'is_available_for_mentorship', r.has_available_capacity,
+      'max_mentees', r.max_mentees,
+      'current_mentees_count', r.current_mentees_count,
+      'mentoring_capacity_hours', r.mentoring_capacity_hours,
+      'match_score', r.match_score,
+      'match_reasons', COALESCE(r.match_reasons, '[]'::jsonb)
+    )), '[]'::jsonb),
+    'total_count', COALESCE(max(r.total_count), 0)
+  ) INTO v_result FROM ranked r;
+
+  RETURN COALESCE(v_result, jsonb_build_object('items', '[]'::jsonb, 'total_count', 0));
+END;
+$function$;
