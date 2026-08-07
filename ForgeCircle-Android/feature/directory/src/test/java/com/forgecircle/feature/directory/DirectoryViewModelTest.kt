@@ -4,6 +4,7 @@ import com.forgecircle.core.domain.model.Connection
 import com.forgecircle.core.domain.model.PaginatedResult
 import com.forgecircle.core.domain.model.Profile
 import com.forgecircle.core.domain.repository.DirectoryRepository
+import io.github.jan.supabase.auth.Auth
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.every
@@ -24,6 +25,7 @@ class DirectoryViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
     private val directoryRepository: DirectoryRepository = mockk()
+    private val auth: Auth = mockk(relaxed = true)
     private lateinit var viewModel: DirectoryViewModel
 
     @Before
@@ -38,7 +40,7 @@ class DirectoryViewModelTest {
             totalCount = 1,
             hasMore = false,
         )
-        viewModel = DirectoryViewModel(directoryRepository)
+        viewModel = DirectoryViewModel(directoryRepository, auth)
     }
 
     @After

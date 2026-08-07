@@ -161,11 +161,29 @@
   - Tabs render as accessible buttons with `aria-current`.
 - Note: Live browser/E2E verification was not run in this session.
 
+### P2-5. Improve Android directory parity
+- Files changed:
+  - `ForgeCircle-Android/core/domain/src/main/java/com/forgecircle/core/domain/repository/DirectoryRepository.kt`
+  - `ForgeCircle-Android/core/data/src/main/java/com/forgecircle/core/data/repository/DirectoryRepositoryImpl.kt`
+  - `ForgeCircle-Android/feature/directory/src/main/java/com/forgecircle/feature/directory/DirectoryViewModel.kt`
+  - `ForgeCircle-Android/feature/directory/src/main/java/com/forgecircle/feature/directory/DirectoryScreen.kt`
+  - `ForgeCircle-Android/feature/directory/src/test/java/com/forgecircle/feature/directory/DirectoryViewModelTest.kt`
+- What changed:
+  - Added `requestMentorship(mentorId, message, goals)` to `DirectoryRepository` and wired it to the `mentorship_request_create` Supabase RPC.
+  - `DirectoryViewModel` now exposes `currentUserId` and a `requestMentorship` action.
+  - `DirectoryScreen` now includes:
+    - Filter chips (mentors only, class of 2018, Computer Science, Bengaluru).
+    - Connection-state badges and context-aware buttons (Connect / Accept / Pending / Connected).
+    - Mentorship CTA on mentor profiles.
+- Verification:
+  - `./gradlew :feature:directory:compileDebugKotlin` could not be run because the local environment is missing Android SDK build tools 26.0.2.
+  - `apps/web` build and DB health check remain PASS.
+  - Unit-test constructor was updated to include the new `Auth` dependency.
+
 ## Remaining queue (not yet fixed)
 
 - **P1-5 (UI).** Directory moderation queue component and `/admin/directory/moderation` route.
 - **P1-6.** Public profile RPC return shape is now largely fixed (P0-1 returns more fields), but `AlumniProfile.js` still makes multiple fallback calls.
-- **P2-5.** Improve Android directory parity.
 
 ---
 

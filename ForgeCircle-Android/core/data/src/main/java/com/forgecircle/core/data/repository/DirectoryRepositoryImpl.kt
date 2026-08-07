@@ -10,10 +10,12 @@ import com.forgecircle.core.domain.repository.DirectoryRepository
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.postgrest.rpc
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import timber.log.Timber
 import javax.inject.Inject
@@ -350,6 +352,24 @@ class DirectoryRepositoryImpl @Inject constructor(
                 }
             }
         }
+
+    override suspend fun requestMentorship(
+        mentorId: String,
+        message: String,
+        goals: String,
+    ): Result<String> = runCatching {
+        postgrest.rpc(
+            "mentorship_request_create",
+            MentorshipRequestCreateParams(mentorId, message, goals),
+        ).decodeAs<String>()
+    }.onFailure { Timber.e(it, "Failed to request mentorship") }
+
+    @Serializable
+    private data class MentorshipRequestCreateParams(
+        val p_mentor_id: String,
+        val p_message: String,
+        val p_goals: String,
+    )
 
     override fun getBookmarks(): Flow<List<Profile>> =
         auth.sessionStatus.flatMapLatest { status ->

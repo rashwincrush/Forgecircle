@@ -52,4 +52,14 @@ interface DirectoryRepository {
      * Get the current user's bookmarked profiles as a reactive stream.
      */
     fun getBookmarks(): Flow<List<Profile>>
+
+    /**
+     * Send a mentorship request to [mentorId].
+     * @return A [Result] indicating success or an error message.
+     */
+    suspend fun requestMentorship(
+        mentorId: String,
+        message: String,
+        goals: String,
+    ): Result<String>
 }

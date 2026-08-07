@@ -6,6 +6,7 @@ import com.forgecircle.core.domain.model.Connection
 import com.forgecircle.core.domain.model.Profile
 import com.forgecircle.core.domain.repository.DirectoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.jan.supabase.auth.Auth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,10 +36,13 @@ data class DirectoryUiState(
 @HiltViewModel
 class DirectoryViewModel @Inject constructor(
     private val directoryRepository: DirectoryRepository,
+    private val auth: Auth,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DirectoryUiState())
     val uiState: StateFlow<DirectoryUiState> = _uiState.asStateFlow()
+
+    val currentUserId: String? = auth.currentUserOrNull()?.id
 
     val connections: StateFlow<List<Connection>> =
         directoryRepository
@@ -90,6 +94,14 @@ class DirectoryViewModel @Inject constructor(
     fun acceptConnection(connectionId: String) {
         viewModelScope.launch {
             directoryRepository.acceptConnection(connectionId)
+        }
+    }
+
+    fun requestMentorship(mentorId: String, message: String, goals: String) {
+        viewModelScope.launch {
+            directoryRepository.requestMentorship(mentorId, message, goals)
+                .onSuccess { _uiState.update { state -> state.copy(error = "Mentorship request sent") } }
+                .onFailure { t -> _uiState.update { state -> state.copy(error = t.message ?: "Mentorship request failed") } }
         }
     }
 
