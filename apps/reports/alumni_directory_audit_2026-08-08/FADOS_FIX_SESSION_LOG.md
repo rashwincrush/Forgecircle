@@ -129,9 +129,31 @@
   - `apps/web` build PASS; `db_health_check` 24/24 PASS.
 - Note: The report also suggested a trigger/constraint to keep `profiles.is_mentor`, `mentors.mentor_status`, and `mentor_profiles` in sync. That was not implemented; the view now serves as the unified read source, and existing data inconsistencies should be back-filled separately.
 
+### P1-5. Create directory profile moderation queue (backend layer)
+- Migrations:
+  - `20260808_090000_p1_5_moderation_queue_rpcs.sql`
+  - `20260808_090100_fix_directory_profiles_base_role_type.sql`
+- What changed:
+  - New RPCs `admin_list_profiles_for_approval(p_status, p_limit, p_offset)` and `admin_update_profile_approval(p_profile_id, p_action, p_reason)`.
+  - `admin_list_profiles_for_approval` supports `pending`, `rejected`, `hidden`, and `all` queues, scoped to the admin's tenant and sorted by `updated_at`.
+  - `admin_update_profile_approval` supports `approve`, `reject`, `hide`, `show`, and `review` actions; sets `is_approved` consistently with the `ck_profiles_is_approved_consistent` check constraint.
+  - `directory_profiles_base` now casts `primary_role` to `text` instead of `app_role_enum`. The enum was missing real roles (`account_manager`, `customer_success_manager`, `platform_owner`, `platform_admin`) and was breaking directory scans.
+- Verification:
+  - `admin_list_profiles_for_approval('all', 10, 0)` returns 49 moderation profiles.
+  - `admin_update_profile_approval(<pending profile>, 'approve', 'Looks good')` succeeds.
+  - Approved profile is removed from the pending queue and appears in `get_directory_profiles_secure`.
+  - `get_directory_profiles_secure` no longer raises `app_role_enum` errors.
+  - `apps/web` build PASS; `db_health_check` 24/24 PASS.
+
+### Note
+- The P1-5 UI layer (`components/Admin/directory/DirectoryModerationQueue.jsx` and `/admin/directory/moderation` route) is not yet built.
+
+### Bonus finding/fix
+- `directory_profiles_base` enum cast was a latent P0-ish bug that would break any tenant containing platform admin / account manager / CSM profiles. The text cast unblocks the directory globally.
+
 ## Remaining queue (not yet fixed)
 
-- **P1-5.** Directory profile moderation queue.
+- **P1-5 (UI).** Directory moderation queue component and `/admin/directory/moderation` route.
 - **P1-6.** Public profile RPC return shape is now largely fixed (P0-1 returns more fields), but `AlumniProfile.js` still makes multiple fallback calls.
 - **P2-4.** Complete profile tab navigation scroll-spy.
 - **P2-5.** Improve Android directory parity.

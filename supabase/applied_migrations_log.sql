@@ -23384,3 +23384,292 @@ BEGIN
   RETURN COALESCE(v_result, jsonb_build_object('items', '[]'::jsonb, 'total_count', 0));
 END;
 $function$;
+
+-- =============================================================================
+-- MIGRATION LOG ENTRY — 2026-08-08
+-- Migrations: 20260808_090000_p1_5_moderation_queue_rpcs
+--             20260808_090100_fix_directory_profiles_base_role_type
+-- Status: APPLIED + VERIFIED
+-- Summary:
+--   - Add admin_list_profiles_for_approval and admin_update_profile_approval RPCs
+--     for the directory profile moderation queue.
+--   - Fix directory_profiles_base to cast primary_role to text instead of
+--     app_role_enum, which was missing real roles like account_manager,
+--     customer_success_manager, platform_owner, and platform_admin and broke
+--     the directory listing.
+-- Verification:
+--   - admin_list_profiles_for_approval returns 49 pending/hidden/rejected profiles.
+--   - admin_update_profile_approval('approve') succeeds and the profile appears in
+--     get_directory_profiles_secure.
+--   - get_directory_profiles_secure no longer raises app_role_enum errors.
+--   - apps/web build PASS; db_health_check 24/24 PASS.
+-- =============================================================================
+
+-- P1-5 Layer 1/2: Directory profile moderation queue — backend RPCs
+--
+-- Adds admin-only RPCs to list profiles pending moderation review and to
+-- approve/reject/hide/show them with a reason.
+
+DROP FUNCTION IF EXISTS public.admin_list_profiles_for_approval(text, text, text, integer, integer);
+DROP FUNCTION IF EXISTS public.admin_list_profiles_for_approval(text, integer, integer);
+DROP FUNCTION IF EXISTS public.admin_update_profile_approval(uuid, text, text);
+
+CREATE OR REPLACE FUNCTION public.admin_list_profiles_for_approval(
+  p_status text DEFAULT 'all',
+  p_limit integer DEFAULT 50,
+  p_offset integer DEFAULT 0
+)
+RETURNS TABLE(
+  id uuid,
+  first_name text,
+  last_name text,
+  full_name text,
+  graduation_year integer,
+  degree_program text,
+  department text,
+  current_job_title text,
+  company_name text,
+  location text,
+  location_city text,
+  location_country text,
+  avatar_url text,
+  role text,
+  approval_status text,
+  is_active boolean,
+  is_deleted boolean,
+  show_in_directory boolean,
+  is_hidden boolean,
+  bio text,
+  about text,
+  headline text,
+  batch_year integer,
+  batch text,
+  degree text,
+  is_mentor boolean,
+  is_available_for_mentorship boolean,
+  mentor_status text,
+  is_verified boolean,
+  admin_notes text,
+  created_at timestamp with time zone,
+  updated_at timestamp with time zone,
+  tenant_id uuid,
+  total_count bigint
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'auth', 'extensions', 'pg_temp'
+AS $function$
+DECLARE
+  v_is_admin boolean := public.app_is_admin();
+  v_tenant   uuid    := public.current_tenant_id();
+  v_status   text    := lower(coalesce(nullif(trim(p_status), ''), 'all'));
+BEGIN
+  IF NOT v_is_admin THEN
+    RAISE EXCEPTION 'Admin access required' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN QUERY
+  SELECT
+    p.id,
+    p.first_name, p.last_name, p.full_name, p.graduation_year, p.degree_program, p.department,
+    p.current_job_title, p.company_name, p.location, p.location_city, p.location_country, p.avatar_url,
+    p.primary_role::text,
+    p.approval_status::text,
+    p.is_active, p.is_deleted, p.show_in_directory, p.is_hidden,
+    p.bio, p.about, p.headline,
+    p.batch_year, p.batch, p.degree,
+    p.is_mentor, p.is_available_for_mentorship, p.mentor_status::text,
+    p.is_verified,
+    p.admin_notes,
+    p.created_at, p.updated_at,
+    p.tenant_id,
+    COUNT(*) OVER () AS total_count
+  FROM public.profiles p
+  WHERE p.tenant_id = v_tenant
+    AND COALESCE(p.is_deleted, false) = false
+    AND (
+      v_status = 'all' AND (
+        p.approval_status IN ('pending'::public.profile_approval_status, 'rejected'::public.profile_approval_status)
+        OR p.is_hidden = true
+        OR p.show_in_directory = false
+      )
+      OR (v_status = 'pending' AND p.approval_status = 'pending'::public.profile_approval_status)
+      OR (v_status = 'rejected' AND p.approval_status = 'rejected'::public.profile_approval_status)
+      OR (v_status = 'hidden' AND (p.is_hidden = true OR p.show_in_directory = false))
+    )
+  ORDER BY p.updated_at DESC NULLS LAST
+  LIMIT COALESCE(p_limit, 50)
+  OFFSET COALESCE(p_offset, 0);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.admin_update_profile_approval(
+  p_profile_id uuid,
+  p_action text,
+  p_reason text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'auth', 'extensions', 'pg_temp'
+AS $function$
+DECLARE
+  v_is_admin  boolean := public.app_is_admin();
+  v_tenant    uuid    := public.current_tenant_id();
+  v_action    text    := lower(coalesce(nullif(trim(p_action), ''), ''));
+  v_reason    text    := nullif(trim(coalesce(p_reason, '')), '');
+  v_profile   record;
+BEGIN
+  IF NOT v_is_admin THEN
+    RETURN jsonb_build_object('success', false, 'error', 'Admin access required');
+  END IF;
+
+  IF p_profile_id IS NULL OR v_action NOT IN ('approve', 'reject', 'hide', 'show', 'review') THEN
+    RETURN jsonb_build_object('success', false, 'error', 'Invalid profile or action');
+  END IF;
+
+  SELECT * INTO v_profile
+  FROM public.profiles
+  WHERE id = p_profile_id
+    AND tenant_id = v_tenant;
+
+  IF v_profile.id IS NULL THEN
+    RETURN jsonb_build_object('success', false, 'error', 'Profile not found');
+  END IF;
+
+  CASE v_action
+    WHEN 'approve' THEN
+      UPDATE public.profiles
+      SET
+        approval_status = 'approved'::public.profile_approval_status,
+        is_approved = true,
+        show_in_directory = true,
+        is_hidden = false,
+        approval_reason = COALESCE(v_reason, approval_reason),
+        updated_at = now()
+      WHERE id = p_profile_id;
+
+    WHEN 'reject' THEN
+      UPDATE public.profiles
+      SET
+        approval_status = 'rejected'::public.profile_approval_status,
+        is_approved = false,
+        show_in_directory = false,
+        is_hidden = true,
+        rejected_by = auth.uid(),
+        rejection_reason = COALESCE(v_reason, rejection_reason),
+        updated_at = now()
+      WHERE id = p_profile_id;
+
+    WHEN 'hide' THEN
+      UPDATE public.profiles
+      SET
+        show_in_directory = false,
+        is_hidden = true,
+        admin_notes = COALESCE(v_reason, admin_notes),
+        updated_at = now()
+      WHERE id = p_profile_id;
+
+    WHEN 'show' THEN
+      UPDATE public.profiles
+      SET
+        show_in_directory = true,
+        is_hidden = false,
+        admin_notes = COALESCE(v_reason, admin_notes),
+        updated_at = now()
+      WHERE id = p_profile_id;
+
+    WHEN 'review' THEN
+      UPDATE public.profiles
+      SET
+        admin_notes = COALESCE(v_reason, admin_notes),
+        updated_at = now()
+      WHERE id = p_profile_id;
+  END CASE;
+
+  RETURN jsonb_build_object('success', true, 'profile_id', p_profile_id, 'action', v_action);
+END;
+$function$;
+
+-- Fix: directory_profiles_base casts primary_role to app_role_enum, but
+-- real data contains platform_admin, account_manager, customer_success_manager,
+-- platform_owner, etc. The enum no longer matches the column domain, causing
+-- 'invalid input value for enum app_role_enum' errors whenever the view scans
+-- any profile with a non-enum role.
+--
+-- This replaces the enum cast with a plain text cast so the directory views
+-- can include all real roles without breaking.
+
+DROP VIEW IF EXISTS public.directory_profiles_base;
+
+CREATE VIEW public.directory_profiles_base
+WITH (security_invoker = true)
+AS
+SELECT
+  id,
+  first_name,
+  last_name,
+  full_name,
+  graduation_year,
+  degree_program,
+  department,
+  current_job_title,
+  company_name,
+  location,
+  location_city,
+  location_country,
+  avatar_url,
+  primary_role::text AS role,
+  approval_status,
+  is_active,
+  is_deleted,
+  show_in_directory,
+  is_hidden,
+  bio,
+  about,
+  headline,
+  linkedin_url,
+  twitter_url,
+  website_url,
+  achievements,
+  interests,
+  skills,
+  social_links,
+  languages,
+  batch_year,
+  batch,
+  degree,
+  major,
+  major_specialization,
+  specialization,
+  profession,
+  experience,
+  work_experience,
+  education,
+  positions,
+  is_mentor,
+  is_available_for_mentorship,
+  mentor_topics,
+  mentorship_topics,
+  mentor_status,
+  mentee_status,
+  is_verified,
+  verified,
+  verified_at,
+  created_at,
+  updated_at,
+  last_seen,
+  is_online,
+  privacy_level,
+  privacy_settings,
+  expected_graduation_year,
+  plan,
+  onboarding_completed_at,
+  onboarding_skipped,
+  tenant_id
+FROM public.profiles
+WHERE tenant_id = public.current_tenant_id()
+  AND is_deleted = false;
+
+GRANT SELECT ON public.directory_profiles_base TO authenticated;
+GRANT SELECT ON public.directory_profiles_base TO service_role;
