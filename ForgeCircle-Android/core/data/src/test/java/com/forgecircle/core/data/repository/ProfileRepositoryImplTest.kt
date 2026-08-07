@@ -21,25 +21,24 @@ class ProfileRepositoryImplTest {
     private val repository = ProfileRepositoryImpl(auth, postgrest, storage, profileDao)
 
     @Test
-    fun `getProfile emits mock data when there is no Supabase session`() = runTest {
+    fun `getProfile emits null when there is no Supabase session`() = runTest {
         every { auth.currentUserOrNull() } returns null
 
         repository.getProfile().test {
             val profile = awaitItem()
-            assertThat(profile).isNotNull()
-            assertThat(profile?.fullName).isEqualTo("Alex Morgan")
+            assertThat(profile).isNull()
             awaitComplete()
         }
     }
 
     @Test
-    fun `getProfile emits mock data when session is not authenticated`() = runTest {
+    fun `getProfile emits null when session is not authenticated`() = runTest {
         every { auth.currentUserOrNull() } returns mockk { every { id } returns "user-1" }
         every { auth.sessionStatus } returns MutableStateFlow(SessionStatus.NotAuthenticated(isSignOut = false))
 
         repository.getProfile().test {
             val profile = awaitItem()
-            assertThat(profile?.fullName).isEqualTo("Alex Morgan")
+            assertThat(profile).isNull()
         }
     }
 }

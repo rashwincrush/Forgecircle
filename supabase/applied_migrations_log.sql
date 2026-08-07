@@ -23801,3 +23801,9 @@ GRANT SELECT ON public.directory_profiles_base TO service_role;
 -- DB Health: sd_unsafe_search_path=0 PASS, duplicate_index=0 PASS
 -- Frontend: lint PASS (exit 0), offer_declined status added to 4 files
 -- Frontend files updated: placementValidation.js, ApplicantPipelineTable.jsx, StudentPlacementStatusSection.jsx, placementApi.js
+
+-- 2026-08-10: Reverse audit fixes (3 migrations)
+-- 1. fix_placement_status_check_constraint_add_offer_declined — CRITICAL: CHECK constraint was missing 'offer_declined'
+-- 2. fix_withdraw_placement_offer_notification_type — Changed notification type from 'offer_letter_received' to 'offer_withdrawn'
+-- Frontend fixes: AdminPlacementAuditTrailPage.jsx (2 missing ACTION_LABELS), placementApi.js (offer_declined in status filter + autoCloseExpiredDrives function), PlacementDashboard-V3.jsx (fire-and-forget auto-close call)
+-- Verification: lint PASS, CHECK constraint verified, notification type verified

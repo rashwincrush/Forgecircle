@@ -15,7 +15,7 @@ class DirectoryRepositoryImplTest {
     private val repository = DirectoryRepositoryImpl(auth, postgrest)
 
     @Test
-    fun `searchDirectory returns mock data when there is no Supabase session`() = runTest {
+    fun `searchDirectory returns empty result when there is no Supabase session`() = runTest {
         every { auth.currentUserOrNull() } returns null
 
         val result = repository.searchDirectory(
@@ -25,9 +25,8 @@ class DirectoryRepositoryImplTest {
             limit = 20,
         )
 
-        assertThat(result.items).isNotEmpty()
-        assertThat(result.items.first().fullName).isEqualTo("Arjun Mehta")
-        assertThat(result.totalCount).isEqualTo(result.items.size)
+        assertThat(result.items).isEmpty()
+        assertThat(result.totalCount).isEqualTo(0)
         assertThat(result.hasMore).isFalse()
     }
 }

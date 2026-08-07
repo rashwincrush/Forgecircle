@@ -15,7 +15,7 @@ class AlumniGivingRepositoryImplTest {
     private val repository = AlumniGivingRepositoryImpl(auth, postgrest)
 
     @Test
-    fun `getCampaigns returns mock data when there is no Supabase session`() = runTest {
+    fun `getCampaigns returns empty result when there is no Supabase session`() = runTest {
         every { auth.currentUserOrNull() } returns null
 
         val result = repository.getCampaigns(
@@ -23,9 +23,8 @@ class AlumniGivingRepositoryImplTest {
             limit = 20,
         )
 
-        assertThat(result.items).isNotEmpty()
-        assertThat(result.items.first().title).isEqualTo("Annual Alumni Scholarship Fund")
-        assertThat(result.totalCount).isEqualTo(result.items.size)
+        assertThat(result.items).isEmpty()
+        assertThat(result.totalCount).isEqualTo(0)
         assertThat(result.hasMore).isFalse()
     }
 }

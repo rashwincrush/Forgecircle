@@ -15,7 +15,7 @@ class AdminRepositoryImplTest {
     private val repository = AdminRepositoryImpl(auth, postgrest)
 
     @Test
-    fun `getUsers returns mock data when there is no Supabase session`() = runTest {
+    fun `getUsers returns empty result when there is no Supabase session`() = runTest {
         every { auth.currentUserOrNull() } returns null
 
         val result = repository.getUsers(
@@ -26,9 +26,8 @@ class AdminRepositoryImplTest {
             limit = 20,
         )
 
-        assertThat(result.items).isNotEmpty()
-        assertThat(result.items.first().fullName).isEqualTo("Priya Sharma")
-        assertThat(result.totalCount).isEqualTo(result.items.size)
+        assertThat(result.items).isEmpty()
+        assertThat(result.totalCount).isEqualTo(0)
         assertThat(result.hasMore).isFalse()
     }
 }

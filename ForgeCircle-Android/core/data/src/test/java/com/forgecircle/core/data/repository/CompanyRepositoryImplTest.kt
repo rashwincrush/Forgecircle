@@ -15,7 +15,7 @@ class CompanyRepositoryImplTest {
     private val repository = CompanyRepositoryImpl(auth, postgrest)
 
     @Test
-    fun `getCompanies returns mock data when there is no Supabase session`() = runTest {
+    fun `getCompanies returns empty result when there is no Supabase session`() = runTest {
         every { auth.currentUserOrNull() } returns null
 
         val result = repository.getCompanies(
@@ -24,9 +24,8 @@ class CompanyRepositoryImplTest {
             limit = 20,
         )
 
-        assertThat(result.items).isNotEmpty()
-        assertThat(result.items.first().name).isEqualTo("ForgeCircle Technologies")
-        assertThat(result.totalCount).isEqualTo(result.items.size)
+        assertThat(result.items).isEmpty()
+        assertThat(result.totalCount).isEqualTo(0)
         assertThat(result.hasMore).isFalse()
     }
 }

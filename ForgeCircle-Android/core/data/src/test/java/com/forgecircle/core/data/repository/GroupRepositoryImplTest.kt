@@ -18,7 +18,7 @@ class GroupRepositoryImplTest {
     private val repository = GroupRepositoryImpl(auth, postgrest, groupDao)
 
     @Test
-    fun `getGroups returns mock data when there is no Supabase session and cache is empty`() = runTest {
+    fun `getGroups returns empty result when there is no Supabase session and cache is empty`() = runTest {
         every { auth.currentUserOrNull() } returns null
         coEvery { groupDao.getAll() } returns emptyList()
 
@@ -28,9 +28,8 @@ class GroupRepositoryImplTest {
             limit = 20,
         )
 
-        assertThat(result.items).isNotEmpty()
-        assertThat(result.items.first().name).isEqualTo("Computer Science Alumni")
-        assertThat(result.totalCount).isEqualTo(result.items.size)
+        assertThat(result.items).isEmpty()
+        assertThat(result.totalCount).isEqualTo(0)
         assertThat(result.hasMore).isFalse()
     }
 }

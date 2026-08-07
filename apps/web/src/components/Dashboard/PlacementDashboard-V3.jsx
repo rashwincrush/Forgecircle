@@ -12,6 +12,7 @@ import {
   MinusIcon,
   ExclamationCircleIcon,
 } from '@heroicons/react/24/outline';
+import { autoCloseExpiredDrives } from '../../api/placementApi';
 import PlacementFunnelChart from './PlacementFunnelChart';
 import DepartmentPlacementReport from './DepartmentPlacementReport';
 import JobPostingFunnel from './JobPostingFunnel';
@@ -43,6 +44,9 @@ export default function PlacementDashboardV3() {
 
   useEffect(() => {
     let isMounted = true;
+    // RA-FIX-E: Fire-and-forget auto-close expired drives as a fallback
+    // for when pg_cron is unavailable or fails. Runs once on dashboard load.
+    if (user?.id) autoCloseExpiredDrives();
     async function fetchSummary(attempt = 0) {
       if (!user?.id) return;
       if (attempt === 0) setLoading(true);

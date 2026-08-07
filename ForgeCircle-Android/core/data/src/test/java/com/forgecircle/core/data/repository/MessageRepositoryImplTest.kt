@@ -19,13 +19,12 @@ class MessageRepositoryImplTest {
     private val repository = MessageRepositoryImpl(auth, postgrest, messageDao)
 
     @Test
-    fun `getConversations emits mock data when there is no Supabase session`() = runTest {
+    fun `getConversations emits empty list when there is no Supabase session`() = runTest {
         every { auth.currentUserOrNull() } returns null
 
         repository.getConversations().test {
             val conversations = awaitItem()
-            assertThat(conversations).isNotEmpty()
-            assertThat(conversations.first().lastMessage?.content).isEqualTo("Are you attending the alumni mixer next week? I'd love to catch up.")
+            assertThat(conversations).isEmpty()
             awaitComplete()
         }
     }

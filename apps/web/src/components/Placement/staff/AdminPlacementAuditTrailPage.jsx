@@ -19,10 +19,12 @@ const ACTION_LABELS = {
   placement_offer_responded: 'Offer Response',
   placement_offer_withdrawn: 'Offer Withdrawn',
   placement_application_submitted: 'Application Submitted',
+  placement_application_withdrawn: 'Application Withdrawn',
   placement_drive_applicants_view: 'Applicants Viewed',
   placement_drive_auto_closed: 'Drive Auto-Closed',
   placement_drive_job_deactivated: 'Job Deactivated',
   placement_eligibility_changed: 'Eligibility Changed',
+  placement_eligibility_override: 'Eligibility Override',
   company_status_update: 'Company Status Changed',
 };
 

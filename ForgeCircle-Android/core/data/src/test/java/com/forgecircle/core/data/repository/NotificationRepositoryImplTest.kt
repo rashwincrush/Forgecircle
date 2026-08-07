@@ -19,13 +19,12 @@ class NotificationRepositoryImplTest {
     private val repository = NotificationRepositoryImpl(auth, postgrest, notificationDao)
 
     @Test
-    fun `getNotifications emits mock data when there is no Supabase session`() = runTest {
+    fun `getNotifications emits empty list when there is no Supabase session`() = runTest {
         every { auth.currentUserOrNull() } returns null
 
         repository.getNotifications().test {
             val items = awaitItem()
-            assertThat(items).isNotEmpty()
-            assertThat(items.first().title).isEqualTo("New job matches your profile")
+            assertThat(items).isEmpty()
             awaitComplete()
         }
     }

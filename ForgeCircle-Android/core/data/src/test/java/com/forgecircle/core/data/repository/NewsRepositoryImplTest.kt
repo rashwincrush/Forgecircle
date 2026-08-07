@@ -15,7 +15,7 @@ class NewsRepositoryImplTest {
     private val repository = NewsRepositoryImpl(auth, postgrest)
 
     @Test
-    fun `getNews returns mock data when there is no Supabase session`() = runTest {
+    fun `getNews returns empty result when there is no Supabase session`() = runTest {
         every { auth.currentUserOrNull() } returns null
 
         val result = repository.getNews(
@@ -23,9 +23,8 @@ class NewsRepositoryImplTest {
             limit = 20,
         )
 
-        assertThat(result.items).isNotEmpty()
-        assertThat(result.items.first().title).isEqualTo("ForgeCircle Alumni Network Reaches 10,000 Members")
-        assertThat(result.totalCount).isEqualTo(result.items.size)
+        assertThat(result.items).isEmpty()
+        assertThat(result.totalCount).isEqualTo(0)
         assertThat(result.hasMore).isFalse()
     }
 }

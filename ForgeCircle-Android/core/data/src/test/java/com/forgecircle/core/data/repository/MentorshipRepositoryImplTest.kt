@@ -16,14 +16,12 @@ class MentorshipRepositoryImplTest {
     private val repository = MentorshipRepositoryImpl(auth, postgrest)
 
     @Test
-    fun `getRequestsToMe emits mock data when there is no Supabase session`() = runTest {
+    fun `getRequestsToMe emits empty list when there is no Supabase session`() = runTest {
         every { auth.currentUserOrNull() } returns null
 
         repository.getRequestsToMe().test {
             val requests = awaitItem()
-            assertThat(requests).isNotEmpty()
-            assertThat(requests.first().status).isEqualTo("pending")
-            assertThat(requests.first().message).isEqualTo("Would love mentorship on backend system design and career growth in distributed systems.")
+            assertThat(requests).isEmpty()
             awaitComplete()
         }
     }

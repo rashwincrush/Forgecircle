@@ -734,7 +734,7 @@ export async function fetchOfferStatusReport(driveId) {
       applicant:applicant_id (id, full_name, department, batch)
     `)
     .eq('placement_drive_id', driveId)
-    .in('placement_status', ['offered', 'hired', 'rejected'])
+    .in('placement_status', ['offered', 'hired', 'rejected', 'offer_declined'])
     .order('created_at', { ascending: false });
   return { data: data || [], error };
 }
@@ -904,6 +904,22 @@ export async function notifyStudentsDrivePublished({ driveId, driveTitle }) {
 // ---------------------------------------------------------------------------
 // Phase 5 — Action-Driven Fixes (S2/S5/S6/S8/A3/A4/A5/A6/AL5/AL6/E2/E3)
 // ---------------------------------------------------------------------------
+
+// RA-FIX-E: Manual fallback for auto-closing expired drives.
+// pg_cron runs hourly, but if it fails or isn't installed, this function
+// can be called fire-and-forget on dashboard load to close expired drives.
+export async function autoCloseExpiredDrives() {
+  try {
+    const { data, error } = await supabase
+      .schema('public')
+      .rpc('auto_close_expired_drives');
+    if (error) logger.warn('[autoCloseExpiredDrives] RPC error:', error?.message);
+    return { data, error };
+  } catch (e) {
+    logger.warn('[autoCloseExpiredDrives] exception:', e?.message);
+    return { data: null, error: e };
+  }
+}
 
 // S5: Fetch offer with expiry details
 export async function fetchMyPlacementOffersWithExpiry(applicantId) {

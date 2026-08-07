@@ -18,7 +18,7 @@ class JobRepositoryImplTest {
     private val repository = JobRepositoryImpl(auth, postgrest, jobDao)
 
     @Test
-    fun `getJobs returns mock data when there is no Supabase session and cache is empty`() = runTest {
+    fun `getJobs returns empty result when there is no Supabase session and cache is empty`() = runTest {
         every { auth.currentUserOrNull() } returns null
         coEvery { jobDao.getAll() } returns emptyList()
 
@@ -29,9 +29,8 @@ class JobRepositoryImplTest {
             limit = 20,
         )
 
-        assertThat(result.items).isNotEmpty()
-        assertThat(result.items.first().title).isEqualTo("Senior Android Developer")
-        assertThat(result.totalCount).isEqualTo(result.items.size)
+        assertThat(result.items).isEmpty()
+        assertThat(result.totalCount).isEqualTo(0)
         assertThat(result.hasMore).isFalse()
     }
 }

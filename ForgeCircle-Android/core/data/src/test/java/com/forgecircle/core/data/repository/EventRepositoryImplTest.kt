@@ -18,7 +18,7 @@ class EventRepositoryImplTest {
     private val repository = EventRepositoryImpl(auth, postgrest, eventDao)
 
     @Test
-    fun `getEvents returns mock data when there is no Supabase session and cache is empty`() = runTest {
+    fun `getEvents returns empty result when there is no Supabase session and cache is empty`() = runTest {
         every { auth.currentUserOrNull() } returns null
         coEvery { eventDao.getAll() } returns emptyList()
 
@@ -27,9 +27,8 @@ class EventRepositoryImplTest {
             limit = 20,
         )
 
-        assertThat(result.items).isNotEmpty()
-        assertThat(result.items.first().title).isEqualTo("Homecoming Weekend 2025")
-        assertThat(result.totalCount).isEqualTo(result.items.size)
+        assertThat(result.items).isEmpty()
+        assertThat(result.totalCount).isEqualTo(0)
         assertThat(result.hasMore).isFalse()
     }
 }
