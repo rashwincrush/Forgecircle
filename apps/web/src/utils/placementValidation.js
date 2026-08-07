@@ -180,6 +180,7 @@ export const PLACEMENT_STATUSES = [
   'offered',
   'hired',
   'rejected',
+  'offer_declined',
   'withdrawn',
 ];
 
@@ -190,9 +191,10 @@ export const PLACEMENT_STATUS_TRANSITIONS = {
   in_review: ['shortlisted', 'rejected', 'withdrawn'],
   shortlisted: ['interview_scheduled', 'rejected', 'withdrawn'],
   interview_scheduled: ['interview_completed', 'rejected', 'withdrawn'],
-  interview_completed: ['interview_scheduled', 'rejected', 'withdrawn'],
-  offered: ['hired', 'rejected', 'withdrawn'],
+  interview_completed: ['interview_scheduled', 'offered', 'rejected', 'withdrawn'],
+  offered: ['hired', 'rejected', 'offer_declined', 'withdrawn'],
   rejected: [],
+  offer_declined: [],
   withdrawn: [],
   hired: [],
 };

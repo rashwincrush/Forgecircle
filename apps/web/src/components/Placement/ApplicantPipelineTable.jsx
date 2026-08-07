@@ -32,6 +32,7 @@ const STATUS_LABELS = {
   offered: 'Offered',
   hired: 'Hired',
   rejected: 'Rejected',
+  offer_declined: 'Offer Declined',
   withdrawn: 'Withdrawn',
 };
 
@@ -44,6 +45,7 @@ const STATUS_BADGE = {
   offered: 'bg-green-100 text-green-800',
   hired: 'bg-emerald-100 text-emerald-800',
   rejected: 'bg-red-100 text-red-800',
+  offer_declined: 'bg-orange-100 text-orange-800',
   withdrawn: 'bg-gray-100 text-gray-500',
 };
 

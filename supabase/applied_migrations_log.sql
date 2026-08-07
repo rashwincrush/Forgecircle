@@ -23770,3 +23770,26 @@ GRANT SELECT ON public.directory_profiles_base TO service_role;
 -- DB Health: auth_rls_initplan=0 PASS, multiple_permissive=0 PASS, sd_unsafe_search_path=0 PASS,
 --            rls_enabled_no_policy=0 PASS, for_all_missing_using=0 PASS, is_admin_like=1 PASS
 -- Follow-up: fix_student_placement_profiles_auth_uid_pattern (same day, fixed auth.uid() pattern)
+
+-- =============================================================================
+-- 2026-08-10 (session 4) — Placement Pipeline Remaining Fixes
+-- =============================================================================
+-- Applied placement_pipeline_remaining_fixes_v2 to ForgeCircle DB.
+--
+-- FIX-9  (P1-WF1): update_application_pipeline_status — added
+--        interview_completed→offered transition + offered_at timestamp
+-- FIX-10 (P1-WF4): auto_close_expired_drives() — new function, scheduled
+--        with pg_cron hourly. Changed return type from void to jsonb.
+-- FIX-11 (P2-WF1): offer_letters_one_active_placement_offer_idx — partial
+--        unique index to prevent duplicate active placement offers.
+--        Dropped duplicate index offer_letters_employer_id_status_created_at_idx1.
+-- FIX-12 (P2-WF3): manual_eligibility_override — now reads actual previous
+--        override values before updating (was assuming opposite value).
+-- FIX-13 (P3-WF1): respond_to_placement_offer — uses 'offer_declined' instead
+--        of 'rejected' when student declines (semantic distinction).
+-- FIX-14 (P3-WF2): schedule_interview — timezone now configurable from
+--        tenants.settings->>'timezone', fallback to 'Asia/Kolkata'.
+--
+-- Verification: All functions created successfully. Migration archived.
+-- =============================================================================
+

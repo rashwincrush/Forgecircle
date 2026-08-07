@@ -18,6 +18,7 @@ const STATUS_LABELS = {
   offered: 'Offered',
   hired: 'Hired',
   rejected: 'Rejected',
+  offer_declined: 'Offer Declined',
   withdrawn: 'Withdrawn',
 };
 
