@@ -21,7 +21,7 @@ jobs:
       has_secrets: ${{ steps.check-secrets.outputs.has_secrets }}
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Check performance secrets availability
         id: check-secrets
@@ -59,7 +59,7 @@ jobs:
     if: always() && needs.smoke-test.outputs.has_secrets == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Setup k6
         uses: grafana/setup-k6-action@c00053c996b4061198c9c24a00474b748abdf8b7
@@ -85,7 +85,7 @@ jobs:
     if: always() && needs.smoke-test.outputs.has_secrets == 'true' && github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Setup k6
         uses: grafana/setup-k6-action@c00053c996b4061198c9c24a00474b748abdf8b7
@@ -102,7 +102,7 @@ jobs:
     if: always() && needs.smoke-test.outputs.has_secrets == 'true'
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Setup k6
         uses: grafana/setup-k6-action@c00053c996b4061198c9c24a00474b748abdf8b7
