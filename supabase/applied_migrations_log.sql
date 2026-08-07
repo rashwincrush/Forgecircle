@@ -23733,3 +23733,32 @@ GRANT SELECT ON public.directory_profiles_base TO service_role;
 -- Verification: pnpm lint passed (exit 0), pnpm build passed (exit 0, 17144 modules).
 -- 5 sandbox tenants without onboarding_sessions/entitlements are expected (sandbox lifecycle).
 -- =============================================================================
+
+-- =============================================================================
+-- 2026-08-07 (session 3) — Full Stack Pipeline DB Fixes
+-- =============================================================================
+-- Applied during full stack pipeline verification. All verified via db_health_check.sql
+-- (24/24 PASS on ForgeCircle DB).
+--
+-- FoundersOS DB (via supabase MCP):
+--   18. fix_security_advisors_search_path_and_execute — SET search_path=public on
+--       get_category_learning_patterns, get_top_correction_patterns; revoke EXECUTE
+--       from anon/authenticated on prevent_audit_log_deletion()
+--   19. fix_revoke_public_execute_prevent_audit_log_deletion — revoke EXECUTE from PUBLIC
+--   20. add_missing_fk_indexes_25 — 25 covering indexes for unindexed foreign keys
+--   21. fix_rls_initplan_auth_uid_subquery — DO block replacing auth.uid() with
+--       (select auth.uid()) in 40+ RLS policies
+--   22. fix_rls_initplan_jwt_current_setting — fix 3 remaining policies using
+--       auth.jwt() and current_setting()
+--   23. fix_db_health_unindexed_fks_duplicate_indexes_permissive — 15 FK indexes,
+--       6 duplicate indexes dropped, 5 duplicate permissive policies consolidated
+--
+-- ForgeCircle DB (via ForgeCircle MCP):
+--   24. fix_forgecircle_rls_initplan_and_permissive — 7 RLS policies fixed
+--       (auth.uid() -> (select auth.uid())), 1 duplicate permissive INSERT policy dropped
+--
+-- Verification: db_health_check.sql 24/24 PASS on ForgeCircle DB.
+-- FoundersOS: security advisors 4/5 fixed (1 is Auth dashboard setting),
+--   performance advisors: all unindexed FKs fixed, all auth_rls_initplan fixed.
+-- =============================================================================
+

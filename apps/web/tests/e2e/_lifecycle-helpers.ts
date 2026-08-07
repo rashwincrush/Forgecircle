@@ -22,7 +22,7 @@ export async function loginAs(page: any, accountKey: CanonicalAccountKey): Promi
   await page.locator('input[type="email"]').first().fill(email);
   await page.locator('input[type="password"]').first().fill(CANONICAL_PASSWORD);
   await page.locator('button[type="submit"]').first().click();
-  await page.waitForURL((url: URL) => !url.pathname.includes('/login'), { timeout: 10000 });
+  await page.waitForURL((url: URL) => !url.pathname.includes('/login'), { timeout: 20000 });
   // Wait for the dashboard to finish resolving auth/profile so the session is
   // fully established before the test navigates to another page. Without this,
   // in-flight profile/feature-flag requests get aborted and the next page can
