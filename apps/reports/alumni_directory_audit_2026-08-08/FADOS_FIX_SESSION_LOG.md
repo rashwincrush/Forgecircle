@@ -182,8 +182,7 @@
 
 ## Remaining queue (not yet fixed)
 
-- **P1-5 (UI).** Directory moderation queue component and `/admin/directory/moderation` route.
-- **P1-6.** Public profile RPC return shape is now largely fixed (P0-1 returns more fields), but `AlumniProfile.js` still makes multiple fallback calls.
+ Public profile RPC return shape is now largely fixed (P0-1 returns more fields), but `AlumniProfile.js` still makes multiple fallback calls.
 
 ---
 

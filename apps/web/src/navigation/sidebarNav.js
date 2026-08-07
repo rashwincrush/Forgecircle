@@ -263,6 +263,7 @@ export const NAV_GROUPS = [
       { path: '/admin/worklist', label: 'Approval Inbox', icon: DocumentCheckIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/jobs/pending', label: 'Job Approvals', icon: BriefcaseIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-jobs-pending', flag: 'jobs_enabled', adminOnly: true },
       { path: '/admin/mentor-approvals', label: 'Mentor Approvals', icon: AcademicCapIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-mentor-approvals', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/directory/moderation', label: 'Directory Profiles', icon: UsersIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-directory-moderation', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/groups', label: 'Group Moderation', icon: UserGroupIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-groups', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/events/moderation', label: 'Event Moderation', icon: CalendarIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-event-moderation', flag: 'events_enabled', adminOnly: true },
     ],

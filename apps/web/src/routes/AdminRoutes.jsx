@@ -38,6 +38,7 @@ const CSVImportExport = lazy(() => import('../components/Admin/CSVImportExport')
 const ProfileTemplatePreview = lazy(() => import('../components/Admin/ProfileTemplatePreview'));
 const EventFeedbackReport = lazy(() => import('../components/Admin/EventFeedbackReport'));
 const AdminMentorApprovals = lazy(() => import('../components/Mentorship/AdminMentorApprovals.js'));
+const DirectoryModerationQueue = lazy(() => import('../components/Admin/directory/DirectoryModerationQueue'));
 const DataVerificationDashboard = lazy(() => import('../components/Admin/DataVerificationDashboard.jsx'));
 const DataTools = lazy(() => import('../components/Admin/DataTools.jsx'));
 const AdminGroupsPage = lazy(() => import('../pages/AdminGroupsPage'));
@@ -210,6 +211,7 @@ export default function AdminRoutes() {
           <Route path="/admin/data-tools" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><DataTools /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/events/:id/feedback" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><EventFeedbackReport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/mentor-approvals" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><AdminMentorApprovals /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/directory/moderation" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><DirectoryModerationQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/verify" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><DataVerificationDashboard /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/groups" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminGroupsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/email-templates" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><EmailTemplateManager /></ErrorBoundary></AdminGate></ProtectedRoute>} />
