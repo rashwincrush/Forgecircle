@@ -86,6 +86,14 @@
 - Verification:
   - Build passed; employer navigation will redirect to `/jobs` instead of rendering an empty directory.
 
+### P2-1. Unify connection request UX
+- File: `apps/web/src/components/Directory/ActionRow.jsx` (removed)
+- What changed:
+  - Deleted `ActionRow.jsx`; it was dead code and the only remaining connection-request UI is now `ConnectionCTA`, which already includes the NET-01 context modal, notifications, and optimistic state handling.
+  - All directory/profile connection flows now go through `ConnectionCTA` (used in `DirectoryCardSplit`, `DirectoryListRow`, and `AlumniProfile`).
+- Verification:
+  - Build passed; no remaining imports of `ActionRow` in the codebase.
+
 ### P2-3. Remove legacy role references
 - File: `apps/web/src/components/Directory/DirectoryPage.jsx`
 - What changed:
@@ -110,7 +118,6 @@
 - **P1-4.** Unify mentor discovery between directory and mentorship hub.
 - **P1-5.** Directory profile moderation queue.
 - **P1-6.** Public profile RPC return shape is now largely fixed (P0-1 returns more fields), but `AlumniProfile.js` still makes multiple fallback calls.
-- **P2-1.** Unify connection request UX (`ActionRow` vs `ConnectionCTA` modal).
 - **P2-4.** Complete profile tab navigation scroll-spy.
 - **P2-5.** Improve Android directory parity.
 
