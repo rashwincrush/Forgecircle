@@ -430,8 +430,7 @@ export async function getAdminUnreadCount(): Promise<number> {
     { maxRetries: 2, delayMs: 300 }
   );
   if (error) {
-    // eslint-disable-next-line no-console
-    console.error('Error fetching admin unread count:', error);
+    logger.warn('getAdminUnreadCount: non-fatal RPC error, returning 0:', error?.message || error);
     return 0;
   }
   return data || 0;

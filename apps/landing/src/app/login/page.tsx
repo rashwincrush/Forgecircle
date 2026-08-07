@@ -29,7 +29,7 @@ export default function LoginPage() {
       
       // On success, redirect to dashboard
       router.push('/dashboard')
-    } catch (err) {
+    } catch {
       setError('Sign-in failed. Please try again.')
     } finally {
       setIsLoading(false)

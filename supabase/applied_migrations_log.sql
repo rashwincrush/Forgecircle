@@ -23708,3 +23708,28 @@ GRANT SELECT ON public.directory_profiles_base TO service_role;
 --
 -- Verification: pnpm lint passed (exit 0). DB migrations verified via apply_migration success.
 -- =============================================================================
+
+-- =============================================================================
+-- 2026-08-07 08:15 — Deep Audit Fixes (2 migrations + 3 frontend fixes)
+-- =============================================================================
+-- Applied after 10-layer deep audit using Forge Forensic + FeatureTrustAuditor +
+-- QAEvidenceCouncil + PerformanceSRE + NavigationMemoryAuditor + PreMortemJournalist.
+--
+-- P0 SECURITY FIX (found during L3 RLS verification):
+--   16. fix_rls_policies_using_true_security_hole — role_catalog, role_permissions,
+--       permission_catalog had USING=true for FOR ALL policies, allowing ANY
+--       authenticated user to DELETE rows. Fixed to USING=has_platform_permission_for_user().
+--
+-- L10 PRE-MORTEM FIX:
+--   17. fix_change_tenant_package_addon_cancellation_notification — change_tenant_package
+--       now counts cancelled addons and notifies tenant admins before assign_tenant_package
+--       cancels them. Audit event includes cancelled_addons count.
+--
+-- Frontend fixes (not SQL):
+--   - notifications.ts:434 — replaced console.error with logger.warn (non-fatal RPC error)
+--   - useMentorshipRoleContext.ts:44 — removed console.error, silent null return (non-fatal)
+--   - NotificationBell.js — deleted (deprecated, not imported anywhere)
+--
+-- Verification: pnpm lint passed (exit 0), pnpm build passed (exit 0, 17144 modules).
+-- 5 sandbox tenants without onboarding_sessions/entitlements are expected (sandbox lifecycle).
+-- =============================================================================

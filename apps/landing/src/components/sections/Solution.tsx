@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, Users, Briefcase, GraduationCap, Calendar, MessageSquare, BarChart3, Gift, FileCheck } from 'lucide-react'
+import { Users, Briefcase, GraduationCap, Calendar, MessageSquare, BarChart3, Gift, FileCheck } from 'lucide-react'
 import FadeIn from '@/components/FadeIn'
 import { coreModules, howItWorks as storySteps } from '@/lib/gtm-landing-data'
 

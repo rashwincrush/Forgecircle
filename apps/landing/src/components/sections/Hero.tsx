@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ArrowRight, Sparkles, Calendar, Shield, Zap, Globe, Users, Briefcase, GraduationCap, CalendarDays, MessageSquare, BarChart3 } from 'lucide-react'
+import { Sparkles, Calendar, Shield, Zap, Globe, Users, Briefcase, GraduationCap, CalendarDays, MessageSquare, BarChart3 } from 'lucide-react'
 import FadeIn from '@/components/FadeIn'
 
 export default function Hero() {

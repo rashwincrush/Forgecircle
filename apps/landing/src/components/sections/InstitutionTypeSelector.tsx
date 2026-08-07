@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, ArrowRight, Cog, Stethoscope, TrendingUp, Scale, BookOpen, Anchor, AlertCircle, Sparkles } from 'lucide-react'
+import { Check, Cog, Stethoscope, TrendingUp, Scale, BookOpen, Anchor, AlertCircle, Sparkles } from 'lucide-react'
 import FadeIn from '@/components/FadeIn'
 import { institutions } from '@/lib/gtm-landing-data'
 

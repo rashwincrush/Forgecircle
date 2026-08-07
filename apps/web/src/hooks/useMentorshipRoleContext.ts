@@ -40,8 +40,7 @@ export function useMentorshipRoleContext(): MentorshipRoleContext {
         .maybeSingle();
 
       if (error) {
-        // eslint-disable-next-line no-console
-        console.error('Error fetching mentor profile:', error);
+        // Non-fatal: user may not have a mentor profile yet, or RLS may restrict access
         return null;
       }
 
