@@ -176,9 +176,9 @@
     - Connection-state badges and context-aware buttons (Connect / Accept / Pending / Connected).
     - Mentorship CTA on mentor profiles.
 - Verification:
-  - `./gradlew :feature:directory:compileDebugKotlin` could not be run because the local environment is missing Android SDK build tools 26.0.2.
+  - `./gradlew :feature:directory:compileDebugKotlin` with `JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home`: BUILD SUCCESSFUL.
+  - `./gradlew :feature:directory:testDebugUnitTest`: BUILD SUCCESSFUL.
   - `apps/web` build and DB health check remain PASS.
-  - Unit-test constructor was updated to include the new `Auth` dependency.
 
 ## Remaining queue (not yet fixed)
 
