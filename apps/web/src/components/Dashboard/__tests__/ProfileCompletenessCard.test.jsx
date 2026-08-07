@@ -75,9 +75,9 @@ describe('ProfileCompletenessCard', () => {
     render(<ProfileCompletenessCard />);
     await waitFor(() => {
       expect(screen.getByText('72')).toBeInTheDocument();
-      expect(screen.getByText('Profile Strength')).toBeInTheDocument();
-      expect(screen.getByText('Strong')).toBeInTheDocument();
     });
+    expect(screen.getByText('Profile Strength')).toBeInTheDocument();
+    expect(screen.getByText('Strong')).toBeInTheDocument();
   });
 
   test('shows suggestions when available', async () => {

@@ -188,10 +188,12 @@ export async function generateAnalyticsNarrative(analyticsData, timeRange = 'las
   }
 }
 
-export default {
+const groqService = {
   generateJobAlertSuggestions,
   generateJobImprovementSuggestions,
   generateProfileCompletionSuggestions,
   generateMentorMatchSuggestions,
   generateAnalyticsNarrative,
 };
+
+export default groqService;

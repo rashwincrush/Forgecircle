@@ -139,6 +139,8 @@ export async function callJobPostAI(jobText, token, signal) {
   }
 }
 
-export default {
+const aiJobService = {
   callJobPostAI
 };
+
+export default aiJobService;

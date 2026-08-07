@@ -8,7 +8,7 @@
  * - Retry button triggers refetch
  */
 import React from 'react';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import PlacementDashboardV3 from '../PlacementDashboard-V3';
@@ -75,7 +75,7 @@ describe('PlacementDashboardV3', () => {
     await waitFor(() => {
       expect(screen.getByText(/Placement data unavailable/i)).toBeInTheDocument();
     }, { timeout: 8000 });
-    expect(screen.getByText('Retry')).toBeInTheDocument();
+    expect(screen.getAllByText('Retry').length).toBeGreaterThan(0);
   });
 
   test('error banner has role="alert" and aria-live="assertive" (UX-01)', async () => {
@@ -104,8 +104,8 @@ describe('PlacementDashboardV3', () => {
     render(<PlacementDashboardV3 />);
     await waitFor(() => {
       expect(screen.getByText('15')).toBeInTheDocument();
-      expect(screen.getByText('3')).toBeInTheDocument();
-      expect(screen.getByText('8')).toBeInTheDocument();
     });
+    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getByText('8')).toBeInTheDocument();
   });
 });

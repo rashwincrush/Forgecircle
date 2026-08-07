@@ -1,10 +1,12 @@
 import { AITransparencyBadge } from "./AITransparencyBadge";
 
-export default {
+const AITransparencyBadgeStories = {
   title: "Common/AITransparencyBadge",
   component: AITransparencyBadge,
   tags: ["autodocs"],
 };
+
+export default AITransparencyBadgeStories;
 
 export const Default = {
   args: {

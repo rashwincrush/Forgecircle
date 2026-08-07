@@ -9,22 +9,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { insertNotification } from '../../api/notifications';
 import toast from 'react-hot-toast';
 
-// NET-07: Notify the requester when their connection request is accepted
-async function notifyConnectionAccepted(recipientId, requesterId) {
-  try {
-    await insertNotification({
-      recipient_id: requesterId,
-      type: 'connection_accepted',
-      title: 'Connection Accepted',
-      message: 'Your connection request has been accepted. You can now send messages.',
-      metadata: { entity_type: 'connection', accepted_by: recipientId },
-    });
-    return { error: null };
-  } catch (e) {
-    return { error: e };
-  }
-}
-
 // scope: 'directory' | 'profile'
 // currentTab: 'all' | 'received' | 'sent' | 'connected' (optional outside Directory)
 export default function ConnectionCTA({ meId, peerId, rel, currentTab = 'all', scope = 'directory', onChanged, onMessage, profileName = '' }) {

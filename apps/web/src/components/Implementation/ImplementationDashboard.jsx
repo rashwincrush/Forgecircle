@@ -25,7 +25,6 @@ import {
   RocketLaunchIcon,
   CheckCircleIcon,
   ExclamationTriangleIcon,
-  ClockIcon,
   ArrowRightIcon,
   BuildingOffice2Icon,
   HeartIcon,
@@ -53,7 +52,7 @@ const STEP_LABELS = {
 };
 
 export default function ImplementationDashboard() {
-  const { profile, hasPermission, hasAnyPermission } = useAuth();
+  const { hasAnyPermission } = useAuth();
   const [sessions, setSessions] = useState([]);
   const [tenants, setTenants] = useState({});
   const [loading, setLoading] = useState(true);

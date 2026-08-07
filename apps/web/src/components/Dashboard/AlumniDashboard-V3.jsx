@@ -181,7 +181,7 @@ export default function AlumniDashboardV3() {
         <ProfileCompletenessCard onNavigateToProfile={() => navigate('/profile')} />
       </div>
 
-      <section className="v3-stats-grid">
+      <section className="v3-stats-grid" data-testid="alumni-stats-grid">
         <div className="v3-stat-card">
           <div className="v3-stat-icon teal">
             <UsersIcon />

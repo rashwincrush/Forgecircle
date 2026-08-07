@@ -14,12 +14,9 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   UsersIcon,
-  DocumentCheckIcon,
   BriefcaseIcon,
   ExclamationCircleIcon,
   ChartBarIcon,
-  TrophyIcon,
-  ClockIcon,
   MapPinIcon,
   CalendarIcon,
   UserGroupIcon,

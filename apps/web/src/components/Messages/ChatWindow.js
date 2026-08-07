@@ -334,8 +334,9 @@ const ChatWindow = ({ thread = null, currentUser = null, onMessageSent = null, o
               location: [pub.location_city, pub.location_country].filter(Boolean).join(', ')
             });
           }
-        } catch (_) {
+        } catch (e) {
           // benign: ignore if profile fetch fails
+          logger.warn('ChatWindow: profile enrichment failed (non-fatal)', e);
         }
       })();
     }

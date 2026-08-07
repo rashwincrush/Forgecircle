@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { usePermissions } from '../../../hooks/usePermissions';
-import { isAdmin, isSuperAdmin as isSuperAdminRole, isAlumni } from '../../../utils/roleIdentity';
+import { isAdmin, isAlumni } from '../../../utils/roleIdentity';
 import { toast } from 'react-hot-toast';
 import { getFriendlyErrorMessage } from '../../../utils/errors';
 import logger from '../../../utils/logger';
@@ -675,7 +675,7 @@ export default function AdminUsersPage() {
     }
     setInviteLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('admin-invite-user', {
+      const { error } = await supabase.functions.invoke('admin-invite-user', {
         body: {
           email: inviteForm.email.trim(),
           role: inviteForm.role,

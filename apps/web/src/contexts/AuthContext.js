@@ -1180,8 +1180,9 @@ export const AuthProvider = ({ children }) => {
         await supabase.schema('public').from('profiles').update({ email: user.email.toLowerCase() }).eq('id', user.id);
         // refresh local profile cache silently
         await fetchUserProfile(user.id).catch(() => undefined);
-      } catch (_) {
-        // ignore
+      } catch (e) {
+        // ignore — email sync is best-effort
+        logger.warn('AuthContext: profile email sync failed (non-fatal)', e);
       }
     })();
   }, [user?.id, user?.email, profile?.email]);

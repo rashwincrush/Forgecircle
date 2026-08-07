@@ -1,10 +1,12 @@
 import { Breadcrumbs } from "./Breadcrumbs";
 
-export default {
+const BreadcrumbsStories = {
   title: "Common/Breadcrumbs",
   component: Breadcrumbs,
   tags: ["autodocs"],
 };
+
+export default BreadcrumbsStories;
 
 export const Default = {
   args: {

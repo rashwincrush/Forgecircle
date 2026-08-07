@@ -9,7 +9,7 @@
  * - Error state has role="alert"
  */
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import CareerTrajectoryJobs from '../CareerTrajectoryJobs';
@@ -113,8 +113,8 @@ describe('CareerTrajectoryJobs', () => {
     render(<CareerTrajectoryJobs />);
     await waitFor(() => {
       expect(screen.getByText('Senior Software Engineer')).toBeInTheDocument();
-      expect(screen.getByText('Product Manager')).toBeInTheDocument();
     });
+    expect(screen.getByText('Product Manager')).toBeInTheDocument();
   });
 
   test('error state has role="alert"', async () => {

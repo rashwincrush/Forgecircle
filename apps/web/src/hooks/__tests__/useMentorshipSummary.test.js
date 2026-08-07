@@ -132,9 +132,9 @@ describe('useMentorshipSummary', () => {
     // Verify data was set
     await waitFor(() => {
       expect(result.current.requests).toHaveLength(1);
-      expect(result.current.relationships).toHaveLength(1);
-      expect(result.current.mentorRow).toEqual({ id: 'mentor-1', status: 'approved', user_id: 'user-123' });
     });
+    expect(result.current.relationships).toHaveLength(1);
+    expect(result.current.mentorRow).toEqual({ id: 'mentor-1', status: 'approved', user_id: 'user-123' });
 
     // Verify derived values
     expect(result.current.hasAnyOutgoingRequests).toBe(true);

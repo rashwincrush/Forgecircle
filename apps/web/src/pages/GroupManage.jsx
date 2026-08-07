@@ -16,59 +16,6 @@ import { ROLE_LABELS } from '../utils/roleLabels';
 
 // ── Small presentational components ──
 
-const NavItem = ({ icon: Icon, label, count, active, onClick, badgeColor }) => (
-  <button
-    onClick={onClick}
-    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-      active
-        ? 'bg-blue-50 text-blue-700 shadow-sm'
-        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-    }`}
-    aria-current={active ? 'page' : undefined}
-    data-testid={`nav-${label.toLowerCase().replace(/\s+/g, '-')}`}
-  >
-    <Icon className={`w-5 h-5 ${active ? 'text-blue-600' : 'text-gray-400'}`} />
-    <span className="flex-1 text-left">{label}</span>
-    {count > 0 && (
-      <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${badgeColor || 'bg-gray-100 text-gray-700'}`}>
-        {count}
-      </span>
-    )}
-  </button>
-);
-
-const MobileTab = ({ icon: Icon, label, count, active, onClick, badgeColor }) => (
-  <button
-    onClick={onClick}
-    className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium transition-all whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-      active
-        ? 'bg-blue-600 text-white shadow-md'
-        : 'text-gray-600 hover:bg-gray-100'
-    }`}
-    data-testid={`mobile-tab-${label.toLowerCase().replace(/\s+/g, '-')}`}
-  >
-    <Icon className="w-4 h-4" />
-    <span>{label}</span>
-    {count > 0 && (
-      <span className={`px-1.5 py-0.5 text-xs font-semibold rounded-full ${
-        active ? 'bg-white/20 text-white' : badgeColor || 'bg-gray-100 text-gray-700'
-      }`}>
-        {count}
-      </span>
-    )}
-  </button>
-);
-
-const StatCard = ({ label, value, icon: Icon, colorClass, bgClass }) => (
-  <div className={`${bgClass} rounded-xl p-5 border`}>
-    <div className="flex items-center justify-between mb-3">
-      <span className="text-sm font-medium text-gray-600">{label}</span>
-      <Icon className={`w-5 h-5 ${colorClass}`} />
-    </div>
-    <div className="text-3xl font-bold text-gray-900">{value}</div>
-  </div>
-);
-
 const SectionCard = ({ title, children, className = '' }) => (
   <div className={`bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden ${className}`}>
     {title && (
@@ -844,7 +791,7 @@ function AdvancedTab({ group, saving, leaving, handleArchive, handleUnarchive, h
 
 export default function GroupManage() {
   const { id } = useParams();
-  const { user, userRole } = useAuth();
+  const { user } = useAuth();
   const tenantPlan = useTenantPlan();
   const showStudentAudience = !['placements'].includes(tenantPlan);
 
@@ -853,7 +800,7 @@ export default function GroupManage() {
     isSiteAdmin, isGroupAdmin, isGroupModerator, authorized, authMessage,
     name, setName, description, setDescription, tags, setTags,
     isPrivate, allowStudents, approvalStatus,
-    actionStatus, setActionStatus,
+    actionStatus,
     inviteEmail, setInviteEmail, inviting,
     leaving, formErrors, setFormErrors, refreshing,
     ownerCount, adminCount, moderatorCount, memberCount,

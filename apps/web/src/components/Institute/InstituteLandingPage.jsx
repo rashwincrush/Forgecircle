@@ -14,10 +14,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ArrowRightIcon,
   SparklesIcon,
-  CheckCircleIcon,
   ChevronDownIcon,
-  EnvelopeIcon,
-  PhoneIcon,
 } from '@heroicons/react/24/outline';
 import { supabase } from '../../utils/supabase';
 import logger from '../../utils/logger';
@@ -32,7 +29,6 @@ import {
   filterFeatureKeysBySectionConfig,
   shouldRenderSection,
 } from '../../data/instituteLandingData';
-import Logo from '../common/Logo';
 import { PRODUCT_NAME } from '../../constants/branding';
 
 export default function InstituteLandingPage() {

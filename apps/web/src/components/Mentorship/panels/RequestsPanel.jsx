@@ -6,7 +6,7 @@ import { useFeatureFlag } from '../../../hooks/useFeatureFlag';
 import { useMentorshipRoleContext } from '../../../hooks/useMentorshipRoleContext';
 import { fetchMenteeRequests, fetchMentorRequests } from '../../../lib/queries/mentorship';
 import { getPublicIdentity } from '../../../lib/hydrateIdentity';
-import { respondToMentorshipRequest, cancelMentorshipRequest, notifyMentorshipRequestResponded } from '../../../api/mentorshipApi';
+import { respondToMentorshipRequest, cancelMentorshipRequest } from '../../../api/mentorshipApi';
 import { mapMentorshipError } from '../../../utils/mentorshipErrorMap';
 import { useOpenMentorshipChat } from '../../../hooks/useOpenMentorshipChat';
 import MentorshipRequestCard from '../cards/MentorshipRequestCard';
@@ -130,9 +130,7 @@ export default function RequestsPanel({ sub, highlightRequestId }) {
     try {
       await respondToMentorshipRequest(requestId, 'rejected', reason);
       toast.success('Request declined');
-      const request = receivedRequests?.find((r) => r.id === requestId);
       // Notification now handled by trg_dispatch_mentorship_requests DB trigger.
-      // notifyMentorshipRequestResponded(request.mentee_id, 'rejected', mentorName, reason).catch(() => {});
       refetchReceived();
     } catch (error) {
       const mapped = mapMentorshipError(error);

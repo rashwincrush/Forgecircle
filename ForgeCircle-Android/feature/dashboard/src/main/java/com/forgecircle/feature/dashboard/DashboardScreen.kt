@@ -84,7 +84,8 @@ private fun tintFor(key: String): Color {
  * Dashboard entry point for authenticated users.
  *
  * Shows role-aware stat cards and quick actions. Uses [DashboardViewModel]
- * for data — currently mock data, to be replaced with real repository calls.
+ * for data — fetches real counts from core repositories via Supabase,
+ * falling back to placeholder values ("—") if a repository call fails.
  *
  * @param userId   The authenticated user's ID.
  * @param role     The authenticated user's role.

@@ -126,7 +126,7 @@ describe('AccountManagementDashboard', () => {
       })),
     }));
 
-    const { container } = renderWithRouter(<AccountManagementDashboard />);
+    renderWithRouter(<AccountManagementDashboard />);
 
     await waitFor(() => {
       expect(screen.getByText('NRR Snapshots')).toBeInTheDocument();

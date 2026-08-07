@@ -91,36 +91,6 @@ export async function fetchGroup(groupId, userId) {
 // not be used for new code. All membership mutations must go through the
 // RPC-based helpers further down (joinGroup, approveGroupMember, etc.).
 
-// Public self-join (deprecated) – use joinGroup instead
-export async function joinPublicGroup(groupId, userId) {
-  return joinGroup(groupId);
-}
-
-// Private request to join (deprecated) – use joinGroup instead
-export async function requestJoinPrivateGroup(groupId, userId) {
-  return joinGroup(groupId);
-}
-
-// Admin: approve/deny a pending request (deprecated) – use approveGroupMember / rejectGroupMember
-export async function decideJoinRequest(id, status) {
-  throw new Error('decideJoinRequest is no longer supported. Use approveGroupMember / rejectGroupMember.');
-}
-
-// Admin/Group-admin: invite/add member directly (deprecated) – use inviteMemberByEmail or approveGroupMember
-export async function addMember(groupId, userId, role = 'member') {
-  return approveGroupMember(groupId, userId);
-}
-
-// Leave group (self) (deprecated) – use leaveGroupRpc
-export async function leaveGroup(groupId, userId) {
-  return leaveGroupRpc(groupId);
-}
-
-// Promote/Demote (admin or group-admin) (deprecated) – use setMemberRoleRpc
-export async function setMemberRole(groupId, userId, role) {
-  return setMemberRoleRpc(groupId, userId, role);
-}
-
 // Toggle admin-only posts (creator/group-admin/site-admin) via RPC
 export async function setAdminOnlyPosts(groupId, on) {
 	await guardEmployers();
@@ -716,27 +686,6 @@ async function fetchGroupName(groupId) {
 }
 
 /**
- * TS-GRP-12 — Fetch active admin user IDs for a group.
- * @param {string} groupId
- * @returns {Promise<string[]>}
- */
-async function fetchGroupAdminIds(groupId) {
-  try {
-    const { data, error } = await supabase
-      .schema('public')
-      .from('group_members')
-      .select('user_id')
-      .eq('group_id', groupId)
-      .eq('role', 'admin')
-      .eq('status', 'approved');
-    if (error || !data) return [];
-    return data.map((m) => m.user_id).filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-
-/**
  * TS-GRP-12 — Fetch active member user IDs for a group, optionally excluding
  * a user. Capped at `cap` recipients (default 50) for performance with large
  * groups — notifying thousands of members synchronously would be too slow.
@@ -762,84 +711,6 @@ async function fetchGroupMemberIds(groupId, excludeUserId, cap = 50) {
     return ids;
   } catch {
     return [];
-  }
-}
-
-/**
- * TS-GRP-12 — Notify all group admins that a user has requested to join.
- * Fire-and-forget — must not crash the parent workflow.
- * @param {string} groupId
- */
-async function notifyGroupAdminsJoinRequest(groupId) {
-  try {
-    const groupName = await fetchGroupName(groupId);
-    if (!groupName) return;
-
-    const adminIds = await fetchGroupAdminIds(groupId);
-    if (!adminIds.length) return;
-
-    await Promise.all(
-      adminIds.map((adminId) =>
-        supabase.schema('public').rpc('notify_user', {
-          p_recipient_id: adminId,
-          p_type: 'group_join_request',
-          p_title: 'New Join Request',
-          p_message: `A new member has requested to join "${groupName}".`,
-          p_link: `/groups/${groupId}`,
-          p_metadata: { entity_type: 'group', group_id: groupId, group_name: groupName },
-        })
-      )
-    );
-  } catch (e) {
-    logger.warn('notifyGroupAdminsJoinRequest: non-fatal failure', e?.message || e);
-  }
-}
-
-/**
- * TS-GRP-12 — Notify a user that their join request was approved.
- * Fire-and-forget — must not crash the parent workflow.
- * @param {string} userId
- * @param {string} groupId
- */
-async function notifyUserJoinApproved(userId, groupId) {
-  try {
-    const groupName = await fetchGroupName(groupId);
-    if (!groupName) return;
-
-    await supabase.schema('public').rpc('notify_user', {
-      p_recipient_id: userId,
-      p_type: 'group_join_approved',
-      p_title: 'Join Request Approved',
-      p_message: `Your request to join "${groupName}" has been approved.`,
-      p_link: `/groups/${groupId}`,
-      p_metadata: { entity_type: 'group', group_id: groupId, group_name: groupName },
-    });
-  } catch (e) {
-    logger.warn('notifyUserJoinApproved: non-fatal failure', e?.message || e);
-  }
-}
-
-/**
- * TS-GRP-12 — Notify a user that their join request was rejected.
- * Fire-and-forget — must not crash the parent workflow.
- * @param {string} userId
- * @param {string} groupId
- */
-async function notifyUserJoinRejected(userId, groupId) {
-  try {
-    const groupName = await fetchGroupName(groupId);
-    if (!groupName) return;
-
-    await supabase.schema('public').rpc('notify_user', {
-      p_recipient_id: userId,
-      p_type: 'group_join_rejected',
-      p_title: 'Join Request Not Approved',
-      p_message: `Your request to join "${groupName}" was not approved.`,
-      p_link: `/groups/${groupId}`,
-      p_metadata: { entity_type: 'group', group_id: groupId, group_name: groupName },
-    });
-  } catch (e) {
-    logger.warn('notifyUserJoinRejected: non-fatal failure', e?.message || e);
   }
 }
 

@@ -1,10 +1,12 @@
 import FeatureUnavailable from "./FeatureUnavailable";
 
-export default {
+const FeatureUnavailableStories = {
   title: "Shared/FeatureUnavailable",
   component: FeatureUnavailable,
   tags: ["autodocs"],
 };
+
+export default FeatureUnavailableStories;
 
 export const Default = {
   args: {

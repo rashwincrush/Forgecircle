@@ -9,7 +9,7 @@
  * - Error banner has role="alert" and aria-live="assertive"
  */
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import AlumniDashboardV3 from '../AlumniDashboard-V3';
@@ -164,8 +164,7 @@ describe('AlumniDashboardV3', () => {
     getDashboardSummaryForUser.mockResolvedValue(mockSummary);
     render(<AlumniDashboardV3 />);
     await waitFor(() => {
-      const statCards = document.querySelectorAll('.v3-stat-card');
-      expect(statCards.length).toBeGreaterThan(0);
+      expect(screen.getByTestId('alumni-stats-grid')).toBeInTheDocument();
     });
   });
 
@@ -190,13 +189,13 @@ describe('AlumniDashboardV3', () => {
     getDashboardSummaryForUser.mockRejectedValue(new Error('Network error'));
     render(<AlumniDashboardV3 />);
     await waitFor(() => {
-      const alertElements = screen.getAllByRole('alert');
-      expect(alertElements.length).toBeGreaterThan(0);
-      // At least one alert element should have aria-live="assertive"
-      const assertiveAlert = alertElements.find(
-        (el) => el.getAttribute('aria-live') === 'assertive'
-      );
-      expect(assertiveAlert).toBeDefined();
+      expect(screen.getAllByRole('alert').length).toBeGreaterThan(0);
     });
+    // At least one alert element should have aria-live="assertive"
+    const alertElements = screen.getAllByRole('alert');
+    const assertiveAlert = alertElements.find(
+      (el) => el.getAttribute('aria-live') === 'assertive'
+    );
+    expect(assertiveAlert).toBeDefined();
   });
 });

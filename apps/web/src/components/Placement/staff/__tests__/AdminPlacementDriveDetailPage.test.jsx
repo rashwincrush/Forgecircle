@@ -7,7 +7,7 @@
  * - When notification fails, error toast shows with manual notification message
  */
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 // Mock react-router-dom

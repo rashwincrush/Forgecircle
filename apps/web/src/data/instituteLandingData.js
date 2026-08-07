@@ -11,14 +11,10 @@ import {
   CalendarIcon,
   ChatBubbleLeftRightIcon,
   ChartBarIcon,
-  HeartIcon,
   ShieldCheckIcon,
-  SparklesIcon,
   NewspaperIcon,
   BuildingOffice2Icon,
-  GiftIcon,
   DocumentCheckIcon,
-  GlobeAltIcon,
 } from '@heroicons/react/24/outline';
 
 // ─── Feature section definitions ────────────────────────────────────────────

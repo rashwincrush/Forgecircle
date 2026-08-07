@@ -4,8 +4,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useFeatureFlag } from '../../hooks/useFeatureFlag';
 import toast from 'react-hot-toast';
 import { useCreateMentorshipRequest } from '../../hooks/useMentorshipMutations';
-import { sendMentorshipNotification } from '../../utils/emailService';
-import { notifyMentorshipRequestCreated } from '../../api/mentorshipApi';
+// Email/notification calls disabled — Supabase RPC handles notifications server-side
+// import { sendMentorshipNotification } from '../../utils/emailService';
+// import { notifyMentorshipRequestCreated } from '../../api/mentorshipApi';
 import { CheckCircleIcon, ClockIcon, UserPlusIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { Loader2 } from 'lucide-react';
 
@@ -290,7 +291,7 @@ export default function RequestMentorshipButton({
                 aria-describedby={errors.message ? 'mentorship-message-error' : 'mentorship-message-count'}
                 ref={messageRef}
               />
-              <p id="mentorship-message-count" className="text-xs text-gray-500 mt-1">
+              <p id="mentorship-message-count" data-testid="mentorship-message-count" className="text-xs text-gray-500 mt-1">
                 {message.length}/{MESSAGE_MAX}
               </p>
               {errors.message && (

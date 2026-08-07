@@ -40,7 +40,7 @@ export default function V3DashboardShell({ children }) {
 
 function V3DashboardShellInner({ children }) {
   const headerUser = null; // Header resolves user from AuthContext internally
-  const { tenant, resolutionState, resolutionError, isLoading: tenantLoading } = useTenant();
+  const { resolutionState, resolutionError } = useTenant();
   const { userRole } = useAuth();
   const location = useLocation();
 

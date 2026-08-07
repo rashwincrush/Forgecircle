@@ -1,11 +1,13 @@
 import { Skeleton } from "./skeleton";
 import { Card, CardHeader, CardContent } from "./card";
 
-export default {
+const SkeletonStories = {
   title: "UI/Skeleton",
   component: Skeleton,
   tags: ["autodocs"],
 };
+
+export default SkeletonStories;
 
 export const Default = {
   args: {

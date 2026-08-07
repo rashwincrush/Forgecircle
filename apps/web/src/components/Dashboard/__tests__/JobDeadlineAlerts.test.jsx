@@ -9,7 +9,7 @@
  * - Error state has role="alert"
  */
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import JobDeadlineAlerts from '../JobDeadlineAlerts';
@@ -88,7 +88,7 @@ describe('JobDeadlineAlerts', () => {
     await waitFor(() => {
       // When there are no alerts, the component returns null
       // so the container should have no child elements
-      expect(container.firstChild).toBeNull();
+      expect(container).toBeEmptyDOMElement();
     });
   });
 
@@ -97,9 +97,9 @@ describe('JobDeadlineAlerts', () => {
     render(<JobDeadlineAlerts />);
     await waitFor(() => {
       expect(screen.getByText('Frontend Developer')).toBeInTheDocument();
-      expect(screen.getByText('Backend Engineer')).toBeInTheDocument();
-      expect(screen.getByText(/Closing soon/i)).toBeInTheDocument();
     });
+    expect(screen.getByText('Backend Engineer')).toBeInTheDocument();
+    expect(screen.getByText(/Closing soon/i)).toBeInTheDocument();
   });
 
   test('error state has role="alert"', async () => {

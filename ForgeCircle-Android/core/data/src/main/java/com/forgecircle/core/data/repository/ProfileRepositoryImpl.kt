@@ -44,18 +44,18 @@ class ProfileRepositoryImpl @Inject constructor(
 
     override fun getProfile(): Flow<Profile?> {
         if (auth.currentUserOrNull() == null) {
-            return flow { emit(mockProfileData()) }
+            return flow { emit(null) }
         }
         return auth.sessionStatus.flatMapLatest { status ->
             val userId = (status as? SessionStatus.Authenticated)?.session?.user?.id
             if (userId == null) {
-                flow { emit(mockProfileData()) }
+                flow { emit(null) }
             } else {
                 callbackFlow {
                     val refreshJob = launch { refreshProfile(userId) }
 
                     profileDao.observeById(userId)
-                        .map { entity -> entity?.toDomain() ?: mockProfileData() }
+                        .map { entity -> entity?.toDomain() }
                         .collect { profile ->
                             send(profile)
                         }
@@ -96,14 +96,14 @@ class ProfileRepositoryImpl @Inject constructor(
                 ?.also { cacheProfile(it) }
         } catch (e: Exception) {
             Timber.e(e, "Failed to load profile by id")
-            profileDao.getById(id)?.toDomain() ?: mockProfileData()
+            profileDao.getById(id)?.toDomain()
         }
 
     override suspend fun updateProfile(updates: Map<String, Any?>): Profile? {
         if (auth.currentUserOrNull() == null) {
-            return mockProfileData()
+            return null
         }
-        val userId = auth.currentUserOrNull()?.id ?: return mockProfileData()
+        val userId = auth.currentUserOrNull()?.id ?: return null
         return try {
             postgrest
                 .from("profiles")
@@ -123,7 +123,7 @@ class ProfileRepositoryImpl @Inject constructor(
                 ?.also { cacheProfile(it) }
         } catch (e: Exception) {
             Timber.e(e, "Failed to update profile")
-            mockProfileData()
+            null
         }
     }
 
@@ -164,9 +164,9 @@ class ProfileRepositoryImpl @Inject constructor(
 
     override suspend fun uploadAvatar(bytes: ByteArray, mimeType: String): Profile? {
         if (auth.currentUserOrNull() == null) {
-            return mockProfileData()
+            return null
         }
-        val userId = auth.currentUserOrNull()?.id ?: return mockProfileData()
+        val userId = auth.currentUserOrNull()?.id ?: return null
         return try {
             val extension = when (mimeType) {
                 "image/png" -> "png"
@@ -184,7 +184,7 @@ class ProfileRepositoryImpl @Inject constructor(
             updateProfile(mapOf("avatar_url" to publicUrl))
         } catch (e: Exception) {
             Timber.e(e, "Failed to upload avatar")
-            mockProfileData()
+            null
         }
     }
 
@@ -224,39 +224,6 @@ class ProfileRepositoryImpl @Inject constructor(
             Timber.e(e, "Failed to cache profile")
         }
     }
-
-    private fun mockProfileData(): Profile = Profile(
-        id = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-        email = "alex.morgan@example.com",
-        fullName = "Alex Morgan",
-        firstName = "Alex",
-        lastName = "Morgan",
-        avatarUrl = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400",
-        headline = "Senior Software Engineer | AI & Distributed Systems",
-        bio = "Passionate alumnus building scalable products, mentoring early-career engineers, and exploring the intersection of AI and distributed systems.",
-        role = "alumni",
-        graduationYear = 2017,
-        degreeProgram = "B.Tech Computer Science",
-        department = "Computer Science",
-        currentCompany = "Google",
-        currentJobTitle = "Senior Software Engineer",
-        location = "San Francisco, CA",
-        linkedinUrl = "https://linkedin.com/in/alexmorgan",
-        githubUrl = "https://github.com/alexmorgan",
-        twitterUrl = "https://twitter.com/alexmorgan",
-        websiteUrl = "https://alexmorgan.dev",
-        phone = "+1 555 123 4567",
-        isMentor = true,
-        mentorshipExperienceYears = 5,
-        mentorExpertiseAreas = listOf("System Design", "AI/ML", "Career Growth"),
-        approvalStatus = "approved",
-        isReadOnly = false,
-        isBlocked = false,
-        tenantId = null,
-        preferredLocale = null,
-        createdAt = "2024-01-15T10:00:00Z",
-        updatedAt = "2024-06-20T14:30:00Z",
-    )
 
     companion object {
         private const val AVATARS_BUCKET = "avatars"

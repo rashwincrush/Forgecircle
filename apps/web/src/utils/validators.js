@@ -140,7 +140,7 @@ export function validateJobUrls(urls = {}) {
   }
 
   if (entries.length === 1) {
-    const [field, val] = entries[0];
+    const [, val] = entries[0];
     if (!isValidUrl(val, ['https', 'mailto'])) {
       // Finding 11: simplified error message — no technical jargon
       return 'Enter a valid web link starting with https:// or an email link starting with mailto:';

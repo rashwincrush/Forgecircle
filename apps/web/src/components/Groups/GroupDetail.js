@@ -20,7 +20,7 @@ import {
   updateGroupDetails,
   uploadPostImage,
   updateGroupPost,
-  setMemberRole,
+  setMemberRoleRpc,
   fetchGroupMembers,
   acceptGroupInvitation,
   rejectGroupInvitation,
@@ -1966,7 +1966,7 @@ const GroupDetail = () => {
                             <button
                               onClick={async () => {
                                 try {
-                                  await setMemberRole(id, member.user.id, 'admin');
+                                  await setMemberRoleRpc(id, member.user.id, 'admin');
                                   setMembers(prev => prev.map(m => m.user.id === member.user.id ? { ...m, role: 'admin' } : m));
                                   toast.success(`${member.user.full_name} promoted to admin`);
                                 } catch (e) {
@@ -1985,7 +1985,7 @@ const GroupDetail = () => {
                             <button
                               onClick={async () => {
                                 try {
-                                  await setMemberRole(id, member.user.id, 'member');
+                                  await setMemberRoleRpc(id, member.user.id, 'member');
                                   setMembers(prev => prev.map(m => m.user.id === member.user.id ? { ...m, role: 'member' } : m));
                                   toast.success(`${member.user.full_name} demoted to member`);
                                 } catch (e) {

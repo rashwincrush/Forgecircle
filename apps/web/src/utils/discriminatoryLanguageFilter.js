@@ -118,4 +118,6 @@ export function formatDiscriminationWarning(issues) {
   return lines.join('\n');
 }
 
-export default { checkDiscriminatoryLanguage, formatDiscriminationWarning };
+const discriminatoryLanguageFilter = { checkDiscriminatoryLanguage, formatDiscriminationWarning };
+
+export default discriminatoryLanguageFilter;

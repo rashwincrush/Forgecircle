@@ -33,12 +33,9 @@ export default function SandboxRoute() {
   const [sessionData, setSessionData] = useState(null);
   const [leadData, setLeadData] = useState(null);
 
-  // Require a session param — redirect to /explore if missing
-  if (!sessionToken) {
-    return <Navigate to="/explore" replace />;
-  }
-
   useEffect(() => {
+    if (!sessionToken) return;
+
     let cancelled = false;
 
     const loadSession = async () => {
@@ -82,6 +79,11 @@ export default function SandboxRoute() {
       cancelled = true;
     };
   }, [sessionToken]);
+
+  // Require a session param — redirect to /explore if missing
+  if (!sessionToken) {
+    return <Navigate to="/explore" replace />;
+  }
 
   if (state === 'loading') {
     return (

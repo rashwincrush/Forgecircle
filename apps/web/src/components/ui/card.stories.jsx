@@ -1,11 +1,13 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "./card";
 import { Button } from "./button";
 
-export default {
+const CardStories = {
   title: "UI/Card",
   component: Card,
   tags: ["autodocs"],
 };
+
+export default CardStories;
 
 export const Default = {
   render: () => (

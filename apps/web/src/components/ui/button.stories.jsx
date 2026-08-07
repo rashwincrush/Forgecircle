@@ -1,7 +1,7 @@
 import { Button } from "./button";
-import { SparklesIcon, PlusIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/24/outline";
 
-export default {
+const ButtonStories = {
   title: "UI/Button",
   component: Button,
   tags: ["autodocs"],
@@ -17,6 +17,8 @@ export default {
     disabled: { control: "boolean" },
   },
 };
+
+export default ButtonStories;
 
 export const Default = {
   args: {

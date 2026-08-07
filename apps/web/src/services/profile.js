@@ -22,7 +22,6 @@ function isEmpty(value) {
 
 export async function getMyProfile() {
   return withRetry(async () => {
-    const userId = await getAuthUserId();
     // P0 CLS fix: use SECURITY DEFINER RPC to bypass column-level security
     // for self-profile (select('*') fails because CLS revoked SELECT on sensitive columns)
     const { data: rpcData, error } = await supabase

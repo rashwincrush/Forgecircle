@@ -89,8 +89,6 @@ describe('passwordPolicy.js', () => {
 
     it('returns breached:true for a known-breached password', async () => {
       // Compute the mock hash for "password" to know the suffix
-      const { default: crypto } = {};
-      const buf = new TextEncoder().encode('password');
       let h = 0;
       for (let i = 0; i < 'password'.length; i++) h = ((h << 5) - h + 'password'.charCodeAt(i)) | 0;
       const hex = Math.abs(h).toString(16).toUpperCase().padStart(8, '0').repeat(5).substring(0, 40);

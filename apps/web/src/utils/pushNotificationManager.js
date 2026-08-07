@@ -70,7 +70,7 @@ export async function initPushNotifications(userId, options = {}) {
 
   try {
     // Register service worker for push notifications
-    const registration = await navigator.serviceWorker.ready;
+    await navigator.serviceWorker.ready;
 
     // Try to get FCM token if Firebase config exists
     // This is a progressive enhancement — if Firebase isn't set up,
@@ -92,31 +92,6 @@ export async function initPushNotifications(userId, options = {}) {
   } catch (err) {
     logger.error('Push notification initialization failed:', err);
     return { enabled: false, reason: 'init_failed', error: err.message };
-  }
-}
-
-/**
- * Save FCM token to the database for server-side push.
- */
-async function saveFcmToken(userId, token) {
-  try {
-    const { error } = await supabase
-      .from(FCM_TOKENS_TABLE)
-      .upsert({
-        user_id: userId,
-        token,
-        device_info: navigator.userAgent,
-        updated_at: new Date().toISOString(),
-      }, {
-        onConflict: 'user_id,token',
-      });
-
-    if (error) {
-      // Table might not exist — non-blocking
-      logger.warn('Failed to save FCM token:', error.message);
-    }
-  } catch (err) {
-    logger.warn('FCM token save error:', err.message);
   }
 }
 

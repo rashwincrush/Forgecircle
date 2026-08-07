@@ -12,6 +12,8 @@
 // Updated 2026-08-02: Removed mapCanonicalToUiRole collapsing (12→5).
 // Each canonical role now routes as itself — no more identity confusion.
 
+import logger from './logger';
+
 /**
  * Returns the effective tenant role from the canonical app context.
  * Prefers the default/active tenant membership for the current tenant.
@@ -115,9 +117,7 @@ export const getRoleHomePath = (role) => {
     default:
       // F-T1-03 fix: Warn on unknown roles instead of silently routing to alumni dashboard.
       // This catches misconfiguration when a new role is added to the backend without updating this switch.
-      if (typeof console !== 'undefined' && console.warn) {
-        console.warn(`[roleRouting] Unknown role "${role}" — defaulting to /alumni-dashboard. Add this role to getRoleHomePath().`);
-      }
+      logger.warn(`[roleRouting] Unknown role "${role}" — defaulting to /alumni-dashboard. Add this role to getRoleHomePath().`);
       return '/alumni-dashboard';
   }
 };

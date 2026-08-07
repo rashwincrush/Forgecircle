@@ -582,7 +582,7 @@ export function waitForRealtimeReady(timeoutMs = 4000) {
     const timer = setTimeout(() => resolve(false), timeoutMs);
     __rtWaiters.push(() => { clearTimeout(timer); resolve(true); });
     // attach a lightweight watcher to system-status to flip ready
-    const ch = ensureChannelSubscribed('system-status');
+    ensureChannelSubscribed('system-status');
     const check = setInterval(() => {
       if (_channelRegistry['system-status']?.subscribed) {
         clearInterval(check);
@@ -605,7 +605,7 @@ export const RealtimeProvider = ({ children }) => {
 
   useEffect(() => {
     const channelName = 'system-status';
-    const channel = ensureChannelSubscribed(channelName);
+    ensureChannelSubscribed(channelName);
 
     if (_channelRegistry[channelName]?.subscribed) {
       setReady(true);
@@ -673,7 +673,7 @@ export function checkRealtimeConnection() {
       }
 
       // Otherwise set up the channel and wait for subscription
-      const channel = ensureChannelSubscribed('system-status');
+      ensureChannelSubscribed('system-status');
 
       // Set a reasonable timeout
       const timeout = setTimeout(() => {
@@ -709,7 +709,6 @@ export function checkRealtimeConnection() {
  */
 export const mapOAuthToProfileData = (provider, userData) => {
   const userMetadata = userData?.user_metadata || {};
-  const appMetadata = userData?.app_metadata || {};
   const mappedData = {};
 
   // Common fields across providers
@@ -1137,7 +1136,7 @@ export const uploadMessageAttachment = async (file, userId) => {
 
   const fileName = `${userId}/${Date.now()}-${file.name}`;
 
-  const { data, error } = await supabase.storage
+  const { error } = await supabase.storage
     .from('message-attachments')
     .upload(fileName, file);
 

@@ -99,21 +99,21 @@ export default function OfferDetailsForm({ application, onSave, onCancel, loadin
 </body>
 </html>`;
 
-    const newWindow = window.open('', '_blank');
-    if (newWindow) {
-      newWindow.document.write(letterHtml);
-      newWindow.document.close();
-    }
-
     const blob = new Blob([letterHtml], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
+
+    // Open print preview via Blob URL (avoids deprecated document.write)
+    window.open(url, '_blank');
+
+    // Trigger download via a separate Blob URL so the preview URL stays alive
+    const downloadUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
+    a.href = downloadUrl;
     a.download = `offer-letter-${studentName.replace(/\s+/g, '-').toLowerCase()}.html`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    URL.revokeObjectURL(downloadUrl);
 
     setGeneratedLetter(true);
   };

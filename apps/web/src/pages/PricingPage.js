@@ -65,7 +65,7 @@ const FALLBACK_TIERS = [
 export default function PricingPage() {
   const { isAdminLike } = useAuth();
   const [tiers, setTiers] = useState(FALLBACK_TIERS);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
   // CIRCLE-808: Fetch packages from API (catalog only, not commercial pricing)
   useEffect(() => {

@@ -225,8 +225,9 @@ export default function DirectoryPage() {
       const data = await fetchDirectoryConnectionStates();
       const map = new Map((data || []).map(r => [r.other_user_id, r]));
       setRelMap(map);
-    } catch (_) {
+    } catch (e) {
       // Best-effort: leave existing rels in place on failure.
+      logger.warn('DirectoryPage: fetchDirectoryConnectionStates failed, keeping existing rels', e);
     }
   }, []);
 

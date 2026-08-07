@@ -99,7 +99,6 @@ export default function ExplorePage() {
   const [selectedDiscipline, setSelectedDiscipline] = useState(null);
   const [flowStep, setFlowStep] = useState('landing'); // landing → form → verification → sandbox
   const [leadData, setLeadData] = useState(null);
-  const [sessionData, setSessionData] = useState(null);
 
   // Listen for lead-created event from LeadForm
   useEffect(() => {
@@ -132,13 +131,6 @@ export default function ExplorePage() {
     // Navigate to /sandbox?session=TOKEN so the URL is shareable and refreshable.
     // The SandboxRoute loads the session via get_sandbox_session RPC.
     navigate(`/sandbox?session=${session.session_token}`);
-  };
-
-  const handleSessionEnd = () => {
-    setSessionData(null);
-    setLeadData(null);
-    setSelectedDiscipline(null);
-    setFlowStep('landing');
   };
 
   // Sandbox is now rendered via /sandbox route (navigated to in handleVerified).

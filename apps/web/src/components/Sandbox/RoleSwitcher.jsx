@@ -9,7 +9,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDownIcon, CheckIcon } from '@heroicons/react/24/outline';
-import { ROLE_LABELS } from '../../utils/roleLabels';
 import './sandbox-v3.css';
 
 // Sandbox offers only the 6 roles a prospect cares about.

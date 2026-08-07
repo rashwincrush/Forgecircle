@@ -1,7 +1,7 @@
 import { ConfirmationDialog } from "./ConfirmationDialog";
 import { useState } from "react";
 
-export default {
+const ConfirmationDialogStories = {
   title: "Shared/ConfirmationDialog",
   component: ConfirmationDialog,
   tags: ["autodocs"],
@@ -12,6 +12,8 @@ export default {
     },
   },
 };
+
+export default ConfirmationDialogStories;
 
 const Template = (args) => {
   const [isOpen, setIsOpen] = useState(true);

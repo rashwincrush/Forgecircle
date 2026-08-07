@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.forgecircle.core.auth.AppRole
 import com.forgecircle.core.domain.repository.AdminRepository
+import com.forgecircle.core.domain.repository.CompanyRepository
 import com.forgecircle.core.domain.repository.EventRepository
 import com.forgecircle.core.domain.repository.JobRepository
 import com.forgecircle.core.domain.repository.MentorshipRepository
 import com.forgecircle.core.domain.repository.NotificationRepository
+import com.forgecircle.core.domain.repository.PlacementRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -67,6 +69,8 @@ class DashboardViewModel @Inject constructor(
     private val notificationRepository: NotificationRepository,
     private val mentorshipRepository: MentorshipRepository,
     private val adminRepository: AdminRepository,
+    private val placementRepository: PlacementRepository,
+    private val companyRepository: CompanyRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DashboardUiState())
@@ -102,32 +106,33 @@ class DashboardViewModel @Inject constructor(
             AppRole.STUDENT -> listOf(
                 DashboardStat("Open Jobs", fetchJobCount(), "work", "primary", "jobs"),
                 DashboardStat("Upcoming Events", fetchEventCount(), "event", "info", "events"),
-                DashboardStat("Placement Drives", "—", "school", "success", "placement/drives"),
+                DashboardStat("Placement Drives", fetchPlacementDriveCount(), "school", "success", "placement/drives"),
                 DashboardStat("Unread Messages", fetchUnreadCount(), "message", "warning", "messages"),
             )
             AppRole.ALUMNI -> listOf(
                 DashboardStat("Open Jobs", fetchJobCount(), "work", "primary", "jobs"),
                 DashboardStat("Upcoming Events", fetchEventCount(), "event", "info", "events"),
-                DashboardStat("Mentorship Requests", "—", "handshake", "success", "mentorship"),
+                DashboardStat("Mentorship Requests", fetchMentorshipRequestCount(), "handshake", "success", "mentorship"),
                 DashboardStat("Unread Messages", fetchUnreadCount(), "message", "warning", "messages"),
             )
             AppRole.EMPLOYER -> listOf(
                 DashboardStat("Active Postings", fetchJobCount(), "work", "primary", "jobs"),
-                DashboardStat("Total Applicants", "—", "people", "info", "jobs"),
+                DashboardStat("Total Applicants", fetchTotalApplicants(), "people", "info", "jobs"),
                 DashboardStat("Upcoming Events", fetchEventCount(), "event", "success", "events"),
                 DashboardStat("Unread Messages", fetchUnreadCount(), "message", "warning", "messages"),
             )
             AppRole.PLACEMENT_OFFICER -> listOf(
-                DashboardStat("Active Drives", "—", "school", "primary", "placement/drives"),
-                DashboardStat("Companies", "—", "business", "info", "admin/companies"),
-                DashboardStat("Placed Students", "—", "people", "success", "admin/outcomes"),
-                DashboardStat("Pending Approvals", "—", "notification", "warning", "admin/worklist"),
+                DashboardStat("Active Drives", fetchActiveDriveCount(), "school", "primary", "placement/drives"),
+                DashboardStat("Companies", fetchCompanyCount(), "business", "info", "admin/companies"),
+                DashboardStat("Placed Students", fetchPlacedStudentCount(), "people", "success", "admin/outcomes"),
+                DashboardStat("Pending Approvals", fetchPendingApprovalCount(), "notification", "warning", "admin/worklist"),
             )
             AppRole.ADMIN, AppRole.SUPER_ADMIN -> listOf(
-                DashboardStat("Total Users", "—", "people", "primary", "admin/users"),
-                DashboardStat("Pending Approvals", "—", "apps", "warning", "admin/worklist"),
+                DashboardStat("Total Users", fetchTotalUserCount(), "people", "primary", "admin/users"),
+                DashboardStat("Pending Approvals", fetchPendingApprovalCount(), "apps", "warning", "admin/worklist"),
                 DashboardStat("Active Jobs", fetchJobCount(), "work", "info", "jobs"),
                 DashboardStat("Upcoming Events", fetchEventCount(), "event", "success", "events"),
+                // Reported Issues: no SupportRepository exists in the Android domain layer yet
                 DashboardStat("Reported Issues", "—", "shield", "danger", "admin/support"),
                 DashboardStat("Unread Messages", fetchUnreadCount(), "message", "warning", "messages"),
             )
@@ -160,6 +165,98 @@ class DashboardViewModel @Inject constructor(
             count.toString()
         } catch (e: Exception) {
             Timber.w(e, "Failed to fetch unread count")
+            "—"
+        }
+    }
+
+    private suspend fun fetchPlacementDriveCount(): String {
+        return try {
+            val result = placementRepository.getDrives(limit = 1)
+            result.totalCount.toString()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch placement drive count")
+            "—"
+        }
+    }
+
+    private suspend fun fetchActiveDriveCount(): String {
+        return try {
+            val result = placementRepository.getDrives(status = "active", limit = 1)
+            result.totalCount.toString()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch active drive count")
+            "—"
+        }
+    }
+
+    private suspend fun fetchCompanyCount(): String {
+        return try {
+            val result = companyRepository.getCompanies(limit = 1)
+            result.totalCount.toString()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch company count")
+            "—"
+        }
+    }
+
+    private suspend fun fetchMentorshipRequestCount(): String {
+        return try {
+            val requests = mentorshipRepository.getRequestsToMe().first()
+            requests.size.toString()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch mentorship request count")
+            "—"
+        }
+    }
+
+    private suspend fun fetchPendingApprovalCount(): String {
+        return try {
+            val worklist = adminRepository.getWorklist().first()
+            worklist.size.toString()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch pending approval count")
+            "—"
+        }
+    }
+
+    private suspend fun fetchTotalUserCount(): String {
+        return try {
+            val result = adminRepository.getUsers(null, null, null, 0, 1)
+            result.totalCount.toString()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch total user count")
+            "—"
+        }
+    }
+
+    private suspend fun fetchTotalApplicants(): String {
+        return try {
+            // Fetch employer's jobs, then sum applications across all of them
+            val jobs = jobRepository.getJobs(limit = 50)
+            var total = 0
+            for (job in jobs.items) {
+                val applicants = jobRepository.getJobApplications(job.id)
+                total += applicants.size
+            }
+            total.toString()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch total applicants")
+            "—"
+        }
+    }
+
+    private suspend fun fetchPlacedStudentCount(): String {
+        return try {
+            // Fetch all drives, then count applicants with placed=true across drives
+            val drives = placementRepository.getDrives(limit = 50)
+            var placed = 0
+            for (drive in drives.items) {
+                val applicants = placementRepository.getDriveApplicants(drive.id)
+                placed += applicants.count { it.placed }
+            }
+            placed.toString()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch placed student count")
             "—"
         }
     }

@@ -14,18 +14,9 @@ import { Link } from 'react-router-dom';
 import {
   UserGroupIcon,
   BriefcaseIcon,
-  AcademicCapIcon,
   CalendarIcon,
-  ChatBubbleLeftRightIcon,
-  ChartBarIcon,
-  NewspaperIcon,
-  BuildingOffice2Icon,
-  DocumentCheckIcon,
-  ShieldCheckIcon,
-  GiftIcon,
   ArrowRightIcon,
   SparklesIcon,
-  BellIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTenant } from '../../contexts/TenantContext';

@@ -16,6 +16,11 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import RequestMentorshipButton from '../RequestMentorshipButton';
+import { useAuth } from '../../../contexts/AuthContext';
+import { useApproval } from '../../../hooks/useApproval';
+import { useFeatureFlag } from '../../../hooks/useFeatureFlag';
+import { useCreateMentorshipRequest } from '../../../hooks/useMentorshipMutations';
 
 // Mock react-hot-toast
 jest.mock('react-hot-toast', () => ({
@@ -66,15 +71,7 @@ jest.mock('lucide-react', () => ({
   Loader2: () => <svg data-testid="loader-icon" aria-hidden="true" />,
 }));
 
-// Require mocked modules to set implementations in beforeEach
-const { useAuth } = require('../../../contexts/AuthContext');
-const { useApproval } = require('../../../hooks/useApproval');
-const { useFeatureFlag } = require('../../../hooks/useFeatureFlag');
-const { useCreateMentorshipRequest } = require('../../../hooks/useMentorshipMutations');
-
 const mockMutateAsync = jest.fn();
-
-import RequestMentorshipButton from '../RequestMentorshipButton';
 
 describe('RequestMentorshipButton', () => {
   beforeEach(() => {
@@ -141,7 +138,7 @@ describe('RequestMentorshipButton', () => {
     // The component uses setTimeout(0) to focus messageRef
     await waitFor(() => {
       const messageTextarea = screen.getByTestId('mentorship-request-message');
-      expect(document.activeElement).toBe(messageTextarea);
+      expect(messageTextarea).toHaveFocus();
     });
   });
 
@@ -210,8 +207,7 @@ describe('RequestMentorshipButton', () => {
 
     // Initial character count should be 0/1000
     // The count text is split across multiple text nodes, so use textContent
-    const countEl = document.getElementById('mentorship-message-count');
-    expect(countEl).not.toBeNull();
+    const countEl = screen.getByTestId('mentorship-message-count');
     expect(countEl.textContent.replace(/\s+/g, '')).toBe('0/1000');
 
     // Type some text and verify count updates

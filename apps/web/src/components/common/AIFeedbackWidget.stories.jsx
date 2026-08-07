@@ -1,10 +1,12 @@
 import { AIFeedbackWidget } from "./AIFeedbackWidget";
 
-export default {
+const AIFeedbackWidgetStories = {
   title: "Common/AIFeedbackWidget",
   component: AIFeedbackWidget,
   tags: ["autodocs"],
 };
+
+export default AIFeedbackWidgetStories;
 
 export const Default = {
   args: {
