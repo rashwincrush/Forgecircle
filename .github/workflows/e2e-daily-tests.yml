@@ -398,7 +398,7 @@ jobs:
           EOF
 
       - name: Upload test reports
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: steps.check-secrets.outputs.has_secrets == 'true' && always()
         with:
           name: e2e-test-reports-${{ github.run_number }}
@@ -406,7 +406,7 @@ jobs:
           retention-days: 30
 
       - name: Upload Playwright report
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: steps.check-secrets.outputs.has_secrets == 'true' && always()
         with:
           name: playwright-report-${{ github.run_number }}
@@ -414,7 +414,7 @@ jobs:
           retention-days: 30
 
       - name: Upload screenshots
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: steps.check-secrets.outputs.has_secrets == 'true' && failure()
         with:
           name: playwright-screenshots-${{ github.run_number }}

@@ -101,7 +101,7 @@ jobs:
           E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
 
       - name: Upload smoke test report
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: steps.check-secrets.outputs.has_secrets == 'true' && always()
         with:
           name: smoke-playwright-report
@@ -109,7 +109,7 @@ jobs:
           retention-days: 14
 
       - name: Upload smoke test results (failures)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: steps.check-secrets.outputs.has_secrets == 'true' && failure()
         with:
           name: smoke-test-results
@@ -163,7 +163,7 @@ jobs:
           E2E_SUPER_ADMIN_PASSWORD: ${{ secrets.E2E_SUPER_ADMIN_PASSWORD }}
 
       - name: Upload full test HTML report
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
           name: full-playwright-report
@@ -171,7 +171,7 @@ jobs:
           retention-days: 14
 
       - name: Upload failed test artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: failure()
         with:
           name: full-test-failures

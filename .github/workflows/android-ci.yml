@@ -53,7 +53,7 @@ jobs:
         run: ./gradlew testDebugUnitTest
 
       - name: Upload debug APK
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: android-debug-apk-${{ github.sha }}
           path: ForgeCircle-Android/app/build/outputs/apk/debug/
@@ -95,7 +95,7 @@ jobs:
 
       - name: Upload lint reports
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: android-lint-reports-${{ github.sha }}
           path: |
