@@ -151,11 +151,20 @@
 ### Bonus finding/fix
 - `directory_profiles_base` enum cast was a latent P0-ish bug that would break any tenant containing platform admin / account manager / CSM profiles. The text cast unblocks the directory globally.
 
+### P2-4. Complete profile tab navigation scroll-spy
+- Status: Verified by code inspection (no code changes required).
+- Evidence:
+  - `ProfileTabNav.jsx` uses `IntersectionObserver` with `rootMargin: '-120px 0px -60% 0px'` and threshold 0.
+  - Each `tab.key` is observed from `sectionRefs.current[tab.key]` and `data-section-key` is set on the element.
+  - Active tab updates to the first visible (top-most) intersecting section.
+  - Clicking a tab calls `scrollIntoView({ behavior: 'smooth', block: 'start' })` and sets active.
+  - Tabs render as accessible buttons with `aria-current`.
+- Note: Live browser/E2E verification was not run in this session.
+
 ## Remaining queue (not yet fixed)
 
 - **P1-5 (UI).** Directory moderation queue component and `/admin/directory/moderation` route.
 - **P1-6.** Public profile RPC return shape is now largely fixed (P0-1 returns more fields), but `AlumniProfile.js` still makes multiple fallback calls.
-- **P2-4.** Complete profile tab navigation scroll-spy.
 - **P2-5.** Improve Android directory parity.
 
 ---
