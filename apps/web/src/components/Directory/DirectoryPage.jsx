@@ -134,7 +134,8 @@ export default function DirectoryPage() {
   const loading = dirLoading;
 
   const getNormalizedProfileRole = useCallback((raw = {}) => {
-    return String(raw.role || raw.user_role || raw.app_role || '')
+    // Profiles.primary_role is the canonical role; directory views expose it as `role`.
+    return String(raw.role || raw.primary_role || '')
       .toLowerCase()
       .trim();
   }, []);
@@ -154,7 +155,7 @@ export default function DirectoryPage() {
 
   const isEmployerProfile = useCallback((raw = {}) => {
     const normalizedRole = getNormalizedProfileRole(raw);
-    return !!(raw.is_employer || normalizedRole === 'employer');
+    return normalizedRole === 'employer';
   }, [getNormalizedProfileRole]);
 
   // Normalization helper: lowercase, strip dots & ampersands, collapse whitespace

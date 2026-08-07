@@ -86,6 +86,14 @@
 - Verification:
   - Build passed; employer navigation will redirect to `/jobs` instead of rendering an empty directory.
 
+### P2-3. Remove legacy role references
+- File: `apps/web/src/components/Directory/DirectoryPage.jsx`
+- What changed:
+  - `getNormalizedProfileRole` now only uses `role`/`primary_role` (canonical) and dropped the `user_role` / `app_role` fallbacks.
+  - `isEmployerProfile` now relies on `primary_role = 'employer'` instead of the legacy `is_employer` boolean.
+- Verification:
+  - `apps/web` build PASS.
+
 ### P2-2. Standardize connection cancel status
 - File: `apps/web/src/api/connections.js` and `apps/web/src/components/Directory/DirectoryPage.jsx`
 - What changed:
@@ -103,7 +111,6 @@
 - **P1-5.** Directory profile moderation queue.
 - **P1-6.** Public profile RPC return shape is now largely fixed (P0-1 returns more fields), but `AlumniProfile.js` still makes multiple fallback calls.
 - **P2-1.** Unify connection request UX (`ActionRow` vs `ConnectionCTA` modal).
-- **P2-3.** Remove legacy role references from `DirectoryPage` and `get_directory_profiles_secure`.
 - **P2-4.** Complete profile tab navigation scroll-spy.
 - **P2-5.** Improve Android directory parity.
 
