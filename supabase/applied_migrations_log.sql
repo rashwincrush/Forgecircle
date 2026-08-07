@@ -23793,3 +23793,11 @@ GRANT SELECT ON public.directory_profiles_base TO service_role;
 -- Verification: All functions created successfully. Migration archived.
 -- =============================================================================
 
+
+-- 2026-08-10: placement_pipeline_remaining_fixes
+-- Applied via Supabase MCP apply_migration
+-- Fixes: 6 issues (1 P1 RPC, 1 P1 function, 1 P2 index, 1 P2 RPC, 1 P3 RPC, 1 P3 RPC)
+-- Verification: All 6 fixes verified via pg_get_functiondef + pg_indexes queries
+-- DB Health: sd_unsafe_search_path=0 PASS, duplicate_index=0 PASS
+-- Frontend: lint PASS (exit 0), offer_declined status added to 4 files
+-- Frontend files updated: placementValidation.js, ApplicantPipelineTable.jsx, StudentPlacementStatusSection.jsx, placementApi.js

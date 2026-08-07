@@ -291,6 +291,8 @@ export default function StudentPlacementStatusSection() {
                   className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
                     app.placement_status === 'rejected'
                       ? 'bg-red-100 text-red-800'
+                      : app.placement_status === 'offer_declined'
+                      ? 'bg-orange-100 text-orange-800'
                       : app.placement_status === 'hired' || app.placement_status === 'offered'
                       ? 'bg-green-100 text-green-800'
                       : 'bg-gray-100 text-gray-700'

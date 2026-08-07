@@ -787,6 +787,7 @@ export async function notifyPlacementStatusChange(applicationId, applicantId, ne
       offered: `You have received a placement offer for ${driveTitle}! Check your placement status page to respond.`,
       hired: `Congratulations! You have been hired through ${driveTitle}!`,
       rejected: `Your application for ${driveTitle} has been updated. Check your placement status page for details.`,
+      offer_declined: `Your offer for ${driveTitle} has been recorded as declined. Contact the placement office if this is an error.`,
     };
     const message = messages[newStatus];
     if (!message) return { error: null };
