@@ -23762,3 +23762,11 @@ GRANT SELECT ON public.directory_profiles_base TO service_role;
 --   performance advisors: all unindexed FKs fixed, all auth_rls_initplan fixed.
 -- =============================================================================
 
+
+-- 2026-08-10: placement_officer_rls_and_pipeline_fixes
+-- Applied via Supabase MCP apply_migration
+-- Fixes: 8 issues (3 P0 RPC, 3 P0 RLS, 1 P1 RPC, 1 P3 trigger)
+-- Verification: All 8 fixes verified via pg_get_functiondef + pg_policies queries
+-- DB Health: auth_rls_initplan=0 PASS, multiple_permissive=0 PASS, sd_unsafe_search_path=0 PASS,
+--            rls_enabled_no_policy=0 PASS, for_all_missing_using=0 PASS, is_admin_like=1 PASS
+-- Follow-up: fix_student_placement_profiles_auth_uid_pattern (same day, fixed auth.uid() pattern)

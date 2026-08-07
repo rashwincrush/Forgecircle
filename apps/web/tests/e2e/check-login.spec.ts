@@ -30,9 +30,7 @@ test.describe('Login smoke — all roles', () => {
     await expect(page).toHaveURL(/\/(dashboard|student-dashboard|onboarding)/, { timeout: 15000 });
   });
 
-  // Employer account (forgeash83@gmail.com) may have a different password than
-  // CANONICAL_TEST_PASSWORD. Mark as fixme until the account is reset.
-  test.fixme('employer can log in and reach dashboard', async ({ page }) => {
+  test('employer can log in and reach dashboard', async ({ page }) => {
     await loginAs(page, 'employer');
     await expect(page).toHaveURL(/\/(dashboard|employer-dashboard|onboarding|security\/mfa-required)/, { timeout: 20000 });
   });

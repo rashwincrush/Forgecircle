@@ -3,7 +3,7 @@
  */
 import { test, expect, type Page, type ConsoleMessage } from '@playwright/test';
 
-const BASE_URL = process.env.INSPECTOR_BASE_URL || 'http://localhost:3173';
+const BASE_URL = process.env.INSPECTOR_BASE_URL || 'http://localhost:3000';
 const EMAIL = 'anil.kumar@forgecircle.edu';
 const PASSWORD = 'ForgeP1lot2026!';
 
@@ -41,7 +41,7 @@ test('Placement Officer — Full Role Lifecycle Inspection', async ({ page, cont
 
   console.log('[1/8] Navigating to login page...');
   await page.goto(`${BASE_URL}/login?test-mode=1`);
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('domcontentloaded');
   await page.waitForTimeout(1000);
 
   console.log('[2/8] Entering credentials...');
@@ -55,7 +55,7 @@ test('Placement Officer — Full Role Lifecycle Inspection', async ({ page, cont
   console.log('[3/8] Submitting login...');
   await page.locator('button[type="submit"]').first().click();
   await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 30000 });
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('domcontentloaded');
   await page.waitForTimeout(2000);
 
   const currentUrl = page.url();
@@ -82,7 +82,7 @@ test('Placement Officer — Full Role Lifecycle Inspection', async ({ page, cont
   // Placement officer has NO admin.console.access — verify admin routes are blocked
   console.log('\n[5/8] Navigating to /admin (should be blocked — no admin.console.access)...');
   await page.goto(`${BASE_URL}/admin`);
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('domcontentloaded');
   await page.waitForTimeout(2000);
   console.log(`  → URL: ${page.url()}`);
   await page.screenshot({ path: `placement-inspector-02-admin.png`, fullPage: true });
@@ -90,7 +90,7 @@ test('Placement Officer — Full Role Lifecycle Inspection', async ({ page, cont
 
   console.log('\n[6/8] Navigating to /admin-dashboard (should be blocked)...');
   await page.goto(`${BASE_URL}/admin-dashboard`);
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('domcontentloaded');
   await page.waitForTimeout(2000);
   console.log(`  → URL: ${page.url()}`);
   await page.screenshot({ path: `placement-inspector-03-admin-dash.png`, fullPage: true });
@@ -98,7 +98,7 @@ test('Placement Officer — Full Role Lifecycle Inspection', async ({ page, cont
 
   console.log('\n[7/8] Navigating to /placement-dashboard (should work)...');
   await page.goto(`${BASE_URL}/placement-dashboard`);
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('domcontentloaded');
   await page.waitForTimeout(2000);
   console.log(`  → URL: ${page.url()}`);
   console.log(`  → RPC calls: ${telemetry.rpcCalls.length}`);
@@ -107,7 +107,7 @@ test('Placement Officer — Full Role Lifecycle Inspection', async ({ page, cont
 
   console.log('\n[8/8] Navigating to /jobs/manage (should work — has jobs.post)...');
   await page.goto(`${BASE_URL}/jobs/manage`);
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('domcontentloaded');
   await page.waitForTimeout(2000);
   console.log(`  → URL: ${page.url()}`);
   console.log(`  → Total RPC calls: ${telemetry.rpcCalls.length}`);
