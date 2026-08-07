@@ -351,7 +351,7 @@ class _RoleSelector extends StatelessWidget {
       UserRole.placementOfficer => Icons.work_outline,
       UserRole.employer => Icons.business,
       UserRole.admin => Icons.admin_panel_settings,
-      UserRole.superAdmin => Icons.shield,
+      UserRole.instituteAdmin => Icons.shield,
     };
   }
 }

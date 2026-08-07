@@ -30,7 +30,7 @@ abstract final class UserRoleResolver {
       UserRole.placementOfficer => '/placement-officer',
       UserRole.employer => '/employer',
       UserRole.admin => '/admin',
-      UserRole.superAdmin => '/super-admin',
+      UserRole.instituteAdmin => '/institute-admin',
     };
   }
 

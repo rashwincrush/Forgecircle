@@ -480,7 +480,7 @@ const AdminSettings = () => {
       superAdminOnly: false,
     },
     {
-      name: 'Super Admin',
+      name: 'Platform Owner',
       icon: ShieldCheckIcon,
       component: <SuperAdminPanel />,
       permission: 'platform.tenants.manage',

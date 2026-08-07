@@ -35,8 +35,9 @@ export const ALL_ROLES = [...PLATFORM_ROLES, ...TENANT_ROLES];
  * UI labels for canonical roles.
  * Each canonical role has a distinct, non-generic display label.
  * Long role names use abbreviations as the primary label.
- * `super_admin` and `owner` are retained as legacy UI-only aliases for
- * backward compatibility but are NOT canonical roles.
+ * `super_admin` and `owner` were legacy aliases — super_admin has been
+ * consolidated into institute_admin (the tenant-layer super admin).
+ * platform_owner remains the platform-layer super admin (separate).
  */
 export const ROLE_LABELS = {
   // Tenant roles
@@ -54,9 +55,6 @@ export const ROLE_LABELS = {
   account_manager: 'AM',
   implementation_officer: 'IO',
   platform_support: 'Platform Support',
-  // Legacy UI-only aliases (not canonical — kept for backward compat)
-  super_admin: 'Super Admin',
-  owner: 'Owner',
 };
 
 /**

@@ -13,9 +13,9 @@ const CANONICAL_TENANT_ROLES = [
   'institute_owner',
 ];
 
-// UI may still use 'super_admin' as a legacy label for the top-level tenant owner.
+// super_admin was consolidated into institute_admin (tenant-layer super admin).
 const LEGACY_TO_CANONICAL = {
-  super_admin: 'institute_owner',
+  super_admin: 'institute_admin',
 };
 
 /**

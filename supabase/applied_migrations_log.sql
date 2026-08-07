@@ -23807,3 +23807,29 @@ GRANT SELECT ON public.directory_profiles_base TO service_role;
 -- 2. fix_withdraw_placement_offer_notification_type — Changed notification type from 'offer_letter_received' to 'offer_withdrawn'
 -- Frontend fixes: AdminPlacementAuditTrailPage.jsx (2 missing ACTION_LABELS), placementApi.js (offer_declined in status filter + autoCloseExpiredDrives function), PlacementDashboard-V3.jsx (fire-and-forget auto-close call)
 -- Verification: lint PASS, CHECK constraint verified, notification type verified
+
+-- 2026-08-10: super_admin_to_institute_admin_consolidation
+-- Applied via Supabase MCP apply_migration
+-- RCA: super_admin was removed from enums/profiles but 27 feature_role_permissions rows,
+--   3 broken functions (profiles.role column dropped), dead table, and 48+ frontend files
+--   still referenced it. is_super_admin() was repurposed to check platform_owner (correct).
+-- Changes:
+--   1. Copied 27 super_admin permissions to institute_admin (now 43 total, was 16)
+--   2. Deleted all super_admin rows from feature_role_permissions (0 remaining)
+--   3. Fixed admin_block_user: replaced broken 'SELECT role FROM profiles' with is_admin_like()
+--   4. Fixed admin_unblock_user: same fix
+--   5. Rewrote count_super_admins: now counts platform_owner memberships (was querying dropped column)
+--   6. Cleaned get_job_application_resume_path_for_viewer: replaced 'super_admin' with 'institute_admin' in IN() list
+--   7. Dropped super_admin_role_changes table (0 rows, 12 RI triggers) + approve/request functions (dead code)
+-- Frontend changes:
+--   - roleLabels.js: removed super_admin legacy alias
+--   - roleIdentity.js: updated isSuperAdmin docs, added isInstituteAdmin()
+--   - changeUserRole.js: super_admin → institute_admin mapping
+--   - SuperAdminPanel.js: UI labels "Super Admin" → "Platform Owner"
+--   - AdminSettings.js: tab label "Super Admin" → "Platform Owner"
+--   - admin-invite-user/index.ts: replaced super_admin with institute_admin in ALLOWED_ROLES
+--   - i18n: removed superAdmin key from en/hi/ar/bn/ml/ta locales
+--   - Flutter: user_role.dart, dashboard_screen.dart, role_dashboard_content.dart, signup_screen.dart,
+--     app_router.dart, user_role_resolver.dart, app_colors.dart — all superAdmin → instituteAdmin
+--   - Kotlin: Role.kt — SUPER_ADMIN → INSTITUTE_ADMIN with legacy fallback
+-- Verification: lint PASS (exit 0), super_admin rows=0, institute_admin perms=43, broken functions=0 fixed

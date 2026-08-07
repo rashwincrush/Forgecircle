@@ -83,8 +83,8 @@ abstract final class AppColors {
   /// Accent for the admin role.
   static const Color roleAdmin = Color(0xFFEF4444);
 
-  /// Accent for the super_admin role.
-  static const Color roleSuperAdmin = Color(0xFFDC2626);
+  /// Accent for the institute_admin role.
+  static const Color roleInstituteAdmin = Color(0xFFDC2626);
 
   /// Returns the accent [Color] for a given role name.
   ///
@@ -96,7 +96,8 @@ abstract final class AppColors {
       'placement_officer' => rolePlacementOfficer,
       'employer' => roleEmployer,
       'admin' => roleAdmin,
-      'super_admin' => roleSuperAdmin,
+      'institute_admin' => roleInstituteAdmin,
+      'super_admin' => roleInstituteAdmin, // legacy fallback
       _ => primary,
     };
   }

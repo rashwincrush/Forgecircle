@@ -41,15 +41,14 @@ const ALLOWED_ROLES = new Set([
   "employer",
   "admin",
   "placement_officer",
-  "super_admin",
+  "institute_admin",
   "institute_owner",
 ]);
 
 // Canonical tenant role target from the sanitized legacy role. Legacy
 // public.app_role_enum values are mapped to forge.tenant_role_enum values.
-// super_admin is a legacy global/admin role that no longer exists as a tenant
-// role; it is normalized to institute_admin. institute_owner maps directly.
-// Unknown / legacy 'member' falls back to the least-privilege viewer role.
+// super_admin was consolidated into institute_admin (the tenant-layer super admin).
+// institute_owner maps directly. Unknown / legacy 'member' falls back to the least-privilege viewer role.
 const LEGACY_TO_TENANT_ROLE: Record<string, string> = {
   "student": "student",
   "alumni": "alumni",
@@ -57,6 +56,7 @@ const LEGACY_TO_TENANT_ROLE: Record<string, string> = {
   "admin": "admin",
   "placement_officer": "placement_officer",
   "super_admin": "institute_admin",
+  "institute_admin": "institute_admin",
   "institute_owner": "institute_owner",
 };
 

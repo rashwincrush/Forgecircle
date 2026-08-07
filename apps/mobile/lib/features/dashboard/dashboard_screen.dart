@@ -263,7 +263,7 @@ class DashboardScreen extends ConsumerWidget {
             accent: accent,
           ),
         ],
-      UserRole.superAdmin => [
+      UserRole.instituteAdmin => [
           _QuickActionTile(
             icon: Icons.people_alt_outlined,
             label: 'All Users',
@@ -412,7 +412,7 @@ class DashboardScreen extends ConsumerWidget {
             countGetter: _getMentors,
           ),
         ],
-      UserRole.superAdmin => [
+      UserRole.instituteAdmin => [
           const SecondaryStatItem(
             icon: Icons.group_outlined,
             label: 'Groups',
@@ -449,7 +449,7 @@ class DashboardScreen extends ConsumerWidget {
       UserRole.placementOfficer => Icons.work_outline,
       UserRole.employer => Icons.business,
       UserRole.admin => Icons.admin_panel_settings,
-      UserRole.superAdmin => Icons.shield,
+      UserRole.instituteAdmin => Icons.shield,
     };
   }
 

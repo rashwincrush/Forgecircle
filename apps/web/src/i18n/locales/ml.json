@@ -954,7 +954,6 @@
     "failedEndImpersonation": "प्रतिरूपण समाप्त करने में विफल: {{error}}"
   },
   "roles": {
-    "superAdmin": "सुपर एडमिन",
     "admin": "प्रशासक",
     "employer": "नियोक्ता",
     "student": "छात्र",

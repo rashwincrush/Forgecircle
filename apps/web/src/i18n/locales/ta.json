@@ -954,7 +954,6 @@
     "failedEndImpersonation": "போலியாகச் செயல்படுதலை முடிக்க முடியவில்லை: {{error}}"
   },
   "roles": {
-    "superAdmin": "சூப்பர் நிர்வாகி",
     "admin": "நிர்வாகி",
     "employer": "வேலை வழங்குநர்",
     "student": "மாணவர்",

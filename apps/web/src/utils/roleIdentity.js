@@ -105,11 +105,10 @@ export const isAdmin = (roleOrContext) => {
 };
 
 /**
- * Identity check: is the role a super-admin-level role?
- * Checks canonical super-admin roles directly (no more platform_owner alias).
- * Super-admin-level: platform_owner, platform_admin only.
- * RC-2 fix (2026-08-02): Removed institute_owner — it is a TENANT role (priority 70,
- * layer 'tenant' in role_catalog) and should NOT be treated as a platform super admin.
+ * Identity check: is the role a platform-super-admin-level role?
+ * Platform super-admin: platform_owner, platform_admin only.
+ * NOTE: institute_admin is the TENANT-layer super admin (highest tenant role),
+ * but is NOT a platform super admin. These are separate layers.
  * For authorization, use capabilityAdapter.canPerformSuperAdminActions() instead.
  * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
  * @returns {boolean}
@@ -117,6 +116,18 @@ export const isAdmin = (roleOrContext) => {
 export const isSuperAdmin = (roleOrContext) => {
   const role = toRole(roleOrContext);
   return role === 'platform_owner' || role === 'platform_admin';
+};
+
+/**
+ * Identity check: is the role the tenant-layer super admin?
+ * institute_admin is the highest-privilege TENANT role (the former super_admin
+ * within the tenant layer). platform_owner is a separate platform-layer role.
+ * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
+ * @returns {boolean}
+ */
+export const isInstituteAdmin = (roleOrContext) => {
+  const role = toRole(roleOrContext);
+  return role === 'institute_admin';
 };
 
 /**

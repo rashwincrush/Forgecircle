@@ -84,7 +84,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
       });
 
       toast.success(
-        `Role change request created. Another super admin must approve this change before it takes effect.`,
+        `Role change request created. Another platform owner must approve this change before it takes effect.`,
         { duration: 6000 }
       );
 
@@ -162,7 +162,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
     <div className="space-y-6">
       <div className="bg-[var(--fc-surface)] p-6 rounded-lg shadow-md border border-[var(--fc-border)]">
         <h4 className="text-lg font-semibold text-[var(--fc-text-body)] mb-4 flex items-center">
-          <KeyIcon className="h-6 w-6 mr-2 text-[var(--fc-primary)]" /> Assign Super Admin Role
+          <KeyIcon className="h-6 w-6 mr-2 text-[var(--fc-primary)]" /> Assign Platform Owner Role
         </h4>
         <div className="flex items-center space-x-3 mb-6">
           <input
@@ -181,7 +181,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
           </button>
         </div>
 
-        <h4 className="text-lg font-semibold text-[var(--fc-text-body)] mb-2">Current Admins & Super Admins</h4>
+        <h4 className="text-lg font-semibold text-[var(--fc-text-body)] mb-2">Current Admins & Platform Owners</h4>
         {loading && adminUsers.length === 0 ? (
           <div className="flex justify-center items-center py-10">
             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[var(--fc-primary)]"></div>
@@ -208,7 +208,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
                     <button
                       onClick={() => {
                         if (isSuperAdminRole(admin.role) && adminUsers.filter(u => isSuperAdminRole(u.role)).length <= 1) {
-                          toast.error('Cannot revoke the last super admin. Promote another user first.');
+                          toast.error('Cannot revoke the last platform owner. Promote another user first.');
                           return;
                         }
                         setSelectedUserForRoleChange(admin);
@@ -220,7 +220,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
                           : 'border-[var(--fc-primary)] text-[var(--fc-primary-text)] bg-[var(--fc-surface)] hover:bg-[var(--fc-primary-soft)]'
                       }`}
                     >
-                      {isSuperAdminRole(admin.role) ? 'Revoke Super Admin' : 'Make Super Admin'}
+                      {isSuperAdminRole(admin.role) ? 'Revoke Platform Owner' : 'Make Platform Owner'}
                     </button>
                   )}
                 </div>
@@ -238,7 +238,7 @@ const ManageSuperAdmins = ({ isSuperAdmin }) => {
             Pending Role Change Requests ({pendingRequests.length})
           </h4>
           <p className="text-sm text-[var(--fc-text-muted)] mb-4">
-            The following super admin role changes require approval from a second super admin.
+            The following platform owner role changes require approval from a second platform owner.
             You cannot approve your own requests.
           </p>
           <ul className="divide-y divide-[var(--fc-border)]">

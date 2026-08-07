@@ -134,9 +134,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             const DashboardScreen(role: UserRole.admin),
       ),
       GoRoute(
-        path: '/super-admin',
+        path: '/institute-admin',
         builder: (context, state) =>
-            const DashboardScreen(role: UserRole.superAdmin),
+            const DashboardScreen(role: UserRole.instituteAdmin),
       ),
       // ── Directory module ────────────────────────────────────────────
       GoRoute(

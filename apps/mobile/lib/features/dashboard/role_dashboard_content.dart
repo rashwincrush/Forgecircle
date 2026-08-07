@@ -47,7 +47,7 @@ class RoleDashboardContent extends ConsumerWidget {
         _OfficerContent(stats: stats, accent: accent),
       UserRole.employer => _EmployerContent(stats: stats, accent: accent),
       UserRole.admin => _AdminContent(stats: stats, accent: accent),
-      UserRole.superAdmin => _SuperAdminContent(stats: stats, accent: accent),
+      UserRole.instituteAdmin => _SuperAdminContent(stats: stats, accent: accent),
     };
   }
 }

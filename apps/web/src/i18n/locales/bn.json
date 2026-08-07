@@ -954,7 +954,6 @@
     "failedEndImpersonation": "ছদ্মবেশ শেষ করতে ব্যর্থ: {{error}}"
   },
   "roles": {
-    "superAdmin": "সুপার অ্যাডমিন",
     "admin": "অ্যাডমিনিস্ট্রেটর",
     "employer": "নিয়োগকর্তা",
     "student": "ছাত্র",
