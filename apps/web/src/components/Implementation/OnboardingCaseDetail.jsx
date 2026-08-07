@@ -131,24 +131,15 @@ export default function OnboardingCaseDetail() {
     if (!noteText.trim() || !session) return;
     setAddingNote(true);
     try {
-      // Append note to step_state.notes array
-      const existingNotes = session.step_state?.notes || [];
-      const newNote = {
-        text: noteText.trim(),
-        timestamp: new Date().toISOString(),
-      };
-      const { error: updateErr } = await supabase
-        .from('onboarding_sessions')
-        .update({
-          step_state: {
-            ...session.step_state,
-            notes: [...existingNotes, newNote],
-          },
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', session.id);
-
-      if (updateErr) throw updateErr;
+      // CF-5 FIX: Use the add_onboarding_note RPC instead of direct table update
+      // This ensures the note is written through the audit trail (platform_role_audit_log)
+      const { data, error: rpcError } = await supabase
+        .rpc('add_onboarding_note', {
+          p_session_id: session.id,
+          p_note_text: noteText.trim(),
+        });
+      if (rpcError) throw rpcError;
+      if (!data?.success) throw new Error(data?.error || 'Failed to add note');
       setNoteText('');
       // Refresh session data
       fetchCase();

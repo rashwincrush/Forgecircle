@@ -21,6 +21,58 @@ import '@testing-library/jest-dom';
 
 import GuidedTour from '../GuidedTour';
 
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key, options) => {
+      const map = {
+        'sandbox.tour.step': 'Tour Step {{current}} of {{total}}',
+        'sandbox.tour.skip': 'Skip tour ✕',
+        'sandbox.tour.back': '← Back',
+        'sandbox.tour.finish': 'Finish & explore →',
+        'sandbox.tour.step0Title': 'Welcome to your sandbox!',
+        'sandbox.tour.step0Body': "Let's take a quick tour of what ForgeCircle can do.",
+        'sandbox.tour.step0Action': 'Start the tour',
+        'sandbox.tour.step1Title': 'Alumni Directory',
+        'sandbox.tour.step1Body': 'Browse and search your alumni network.',
+        'sandbox.tour.step1Action': 'View directory',
+        'sandbox.tour.step2Title': 'Events',
+        'sandbox.tour.step2Body': 'Create and manage alumni events.',
+        'sandbox.tour.step2Action': 'Continue',
+        'sandbox.tour.step3Title': 'Events',
+        'sandbox.tour.step3Body': 'Manage your events.',
+        'sandbox.tour.step3Action': 'Continue',
+        'sandbox.tour.step4Title': 'Jobs',
+        'sandbox.tour.step4Body': 'Post and browse job opportunities.',
+        'sandbox.tour.step4Action': 'Continue',
+        'sandbox.tour.step5Title': 'Mentorship',
+        'sandbox.tour.step5Body': 'Connect alumni with students for mentorship.',
+        'sandbox.tour.step5Action': 'Continue',
+        'sandbox.tour.step6Title': 'Languages',
+        'sandbox.tour.step6Body': 'Try different languages.',
+        'sandbox.tour.step6Action': 'Try a language',
+        'sandbox.tour.step7Title': 'Roles',
+        'sandbox.tour.step7Body': 'Switch between roles.',
+        'sandbox.tour.step7Action': 'Try a role',
+        'sandbox.tour.step8Title': 'Export',
+        'sandbox.tour.step8Body': 'Export your data.',
+        'sandbox.tour.step8Action': 'Continue',
+        'sandbox.tour.step9Title': 'Security',
+        'sandbox.tour.step9Body': 'Review security features.',
+        'sandbox.tour.step9Action': 'Finish & explore',
+      };
+      let result = map[key] || key;
+      if (options) {
+        Object.keys(options).forEach((opt) => {
+          if (opt !== 'defaultValue') {
+            result = result.replace(new RegExp(`{{${opt}}}`, 'g'), options[opt]);
+          }
+        });
+      }
+      return result;
+    },
+  }),
+}));
+
 const defaultProps = {
   step: 0,
   totalSteps: 10,

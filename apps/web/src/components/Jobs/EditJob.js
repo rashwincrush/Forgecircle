@@ -141,7 +141,7 @@ const EditJob = () => {
     } finally {
       setLoading(false);
     }
-  }, [id, user, navigate, location.pathname]);
+  }, [id, user, navigate]);
 
   // Kick off the fetch only after the guard renders our child
   useEffect(() => {

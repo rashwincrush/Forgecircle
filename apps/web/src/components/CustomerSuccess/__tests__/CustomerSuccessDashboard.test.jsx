@@ -20,6 +20,14 @@ jest.mock('react-router-dom', () => ({
   useLocation: () => ({ pathname: '/customer-success' }),
 }));
 
+// Mock AuthContext
+jest.mock('../../../contexts/AuthContext', () => ({
+  useAuth: () => ({
+    profile: { full_name: 'Test CSM' },
+    hasAnyPermission: () => true,
+  }),
+}));
+
 // Mock supabase
 jest.mock('../../../utils/supabase', () => ({
   supabase: {

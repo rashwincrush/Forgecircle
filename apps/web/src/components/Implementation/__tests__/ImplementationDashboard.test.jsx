@@ -24,6 +24,7 @@ jest.mock('react-router-dom', () => ({
 jest.mock('../../../contexts/AuthContext', () => ({
   useAuth: () => ({
     profile: { full_name: 'Test Implementer' },
+    hasAnyPermission: () => true,
   }),
 }));
 

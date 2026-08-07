@@ -25,7 +25,6 @@ const RejectionPage = () => {
         // select on profiles fails with CLS "permission denied for table profiles"
         const data = await getMyProfileFull();
 
-        if (error) throw error;
         setRejectionReason(data.rejection_reason || 'Your registration was rejected by an administrator.');
       } catch (err) {
         logger.error('Error fetching rejection reason:', err);

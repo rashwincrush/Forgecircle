@@ -109,6 +109,7 @@ export function sanitizeUrl(url, allowedSchemes = ['http', 'https', 'mailto']) {
   }
 
   // Check for dangerous schemes
+  // eslint-disable-next-line no-script-url
   const dangerousSchemes = ['javascript:', 'data:', 'vbscript:', 'file:'];
   for (const scheme of dangerousSchemes) {
     if (trimmed.toLowerCase().startsWith(scheme)) {

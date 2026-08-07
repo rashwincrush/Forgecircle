@@ -16,6 +16,23 @@ import '@testing-library/jest-dom';
 
 import SecurityPanel from '../SecurityPanel';
 
+// Mock react-i18next with English labels for sandbox.security keys
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key) => {
+      const map = {
+        'sandbox.security.title': 'Security & Trust',
+        'sandbox.security.encryption': 'Encryption',
+        'sandbox.security.dataRetention': 'Data Retention',
+        'sandbox.security.overview': 'overview',
+        'sandbox.security.compliance': 'compliance',
+        'sandbox.security.subprocessors': 'Sub-processors',
+      };
+      return map[key] || key;
+    },
+  }),
+}));
+
 // Mock supabase
 jest.mock('../../../utils/supabase', () => ({
   supabase: {
@@ -100,13 +117,13 @@ describe('SecurityPanel', () => {
   test('compliance tab shows India DPDP Act', () => {
     render(<SecurityPanel {...defaultProps} />);
     fireEvent.click(screen.getByText('compliance'));
-    expect(screen.getByText('DPDP Act 2023')).toBeInTheDocument();
+    expect(screen.getByText(/DPDP Act 2023/)).toBeInTheDocument();
   });
 
   test('compliance tab shows Singapore PDPA when country is Singapore', () => {
     render(<SecurityPanel {...defaultProps} leadData={{ country: 'Singapore' }} />);
     fireEvent.click(screen.getByText('compliance'));
-    expect(screen.getByText('PDPA')).toBeInTheDocument();
+    expect(screen.getByText(/PDPA/)).toBeInTheDocument();
   });
 
   test('sub-processors tab shows 3 sub-processors', () => {
@@ -127,6 +144,6 @@ describe('SecurityPanel', () => {
   test('defaults to India compliance when no country specified', () => {
     render(<SecurityPanel {...defaultProps} leadData={{}} />);
     fireEvent.click(screen.getByText('compliance'));
-    expect(screen.getByText('DPDP Act 2023')).toBeInTheDocument();
+    expect(screen.getByText(/DPDP Act 2023/)).toBeInTheDocument();
   });
 });

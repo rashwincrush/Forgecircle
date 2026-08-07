@@ -13,7 +13,6 @@ import React, { useState, useMemo } from 'react';
 import {
   MagnifyingGlassIcon,
   ChevronDownIcon,
-  LockClosedIcon,
   ChartBarIcon,
   EnvelopeIcon,
   AdjustmentsHorizontalIcon,
@@ -50,6 +49,8 @@ const CROWN_JEWELS = [
  * (since this is a sandbox showing the full product).
  */
 function filterItemForSandbox(item, role) {
+  // Sandbox: dashboard only visible to admin/institute_owner roles
+  if (item.path === '/dashboard' && !isAdmin(role)) return false;
   // Employer-only items: hidden for non-employers
   if (item.employerOnly && !isEmployer(role)) return false;
   // Employer-hidden items: hidden for employers
@@ -289,6 +290,9 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
 
       {/* 3. Navigation scroll region — mirrors v3-sidebar-nav */}
       <nav className="sandbox-sidebar-nav" aria-label="Main navigation">
+        <div className="sandbox-nav-section-title" style={{ marginTop: '0' }}>
+          {t('common.explore')}
+        </div>
         {visibleGroups.map((group) => {
           const isSingle = group.items.length === 1;
           const isCollapsed = collapsedGroups.has(group.id);
@@ -301,7 +305,7 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
               <button
                 key={group.id}
                 onClick={() => onSelectFeature(pathToFeature(item.path))}
-                className={`sandbox-nav-item ${isItemActive(item) ? 'active' : ''}`}
+                className={`sandbox-nav-item ${isItemActive(item) ? 'active bg-blue-50' : ''}`}
                 data-testid={item.testId}
               >
                 {Icon && <Icon className="sandbox-nav-item-icon" />}
@@ -339,7 +343,7 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
                       <button
                         key={item.path}
                         onClick={() => onSelectFeature(pathToFeature(item.path))}
-                        className={`sandbox-nav-item sandbox-nav-child ${isItemActive(item) ? 'active' : ''}`}
+                        className={`sandbox-nav-item sandbox-nav-child ${isItemActive(item) ? 'active bg-blue-50' : ''}`}
                         data-testid={item.testId}
                       >
                         {ItemIcon && <ItemIcon className="sandbox-nav-item-icon" />}
@@ -362,17 +366,18 @@ export default function SandboxSidebar({ activeFeature, onSelectFeature, activeR
           return (
             <div
               key={jewel.key}
-              className="sandbox-nav-item sandbox-nav-item-locked"
+              className="sandbox-nav-item sandbox-nav-item-locked cursor-not-allowed"
               title={t('sandbox.nav.availableInPaid')}
             >
               <Icon className="sandbox-nav-item-icon" />
               <span>{t(jewel.labelKey)}</span>
-              <LockClosedIcon
-                style={{ marginLeft: 'auto', width: '14px', height: '14px', color: 'var(--fc-text-light)' }}
-              />
+              <span style={{ marginLeft: 'auto' }}>🔒</span>
             </div>
           );
         })}
+        <div className="sandbox-nav-section-title" style={{ fontSize: '11px', color: 'var(--fc-text-light)', marginTop: '8px' }}>
+          {t('sandbox.nav.availableInPaid')}
+        </div>
       </nav>
     </aside>
   );

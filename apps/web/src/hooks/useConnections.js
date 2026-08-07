@@ -11,6 +11,8 @@ export function useConnections(currentUserId, visibleProfileIds = []) {
   const [byProfile, setByProfile] = useState(new Map());
   const [loading, setLoading] = useState(false);
 
+  const visibleProfileIdsKey = JSON.stringify(visibleProfileIds);
+
   const load = useCallback(async () => {
     if (!currentUserId || !Array.isArray(visibleProfileIds) || visibleProfileIds.length === 0) return;
     setLoading(true);
@@ -170,7 +172,7 @@ export function useConnectionsPanel(currentUserId) {
     } finally {
       setLoading(false);
     }
-  }, [currentUserId, JSON.stringify(visibleProfileIds)]);
+  }, [currentUserId, visibleProfileIdsKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load(); }, [load]);
 

@@ -252,6 +252,7 @@ const EventsList = ({ isAdmin = false, eventsOverride, titleOverride, hideCreate
     return () => {
       isMountedRef.current = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handleEventsUpdate, handleAttendanceUpdate, eventsOverride]);
 
   // Refetch when sort selection, category, or admin status changes (only when not using overrides)

@@ -164,7 +164,7 @@ export default function useDirectory({ query = '', filters = {}, sort = 'name_as
 
       return passesText && byYear && byDept && byDegree && byDesignation && byLocation;
     });
-  }, [all, query, filters, source]);
+  }, [all, query, filters]);
 
   const sorted = useMemo(() => {
     const arr = [...filtered];

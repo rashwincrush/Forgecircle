@@ -10,6 +10,7 @@ import com.forgecircle.core.domain.repository.JobRepository
 import com.forgecircle.core.domain.repository.MentorshipRepository
 import com.forgecircle.core.domain.repository.NotificationRepository
 import com.forgecircle.core.domain.repository.PlacementRepository
+import com.forgecircle.core.domain.repository.SupportRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -71,6 +72,7 @@ class DashboardViewModel @Inject constructor(
     private val adminRepository: AdminRepository,
     private val placementRepository: PlacementRepository,
     private val companyRepository: CompanyRepository,
+    private val supportRepository: SupportRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DashboardUiState())
@@ -132,8 +134,7 @@ class DashboardViewModel @Inject constructor(
                 DashboardStat("Pending Approvals", fetchPendingApprovalCount(), "apps", "warning", "admin/worklist"),
                 DashboardStat("Active Jobs", fetchJobCount(), "work", "info", "jobs"),
                 DashboardStat("Upcoming Events", fetchEventCount(), "event", "success", "events"),
-                // Reported Issues: no SupportRepository exists in the Android domain layer yet
-                DashboardStat("Reported Issues", "—", "shield", "danger", "admin/support"),
+                DashboardStat("Reported Issues", fetchReportedIssueCount(), "shield", "danger", "admin/support"),
                 DashboardStat("Unread Messages", fetchUnreadCount(), "message", "warning", "messages"),
             )
         }
@@ -257,6 +258,15 @@ class DashboardViewModel @Inject constructor(
             placed.toString()
         } catch (e: Exception) {
             Timber.w(e, "Failed to fetch placed student count")
+            "—"
+        }
+    }
+
+    private suspend fun fetchReportedIssueCount(): String {
+        return try {
+            supportRepository.getOpenTicketCount().toString()
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch reported issue count")
             "—"
         }
     }

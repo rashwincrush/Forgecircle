@@ -13,6 +13,34 @@ import '@testing-library/jest-dom';
 
 import SessionEndScreen from '../SessionEndScreen';
 
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key, options) => {
+      const map = {
+        'sandbox.sessionEnd.sessionComplete': 'Session Complete',
+        'sandbox.sessionEnd.youExplored': 'You explored for {{minutes}} minutes',
+        'sandbox.sessionEnd.dataDeleted': 'Your sandbox data has been deleted.',
+        'sandbox.sessionEnd.whatYouExplored': 'What you explored',
+        'sandbox.sessionEnd.rolesTried': 'Roles tried',
+        'sandbox.sessionEnd.languagesTried': 'Languages tried',
+        'sandbox.sessionEnd.minutesExplored': 'Minutes explored',
+        'sandbox.sessionEnd.realProduct': 'Real product',
+        'sandbox.sessionEnd.crownJewelsTitle': 'Crown Jewels',
+        'sandbox.sessionEnd.crownJewelsDesc': 'Premium features available in paid plans',
+      };
+      let result = map[key] || key;
+      if (options) {
+        Object.keys(options).forEach((opt) => {
+          if (opt !== 'defaultValue') {
+            result = result.replace(new RegExp(`{{${opt}}}`, 'g'), options[opt]);
+          }
+        });
+      }
+      return result;
+    },
+  }),
+}));
+
 // Mock supabase
 jest.mock('../../../utils/supabase', () => ({
   supabase: {

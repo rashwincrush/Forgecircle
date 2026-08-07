@@ -23673,3 +23673,38 @@ WHERE tenant_id = public.current_tenant_id()
 
 GRANT SELECT ON public.directory_profiles_base TO authenticated;
 GRANT SELECT ON public.directory_profiles_base TO service_role;
+
+-- =============================================================================
+-- 2026-08-07 07:36 — Consolidated Logic Flow + Workflow Fixes (15 migrations)
+-- =============================================================================
+-- Applied via Supabase MCP apply_migration tool. Covers 36 gaps/issues from
+-- Forge Forensic + Workflow Audit.
+--
+-- HIGH priority:
+--   1. fix_get_my_permissions_tenant_isolation — CSM/AM/IO scoped to assigned_tenant_id only
+--   2. fix_provision_tenant_creates_onboarding_session — atomic onboarding_sessions row creation
+--
+-- MEDIUM priority:
+--   3. fix_get_app_context_wires_tenant_module_overrides — template packs affect runtime
+--   4. fix_check_tenant_seat_available_includes_reserved — seats_reserved now enforced
+--   5. create_add_onboarding_note_rpc — notes go through audit trail
+--   6. fix_request_tenant_access_remove_stale_tenant_admin_role — removed dead role
+--   7. fix_add_missing_rls_policies_to_bridge_tables — 6 tables got 2 more policies each
+--   8. fix_drop_unused_platform_permission_bundles — archived unused table
+--   9. fix_create_log_feature_access_audit_rpc — feature_access_audit now has a writer
+--   10. fix_wire_employer_tenant_links_into_context — employer fallback resolution
+--   11. fix_update_get_app_context_employer_fallback — get_app_context uses employer_tenant_links
+--
+-- LOW priority:
+--   12. fix_archive_legacy_packages_and_deprecated_features_v2 — 13 packages + 2 features archived
+--   13. fix_assign_tenant_package_cancels_addons_on_base_change — addons cancelled on base change
+--   14. fix_auto_abandon_and_terminate_enforcement_v2 — stale onboarding auto-abandon + terminate trigger
+--   15. fix_resolve_duplicate_rpcs — duplicate assign_platform_role/assign_tenant_role resolved
+--
+-- Frontend changes (not SQL):
+--   - roleIdentity.js: Fixed stale comment about platform_owner
+--   - roleRouting.js: Fixed stale comment about platform_owner
+--   - OnboardingCaseDetail.jsx: Uses add_onboarding_note RPC instead of direct table update
+--
+-- Verification: pnpm lint passed (exit 0). DB migrations verified via apply_migration success.
+-- =============================================================================

@@ -88,7 +88,7 @@ export default function GuidedTour({
           {Array.from({ length: total }).map((_, i) => (
             <div
               key={i}
-              className={`sandbox-tour-dot ${i === step ? 'active' : i < step ? 'done' : ''}`}
+              className={`sandbox-tour-dot h-1.5 ${i === step ? 'active' : i < step ? 'done' : ''}`}
               style={i !== step ? { width: '6px' } : {}}
             />
           ))}

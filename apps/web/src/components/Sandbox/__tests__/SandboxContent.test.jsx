@@ -16,8 +16,30 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-
 import SandboxContent from '../SandboxContent';
+
+// Mock react-i18next — return English labels for sandbox keys
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key) => {
+      const map = {
+        'sandbox.dashboard.alumni': 'Alumni',
+        'sandbox.dashboard.events': 'Events',
+        'sandbox.dashboard.jobs': 'Jobs',
+        'sandbox.dashboard.mentors': 'Mentors',
+        'sandbox.dashboard.contributions': 'Contributions',
+        'sandbox.dashboard.placement': 'Placement',
+        'sandbox.dashboard.welcome': 'Welcome',
+        'sandbox.dashboard.alumniSubtitle': 'Recent alumni activity',
+        'sandbox.common.recentAlumni': 'Recent Alumni',
+        'sandbox.common.clear': 'Clear',
+        'sandbox.common.active': 'Active',
+        'sandbox.common.live': 'Live',
+      };
+      return map[key] || key;
+    },
+  }),
+}));
 
 const mockSeedData = {
   alumni_data: [
@@ -43,7 +65,7 @@ describe('SandboxContent', () => {
     const { container } = render(
       <SandboxContent activeFeature="dashboard" seedData={null} />
     );
-    expect(container.querySelector('.spinner')).toBeInTheDocument();
+    expect(container.querySelector('.fc-empty-state')).toBeInTheDocument();
   });
 
   test('renders dashboard view with stat cards', () => {

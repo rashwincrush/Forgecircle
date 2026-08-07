@@ -46,8 +46,8 @@ export const getEffectivePlatformRole = (appContext) => {
  *
  * NOTE: As of 2026-08-02, this returns the CANONICAL role directly —
  * no more collapsing 12 roles into 5 UI aliases. Each role is its own identity.
- * `platform_owner` is no longer returned; `platform_owner`, `platform_admin`,
- * and `institute_owner` each route as themselves.
+ * Updated 2026-08-07: `platform_owner` IS returned and routes to `/platform`.
+ * `platform_owner`, `platform_admin`, and `institute_owner` each route as themselves.
  *
  * @param {string | { tenant_role?: string, platform_role?: string, active_tenant_id?: string, platform_roles?: Array<{role?: string, is_active?: boolean}>, tenant_roles?: Array<{tenant_id?: string, role?: string, is_default?: boolean, is_active?: boolean}> } | null | undefined} appContextOrRole
  * @returns {string|null}

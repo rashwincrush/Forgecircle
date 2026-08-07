@@ -16,6 +16,24 @@ import '@testing-library/jest-dom';
 
 import SandboxLanguageSwitcher from '../SandboxLanguageSwitcher';
 
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key) => {
+      const map = {
+        'sandbox.language.switcherTitle': '🌐 Language Switcher',
+        'sandbox.language.tryNow': 'Try them now',
+        'sandbox.language.indianAddOn': 'Indian languages (add-on)',
+        'sandbox.language.internationalEnterprise': 'International enterprise',
+        'sandbox.language.addOn': 'add-on',
+        'sandbox.language.availableInPlans': 'Available in paid plans',
+        'sandbox.language.maybeLater': 'Maybe later',
+        'sandbox.language.seePricing': 'See pricing',
+      };
+      return map[key] || key;
+    },
+  }),
+}));
+
 // Mock useTenantLocales
 jest.mock('../../../hooks/useTenantLocales', () => ({
   LOCALE_METADATA: {

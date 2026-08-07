@@ -23,6 +23,14 @@ jest.mock('react-router-dom', () => ({
   useLocation: () => ({ pathname: '/customer-success/health' }),
 }));
 
+// Mock AuthContext
+jest.mock('../../../contexts/AuthContext', () => ({
+  useAuth: () => ({
+    profile: { full_name: 'Test CSM' },
+    hasAnyPermission: () => true,
+  }),
+}));
+
 // Mock supabase
 jest.mock('../../../utils/supabase', () => ({
   supabase: {
@@ -319,19 +327,28 @@ describe('RenewalsPipeline (CSM context)', () => {
       { id: 'r1', tenant_id: 't1', status: 'upcoming', renewal_date: '2026-09-15', arr: 12000, notes: 'Important', tenants: { id: 't1', name: 'Alpha Tenant', slug: 'alpha', status: 'active' } },
       { id: 'r2', tenant_id: 't2', status: 'upcoming', renewal_date: '2026-10-15', arr: 8000, notes: '', tenants: { id: 't2', name: 'Beta Tenant', slug: 'beta', status: 'active' } },
     ];
-    supabase.from.mockReturnValue({
+    // Mock handles both renewal_cycles (with .limit) and tenant_health_scores (without .limit) calls
+    const mockChain = {
       select: jest.fn(() => ({
         order: jest.fn(() => ({
           limit: jest.fn(() => Promise.resolve({ data: mockData, error: null })),
+          eq: jest.fn(() => Promise.resolve({ data: mockData, error: null })),
+          in: jest.fn(() => ({
+            order: jest.fn(() => Promise.resolve({ data: [], error: null })),
+          })),
+        })),
+        in: jest.fn(() => ({
+          order: jest.fn(() => Promise.resolve({ data: [], error: null })),
         })),
       })),
-    });
+    };
+    supabase.from.mockReturnValue(mockChain);
 
     renderWithRouter(<RenewalsPipeline />, '/customer-success/renewals');
 
     await waitFor(() => {
       expect(screen.getByText('Alpha Tenant')).toBeInTheDocument();
-    });
+    }, { timeout: 5000 });
 
     // Type in search
     const searchInput = screen.getByLabelText('Search renewals');

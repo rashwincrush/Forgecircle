@@ -979,6 +979,7 @@ export const AuthProvider = ({ children }) => {
       window.ALUMNI_AUTH.profileFetched = null;
       profileFetchedRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchUserProfile, clearAllTimeouts]);
 
   // Handle automatic redirect for rejected users
@@ -1043,6 +1044,7 @@ export const AuthProvider = ({ children }) => {
       }
     }
     refreshApprovalFlags(user.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, profile?.lifecycle_status, refreshApprovalFlags, computeApprovalFlagsFromProfile]);
 
   // Realtime: listen for changes to the current user's profile so role/flags update without re-login
@@ -1185,6 +1187,7 @@ export const AuthProvider = ({ children }) => {
         logger.warn('AuthContext: profile email sync failed (non-fatal)', e);
       }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, user?.email, profile?.email]);
 
   // CC-01: Initialize FCM push notifications when user is approved

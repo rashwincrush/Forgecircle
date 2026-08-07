@@ -15,6 +15,7 @@ import com.forgecircle.core.data.repository.NewsRepositoryImpl
 import com.forgecircle.core.data.repository.NotificationRepositoryImpl
 import com.forgecircle.core.data.repository.PlacementRepositoryImpl
 import com.forgecircle.core.data.repository.ProfileRepositoryImpl
+import com.forgecircle.core.data.repository.SupportRepositoryImpl
 import com.forgecircle.core.domain.repository.AdminRepository
 import com.forgecircle.core.domain.repository.AlumniGivingRepository
 import com.forgecircle.core.domain.repository.CompanyRepository
@@ -30,6 +31,7 @@ import com.forgecircle.core.domain.repository.NewsRepository
 import com.forgecircle.core.domain.repository.NotificationRepository
 import com.forgecircle.core.domain.repository.PlacementRepository
 import com.forgecircle.core.domain.repository.ProfileRepository
+import com.forgecircle.core.domain.repository.SupportRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -103,4 +105,8 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindAdminRepository(impl: AdminRepositoryImpl): AdminRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSupportRepository(impl: SupportRepositoryImpl): SupportRepository
 }

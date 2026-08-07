@@ -10,7 +10,8 @@
 // Extracted from roles.js on 2026-07-28.
 // Updated 2026-08-02: Removed toEffectiveRole() collapsing. Identity checks
 // now use the canonical role directly — no more 12→5 alias mapping.
-// `platform_owner` is no longer a valid identity; canonical roles are used.
+// Updated 2026-08-07: `platform_owner` IS a valid canonical identity — it is
+// the highest-priority platform role. All 13 canonical roles are valid identities.
 
 import { ALL_ROLES, TENANT_ROLES, PLATFORM_ROLES } from './roleLabels';
 import { getEffectiveRole } from './roleRouting';

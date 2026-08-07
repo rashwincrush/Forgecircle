@@ -1,0 +1,23 @@
+-- Consolidated Logic Flow + Workflow Fixes (2026-08-07)
+-- Applied via Supabase MCP apply_migration tool
+-- Covers: 36 gaps/issues from Forge Forensic + Workflow Audit
+--
+-- Migrations applied (in order):
+-- 1. fix_get_my_permissions_tenant_isolation
+-- 2. fix_provision_tenant_creates_onboarding_session
+-- 3. fix_get_app_context_wires_tenant_module_overrides
+-- 4. fix_check_tenant_seat_available_includes_reserved
+-- 5. create_add_onboarding_note_rpc
+-- 6. fix_request_tenant_access_remove_stale_tenant_admin_role
+-- 7. fix_add_missing_rls_policies_to_bridge_tables
+-- 8. fix_drop_unused_platform_permission_bundles
+-- 9. fix_create_log_feature_access_audit_rpc
+-- 10. fix_wire_employer_tenant_links_into_context
+-- 11. fix_update_get_app_context_employer_fallback
+-- 12. fix_archive_legacy_packages_and_deprecated_features_v2
+-- 13. fix_assign_tenant_package_cancels_addons_on_base_change
+-- 14. fix_auto_abandon_and_terminate_enforcement_v2
+-- 15. fix_resolve_duplicate_rpcs
+--
+-- See applied_migrations_log.sql for verification details.
+-- This file is archived immediately after push per AGENTS.md migration workflow.

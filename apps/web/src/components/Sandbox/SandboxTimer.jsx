@@ -42,7 +42,7 @@ export default function SandboxTimer({ expiresAtMs, onExpire }) {
 
   return (
     <div
-      className={`sandbox-control sandbox-control-timer ${isUrgent ? 'urgent' : isWarning ? 'warning' : ''}`}
+      className={`sandbox-control sandbox-control-timer ${isUrgent ? 'urgent bg-red-600' : isWarning ? 'warning' : ''}`}
       title="Time remaining in sandbox session"
     >
       <ClockIcon className="w-4 h-4" />

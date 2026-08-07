@@ -18,7 +18,23 @@ import SandboxSidebar from '../SandboxSidebar';
 // Mock react-i18next
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key) => key, // Return the key itself as the translation
+    t: (key, options) => {
+      const map = {
+        'sandbox.nav.crownJewels': 'Crown Jewels',
+        'sandbox.nav.advancedAnalytics': 'Advanced Analytics',
+        'sandbox.nav.bulkEmail': 'Bulk Email Campaigns',
+        'sandbox.nav.customBranding': 'Custom Branding',
+        'sandbox.nav.apiKeys': 'API Keys & Webhooks',
+        'sandbox.nav.multiCampus': 'Multi-campus Management',
+        'sandbox.nav.availableInPaid': 'Available in paid plans',
+        'sandbox.nav.dashboard': 'nav.dashboard',
+        'sandbox.nav.alumniDirectory': 'nav.directory',
+        'sandbox.nav.home': 'common.explore',
+      };
+      if (map[key]) return map[key];
+      if (options && typeof options.defaultValue === 'string') return options.defaultValue;
+      return key;
+    },
   }),
 }));
 

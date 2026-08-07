@@ -17,6 +17,27 @@ import '@testing-library/jest-dom';
 
 import RoleSwitcher from '../RoleSwitcher';
 
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key) => {
+      const map = {
+        'sandbox.roles.viewAs': 'View as different role',
+        'sandbox.roles.instituteOwner': 'Institute Owner',
+        'sandbox.roles.instituteOwnerDesc': 'Full access to all features',
+        'sandbox.roles.alumniCoordinator': 'Alumni Coordinator',
+        'sandbox.roles.alumniCoordinatorDesc': 'Manage alumni relations',
+        'sandbox.roles.faculty': 'Faculty Member',
+        'sandbox.roles.facultyDesc': 'Academic faculty member',
+        'sandbox.roles.alumni': 'Alumni Member',
+        'sandbox.roles.alumniDesc': 'Stay connected with your network',
+        'sandbox.roles.student': 'Student',
+        'sandbox.roles.studentDesc': 'Current student',
+      };
+      return map[key] || key;
+    },
+  }),
+}));
+
 describe('RoleSwitcher', () => {
   test('renders trigger button with current role label', () => {
     render(<RoleSwitcher activeRole="alumni" onRoleChange={jest.fn()} />);

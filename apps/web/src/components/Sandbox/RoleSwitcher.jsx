@@ -8,19 +8,18 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronDownIcon, CheckIcon } from '@heroicons/react/24/outline';
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import './sandbox-v3.css';
 
 // Sandbox offers only the 6 roles a prospect cares about.
 // NO platform roles (platform_owner, platform_admin, etc.) — those are internal.
 // NO institute_admin — it's an internal admin alias, not a role a prospect identifies with.
 const SANDBOX_ROLE_KEYS = [
-  { key: 'institute_owner', labelKey: 'sandbox.roles.instituteOwner', descKey: 'sandbox.roles.instituteOwnerDesc' },
-  { key: 'admin', labelKey: 'sandbox.roles.admin', descKey: 'sandbox.roles.adminDesc' },
-  { key: 'placement_officer', labelKey: 'sandbox.roles.placementOfficer', descKey: 'sandbox.roles.placementOfficerDesc' },
-  { key: 'alumni', labelKey: 'sandbox.roles.alumni', descKey: 'sandbox.roles.alumniDesc' },
-  { key: 'student', labelKey: 'sandbox.roles.student', descKey: 'sandbox.roles.studentDesc' },
-  { key: 'employer', labelKey: 'sandbox.roles.employer', descKey: 'sandbox.roles.employerDesc' },
+  { key: 'institute_owner', labelKey: 'sandbox.roles.instituteOwner', descKey: 'sandbox.roles.instituteOwnerDesc', icon: '🏢' },
+  { key: 'alumni_coordinator', labelKey: 'sandbox.roles.alumniCoordinator', descKey: 'sandbox.roles.alumniCoordinatorDesc', icon: '🤝' },
+  { key: 'faculty', labelKey: 'sandbox.roles.faculty', descKey: 'sandbox.roles.facultyDesc', icon: '🎓' },
+  { key: 'alumni', labelKey: 'sandbox.roles.alumni', descKey: 'sandbox.roles.alumniDesc', icon: '👥' },
+  { key: 'student', labelKey: 'sandbox.roles.student', descKey: 'sandbox.roles.studentDesc', icon: '📚' },
 ];
 
 export default function RoleSwitcher({ activeRole, onRoleChange }) {
@@ -68,12 +67,17 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
         onClick={() => setOpen(!open)}
         className="sandbox-control"
         data-testid="sandbox-role-switcher"
-        aria-label="Switch role"
+        aria-label={t(current.labelKey)}
         aria-expanded={open}
       >
+        <span style={{ fontSize: '16px' }}>{current.icon}</span>
         <span>{t(current.labelKey)}</span>
         <ChevronDownIcon className="w-3 h-3" style={{ opacity: 0.5 }} />
       </button>
+
+      {open && (
+        <div className="fixed inset-0" style={{ zIndex: 9998 }} onClick={() => setOpen(false)} />
+      )}
 
       {open && createPortal(
         <div
@@ -97,12 +101,12 @@ export default function RoleSwitcher({ activeRole, onRoleChange }) {
               data-role={role.key}
               className={`sandbox-dropdown-item ${activeRole === role.key ? 'active' : ''}`}
             >
-              <div>
-                <div className="sandbox-dropdown-item-label">{t(role.labelKey)}</div>
+                <div>
+                <p className="sandbox-dropdown-item-label">{t(role.labelKey)}</p>
                 <div className="sandbox-dropdown-item-desc">{t(role.descKey)}</div>
-              </div>
+                </div>
               {activeRole === role.key && (
-                <CheckIcon className="w-4 h-4" style={{ marginLeft: 'auto', color: 'var(--fc-primary)' }} />
+                <span style={{ marginLeft: 'auto', color: 'var(--fc-primary)' }}>✓</span>
               )}
             </button>
           ))}

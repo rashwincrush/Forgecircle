@@ -54,7 +54,6 @@ export default function MentorshipStatusBanner() {
     profile,
     hasAnyOutgoingRequests,
     hasAnyActiveMentor,
-    isApprovedMentor,
   ]);
 
   // Determine which message to show based on current route

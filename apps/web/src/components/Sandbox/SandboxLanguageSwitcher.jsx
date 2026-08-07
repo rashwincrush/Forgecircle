@@ -6,7 +6,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronDownIcon, CheckIcon, LockClosedIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
+import { ChevronDownIcon, LockClosedIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
 import { LOCALE_METADATA } from '../../hooks/useTenantLocales';
 import './sandbox-v3.css';
 
@@ -46,15 +46,15 @@ export default function SandboxLanguageSwitcher({ activeLocale, onLocaleChange }
       >
         <span style={{ fontSize: '20px', flexShrink: 0 }}>{meta.flag || '🌐'}</span>
         <div>
-          <div className="sandbox-dropdown-item-label">
+          <p className="sandbox-dropdown-item-label">
             {meta.nativeName}
             {isLocked && <span style={{ fontSize: '11px', color: 'var(--fc-text-light)', marginLeft: '4px' }}>({meta.englishName})</span>}
-          </div>
+          </p>
           {!isLocked && <div className="sandbox-dropdown-item-desc">{meta.englishName}</div>}
           {isLocked && <div className="sandbox-dropdown-item-desc">{t('sandbox.language.addOn')} · {meta.englishName}</div>}
         </div>
         {activeLocale === locale && !isLocked && (
-          <CheckIcon className="w-4 h-4" style={{ marginLeft: 'auto', color: 'var(--fc-primary)' }} />
+          <span style={{ marginLeft: 'auto', color: 'var(--fc-primary)' }}>✓</span>
         )}
         {isLocked && <LockClosedIcon className="w-4 h-4" style={{ marginLeft: 'auto', color: 'var(--fc-text-light)' }} />}
       </button>
