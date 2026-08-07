@@ -56,8 +56,6 @@ export default function DirectoryPage() {
   const [viewMode, setViewMode] = useState('grid');
   // Approved mentor IDs (fetched from existing `mentors` table — no new RPC needed)
   const [approvedMentorIds, setApprovedMentorIds] = useState(new Set());
-  // Guard to avoid effect loop when rels arrive
-  const [relsLoaded, setRelsLoaded] = useState(false);
   // Aggregated education text for search (from v_profile_degrees_education)
   const [educationSearchById, setEducationSearchById] = useState(new Map());
 
@@ -91,23 +89,6 @@ export default function DirectoryPage() {
       }
     })();
   }, []);
-
-  // IDs to show when a chip is active (received/sent/connected)
-  const tabIds = useMemo(() => {
-    if (activeFilter === 'alumni' || activeFilter === 'students') return [];
-    const arr = Array.from(relMap.entries());
-    const filtered = arr
-      .filter(([id, rel]) => {
-        if (!rel) return false;
-        if (activeFilter === 'received') return rel.status === 'pending' && rel.pending_side === 'received';
-        if (activeFilter === 'sent') return rel.status === 'pending' && rel.pending_side === 'sent';
-        if (activeFilter === 'connected') return ['accepted', 'connected'].includes(rel.status);
-        return false;
-      })
-      .map(([id]) => id);
-    // Stable order by name will be applied in the query
-    return filtered;
-  }, [activeFilter, relMap]);
 
   // Role-aware flags from auth; directory data always comes from secure RPC now
   const { isAdmin, getUserRole } = useAuth();
@@ -146,6 +127,7 @@ export default function DirectoryPage() {
     page: currentPage,
     pageSize: itemsPerPage,
     sortBy,
+    filters,
   });
 
   // Use hook loading directly
@@ -242,7 +224,6 @@ export default function DirectoryPage() {
       const data = await fetchDirectoryConnectionStates();
       const map = new Map((data || []).map(r => [r.other_user_id, r]));
       setRelMap(map);
-      setRelsLoaded(true);
     } catch (_) {
       // Best-effort: leave existing rels in place on failure.
     }
@@ -281,13 +262,6 @@ export default function DirectoryPage() {
     loadRels();
     loadCounts();
   }, [me, loadCounts, loadRels]);
-
-  // Profiles are loaded by hook. Just ensure rels are loaded for tab filters.
-  useEffect(() => {
-    if (!me) return;
-    if (!['alumni', 'students'].includes(activeFilter) && !relsLoaded) return;
-    // No-op: hook handles data loading. We keep this effect to honor dependencies without warnings.
-  }, [me, debouncedSearch, currentPage, itemsPerPage, activeFilter, filters.batchYears, filters.departments, sortBy, tabIds, relsLoaded]);
 
   // Realtime: refetch rels + counts on any connections change for me
   useConnectionsRealtime(me?.id, reloadRelsAndCounts);
@@ -331,25 +305,8 @@ export default function DirectoryPage() {
     }
   }, [activeFilter, itemsPerPage, maxRoleCount, isAdmin]);
 
-  // FC-011 Fix: When client-side filters are active, fetch all rows (bounded)
-  // so filters apply to the full dataset, not just the current page.
-  const hasActiveClientFilters =
-    filters.mentorsOnly ||
-    filters.connectionState ||
-    (filters.batchYears && filters.batchYears.length > 0) ||
-    (filters.locations && filters.locations.length > 0) ||
-    (filters.departments && filters.departments.length > 0) ||
-    (filters.degrees && filters.degrees.length > 0);
-
-  useEffect(() => {
-    const FILTER_SAFE_CAP = 500;
-    if (hasActiveClientFilters && itemsPerPage < FILTER_SAFE_CAP) {
-      setItemsPerPage(FILTER_SAFE_CAP);
-    } else if (!hasActiveClientFilters && activeFilter === 'alumni' && itemsPerPage !== 24) {
-      setItemsPerPage(24);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasActiveClientFilters]);
+  // FC-011: Directory filters are now applied server-side by get_directory_profiles_secure.
+  // The RPC returns accurate total_count for each filter combination and paginates correctly.
 
   // Handler for the filter panel: update a single filter key
   const handleFilterUpdate = useCallback((key, value) => {
@@ -449,91 +406,22 @@ export default function DirectoryPage() {
       });
     }
 
-    // Apply UI filters (checkbox-based: batch years, locations, departments, degrees)
-    const qYears = (filters.batchYears || []).map((y) => Number(y)).filter(Boolean);
-    const qLocs = (filters.locations || []).map(normalizeValue).filter(Boolean);
-    const qDepts = (filters.departments || []).map(normalizeValue).filter(Boolean);
-    const qDegrees = (filters.degrees || []).map(normalizeValue).filter(Boolean);
-
-    if (qYears.length || qLocs.length || qDepts.length || qDegrees.length) {
-      list = list.filter((p) => {
-        const raw = p._raw || p;
-
-        // Batch year: exact match against any selected year
-        if (qYears.length) {
-          const yearVal = raw.graduation_year ?? raw.batch_year ?? null;
-          if (!qYears.includes(Number(yearVal || 0))) return false;
-        }
-
-        // Include all degrees/departments from additional education as well
-        const eduAggNorm = normalizeValue(educationSearchById.get(raw.id) || '');
-
-        // Department: substring match against any selected department
-        if (qDepts.length) {
-          const deptVal = normalizeValue(raw.department || raw.degree_department || '');
-          const matchesDept = qDepts.some((q) => deptVal.includes(q) || eduAggNorm.includes(q));
-          if (!matchesDept) return false;
-        }
-
-        // Degree: substring match against any selected degree
-        if (qDegrees.length) {
-          const degreeVal = normalizeValue(raw.degree_program || raw.degree || '');
-          const matchesDegree = qDegrees.some((q) => degreeVal.includes(q) || eduAggNorm.includes(q));
-          if (!matchesDegree) return false;
-        }
-
-        // Location: substring match against any selected location
-        if (qLocs.length) {
-          const locVal = normalizeValue([raw.location, raw.location_city, raw.location_country]
-            .filter(Boolean)
-            .join(' '));
-          const matchesLoc = qLocs.some((q) => locVal.includes(q));
-          if (!matchesLoc) return false;
-        }
-
-        return true;
-      });
-    }
-
-    // Mentors-only filter: check if profile ID is in the approved mentors set
-    if (filters.mentorsOnly) {
-      list = list.filter((p) => approvedMentorIds.has(p.id));
-    }
-
-    // Connection state filter
-    if (filters.connectionState) {
-      list = list.filter((p) => {
-        const pRel = p.rel || {};
-        const pStatus = (pRel.status === 'removed' || pRel.status === 'cancelled' || pRel.status === 'declined') ? null : pRel.status;
-        const pSide = pRel.pending_side;
-        if (filters.connectionState === 'connected') {
-          return ['accepted', 'connected'].includes(pStatus);
-        }
-        if (filters.connectionState === 'open') {
-          return !pStatus;
-        }
-        if (filters.connectionState === 'incoming') {
-          return pStatus === 'pending' && pSide === 'received';
-        }
-        if (filters.connectionState === 'sent') {
-          return pStatus === 'pending' && pSide === 'sent';
-        }
-        return true;
-      });
-    }
+      // Server-side filters (batch years, locations, departments, degrees,
+    // mentors-only, connection state) are now applied by get_directory_profiles_secure
+    // and reflected in totalCount. We keep only role and free-text client-side
+    // safety nets here.
 
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [withRel, rest, activeFilter, applyFilter, debouncedSearch, filters.mentorsOnly, filters.batchYears, filters.locations, filters.departments, filters.degrees, filters.connectionState, educationSearchById, normalizeValue, approvedMentorIds]); // intentionally omitting isAdmin
+  }, [withRel, rest, activeFilter, applyFilter, debouncedSearch, educationSearchById, normalizeValue]); // intentionally omitting isAdmin
 
-  // The secure RPC already applies pagination and sorting via page/pageSize/sortBy;
-  // we only apply client-side filters (batch/department/degree/title/location).
-  // Company sort is now server-side (FC-010 fix: RPC supports p_sort_field='company').
+  // Pagination now uses the server-returned totalCount, which accounts for all
+  // active server-side filters.
   const pageItems = useMemo(() => filtered, [filtered]);
-  const hasNextPage = base.length >= itemsPerPage;
-  const totalPages = totalCount
+  const totalPages = totalCount && itemsPerPage
     ? Math.max(1, Math.ceil(totalCount / itemsPerPage))
-    : null;
+    : 1;
+  const hasNextPage = currentPage < totalPages;
 
   if (role === 'employer') {
     return (

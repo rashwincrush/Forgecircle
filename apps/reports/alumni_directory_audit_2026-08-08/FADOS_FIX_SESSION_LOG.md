@@ -61,6 +61,24 @@
   - Direct `SELECT` on `profiles` as `authenticated` returns only 40 visible approved profiles (excludes unapproved/employer/hidden).
   - `get_directory_profiles_secure` still returns rows.
 
+### P1-1. Server-side directory filters and pagination fix
+- Migration: `20260808_060000_p1_directory_server_filters.sql`
+- What changed:
+  - Dropped the old `get_directory_profiles_secure` 3-arg and 5-arg overloads.
+  - Created a single 11-argument `get_directory_profiles_secure` with `p_batch_years`, `p_locations`, `p_departments`, `p_degrees`, `p_mentors_only`, and `p_connection_state`.
+  - Filters are applied server-side against `directory_profiles_public` / `directory_profiles_base` with substring matching for text filters and exact matching for batch years.
+  - Mentors-only filter joins the `mentors` table (`status = 'approved'`) instead of relying on client-side `approvedMentorIds`.
+  - Connection-state filter joins `v_directory_connection_states` so `connected`, `open`, `incoming`, and `sent` states are server-side.
+  - `total_count` window function now reflects the filtered result set.
+- Frontend:
+  - `useDirectorySecure` passes filter arrays to the RPC.
+  - `DirectoryPage` removes client-side filtering for batch/locations/departments/degrees/mentors/connection; `hasNextPage` now uses `totalCount` from the server.
+  - Removed the 500-row `FC-011` client-side filter workaround.
+- Verification:
+  - Batch-year filter `2018` returns 3 rows with `total_count = 3`.
+  - Mentors-only filter returns 1 approved mentor.
+  - `apps/web` build PASS; `supabase/scripts/db_health_check.sql` 24/24 PASS.
+
 ### P1-3. Resolve employer directory UX
 - File: `apps/web/src/routes/AlumniRoutes.jsx`
 - What changed:
@@ -81,7 +99,6 @@
 
 ## Remaining queue (not yet fixed)
 
-- **P1-1.** Client-side filters / pagination mismatch in `DirectoryPage`.
 - **P1-4.** Unify mentor discovery between directory and mentorship hub.
 - **P1-5.** Directory profile moderation queue.
 - **P1-6.** Public profile RPC return shape is now largely fixed (P0-1 returns more fields), but `AlumniProfile.js` still makes multiple fallback calls.
@@ -116,3 +133,4 @@ All migrations were applied via Supabase MCP and archived to `supabase/migration
 | `supabase/migrations_legacy_archived/20260808_050100_p0_directory_rpc_security_v2.sql` | archived |
 | `supabase/migrations_legacy_archived/20260808_050200_p0_directory_view_security.sql` | archived |
 | `supabase/migrations_legacy_archived/20260808_050300_p1_rls_tighten_profiles_connections.sql` | archived |
+| `supabase/migrations_legacy_archived/20260808_060000_p1_directory_server_filters.sql` | archived |
