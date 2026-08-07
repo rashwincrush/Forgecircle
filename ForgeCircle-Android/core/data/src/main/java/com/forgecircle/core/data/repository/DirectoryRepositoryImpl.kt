@@ -235,6 +235,9 @@ class DirectoryRepositoryImpl @Inject constructor(
                                     value.toIntOrNull()?.let { eq(column, it) }
                                 }
                                 "department", "location" -> ilike(column, "%$value%")
+                                "ismentor", "isavailableformentorship", "isactive", "isverified" -> {
+                                    value.toBooleanStrictOrNull()?.let { eq(column, it) }
+                                }
                                 else -> eq(column, value)
                             }
                         }
@@ -336,7 +339,6 @@ class DirectoryRepositoryImpl @Inject constructor(
                             .from("connections")
                             .select {
                                 filter {
-                                    eq("status", "accepted")
                                     or {
                                         eq("requester_id", userId)
                                         eq("recipient_id", userId)

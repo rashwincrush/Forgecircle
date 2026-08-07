@@ -217,8 +217,7 @@ const DirectoryModerationQueue = () => {
                       {statusBadge(profile)}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-700">
-                      {profile.show_in_directory ? 'Visible' : 'Hidden'}
-                      {profile.is_hidden && ' (force hidden)'}
+                      {profile.is_hidden ? 'Force hidden' : profile.show_in_directory ? 'Visible' : 'Hidden'}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
                       {profile.updated_at

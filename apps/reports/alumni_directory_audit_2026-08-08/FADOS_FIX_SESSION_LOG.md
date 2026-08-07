@@ -145,8 +145,21 @@
   - `get_directory_profiles_secure` no longer raises `app_role_enum` errors.
   - `apps/web` build PASS; `db_health_check` 24/24 PASS.
 
-### Note
-- The P1-5 UI layer (`components/Admin/directory/DirectoryModerationQueue.jsx` and `/admin/directory/moderation` route) is not yet built.
+### P1-5 UI. Directory profile moderation queue (web layer)
+- Files changed:
+  - `apps/web/src/components/Admin/directory/DirectoryModerationQueue.jsx`
+  - `apps/web/src/routes/AdminRoutes.jsx`
+  - `apps/web/src/navigation/sidebarNav.js`
+- What changed:
+  - Admin queue UI with tabs (all / pending / rejected / hidden) and pagination.
+  - Calls `admin_list_profiles_for_approval` and `admin_update_profile_approval`.
+  - Supports approve, reject, hide, show, and review with optional reason/note.
+  - Route `/admin/directory/moderation` added under `tenant.content.moderate`.
+  - Sidebar item "Directory Profiles" added under Admin Moderation hub.
+- Verification:
+  - `apps/web` build PASS, lint PASS, directory E2E PASS.
+- Reverse-audit fixes applied:
+  - Visibility cell now shows "Force hidden" when `is_hidden` is true, before falling back to `show_in_directory`.
 
 ### Bonus finding/fix
 - `directory_profiles_base` enum cast was a latent P0-ish bug that would break any tenant containing platform admin / account manager / CSM profiles. The text cast unblocks the directory globally.
@@ -179,6 +192,9 @@
   - `./gradlew :feature:directory:compileDebugKotlin` with `JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home`: BUILD SUCCESSFUL.
   - `./gradlew :feature:directory:testDebugUnitTest`: BUILD SUCCESSFUL.
   - `apps/web` build and DB health check remain PASS.
+- Reverse-audit fixes applied:
+  - `DirectoryRepositoryImpl.searchDirectory` now special-cases boolean filter keys (`isMentor`, `isAvailableForMentorship`, `isActive`, `isVerified`) with `toBooleanStrictOrNull()` instead of sending string `"true"`.
+  - `DirectoryRepository.getConnections` no longer filters to `status = 'accepted'` only; it loads all connection rows involving the current user so the directory UI can display `pending`, `accepted`, `connected`, `blocked`, and `rejected` states correctly.
 
 ## Remaining queue (not yet fixed)
 
@@ -188,9 +204,11 @@
 
 ## Verification run
 
-- `apps/web` build: PASS (`vite build` completed in 19.7s).
+- `apps/web` build: PASS (`vite build` completed in 43.14s).
 - `apps/web` lint: 106 pre-existing issues (20 errors, 86 warnings); no new errors in edited files.
 - `supabase/scripts/db_health_check.sql`: 24/24 checks PASS.
+- `apps/web` E2E: `directory-bookmark-toggle.spec.ts` 3/3 PASS.
+- Android: `./gradlew :feature:directory:compileDebugKotlin` and `testDebugUnitTest` BUILD SUCCESSFUL (using JDK 21).
 - Repro tests:
   - `get_directory_public_profile_by_id` approved profile → `success: true`.
   - `get_directory_public_profile_by_id` unapproved profile → `success: false`.

@@ -44,7 +44,9 @@ interface DirectoryRepository {
     suspend fun acceptConnection(connectionId: String): Connection?
 
     /**
-     * Get the current user's accepted connections as a reactive stream.
+     * Get all connection records involving the current user (accepted, pending,
+     * blocked, etc.) as a reactive stream. Used to render connection state in
+     * the directory.
      */
     fun getConnections(): Flow<List<Connection>>
 
