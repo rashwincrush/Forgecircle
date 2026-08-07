@@ -435,15 +435,15 @@ const AdminSettings = () => {
       component: (
         <div className="bg-[var(--fc-surface)] rounded-xl border border-[var(--fc-border)] p-8 text-center">
           <ShieldCheckIcon className="w-10 h-10 text-ocean-500 mx-auto mb-3" />
-          <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-1">Mentor Approvals</h2>
+          <h2 className="text-lg font-semibold text-[var(--fc-text-heading)] mb-1">Mentorship Approvals</h2>
           <p className="text-sm text-[var(--fc-text-muted)] mb-4">
-            Review and approve mentor applications from alumni and admin staff.
+            Review and approve mentor and mentee applications from alumni, admin staff, and students.
           </p>
           <Link
             to="/admin/mentor-approvals"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ocean-600 text-[var(--fc-text-on-primary)] text-sm font-medium hover:bg-ocean-700 transition-colors"
           >
-            Open Mentor Approvals
+            Open Mentorship Approvals
           </Link>
         </div>
       ),

@@ -73,6 +73,7 @@ export const SIDEBAR_COLLAPSE_KEY = 'forgecircle_sidebar_collapsed';
  * @property {string|null} flag
  * @property {boolean} [adminOnly]
  * @property {boolean} [superAdminOnly]
+ * @property {boolean} [instituteAdminOnly] — visible only to institute_admin and institute_owner (not coordinators)
  * @property {boolean} [placementOnly]
  * @property {boolean} [employerOnly]
  * @property {boolean} [employerHidden]
@@ -262,7 +263,7 @@ export const NAV_GROUPS = [
     items: [
       { path: '/admin/worklist', label: 'Approval Inbox', icon: DocumentCheckIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-worklist', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/jobs/pending', label: 'Job Approvals', icon: BriefcaseIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-jobs-pending', flag: 'jobs_enabled', adminOnly: true },
-      { path: '/admin/mentor-approvals', label: 'Mentor Approvals', icon: AcademicCapIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-mentor-approvals', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/mentor-approvals', label: 'Mentorship Approvals', icon: AcademicCapIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-mentor-approvals', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/directory/moderation', label: 'Directory Profiles', icon: UsersIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-directory-moderation', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/groups', label: 'Group Moderation', icon: UserGroupIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-groups', flag: 'admin_console_enabled', adminOnly: true },
       { path: '/admin/events/moderation', label: 'Event Moderation', icon: CalendarIcon, permission: 'tenant.content.moderate', testId: 'nav-admin-event-moderation', flag: 'events_enabled', adminOnly: true },
@@ -311,17 +312,18 @@ export const NAV_GROUPS = [
     ],
   },
 
-  // Hub 5: Institution Settings (2 items — admin-only, institution-scoped)
+  // Hub 5: Institution Settings (2 items — institute_admin/owner only, institution-scoped)
   // Renamed from "Platform Settings" — these are institution-level settings, not platform-level
+  // Coordinators (admin role) do NOT see this hub — only institute_admin and institute_owner.
   {
     id: 'admin-governance',
     label: 'Institution Settings',
     icon: CogIcon,
-    adminOnly: true,
+    instituteAdminOnly: true,
     tenantScoped: true,
     items: [
-      { path: '/admin/settings', label: 'Settings', icon: CogIcon, permission: 'admin.console.manage_settings', testId: 'nav-admin-settings', flag: 'admin_console_enabled', adminOnly: true },
-      { path: '/admin/email-templates', label: 'Email Templates', icon: EnvelopeIcon, permission: 'admin.console.manage_settings', testId: 'nav-admin-email-templates', flag: 'admin_console_enabled', adminOnly: true },
+      { path: '/admin/settings', label: 'Settings', icon: CogIcon, permission: 'admin.console.manage_settings', testId: 'nav-admin-settings', flag: 'admin_console_enabled', instituteAdminOnly: true },
+      { path: '/admin/email-templates', label: 'Email Templates', icon: EnvelopeIcon, permission: 'admin.console.manage_settings', testId: 'nav-admin-email-templates', flag: 'admin_console_enabled', instituteAdminOnly: true },
     ],
   },
 

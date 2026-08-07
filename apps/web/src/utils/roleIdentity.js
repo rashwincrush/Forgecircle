@@ -131,6 +131,17 @@ export const isInstituteAdmin = (roleOrContext) => {
 };
 
 /**
+ * Identity check: is the role institute_admin or institute_owner?
+ * Used for gating settings pages that coordinators (admin role) should not see.
+ * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
+ * @returns {boolean}
+ */
+export const isInstituteAdminOrOwner = (roleOrContext) => {
+  const role = toRole(roleOrContext);
+  return role === 'institute_admin' || role === 'institute_owner';
+};
+
+/**
  * Identity check: is the role platform_support?
  * @param {string | { tenant_role?: string, platform_role?: string } | null | undefined} roleOrContext
  * @returns {boolean}

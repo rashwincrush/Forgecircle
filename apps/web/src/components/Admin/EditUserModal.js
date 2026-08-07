@@ -15,11 +15,13 @@ const EditUserModal = ({ user, isOpen, onClose, onSave, isSuperAdminActor = fals
   const [endMentorshipsReason, setEndMentorshipsReason] = useState('Admin-initiated bulk end');
 
   // VULN-025: All 7 canonical tenant roles must be available for assignment.
+  // The admin role is package-adaptive: displayed as Alumni Coordinator, Placement
+  // Coordinator, or Program Admin depending on the tenant's active package.
   const ALL_ROLES = [
-    { name: 'institute_owner', description: 'Institute Owner' },
-    { name: 'institute_admin', description: 'Institute Admin' },
-    { name: 'admin', description: 'Program Admin' },
-    { name: 'placement_officer', description: 'Placement Officer' },
+    { name: 'institute_owner', description: 'Institute Owner — owns the institute, delegates authority' },
+    { name: 'institute_admin', description: 'Institute Admin — full institute control, appoints coordinators' },
+    { name: 'admin', description: 'Coordinator (Alumni/Placement/Program) — manages programs based on package' },
+    { name: 'placement_officer', description: 'Placement Officer — executes placement drives, contacts companies' },
     { name: 'student', description: 'Mentee/Student' },
     { name: 'alumni', description: 'Alumni' },
     { name: 'employer', description: 'Employer' },
@@ -145,6 +147,16 @@ const EditUserModal = ({ user, isOpen, onClose, onSave, isSuperAdminActor = fals
                         </div>
                       ))}
                     </div>
+                    {selectedRole === 'admin' && (
+                      <div className="mt-2 rounded-lg bg-blue-50 border border-blue-200 p-3">
+                        <p className="text-xs text-blue-800">
+                          This person will be a <strong>Coordinator</strong> — their exact title
+                          (Alumni Coordinator, Placement Coordinator, or Program Admin) depends on
+                          the institute's current package. They can manage programs but cannot
+                          change institute settings.
+                        </p>
+                      </div>
+                    )}
                   </div>
                   {roleError && (
                     <p className="text-sm text-red-600" data-testid="role-error">{roleError}</p>

@@ -27,8 +27,8 @@ import {
   isPlatformLevelUser,
   isPlatformSupportUser,
 } from '../utils/capabilityAdapter';
-import { isEmployer, isStudent, isAlumni } from '../utils/roleIdentity';
-import { ROLE_LABELS } from '../utils/roleLabels';
+import { isEmployer, isStudent, isAlumni, isInstituteAdminOrOwner } from '../utils/roleIdentity';
+import { getRoleDisplayLabel } from '../utils/roleLabels';
 import { supabase } from '../utils/supabase';
 import logger from '../utils/logger';
 
@@ -89,12 +89,14 @@ export function filterNavItem(item, ctx) {
     }
   }
 
-  // Admin-only / super-admin-only
+  // Admin-only / super-admin-only / institute-admin-only
   // RC-1 fix (2026-08-02): superAdminOnly is now checked independently of adminOnly
   // so platform-only items (e.g. Access Control) can restrict to platform_owner
   // without requiring the admin console gate.
   if (item.adminOnly && !ctx.isAdmin) return false;
   if (item.superAdminOnly && !ctx.isSuperAdmin) return false;
+  // Institute-admin-only: hide from coordinators (admin role)
+  if (item.instituteAdminOnly && !ctx.isInstituteAdminLevel) return false;
 
   // Placement-only
   if (item.placementOnly && !ctx.isPlacementStaff) return false;
@@ -189,6 +191,8 @@ export function filterNavGroups(groups, ctx) {
       if (group.adminOnly && !ctx.isAdmin) return null;
       // P1-1: Group-level superAdminOnly — hide entire hub for non-super-admins
       if (group.superAdminOnly && !ctx.isSuperAdmin) return null;
+      // Institute-admin-only: hide entire hub from coordinators (admin role)
+      if (group.instituteAdminOnly && !ctx.isInstituteAdminLevel) return null;
       if (group.placementOnly && !ctx.isPlacementStaff) return null;
       if (group.employerOnly && ctx.role !== 'employer') return null;
       // Group-level employerHidden: hide entire module for employers
@@ -274,6 +278,7 @@ export function useSidebarNavigation() {
   const isSuperAdmin = canPerformSuperAdminActions({ permissions });
   const isPlatformLevel = isPlatformLevelUser(permissions);
   const isPlatformSupport = isPlatformSupportUser(role);
+  const isInstituteAdminLevel = isInstituteAdminOrOwner(role);
   // A platform-level user who also has a tenant role should still see tenant-scoped items.
   // Pure platform users (no tenant role) get the streamlined sidebar.
   // Exception: ALL platform-level roles (platform_owner, platform_admin, implementation_officer,
@@ -345,8 +350,8 @@ export function useSidebarNavigation() {
   }, [profile?.id, allFlags]);
 
   const ctx = useMemo(
-    () => ({ role, isAdmin, isAdminLike, isSuperAdmin, isPlatformLevel, isPlatformSupport, hasTenantRole, isPlacementStaff, plan, featureFlags: mergedFlags, featureAccess, hasPermission }),
-    [role, isAdmin, isAdminLike, isSuperAdmin, isPlatformLevel, isPlatformSupport, hasTenantRole, isPlacementStaff, plan, mergedFlags, featureAccess, hasPermission]
+    () => ({ role, isAdmin, isAdminLike, isSuperAdmin, isPlatformLevel, isPlatformSupport, isInstituteAdminLevel, hasTenantRole, isPlacementStaff, plan, featureFlags: mergedFlags, featureAccess, hasPermission }),
+    [role, isAdmin, isAdminLike, isSuperAdmin, isPlatformLevel, isPlatformSupport, isInstituteAdminLevel, hasTenantRole, isPlacementStaff, plan, mergedFlags, featureAccess, hasPermission]
   );
 
   const visibleGroups = useMemo(() => {
@@ -371,7 +376,16 @@ export function useSidebarNavigation() {
     [location.pathname, location.search]
   );
 
-  const roleLabel = useMemo(() => ROLE_LABELS[role] || 'User', [role]);
+  // Package-aware role label: admin role shows as Alumni/Placement Coordinator based on package
+  const activePackageKeys = useMemo(() => {
+    // plan is the tenant's primary package key (e.g. 'alumni_connect', 'placements', 'complete_campus')
+    return plan ? [plan] : [];
+  }, [plan]);
+
+  const roleLabel = useMemo(
+    () => getRoleDisplayLabel(role, activePackageKeys) || 'User',
+    [role, activePackageKeys]
+  );
 
   return { visibleGroups, activeGroupId, isActive, roleLabel, role, featureAccessLoading };
 }

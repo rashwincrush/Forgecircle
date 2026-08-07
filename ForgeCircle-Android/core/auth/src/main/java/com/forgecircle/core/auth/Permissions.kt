@@ -30,8 +30,8 @@ object Permissions {
     // ── Admin ──────────────────────────────────────────────────────────────
     val ADMIN = setOf("access:all", "access:events", "events:create")
 
-    // ── Super Admin ────────────────────────────────────────────────────────
-    val SUPER_ADMIN = setOf("access:all", "access:events", "events:create", "view:feedback_reports")
+    // ── Institute Admin (tenant-layer super admin, replaces legacy super_admin) ───
+    val INSTITUTE_ADMIN = setOf("access:all", "access:events", "events:create", "view:feedback_reports")
 
     // ── Student ────────────────────────────────────────────────────────────
     val STUDENT = setOf(
@@ -54,7 +54,7 @@ object Permissions {
         AppRole.ALUMNI -> ALUMNI
         AppRole.EMPLOYER -> EMPLOYER
         AppRole.ADMIN -> ADMIN
-        AppRole.SUPER_ADMIN -> SUPER_ADMIN
+        AppRole.INSTITUTE_ADMIN -> INSTITUTE_ADMIN
         AppRole.STUDENT -> STUDENT
         AppRole.PLACEMENT_OFFICER -> PLACEMENT_OFFICER
     }

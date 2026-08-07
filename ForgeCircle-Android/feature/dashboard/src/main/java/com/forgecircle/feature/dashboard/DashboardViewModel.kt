@@ -129,7 +129,7 @@ class DashboardViewModel @Inject constructor(
                 DashboardStat("Placed Students", fetchPlacedStudentCount(), "people", "success", "admin/outcomes"),
                 DashboardStat("Pending Approvals", fetchPendingApprovalCount(), "notification", "warning", "admin/worklist"),
             )
-            AppRole.ADMIN, AppRole.SUPER_ADMIN -> listOf(
+            AppRole.ADMIN, AppRole.INSTITUTE_ADMIN -> listOf(
                 DashboardStat("Total Users", fetchTotalUserCount(), "people", "primary", "admin/users"),
                 DashboardStat("Pending Approvals", fetchPendingApprovalCount(), "apps", "warning", "admin/worklist"),
                 DashboardStat("Active Jobs", fetchJobCount(), "work", "info", "jobs"),
@@ -299,7 +299,7 @@ class DashboardViewModel @Inject constructor(
                 DashboardStat("Placed Students", "…", "people", "success", "admin/outcomes"),
                 DashboardStat("Pending Approvals", "…", "notification", "warning", "admin/worklist"),
             )
-            AppRole.ADMIN, AppRole.SUPER_ADMIN -> listOf(
+            AppRole.ADMIN, AppRole.INSTITUTE_ADMIN -> listOf(
                 DashboardStat("Total Users", "…", "people", "primary", "admin/users"),
                 DashboardStat("Pending Approvals", "…", "apps", "warning", "admin/worklist"),
                 DashboardStat("Active Jobs", "…", "work", "info", "jobs"),
@@ -332,7 +332,7 @@ class DashboardViewModel @Inject constructor(
                 DashboardQuickAction("Add Company", "business", "admin/companies"),
                 DashboardQuickAction("View Outcomes", "dashboard", "admin/outcomes"),
             )
-            AppRole.ADMIN, AppRole.SUPER_ADMIN -> listOf(
+            AppRole.ADMIN, AppRole.INSTITUTE_ADMIN -> listOf(
                 DashboardQuickAction("Approval Worklist", "apps", "admin/worklist"),
                 DashboardQuickAction("Manage Users", "people", "admin/users"),
                 DashboardQuickAction("Analytics", "dashboard", "admin/analytics"),

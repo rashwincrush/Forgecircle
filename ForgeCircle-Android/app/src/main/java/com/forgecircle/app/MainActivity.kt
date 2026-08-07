@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
             // This lets you explore the app UI without a Supabase backend session.
             // NOTE: BuildConfig.DEBUG is false in release builds, so this is safe.
             var debugBypassEnabled by remember { mutableStateOf(true) }
-            var debugRole by remember { mutableStateOf(AppRole.SUPER_ADMIN) }
+            var debugRole by remember { mutableStateOf(AppRole.INSTITUTE_ADMIN) }
 
             val effectiveAuthState = if (BuildConfig.DEBUG && debugBypassEnabled) {
                 createMockAuthState(debugRole)
@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
                                         .fillMaxWidth()
                                         .horizontalScroll(rememberScrollState()),
                                 ) {
-                                    DebugRoleButton("Super Admin", AppRole.SUPER_ADMIN, debugRole) { debugRole = it }
+                                    DebugRoleButton("Institute Admin", AppRole.INSTITUTE_ADMIN, debugRole) { debugRole = it }
                                     DebugRoleButton("Admin", AppRole.ADMIN, debugRole) { debugRole = it }
                                     DebugRoleButton("Placement", AppRole.PLACEMENT_OFFICER, debugRole) { debugRole = it }
                                     DebugRoleButton("Alumni", AppRole.ALUMNI, debugRole) { debugRole = it }

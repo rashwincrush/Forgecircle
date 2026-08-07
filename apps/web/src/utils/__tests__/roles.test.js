@@ -98,9 +98,14 @@ describe('authz/RBAC split modules', () => {
       expect(ROLE_LABELS.platform_support).toBe('Platform Support');
     });
 
-    it('ROLE_LABELS keeps super_admin and owner as legacy UI-only aliases', () => {
-      expect(ROLE_LABELS.super_admin).toBe('Super Admin');
-      expect(ROLE_LABELS.owner).toBe('Owner');
+    it('ROLE_LABELS does not include removed legacy aliases super_admin and owner', () => {
+      // super_admin was consolidated into institute_admin (tenant-layer super admin).
+      // platform_owner remains the platform-layer super admin (separate).
+      // owner was removed as a legacy alias.
+      expect(ROLE_LABELS.super_admin).toBeUndefined();
+      expect(ROLE_LABELS.owner).toBeUndefined();
+      expect(ROLE_LABELS.institute_admin).toBe('Institute Admin');
+      expect(ROLE_LABELS.platform_owner).toBe('Platform Owner');
     });
 
     it('ROLE_ABBREVIATIONS provides short forms for compact UI contexts', () => {

@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
 import { usePermissions } from '../../hooks/usePermissions';
-import { adminUpdateMentorStatus, adminUpdateMentorStatusBulk, notifyMentorApprovalDecision } from '../../services/adminMentorship';
+import { adminUpdateMentorStatus, adminUpdateMentorStatusBulk, adminUpdateMenteeStatus, notifyMentorApprovalDecision, notifyMenteeApprovalDecision } from '../../services/adminMentorship';
 import { toast } from 'react-hot-toast';
 import { isAdmin, isAlumni } from '../../utils/roleIdentity';
 import { ROLE_LABELS } from '../../utils/roleLabels';
@@ -17,8 +17,9 @@ import logger from '../../utils/logger';
 import useDataActionGuard from '../../hooks/useDataActionGuard';
 
 const TABS = [
-  { key: 'alumni', label: 'Alumni', icon: GraduationCap },
-  { key: 'admin', label: ROLE_LABELS.admin, icon: ShieldCheck },
+  { key: 'alumni', label: 'Alumni Mentors', icon: GraduationCap },
+  { key: 'admin', label: 'Admin Mentors', icon: ShieldCheck },
+  { key: 'mentees', label: 'Mentees', icon: BookOpen },
 ];
 
 const SORT_OPTIONS = [
@@ -310,6 +311,7 @@ const AdminMentorApprovals = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [pending, setPending] = useState([]);
+  const [menteePending, setMenteePending] = useState([]);
   const [activeTab, setActiveTab] = useState('alumni');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState('oldest');
@@ -348,9 +350,32 @@ const AdminMentorApprovals = () => {
     }
   }, []);
 
+  /* ---- mentee data fetch ---- */
+  const fetchMentees = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from('mentees')
+        .select(
+          `id, status, career_goals, preferred_industry, created_at,
+           applicant:profiles!mentees_user_id_fkey (
+             id, full_name, first_name, last_name, role, avatar_url,
+             is_approved, current_job_title, company_name, location,
+             graduation_year, degree_code, about, email
+           )`
+        )
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      setMenteePending(data || []);
+    } catch (e) {
+      logger.error('Failed to load pending mentee approvals:', e);
+    }
+  }, []);
+
   useEffect(() => {
     fetchPending();
-  }, [fetchPending]);
+    fetchMentees();
+  }, [fetchPending, fetchMentees]);
 
   /* ---- derived data ---- */
   const alumniRequests = useMemo(
@@ -362,7 +387,7 @@ const AdminMentorApprovals = () => {
     [pending]
   );
 
-  const currentQueueRaw = activeTab === 'alumni' ? alumniRequests : adminRequests;
+  const currentQueueRaw = activeTab === 'mentees' ? menteePending : (activeTab === 'alumni' ? alumniRequests : adminRequests);
 
   const filteredQueue = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -397,7 +422,7 @@ const AdminMentorApprovals = () => {
     }
   }, [filteredQueue, selectedId]);
 
-  const totalPending = alumniRequests.length + adminRequests.length;
+  const totalPending = alumniRequests.length + adminRequests.length + menteePending.length;
   const oldestWaiting = pending.length > 0 ? formatWaitingTimeLong(pending[0].created_at) : null;
 
   /* ---- actions ---- */
@@ -407,14 +432,20 @@ const AdminMentorApprovals = () => {
     setMutatingId(userId + ':' + decision);
     setConfirmModal(null);
     try {
-      await adminUpdateMentorStatus(userId, decision, reason);
-      toast.success('Mentor ' + (decision === 'approved' ? 'approved' : 'rejected') + ' successfully.');
-      setPending((prev) => prev.filter((p) => p.applicant?.id !== userId));
-      // P3 fix: Notify mentor of approval/rejection decision (fire-and-forget)
-      notifyMentorApprovalDecision({ mentorUserId: userId, decision, reason }).catch((e) => logger.warn('AdminMentorApprovals: notification failed:', e));
+      if (activeTab === 'mentees') {
+        await adminUpdateMenteeStatus(userId, decision);
+        toast.success('Mentee ' + (decision === 'approved' ? 'approved' : 'rejected') + ' successfully.');
+        setMenteePending((prev) => prev.filter((p) => p.applicant?.id !== userId));
+        notifyMenteeApprovalDecision({ menteeUserId: userId, decision, reason }).catch((e) => logger.warn('AdminMentorApprovals: mentee notification failed:', e));
+      } else {
+        await adminUpdateMentorStatus(userId, decision, reason);
+        toast.success('Mentor ' + (decision === 'approved' ? 'approved' : 'rejected') + ' successfully.');
+        setPending((prev) => prev.filter((p) => p.applicant?.id !== userId));
+        notifyMentorApprovalDecision({ mentorUserId: userId, decision, reason }).catch((e) => logger.warn('AdminMentorApprovals: notification failed:', e));
+      }
     } catch (e) {
       const friendlyMessage = e?.message || 'Unknown error';
-      logger.error('Mentor approval error:', e);
+      logger.error('Approval error:', e);
       setError('Failed to update: ' + friendlyMessage);
       toast.error('Unable to update: ' + friendlyMessage);
     } finally {
@@ -607,9 +638,9 @@ const AdminMentorApprovals = () => {
           </Link>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h1 className="text-xl font-bold text-gray-900">Mentor Approvals</h1>
+              <h1 className="text-xl font-bold text-gray-900">Mentorship Approvals</h1>
               <p className="text-sm text-gray-500">
-                Review mentor applications from alumni and admin staff.
+                Review mentor and mentee applications from alumni, admin staff, and students.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -627,6 +658,12 @@ const AdminMentorApprovals = () => {
                   {adminRequests.length} admin
                 </span>
               )}
+              {menteePending.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-medium text-emerald-700">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  {menteePending.length} mentees
+                </span>
+              )}
               {oldestWaiting && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 border border-gray-200 px-3 py-1 text-xs font-medium text-gray-600">
                   <Timer className="w-3.5 h-3.5" />
@@ -641,7 +678,7 @@ const AdminMentorApprovals = () => {
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4 bg-white rounded-xl border border-gray-200/80 p-2 shadow-sm">
           <div className="flex gap-1">
             {TABS.map((tab) => {
-              const count = tab.key === 'alumni' ? alumniRequests.length : adminRequests.length;
+              const count = tab.key === 'alumni' ? alumniRequests.length : tab.key === 'mentees' ? menteePending.length : adminRequests.length;
               const isActive = activeTab === tab.key;
               const Icon = tab.icon;
               return (
@@ -760,7 +797,9 @@ const AdminMentorApprovals = () => {
             <p className="text-sm text-gray-500 mt-1 max-w-sm mx-auto">
               {searchQuery
                 ? 'No ' + activeTab + ' applications match your search.'
-                : 'No pending ' + activeTab + ' mentor applications. Applications are typically reviewed within 24-48 hours.'}
+                : activeTab === 'mentees'
+                  ? 'No pending mentee applications. Students who apply to be mentees will appear here for approval.'
+                  : 'No pending ' + activeTab + ' mentor applications. Applications are typically reviewed within 24-48 hours.'}
             </p>
             {searchQuery && (
               <button
@@ -1146,8 +1185,12 @@ const AdminMentorApprovals = () => {
         {/* Confirmation Modals */}
         <ConfirmModal
           open={!!confirmModal && confirmModal?.type === 'approve'}
-          title="Approve mentor application?"
-          description={confirmModal?.userName ? 'Approve ' + confirmModal.userName + ' as a mentor. They will be visible to mentees immediately.' : ''}
+          title={activeTab === 'mentees' ? 'Approve mentee application?' : 'Approve mentor application?'}
+          description={confirmModal?.userName
+            ? (activeTab === 'mentees'
+              ? 'Approve ' + confirmModal.userName + ' as a mentee. They will be able to browse mentors and send mentorship requests.'
+              : 'Approve ' + confirmModal.userName + ' as a mentor. They will be visible to mentees immediately.')
+            : ''}
           confirmLabel="Approve"
           confirmColor="green"
           onConfirm={() => handleDecision(confirmModal?.userId, 'approved')}

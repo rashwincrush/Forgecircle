@@ -86,7 +86,9 @@ export async function expectNoFatalError(page: Page) {
 export type ActorMap = Record<string, { id: string; tenant_id: string; role: string; email: string }>;
 
 export async function resolveActors(): Promise<ActorMap> {
-  if (!adminClient) throw new Error('adminClient not available');
+  if (!adminClient) {
+    test.skip(true, 'adminClient not available — SUPABASE_SERVICE_ROLE_KEY not set. Skipping cross-functional tests that require direct DB access.');
+  }
   const { data: profiles, error: pErr } = await adminClient
     .from('profiles')
     .select('id,email')

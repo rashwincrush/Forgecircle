@@ -5,6 +5,7 @@ import { useFeatureFlagChecker } from '../hooks/useFeatureFlag';
 import { useFeatureFlags, useEntitledFeatures } from '../hooks/usePayments';
 import ProtectedRoute from '../components/Auth/ProtectedRoute';
 import AdminGate from '../components/Admin/AdminGate';
+import InstituteAdminGate from '../components/Admin/InstituteAdminGate';
 import { ErrorBoundary } from '../components/shared/ErrorBoundary';
 import { FeatureUnavailable } from '../components/shared';
 
@@ -204,7 +205,7 @@ export default function AdminRoutes() {
           <Route path="/admin/analytics" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><Analytics /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/users" element={<ProtectedRoute requiredPermission="tenant.members.manage"><AdminGate><ErrorBoundary><AdminUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/activity-logs" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><ActivityLogs /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/settings" element={<ProtectedRoute requiredPermission="tenant.settings.manage"><AdminGate><ErrorBoundary><AdminSettings /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/settings" element={<ProtectedRoute requiredPermission="tenant.settings.manage"><InstituteAdminGate><ErrorBoundary><AdminSettings /></ErrorBoundary></InstituteAdminGate></ProtectedRoute>} />
           <Route path="/admin/invites" element={<ProtectedRoute requiredAnyPermission={['platform.users.invite', 'tenant.members.manage']}><AdminGate><ErrorBoundary><InviteUsersPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/csv" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><CSVImportExport /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/profile-template/:discipline" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><ProfileTemplatePreview /></ErrorBoundary></AdminGate></ProtectedRoute>} />
@@ -214,9 +215,9 @@ export default function AdminRoutes() {
           <Route path="/admin/directory/moderation" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><DirectoryModerationQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/verify" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><DataVerificationDashboard /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/groups" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminGroupsPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/email-templates" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><EmailTemplateManager /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/email-templates/new" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><EmailTemplateEditor /></ErrorBoundary></AdminGate></ProtectedRoute>} />
-          <Route path="/admin/email-templates/:id" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><EmailTemplateEditor /></ErrorBoundary></AdminGate></ProtectedRoute>} />
+          <Route path="/admin/email-templates" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><InstituteAdminGate><ErrorBoundary><EmailTemplateManager /></ErrorBoundary></InstituteAdminGate></ProtectedRoute>} />
+          <Route path="/admin/email-templates/new" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><InstituteAdminGate><ErrorBoundary><EmailTemplateEditor /></ErrorBoundary></InstituteAdminGate></ProtectedRoute>} />
+          <Route path="/admin/email-templates/:id" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><InstituteAdminGate><ErrorBoundary><EmailTemplateEditor /></ErrorBoundary></InstituteAdminGate></ProtectedRoute>} />
           <Route path="/admin/payments" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><PaymentVerificationQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/campaigns" element={<ProtectedRoute requiredPermission="tenant.content.moderate"><AdminGate><ErrorBoundary><CampaignReviewQueue /></ErrorBoundary></AdminGate></ProtectedRoute>} />
           <Route path="/admin/alumni-giving" element={<ProtectedRoute requiredPermission="admin.console.access"><AdminGate><ErrorBoundary><AdminAlumniGivingPage /></ErrorBoundary></AdminGate></ProtectedRoute>} />

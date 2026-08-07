@@ -1,0 +1,8 @@
+-- ===================================================================
+-- FIX MENTORSHIP RPC ROLES
+-- Date: 2026-08-25
+-- Status: APPLIED via Supabase MCP apply_migration
+-- ===================================================================
+-- Fixes admin_update_mentee_status and admin_update_mentor_status
+-- to allow institute_admin and institute_owner (not just admin/super_admin)
+-- ===================================================================

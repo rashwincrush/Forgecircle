@@ -45,6 +45,30 @@ export async function adminUpdateMentorStatusBulk(userIds, status, reason) {
  * @param {{ mentorUserId: string, decision: string, reason?: string }} params
  * @returns {Promise<{ error: any | null }>}
  */
+/**
+ * Notify mentee of approval or rejection.
+ * Fire-and-forget — must not crash the parent workflow.
+ * @param {{ menteeUserId: string, decision: string, reason?: string }} params
+ * @returns {Promise<{ error: any | null }>}
+ */
+export async function notifyMenteeApprovalDecision({ menteeUserId, decision, reason }) {
+  try {
+    const isApproved = decision === 'approved';
+    const { error } = await supabase.rpc('notify_user', {
+      p_recipient_id: menteeUserId,
+      p_type: isApproved ? 'mentee_approved' : 'mentee_rejected',
+      p_title: isApproved ? 'Mentee Application Approved' : 'Mentee Application Rejected',
+      p_message: isApproved
+        ? 'Your mentee application has been approved. You can now browse mentors and send mentorship requests.'
+        : `Your mentee application was not approved.${reason ? ` Reason: ${reason}` : ''} You can update your profile and reapply.`,
+      p_metadata: { decision, reason: reason || null, entity_type: 'mentorship' },
+    });
+    return { error };
+  } catch (e) {
+    return { error: e };
+  }
+}
+
 export async function notifyMentorApprovalDecision({ mentorUserId, decision, reason }) {
   try {
     const isApproved = decision === 'approved';

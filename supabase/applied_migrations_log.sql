@@ -23833,3 +23833,68 @@ GRANT SELECT ON public.directory_profiles_base TO service_role;
 --     app_router.dart, user_role_resolver.dart, app_colors.dart — all superAdmin → instituteAdmin
 --   - Kotlin: Role.kt — SUPER_ADMIN → INSTITUTE_ADMIN with legacy fallback
 -- Verification: lint PASS (exit 0), super_admin rows=0, institute_admin perms=43, broken functions=0 fixed
+
+-- ============================================================================
+-- FC-COORDINATOR: Coordinator Permission Consolidation
+-- Date: 2026-08-25
+-- Migration: coordinator_permission_consolidation
+-- Status: APPLIED + VERIFIED
+-- ============================================================================
+-- Changes:
+--   1. alumni_connect package: added alumni_job_posting_for_students (is_included=true)
+--   2. alumni_connect package: added alumni_student_mentorship (is_included=true)
+--   3. admin role: added 4 employer powers (manage:jobs, view:job_applications, job_applications_enabled:view, employer_jobs_enabled:view)
+--   4. placements package: added job_portal_referral (is_included=true)
+--   5. placements package: removed mentorship (is_included=false)
+--   6. placements package: removed mentorship_enabled (is_included=false)
+-- Verification: all 6 changes verified via execute_sql queries
+-- ============================================================================
+
+BEGIN;
+
+-- DB-1: Fix alumni_connect package — add missing core alumni features
+UPDATE package_features SET is_included = true
+WHERE package_id = (SELECT id FROM packages WHERE package_key = 'alumni_connect')
+  AND feature_key = 'alumni_job_posting_for_students'
+  AND is_included = false;
+
+UPDATE package_features SET is_included = true
+WHERE package_id = (SELECT id FROM packages WHERE package_key = 'alumni_connect')
+  AND feature_key = 'alumni_student_mentorship'
+  AND is_included = false;
+
+-- DB-2: Add 4 employer powers to admin role (Placement Coordinator = Employer powers)
+INSERT INTO feature_role_permissions (feature_key, role, permission_key) VALUES
+  ('jobs_enabled', 'admin', 'manage:jobs'),
+  ('jobs_enabled', 'admin', 'view:job_applications'),
+  ('job_applications_enabled', 'admin', 'view'),
+  ('employer_jobs_enabled', 'admin', 'view')
+ON CONFLICT (feature_key, role, permission_key) DO NOTHING;
+
+-- DB-3: Add job_portal_referral to placements package
+UPDATE package_features SET is_included = true
+WHERE package_id = (SELECT id FROM packages WHERE package_key = 'placements')
+  AND feature_key = 'job_portal_referral'
+  AND is_included = false;
+
+INSERT INTO package_features (package_id, feature_key, is_included)
+SELECT id, 'job_portal_referral', true
+FROM packages
+WHERE package_key = 'placements'
+  AND NOT EXISTS (
+    SELECT 1 FROM package_features pf
+    WHERE pf.package_id = packages.id
+      AND pf.feature_key = 'job_portal_referral'
+  );
+
+-- DB-4: Remove mentorship COMPLETELY from placements package
+UPDATE package_features SET is_included = false
+WHERE package_id = (SELECT id FROM packages WHERE package_key = 'placements')
+  AND feature_key = 'mentorship';
+
+UPDATE package_features SET is_included = false
+WHERE package_id = (SELECT id FROM packages WHERE package_key = 'placements')
+  AND feature_key = 'mentorship_enabled';
+
+COMMIT;
+-- End FC-COORDINATOR

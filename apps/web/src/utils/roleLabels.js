@@ -91,3 +91,34 @@ export const ROLE_OPTIONS = [
   { label: 'Program Admin', value: 'admin' },
   { label: 'Institute Owner', value: 'institute_owner' },
 ];
+
+/**
+ * Package-aware display label for the `admin` role.
+ * The `admin` role is package-adaptive: on alumni_connect it's an Alumni Coordinator,
+ * on placements it's a Placement Coordinator, on complete_campus it's a Program Admin.
+ *
+ * @param {string[]} activePackageKeys — array of package_key strings the tenant has
+ * @returns {string} the display label for the admin role
+ */
+export function getAdminDisplayLabel(activePackageKeys = []) {
+  if (activePackageKeys.includes('complete_campus')) return 'Program Admin';
+  if (activePackageKeys.includes('placements')) return 'Placement Coordinator';
+  if (activePackageKeys.includes('alumni_connect')) return 'Alumni Coordinator';
+  return 'Program Admin';
+}
+
+/**
+ * Package-aware display label for any role.
+ * For the `admin` role, returns the package-adaptive label.
+ * For all other roles, returns the static ROLE_LABELS value.
+ *
+ * @param {string} role — the canonical role key
+ * @param {string[]} [activePackageKeys] — array of package_key strings (only used for admin role)
+ * @returns {string} the display label
+ */
+export function getRoleDisplayLabel(role, activePackageKeys) {
+  if (role === 'admin' && activePackageKeys) {
+    return getAdminDisplayLabel(activePackageKeys);
+  }
+  return ROLE_LABELS[role] || role;
+}
